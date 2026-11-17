@@ -44,6 +44,17 @@ public final class ClientTasks {
         // tick by tick and the player had no steering against it. It is now one `push` at the press
         // and then the game's own physics, so there is nothing to advance.
         CrosshairFeedback.onTick(ClientCombatState.aiming());
+        // **El arma de la mano: se le pregunta al server como pelea.**
+        // El tooltip pregunta cuando el mouse pasa por encima, pero el HUD (los corchetes de
+        // cooldown, la barra de carga) lee los numeros del arma en la mano en cada frame, y en
+        // un server con otra config de balance esos numeros serian los del cliente, no los
+        // del server. La pregunta se hace una vez por item: la cache recuerda lo que ya se
+        // pregunto y lo que esta en camino.
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.player != null) {
+            BalanceAsk.ask(mc.player.getMainHandItem());
+            BalanceAsk.ask(mc.player.getOffhandItem());
+        }
         // **El reloj de inactividad del HUD, con la misma definicion de "pelear" en las dos
         // patas.** Actividad = **intencion de pelear**: un objetivo en el cono o una carga en
         // curso. No cuenta caminar ni girar: si contara, las barras nunca se irian.

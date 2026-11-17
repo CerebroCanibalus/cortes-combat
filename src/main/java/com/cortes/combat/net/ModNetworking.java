@@ -116,6 +116,41 @@ public final class ModNetworking {
         PayloadRegistrar optional = registrar.optional();
         optional.playToClient(ServerSettingsPayload.TYPE, ServerSettingsPayload.STREAM_CODEC,
                 ModNetworking::handleServerSettings);
+
+        // **El balance de un item, el que el server resolvio.**
+        //
+        // <p>El pedido va del cliente al server (no es opcional: un cliente viejo que no lo
+        // conoce no lo manda nunca) y la respuesta va del server al cliente (opcional: un
+        // cliente viejo la ignora y sigue con su copia local, que es lo de siempre).
+        registrar.playToServer(BalanceRequestPayload.TYPE, BalanceRequestPayload.STREAM_CODEC,
+                ModNetworking::handleBalanceRequest);
+        PayloadRegistrar balanceOptional = registrar.optional();
+        balanceOptional.playToClient(BalancePayload.TYPE, BalancePayload.STREAM_CODEC,
+                ModNetworking::handleBalance);
+    }
+
+    /**
+     * El cliente pregunta que hace un item, y el server responde con lo que resolvio.
+     *
+     * <p><b>La respuesta solo se da para lo que el jugador puede ver</b> (en las manos o en el
+     * inventario): sin esa comprobacion, el mensaje seria una forma de preguntar por todo el
+     * registro, de a un item por vez.</p>
+     */
+    private static void handleBalanceRequest(BalanceRequestPayload payload,
+            IPayloadContext context) {
+        if (!(context.player() instanceof net.minecraft.server.level.ServerPlayer sp)) {
+            return;
+        }
+        BalanceSync sync = BalanceAnswers.of(sp, payload.itemId());
+        if (sync == null) {
+            return;
+        }
+        com.cortes.combat.platform.CombatPackets.sendToPlayer(sp, new BalancePayload(sync));
+    }
+
+    /** La respuesta del server: el cliente ya sabe como pelea ese item. */
+    private static void handleBalance(BalancePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.cortes.combat.net.SyncedBalance.accept(payload.balance()));
     }
 
     /**

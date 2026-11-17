@@ -122,20 +122,27 @@ class ServerSettingsWiringTest {
     }
 
     @Test
-    @DisplayName("el mensaje de 1.20.1 va al final de la lista del canal")
-    void theOldLegMessageIsLast() {
+    @DisplayName("los mensajes nuevos van al final de la lista del canal")
+    void theNewMessagesAreAtTheEnd() {
         String networking = codeOf(V120, "com/cortes/combat/net/ModNetworking.java");
 
         int settings = networking.indexOf("messageBuilder(ServerSettingsPayload.class");
+        int request = networking.indexOf("messageBuilder(BalanceRequestPayload.class");
+        int balance = networking.indexOf("messageBuilder(BalancePayload.class");
         assertTrue(settings > 0, "el mensaje tiene que estar registrado en el canal");
+        assertTrue(request > settings,
+                "**el mensaje de la config no se puede mover.** Los ids se asignan por posicion, "
+                        + "asi que uno nuevo en el medio desplaza los de atras y un cliente con "
+                        + "un jar anterior leeria un mensaje con el nombre de otro");
+        assertTrue(balance > request, "y el del balance va despues, no antes");
 
-        assertEquals(-1, networking.substring(settings).replace(
-                        "messageBuilder(ServerSettingsPayload.class", "").indexOf("messageBuilder("),
-                "**y tiene que ser el ULTIMO.** Un id desconocido en un canal de Forge se loguea y "
-                        + "se tira (verificado en el fuente de 47.4.28, IndexedMessageCodec#consume), "
-                        + "asi que un cliente con un jar anterior no se desconecta -- pero solo si "
-                        + "el id que le llega es el nuevo y no uno que el viejo ya usaba para otra "
-                        + "cosa");
+        assertEquals(-1, networking.substring(balance).replace(
+                        "messageBuilder(BalancePayload.class", "").indexOf("messageBuilder("),
+                "**y el ULTIMO tiene que ser el del balance.** Un id desconocido en un canal de "
+                        + "Forge se loguea y se tira (verificado en el fuente de 47.4.28, "
+                        + "IndexedMessageCodec#consume), asi que un cliente con un jar anterior no "
+                        + "se desconecta -- pero solo si el id que le llega es el nuevo y no uno "
+                        + "que el viejo ya usaba para otra cosa");
     }
 
     @Test

@@ -13,6 +13,7 @@ import com.cortes.combat.core.weapon.WeaponProfile;
 import com.cortes.combat.item.AutoProfile;
 import com.cortes.combat.item.WeaponProfileTags;
 import com.cortes.combat.item.WeaponTables;
+import com.cortes.combat.net.BalanceSync;
 import com.cortes.combat.weaponpack.ResolvedWeapon;
 import com.cortes.combat.weaponpack.WeaponPackSpec;
 import com.cortes.combat.weaponpack.WeaponPackStore;
@@ -136,6 +137,15 @@ public final class WeaponStats {
         if (stack == null || stack.isEmpty()) {
             return bareHands();
         }
+        // **Lo que el server dijo tiene la ultima palabra.**
+        // El balance vive en la config del server y el cliente tiene la suya: sin esto, un
+        // administrador que cambia el alcance deja al cliente mostrando el numero viejo, y el
+        // tooltip es el unico lugar donde el jugador puede comprobar que hace el arma.
+        BalanceSync synced = com.cortes.combat.platform.BalanceBridge.synced(stack);
+        if (synced != null) {
+            return ofSynced(synced.profile(), synced.reach(), synced.charge(), synced.special(),
+                    synced.knockback(), synced.shotReach());
+        }
         // **La capa 2 resuelta una vez y preguntada por todos los campos.** El orden de cada
         // número es el mismo en todas partes: componente > pack > tabla del perfil. Un solo
         // resolve por `of()` y no uno por campo, porque el fast-path del store es una lectura
@@ -248,6 +258,20 @@ public final class WeaponStats {
                 SpecialType.NONE,
                 WeaponTables.knockback(WeaponProfile.UNARMED),
                 ReachProfile.NONE);
+    }
+
+    /**
+     * The numbers the server sent, built straight.
+     *
+     * <p><b>A factory and not a public constructor</b> because the class has one shape and
+     * this is the only other way to fill it: the numbers that arrive from the network are not
+     * a profile plus a table, they are six values, and making the caller assemble them by
+     * hand would be six chances to forget one.</p>
+     */
+    public static WeaponStats ofSynced(WeaponProfile profile, ReachProfile reach,
+                                       ChargeProfile charge, SpecialType special,
+                                       KnockbackProfile knockback, ReachProfile shotReach) {
+        return new WeaponStats(profile, reach, charge, special, knockback, shotReach);
     }
 
     private static WeaponProfile readProfile(ItemStack stack, ResolvedWeapon pack) {

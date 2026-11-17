@@ -756,7 +756,9 @@ if (!mc121) {
                 'com/cortes/combat/net/CombatEventPayload.java',
                 'com/cortes/combat/net/ArcabuzShotPayload.java',
                 'com/cortes/combat/net/DelayedSoundPayload.java',
-                'com/cortes/combat/net/ServerSettingsPayload.java']
+                'com/cortes/combat/net/ServerSettingsPayload.java',
+                'com/cortes/combat/net/BalancePayload.java',
+                'com/cortes/combat/net/BalanceRequestPayload.java']
         into('java') {
             from(rootProject.file('src/main/java')) {
                 include '**/*.java'

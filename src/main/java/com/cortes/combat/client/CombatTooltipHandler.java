@@ -4,6 +4,7 @@ import com.cortes.combat.CortesCombat;
 import com.cortes.combat.attack.AttackTiming;
 import com.cortes.combat.attack.WeaponStats;
 import com.cortes.combat.core.weapon.WeaponProfile;
+import com.cortes.combat.client.BalanceAsk;
 import com.cortes.combat.item.tooltip.TooltipColor;
 import com.cortes.combat.item.tooltip.TooltipLine;
 import com.cortes.combat.item.tooltip.WeaponTooltip;
@@ -129,10 +130,17 @@ public final class CombatTooltipHandler {
 
     /** And print ours in their place. */
     @SubscribeEvent
-    public static void onItemTooltip(ItemTooltipEvent event) {        ItemStack stack = event.getItemStack();
+    public static void onItemTooltip(ItemTooltipEvent event) {
+        ItemStack stack = event.getItemStack();
         if (!showsTooltip(stack)) {
             return;
         }
+        // **El server tiene la ultima palabra sobre estos numeros, y este tooltip va a
+        // mostrarlos.** Se lo preguntamos antes de leerlos: el balance vive en la config del
+        // server, y el cliente tiene la suya. La pregunta se hace una vez por item (la
+        // cache recuerda lo que ya se pregunto), asi que este evento, que corre cada frame
+        // con el mouse encima de un item, no manda un paquete por frame.
+        BalanceAsk.ask(stack);
 
         WeaponStats stats = WeaponStats.of(stack);
         List<TooltipLine> lines = WeaponTooltip.linesFor(

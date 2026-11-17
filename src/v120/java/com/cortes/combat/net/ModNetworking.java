@@ -86,6 +86,52 @@ public final class ModNetworking {
         CHANNEL.messageBuilder(ServerSettingsPayload.class, id++)
                 .encoder(ServerSettingsPayload::encode).decoder(ServerSettingsPayload::decode)
                 .consumerMainThread(ModNetworking::handleServerSettings).add();
+        // **El balance de un item, el que el server resolvio.**
+        //
+        // <p>El pedido va del cliente al server y la respuesta del server al cliente. Los dos
+        // al FINAL de la lista: en un canal de Forge un id desconocido se loguea y se tira
+        // (verificado en el fuente de 47.4.28), asi que un cliente con un jar anterior no se
+        // desconecta -- simplemente no recibe el mensaje y sigue con su copia local.
+        CHANNEL.messageBuilder(BalanceRequestPayload.class, id++)
+                .encoder(BalanceRequestPayload::encode).decoder(BalanceRequestPayload::decode)
+                .consumerMainThread(ModNetworking::handleBalanceRequest).add();
+        CHANNEL.messageBuilder(BalancePayload.class, id++)
+                .encoder(BalancePayload::encode).decoder(BalancePayload::decode)
+                .consumerMainThread(ModNetworking::handleBalance).add();
+    }
+
+    /**
+     * El cliente pregunta que hace un item, y el server responde con lo que resolvio.
+     *
+     * <p><b>La respuesta solo se da para lo que el jugador puede ver</b> (en las manos o en el
+     * inventario): sin esa comprobacion, el mensaje seria una forma de preguntar por todo el
+     * registro, de a un item por vez.</p>
+     */
+    private static void handleBalanceRequest(BalanceRequestPayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        try {
+            // `getSender()` ya es un ServerPlayer en 1.20.1: el patron con instanceof del mismo
+            // tipo no compila en javac 17 (el mismo tipo no se puede volver a narrower).
+            net.minecraft.server.level.ServerPlayer sp = context.getSender();
+            if (sp != null) {
+                BalanceSync sync = BalanceAnswers.of(sp, payload.itemId());
+                if (sync != null) {
+                    com.cortes.combat.platform.CombatPackets.sendToPlayer(sp,
+                            new BalancePayload(sync));
+                }
+            }
+        } finally {
+            context.setPacketHandled(true);
+        }
+    }
+
+    /** La respuesta del server: el cliente ya sabe como pelea ese item. */
+    private static void handleBalance(BalancePayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> com.cortes.combat.net.SyncedBalance.accept(payload.balance()));
+        context.setPacketHandled(true);
     }
 
     /**

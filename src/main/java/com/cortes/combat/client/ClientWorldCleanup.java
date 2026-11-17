@@ -57,5 +57,9 @@ public final class ClientWorldCleanup {
         // numeros del ultimo server en el que estuvimos, y el inventario creativo -- que no
         // tiene server -- mostraria el dano de una partida que ya termino.
         SyncedSettings.clear();
+        // **Y el balance que el server nos dijo de cada item.** Los numeros del mundo anterior
+        // no son los de este: el server de ahora puede tener otra config de balance, y un
+        // tooltip con el alcance del otro server es un tooltip que miente.
+        com.cortes.combat.net.SyncedBalance.clear();
     }
 }
