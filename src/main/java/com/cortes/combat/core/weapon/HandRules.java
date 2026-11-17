@@ -93,6 +93,18 @@ public final class HandRules {
     }
 
     /**
+     * Whether the profile is fought with in either hand.
+     *
+     * <p><b>The question the call sites ask, so they do not name the constants.</b> "Is this a
+     * dual weapon" is a rule of this class; a call site that answers it by comparing against
+     * {@code HandPolicy.DUAL} is a second opinion about the table, and the guard that says
+     * the table lives in one place exists exactly to catch that.</p>
+     */
+    public static boolean isDual(WeaponProfile profile) {
+        return policyOf(profile) == HandPolicy.DUAL;
+    }
+
+    /**
      * Whether the off hand is busy because of what the main hand holds.
      *
      * <p><b>The question the indicator asks and the duel asks.</b> A two handed weapon in the

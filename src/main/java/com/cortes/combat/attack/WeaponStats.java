@@ -6,6 +6,7 @@ import com.cortes.combat.platform.CombatState;
 import com.cortes.combat.platform.WeaponAttr;
 
 import com.cortes.combat.core.weapon.ChargeProfile;
+import com.cortes.combat.core.weapon.HandRules;
 import com.cortes.combat.core.weapon.KnockbackProfile;
 import com.cortes.combat.core.weapon.ReachProfile;
 import com.cortes.combat.core.weapon.SpecialType;
@@ -469,13 +470,43 @@ public final class WeaponStats {
     /** As above, for a profile whose tempo is already known. */
     public static int attackInterval(LivingEntity holder, WeaponProfile profile) {
         double base = holder.getAttributeValue(Attributes.ATTACK_SPEED);
-        int interval = AttackTiming.scaleFor(base, TEMPO.getOrDefault(profile, 1.0F));
+        // **Y el duelo frena a las dos armas.** La politica de manos dice que dos armas duales
+        // se pelean a la vez, y el precio es que las dos van mas lentas: un factor sobre el
+        // tempo, el mismo para las dos manos, porque las dos estan ocupadas igual.
+        //
+        // <p>Va aqui y no en el motor del golpe porque esta es la puerta por la que pasan
+        // TODOS los que preguntan "cada cuanto puedo golpear": el cooldown del server, la
+        // prediccion del cliente, el comando y la barra del HUD. Una respuesta en otro
+        // sitio seria una segunda opinion, y el cliente y el server tienen que decir lo
+        // mismo.</p>
+        float tempo = TEMPO.getOrDefault(profile, 1.0F) * duelFactor(holder, profile);
+        int interval = AttackTiming.scaleFor(base, tempo);
         // Haste (prisa minera) reduce el cooldown duro adicionalmente.
         // El Haste vanilla ya sube ATTACK_SPEED (+10%/nivel), que ya reduce el intervalo base.
         // Este multiplicador aplica la reduccion extra sobre el cooldown duro.
         int hasteLevel = hasteLevelOf(holder);
         double multiplier = AttackTiming.hasteCooldownMultiplier(hasteLevel);
         return Math.max(1, (int) Math.round(interval * multiplier));
+    }
+
+    /**
+     * The tempo factor of a duel, which is one while there is one weapon.
+     *
+     * <p><b>The other hand is only resolved when a duel is even possible.</b> The main hand's
+     * profile is already known -- it is the one that was passed in -- and a main hand that is
+     * not dual can never duel, so the off hand is not looked at. That keeps the extra
+     * resolution out of the path that runs every frame for every weapon that is not part of a
+     * duel, which is what the performance round of this project was about.</p>
+     *
+     * @param holder      the one swinging
+     * @param mainProfile the profile of the weapon in the main hand
+     */
+    public static float duelFactor(LivingEntity holder, WeaponProfile mainProfile) {
+        if (holder == null || !HandRules.isDual(mainProfile)) {
+            return 1.0F;
+        }
+        WeaponProfile off = WeaponStats.of(holder.getOffhandItem()).profile();
+        return HandRules.speedFactor(HandRules.policyOf(mainProfile), HandRules.policyOf(off));
     }
 
     /** Nivel de Haste del holder (0 si no tiene el efecto). Publico: el balance de la carga

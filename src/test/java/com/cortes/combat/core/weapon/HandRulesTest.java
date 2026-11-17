@@ -130,6 +130,20 @@ class HandRulesTest {
     }
 
     @Test
+    @DisplayName("the duel makes the swing slower, and the slower part is the tempo")
+    void theDuelCostsTempo() {
+        // The number that decides it is the tempo, and the tempo is a multiplier on the
+        // speed: a factor below one makes the swing LONGER, not shorter.
+        double swordSpeed = 1.6;
+        int alone = com.cortes.combat.attack.AttackTiming.scaleFor(swordSpeed, 1.0F);
+        int duel = com.cortes.combat.attack.AttackTiming.scaleFor(swordSpeed,
+                HandRules.DUAL_SPEED_FACTOR);
+        assertTrue(duel > alone,
+                "the duel has to cost tempo: " + alone + " ticks alone and " + duel
+                        + " ticks in a duel");
+    }
+
+    @Test
     @DisplayName("the policy survives its own codec")
     void theCodecRoundTrips() {
         for (HandPolicy policy : HandPolicy.values()) {

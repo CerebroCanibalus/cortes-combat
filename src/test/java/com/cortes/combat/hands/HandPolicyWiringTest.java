@@ -44,6 +44,8 @@ class HandPolicyWiringTest {
             Path.of("com", "cortes", "combat", "command", "CortesCommand.java"));
     private static final Path RULES = MAIN.resolve(
             Path.of("com", "cortes", "combat", "core", "weapon", "HandRules.java"));
+    private static final Path STATS = MAIN.resolve(
+            Path.of("com", "cortes", "combat", "attack", "WeaponStats.java"));
 
     @Test
     @DisplayName("the guard asks the rules before it lets the off hand block")
@@ -73,6 +75,20 @@ class HandPolicyWiringTest {
                     file + " lets the guard go up with nothing to cover with: the player is "
                             + "punished (he cannot attack) and gets nothing for it");
         }
+    }
+
+    @Test
+    @DisplayName("the duel slows the swing down, and it is asked at the one door")
+    void theDuelCostsTempoAtTheDoor() {
+        String stats = code(STATS);
+        // **La forma, otra vez:** el factor tiene que estar multiplicando el tempo, que es
+        // lo que decide cada cuanto se puede golpear.
+        assertTrue(stats.contains("* duelFactor(holder, profile)"),
+                "**the duel does not cost tempo**: two weapons at the speed of one is not a "
+                        + "duel, it is a free second weapon");
+        assertTrue(stats.contains("!HandRules.isDual(mainProfile)"),
+                "the other hand is resolved even when a duel is impossible: that is a "
+                        + "resolution per frame for every weapon that is not part of a duel");
     }
 
     @Test
