@@ -53,7 +53,15 @@ public final class WeaponPackAttributes {
         if (pack == null) {
             return;
         }
-        if (pack.damage() != null) {
+        if (pack.damagePoints() != null) {
+            // **Los puntos ganan sobre los corazones, y es una decisión sobre unidades.**
+            // `damage_points` es el número que el tooltip muestra y que el golpe pega; `damage`
+            // está en corazones y es lo que los packs siempre usaron. Dos números para una
+            // cosa en dos unidades es una trampa para el jugador, así que el archivo dice
+            // cuál de los dos lee el mod.
+            replace(event, Attributes.ATTACK_DAMAGE, BASE_ATTACK_DAMAGE_UUID,
+                    pointsAmount(pack.damagePoints()));
+        } else if (pack.damage() != null) {
             replace(event, Attributes.ATTACK_DAMAGE, BASE_ATTACK_DAMAGE_UUID,
                     damageAmount(pack.damage()));
         }
@@ -61,6 +69,18 @@ public final class WeaponPackAttributes {
             replace(event, Attributes.ATTACK_SPEED, BASE_ATTACK_SPEED_UUID,
                     speedAmount(pack.attackSpeed()));
         }
+    }
+
+    /**
+     * De puntos al modifier.
+     *
+     * <p><b>El atributo arranca en 1.0 y el modifier se suma encima</b> -- el
+     * {@code SwordItem.createAttributes} de vanilla suma {@code damage + bonus} a una base de
+     * uno. Un arma que debe leer 9.5 necesita un modifier de 8.5, y escribir 9.5 en el
+     * modifier haría que pegara un punto más de lo que dice el archivo.</p>
+     */
+    static float pointsAmount(float points) {
+        return points - BASE_DAMAGE;
     }
 
     /**
