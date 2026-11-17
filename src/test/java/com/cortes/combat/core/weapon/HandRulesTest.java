@@ -1,0 +1,155 @@
+package com.cortes.combat.core.weapon;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The two hands, and the three answers about them.
+ *
+ * <p><b>Why this is a test of a table and not of a game.</b> The rules decide what the player
+ * is allowed to do with their hands, and every one of them is a question about a profile: the
+ * halberd takes the second hand, the sword can be fought with in it, the axe cannot block so
+ * it does not vouch for the shield. None of that needs the game running, so all of it is
+ * asserted here.</p>
+ *
+ * <p><b>And the table is walked, not sampled.</b> A test that checks three profiles and calls
+ * it a day is a test that passes with a fourth profile in the wrong state -- and a profile in
+ * the wrong state is invisible in play: a two handed weapon that does not take the second hand
+ * still blocks with the off hand.</p>
+ */
+class HandRulesTest {
+
+    @Test
+    @DisplayName("every profile has hands, and none of them is missing")
+    void everyProfileHasAPolicy() {
+        for (WeaponProfile profile : WeaponProfile.values()) {
+            assertNotNull(HandRules.policyOf(profile),
+                    "the profile " + profile.id() + " has no hands: it would be an accident waiting "
+                            + "to happen");
+        }
+        assertEquals(HandPolicy.SINGLE, HandRules.policyOf(null),
+                "and no profile at all is one hand, which is the answer that takes nothing away");
+    }
+
+    @Test
+    @DisplayName("the three lists are the General's, and they are the ones written")
+    void theListsAreTheOnesWritten() {
+        // Two handed: the halberd, the arcabuz and the mace.
+        assertEquals(HandPolicy.TWO_HANDED, HandRules.policyOf(WeaponProfile.HALBERD));
+        assertEquals(HandPolicy.TWO_HANDED, HandRules.policyOf(WeaponProfile.ARCABUZ));
+        assertEquals(HandPolicy.TWO_HANDED, HandRules.policyOf(WeaponProfile.MACE));
+
+        // Dual: the sword, the sabre, the warhammer and the axe.
+        assertEquals(HandPolicy.DUAL, HandRules.policyOf(WeaponProfile.SWORD));
+        assertEquals(HandPolicy.DUAL, HandRules.policyOf(WeaponProfile.SABRE));
+        assertEquals(HandPolicy.DUAL, HandRules.policyOf(WeaponProfile.WARHAMMER));
+        assertEquals(HandPolicy.DUAL, HandRules.policyOf(WeaponProfile.AXE));
+
+        // Everything else holds one hand.
+        assertEquals(HandPolicy.SINGLE, HandRules.policyOf(WeaponProfile.DAGGER));
+        assertEquals(HandPolicy.SINGLE, HandRules.policyOf(WeaponProfile.UNARMED));
+        assertEquals(HandPolicy.SINGLE, HandRules.policyOf(WeaponProfile.NONE));
+        assertEquals(HandPolicy.SINGLE, HandRules.policyOf(WeaponProfile.PICKAXE));
+        assertEquals(HandPolicy.SINGLE, HandRules.policyOf(WeaponProfile.SHOVEL));
+        assertEquals(HandPolicy.SINGLE, HandRules.policyOf(WeaponProfile.HOE));
+        assertEquals(HandPolicy.SINGLE, HandRules.policyOf(WeaponProfile.TRIDENT));
+    }
+
+    @Test
+    @DisplayName("a two handed weapon takes the off hand away")
+    void theTwoHandedOnesOccupy() {
+        assertTrue(HandRules.offhandOccupied(HandPolicy.TWO_HANDED));
+        assertFalse(HandRules.offhandOccupied(HandPolicy.DUAL),
+                "a dual weapon LEAVES the off hand free: that is the whole difference");
+        assertFalse(HandRules.offhandOccupied(HandPolicy.SINGLE));
+        assertFalse(HandRules.offhandOccupied(null));
+    }
+
+    @Test
+    @DisplayName("the off hand's block is disabled when the main hand is not blockable")
+    void theOffhandBlockNeedsAMainHandThatVouches() {
+        // An axe in the main hand and a shield in the off hand: the axe fights and cannot
+        // cover, so it does not vouch for the shield's three points.
+        assertFalse(HandRules.offhandMayBlock(HandPolicy.DUAL, true, false),
+                "an axe in the main hand does not make the off hand's shield work");
+
+        // A sword in the main hand and a shield in the off hand: the sword covers on its own,
+        // so the two hands agree and the shield works.
+        assertTrue(HandRules.offhandMayBlock(HandPolicy.DUAL, true, true),
+                "a sword in the main hand can cover, so the shield in the off hand works");
+
+        // An empty main hand: nothing is fighting, so the classic kit still covers.
+        assertTrue(HandRules.offhandMayBlock(HandPolicy.SINGLE, false, false),
+                "an empty main hand does not stand in the way of the shield");
+
+        // A two handed weapon took the second hand: there is no second hand to cover with.
+        assertFalse(HandRules.offhandMayBlock(HandPolicy.TWO_HANDED, true, true),
+                "the halberd is holding the off hand");
+    }
+
+    @Test
+    @DisplayName("two weapons are fought when both hands are dual")
+    void theDuelNeedsTwoDualHands() {
+        assertTrue(HandRules.dualMode(HandPolicy.DUAL, HandPolicy.DUAL));
+        assertFalse(HandRules.dualMode(HandPolicy.DUAL, HandPolicy.SINGLE),
+                "a sword and a shield is the ordinary kit, not a duel");
+        assertFalse(HandRules.dualMode(HandPolicy.SINGLE, HandPolicy.DUAL),
+                "and it does not work the other way around either");
+        assertFalse(HandRules.dualMode(HandPolicy.TWO_HANDED, HandPolicy.DUAL),
+                "a weapon that took the off hand cannot fight with it");
+    }
+
+    @Test
+    @DisplayName("the duel slows both weapons down, and only the duel")
+    void theDuelCostsSpeed() {
+        assertEquals(1.0F, HandRules.speedFactor(HandPolicy.DUAL, HandPolicy.SINGLE), 1e-6F,
+                "one weapon is one weapon: no penalty");
+        assertEquals(HandRules.DUAL_SPEED_FACTOR,
+                HandRules.speedFactor(HandPolicy.DUAL, HandPolicy.DUAL), 1e-6F,
+                "two weapons are two weapons: both are slower");
+        assertTrue(HandRules.DUAL_SPEED_FACTOR < 1.0F,
+                "and the factor makes them slower: a duel is a cost, not a bonus");
+    }
+
+    @Test
+    @DisplayName("the off hand attacks only if it is free and dual")
+    void theOffhandAttackHasTwoGates() {
+        assertTrue(HandRules.offhandCanAttack(HandPolicy.DUAL, HandPolicy.DUAL),
+                "the duel: the off hand swings");
+        assertFalse(HandRules.offhandCanAttack(HandPolicy.TWO_HANDED, HandPolicy.DUAL),
+                "a two handed weapon is already using that hand");
+        assertFalse(HandRules.offhandCanAttack(HandPolicy.DUAL, HandPolicy.SINGLE),
+                "and a shield in the off hand is not a weapon that swings");
+        assertFalse(HandRules.offhandCanAttack(HandPolicy.DUAL, null),
+                "an empty off hand swings at nothing");
+    }
+
+    @Test
+    @DisplayName("the policy survives its own codec")
+    void theCodecRoundTrips() {
+        for (HandPolicy policy : HandPolicy.values()) {
+            var encoded = HandPolicy.TYPE.encodeStart(
+                    com.mojang.serialization.JsonOps.INSTANCE, policy);
+            assertTrue(encoded.result().isPresent(),
+                    "the policy " + policy.id() + " did not encode: "
+                            + encoded.error().map(Object::toString).orElse("?"));
+            var decoded = HandPolicy.TYPE.decode(com.mojang.serialization.JsonOps.INSTANCE,
+                    encoded.result().get());
+            assertTrue(decoded.result().isPresent(),
+                    "the policy " + policy.id() + " did not come back: "
+                            + decoded.error().map(Object::toString).orElse("?"));
+            assertEquals(policy, decoded.result().get().getFirst(),
+                    "and what came back is not the same policy");
+        }
+        // And an unknown id is a refusal, not a crash.
+        var unknown = HandPolicy.TYPE.decode(com.mojang.serialization.JsonOps.INSTANCE,
+                new com.google.gson.JsonPrimitive("una_que_no_existe"));
+        assertFalse(unknown.result().isPresent(),
+                "an unknown policy is a refusal: the caller falls back");
+    }
+}

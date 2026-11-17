@@ -351,6 +351,12 @@ public final class CortesCommand {
                 "especial=" + stats.special().id()
                         + " knockback=h" + stats.knockback().horizontal()
                         + "/v" + stats.knockback().vertical()), false);
+        // **La politica de manos.** El arma no dice si ocupa la segunda mano: el jugador lo
+        // descubre cuando el escudo no tapa, y para entonces ya lleva media partida creyendo
+        // que el escudo funciona. El comando lo dice de entrada.
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                "manos=" + com.cortes.combat.core.weapon.HandRules.policyOf(stats.profile()).id()),
+                false);
         // **De dónde salió cada número**, que es lo que convierte una duda en una dirección.
         // Sin pack la respuesta sigue siendo una fuente: el árbol completo (molde → vanilla →
         // NONE), no "ninguna".

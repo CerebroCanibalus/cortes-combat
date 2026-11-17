@@ -1,0 +1,144 @@
+package com.cortes.combat.hands;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * The hand policy is wired into the places that have to obey it.
+ *
+ * <p><b>Why these are guards of source and not of behaviour.</b> The rules themselves are
+ * pure and are asserted by {@code HandRulesTest}. What a bare JVM cannot assert is that the
+ * game asks those rules: the guard has to consult the table before it lets the off hand
+ * block, and the raise has to be refused when there is nothing to cover with. Both of those
+ * are one line of wiring, and both of them fail <em>silently</em> -- a shield that does not
+ * cover looks exactly like a shield that is on cooldown.</p>
+ *
+ * <p><b>The comments do not count.</b> The source is read without them, because a guard that
+ * reads prose finds its own explanation: this project has paid that three times.</p>
+ */
+class HandPolicyWiringTest {
+
+    private static final Path MAIN = Path.of("src", "main", "java");
+    private static final Path V120 = Path.of("src", "v120", "java");
+    private static final Path GUARD_STATS = MAIN.resolve(
+            Path.of("com", "cortes", "combat", "guard", "GuardStats.java"));
+    private static final Path GUARD_HANDLER = MAIN.resolve(
+            Path.of("com", "cortes", "combat", "guard", "GuardHandler.java"));
+    private static final Path V120_GUARD_HANDLER = V120.resolve(
+            Path.of("com", "cortes", "combat", "guard", "GuardHandler.java"));
+    private static final Path COMMAND = MAIN.resolve(
+            Path.of("com", "cortes", "combat", "command", "CortesCommand.java"));
+    private static final Path V120_COMMAND = V120.resolve(
+            Path.of("com", "cortes", "combat", "command", "CortesCommand.java"));
+    private static final Path RULES = MAIN.resolve(
+            Path.of("com", "cortes", "combat", "core", "weapon", "HandRules.java"));
+
+    @Test
+    @DisplayName("the guard asks the rules before it lets the off hand block")
+    void theGuardAsksTheRules() {
+        String stats = code(GUARD_STATS);
+        assertTrue(stats.contains("HandRules.offhandMayBlock("),
+                "**the guard does not ask the hand rules**: the off hand's shield would block "
+                        + "even while the main hand swings an axe, which is the free block the "
+                        + "unified guard was built to prevent");
+        int best = stats.indexOf("public static Resolved best(");
+        int ask = stats.indexOf("HandRules.offhandMayBlock(");
+        assertTrue(ask > best,
+                "the question belongs inside best(), which is the one door of the guard source");
+    }
+
+    @Test
+    @DisplayName("the guard has no source and the guard does not go up")
+    void theGuardNeedsSomethingToCoverWith() {
+        for (Path file : new Path[]{GUARD_HANDLER, V120_GUARD_HANDLER}) {
+            String handler = code(file);
+            assertTrue(handler.contains("bestFor(player).canGuard()"),
+                    file + " lets the guard go up with nothing to cover with: the player is "
+                            + "punished (he cannot attack) and gets nothing for it");
+        }
+    }
+
+    @Test
+    @DisplayName("the player is told what the weapon does with its hands")
+    void theCommandShowsThePolicy() {
+        for (Path file : new Path[]{COMMAND, V120_COMMAND}) {
+            assertTrue(code(file).contains("HandRules.policyOf("),
+                    file + " does not show the hand policy: the player finds out that the "
+                            + "shield does nothing when it is too late to matter");
+        }
+    }
+
+    @Test
+    @DisplayName("the table of hands lives in one place and nowhere else")
+    void theTableIsInOnePlace() {
+        // **A second table is a second opinion.** The rule that decides which weapon takes
+        // the second hand has to be written once: a copy in the guard and a copy in the
+        // animation would drift, and the drift shows up as a shield that blocks in one place
+        // and not in the other.
+        List<String> offenders = new ArrayList<>();
+        for (Path root : new Path[]{MAIN, V120}) {
+            for (Path file : javaFiles(root)) {
+                String normalized = root.relativize(file).toString().replace('\\', '/');
+                if (normalized.endsWith("core/weapon/HandRules.java")
+                        || normalized.endsWith("core/weapon/HandPolicy.java")) {
+                    continue;
+                }
+                String source = code(file);
+                for (String constant : new String[]{"HandPolicy.TWO_HANDED", "HandPolicy.DUAL",
+                        "HandPolicy.SINGLE"}) {
+                    if (source.contains(constant)) {
+                        offenders.add(normalized + " -> " + constant);
+                    }
+                }
+            }
+        }
+        assertEquals(List.of(), offenders,
+                "these files decide the hands on their own: the table belongs to HandRules");
+    }
+
+    @Test
+    @DisplayName("the rules file is the one that owns the table")
+    void theRulesFileIsComplete() {
+        String rules = code(RULES);
+        for (String profile : new String[]{"HALBERD", "ARCABUZ", "MACE", "SWORD", "SABRE",
+                "WARHAMMER", "AXE", "DAGGER", "UNARMED", "NONE", "PICKAXE", "SHOVEL", "HOE",
+                "TRIDENT"}) {
+            assertTrue(rules.contains("WeaponProfile." + profile),
+                    "the profile " + profile + " is not in the table of hands: it would fall to "
+                            + "the default, and the default is a guess");
+        }
+    }
+
+    @Test
+    @DisplayName("no comment was taken for code")
+    void theGuardsReadCode() {
+        String stripped = code(GUARD_STATS);
+        assertFalse(stripped.contains("/**"), "the strip left javadoc inside");
+        assertFalse(stripped.contains("// "), "the strip left line comments inside");
+    }
+
+    private static List<Path> javaFiles(Path root) {
+        try (Stream<Path> walk = Files.walk(root)) {
+            return walk.filter(path -> path.toString().endsWith(".java")).toList();
+        } catch (IOException e) {
+            throw new AssertionError("cannot walk " + root, e);
+        }
+    }
+
+    /** The file without line or block comments: what the assertions read is code. */
+    private static String code(Path file) {
+        return com.cortes.combat.support.SourceCode.strip(file);
+    }
+}

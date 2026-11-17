@@ -1,6 +1,9 @@
 package com.cortes.combat.guard;
 
 import com.cortes.combat.core.weapon.GuardProfile;
+import com.cortes.combat.core.weapon.HandPolicy;
+import com.cortes.combat.core.weapon.HandRules;
+import com.cortes.combat.core.weapon.WeaponProfile;
 import com.cortes.combat.platform.WeaponData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -92,7 +95,26 @@ public final class GuardStats {
     public static Resolved best(LivingItems items) {
         Resolved main = resolve(items.mainHand());
         Resolved off = resolve(items.offHand());
+        // **El bloqueo de la offhand se deshabilita si la main no es bloqueable.**
+        // La regla vive en HandRules (pura, testeada) y aqui solo se le pasan los tres
+        // hechos: que manos tiene el arma de la main, si pelea, y si puede cubrir.
+        if (!offhandMayBlock(main)) {
+            return main;
+        }
         return off.canGuard() && off.profile().points() > main.profile().points() ? off : main;
+    }
+
+    /**
+     * Whether the off hand may be the source of the block.
+     *
+     * <p><b>Three facts in, one answer out.</b> The rules are in {@link HandRules}, which is
+     * pure and has no idea what an item is; this method is the one that knows.</p>
+     */
+    private static boolean offhandMayBlock(Resolved main) {
+        WeaponProfile profile = com.cortes.combat.attack.WeaponStats.of(main.item()).profile();
+        HandPolicy policy = HandRules.policyOf(profile);
+        boolean fights = com.cortes.combat.item.WeaponKinds.fights(profile);
+        return HandRules.offhandMayBlock(policy, fights, main.canGuard());
     }
 
     public static Resolved best(net.minecraft.world.entity.LivingEntity entity) {

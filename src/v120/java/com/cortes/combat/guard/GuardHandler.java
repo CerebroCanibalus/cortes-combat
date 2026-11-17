@@ -76,6 +76,19 @@ public final class GuardHandler {
         if (raising && !guardIsUsable(player)) {
             return;
         }
+        // **Y no se sube la guardia si no hay nada con que cubrir.**
+        //
+        // <p>Esto lo hace necesario la politica de manos: con un hacha en la main y un escudo
+        // en la offhand, la regla nueva deja al escudo sin efecto (la main pelea y no puede
+        // cubrir). Si la guardia subiera igual, el jugador quedaria en una postura que le
+        // prohibe atacar y no bloquea nada: un castigo sin contrapartida, que es peor que no
+        // tener guardia.</p>
+        //
+        // <p>La pregunta es la misma que contesta {@code bestFor}, o sea la puerta unica de
+        // "que aguante tengo": si la mejor de las dos manos no aguanta, no hay guardia.</p>
+        if (raising && !bestFor(player).canGuard()) {
+            return;
+        }
         GuardState next = raising ? current.raise() : current.lower();
         if (next != current) {
             CombatState.setGuard(player, next);
