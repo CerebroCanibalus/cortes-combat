@@ -49,7 +49,10 @@ class HandPolicyWiringTest {
     @DisplayName("the guard asks the rules before it lets the off hand block")
     void theGuardAsksTheRules() {
         String stats = code(GUARD_STATS);
-        assertTrue(stats.contains("HandRules.offhandMayBlock("),
+        // **La forma, no la presencia.** Un `if (false && ...)` o un `if (algo && ...)`
+        // dejan el nombre de la regla en el archivo y no la consultan: el guard que
+        // buscaba el nombre solo pasaria. La forma exacta es la que decide.
+        assertTrue(stats.contains("if (!offhandMayBlock(main))"),
                 "**the guard does not ask the hand rules**: the off hand's shield would block "
                         + "even while the main hand swings an axe, which is the free block the "
                         + "unified guard was built to prevent");
@@ -64,7 +67,9 @@ class HandPolicyWiringTest {
     void theGuardNeedsSomethingToCoverWith() {
         for (Path file : new Path[]{GUARD_HANDLER, V120_GUARD_HANDLER}) {
             String handler = code(file);
-            assertTrue(handler.contains("bestFor(player).canGuard()"),
+            // **La forma exacta, por la misma razon que arriba:** un `&& false` deja el
+            // nombre en el archivo y la puerta abierta.
+            assertTrue(handler.contains("if (raising && !bestFor(player).canGuard())"),
                     file + " lets the guard go up with nothing to cover with: the player is "
                             + "punished (he cannot attack) and gets nothing for it");
         }
