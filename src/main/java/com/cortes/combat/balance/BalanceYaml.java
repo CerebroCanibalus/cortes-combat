@@ -163,7 +163,7 @@ public final class BalanceYaml {
      * <p><b>The locale is pinned.</b> A machine whose locale writes 3,6 instead of 3.6 produces
      * a file the parser reads as two numbers, and the balance silently becomes two balances.</p>
      */
-    static String num(float value) {
+    public static String num(float value) {
         if (!Float.isFinite(value)) {
             return "0";
         }

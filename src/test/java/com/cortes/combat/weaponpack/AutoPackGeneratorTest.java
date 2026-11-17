@@ -72,8 +72,15 @@ class AutoPackGeneratorTest {
         assertEquals(4.1F, pack.weapons().get(1).reach().distance(), 1.0E-4F,
                 "la espada larga lleva su alcance, escrito y editable");
         assertEquals("polearm", pack.weapons().get(2).archetype(), "y la alabarda cierra");
-        assertNull(pack.weapons().get(2).reach(),
-                "una alabarda no lleva reach escrita: la del molde manda");
+        // **El alcance y el cono SI se escriben, y por pedido del General:** el archivo
+        // tiene que mostrar los stats para que el jugador solo tenga que cambiar numeros.
+        // El precio es que el archivo congela el valor del molde: un cambio futuro en el
+        // molde no llega a las armas ajenas que ya tienen su archivo. Es el canje que el
+        // General eligio: que el jugador pueda tocar los numeros.
+        assertNotNull(pack.weapons().get(2).reach(),
+                "la alabarda lleva su alcance escrito: el jugador tiene que poder tocarlo");
+        assertEquals(5.0F, pack.weapons().get(2).reach().distance(), 1.0E-4F,
+                "y es el alcance del molde, el mismo que se usaria sin escribirlo");
     }
 
     @Test
@@ -88,9 +95,45 @@ class AutoPackGeneratorTest {
                 "y el archivo dice quien lo escribio y como se regenera");
         assertTrue(yaml.contains("version: 1"), "la version es obligatoria para el loader");
         // El dano JAMAS se declara: pisar el atributo del arma ajena es pelear contra el
-        // balance del mod que la hizo. La unica escala automatica es la carga, en el codigo.
+        // balance del mod que la hizo -- y deshacer nuestro rebalance de las espadas, que
+        // le saca un punto. Se escribe como comentario, para que el jugador lo LEA.
         assertFalse(yaml.contains("damage:"),
                 "el generador no escribe dano: el arma ya trae el suyo por material");
+        assertTrue(yaml.contains("# testmod:diamond_spear: dano "),
+                "el dano se escribe como comentario: el jugador tiene que poder LEERlo");
+    }
+
+    @Test
+    @DisplayName("the charge is written with the tier already applied")
+    void theChargeIsWrittenWithTheTierApplied() {
+        // **El tier escala la carga en el codigo, y un pack que declara la carga dice 'este
+        // es el numero'.** Un archivo que escribiera el numero SIN el tier apagaria el
+        // escalado por material para seiscientas armas: el mejor material dejaria de cargar
+        // antes. El archivo tiene que decir el numero con el que el juego va a terminar.
+        String yaml = AutoPackYaml.of("testmod", List.of(
+                detected("testmod:netherite_spear", "spear", null, AutoProfile.OreTier.NETHERITE),
+                detected("testmod:wooden_spear", "spear", null, AutoProfile.OreTier.WOODEN)));
+
+        WeaponPackLoader.Result parsed = WeaponPackLoader.fromYaml("auto-testmod.yaml", yaml);
+        WeaponPackSpec pack = parsed.packs().get(0);
+        int netherite = -1;
+        int wooden = -1;
+        for (int i = 0; i < pack.weapons().size(); i++) {
+            String id = pack.weapons().get(i).id();
+            if (id.contains("netherite")) {
+                netherite = i;
+            } else {
+                wooden = i;
+            }
+        }
+        int base = com.cortes.combat.item.WeaponTables
+                .charge(com.cortes.combat.core.weapon.WeaponProfile.TRIDENT).fullChargeTicks();
+        assertEquals(AutoProfile.tieredChargeTicks(base, AutoProfile.OreTier.NETHERITE),
+                pack.weapons().get(netherite).stats().fullChargeTicks(),
+                "el netherite carga antes: el tier ya esta escrito en el archivo");
+        assertEquals(AutoProfile.tieredChargeTicks(base, AutoProfile.OreTier.WOODEN),
+                pack.weapons().get(wooden).stats().fullChargeTicks(),
+                "y la madera carga despues, no antes");
     }
 
     @Test

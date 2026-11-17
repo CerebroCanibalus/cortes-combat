@@ -117,7 +117,8 @@ public final class AutoPackGenerator {
                         ? AutoProfile.LONGSWORD_REACH : null;
                 byMod.computeIfAbsent(id.getNamespace(), k -> new ArrayList<>())
                         .add(new AutoPackYaml.Detected(id.toString(), archetype, longReach,
-                                AutoProfile.OreTier.of(id.getPath())));
+                                AutoProfile.OreTier.of(id.getPath()),
+                                hand.damage(), hand.speed()));
             }
             int written = 0;
             int replaced = 0;

@@ -76,11 +76,32 @@ public final class PackResolver {
             }
         }
 
+        // **El arma caotica: una entrada con VARIOS arquetipos.**
+        // El primero es el primario (define la identidad y el especial) y cada numero es el
+        // mejor de los que tiene. Es una herramienta para el autor de un pack, no un arma del
+        // mod: el que escribe el archivo diseña los stats de cada arquetipo.
+        ArchetypeUnion union = null;
+        if (!entry.archetypes().isEmpty()) {
+            List<ArchetypeSpec> resolved = new ArrayList<>();
+            for (String name : entry.archetypes()) {
+                ArchetypeSpec found = archetypes.get(name);
+                if (found == null) {
+                    warnings.add(origin + " :: arquetipo desconocido '" + name
+                            + "' en la lista de arquetipos -- se ignora");
+                    continue;
+                }
+                resolved.add(found);
+            }
+            union = ArchetypeUnion.of(resolved);
+        }
+
         WeaponProfile profile = entry.profile() != null
                 ? profileById(entry.profile(), origin, warnings)
+                : union != null ? union.profile()
                 : archetype != null ? archetype.profile() : null;
         SpecialType special = entry.special() != null
                 ? specialById(entry.special(), origin, warnings)
+                : union != null ? union.special()
                 : archetype != null ? archetype.special() : null;
 
         WeaponPackSpec.Stats stats = entry.stats();
@@ -94,6 +115,7 @@ public final class PackResolver {
         }
         Boolean canCharge = stats != null && stats.canCharge() != null
                 ? stats.canCharge()
+                : union != null ? union.canCharge()
                 : archetype != null ? archetype.canCharge() : null;
 
         WeaponPackSpec.Sounds sounds = entry.sounds();
@@ -104,17 +126,31 @@ public final class PackResolver {
         WeaponPackSpec.Display display = entry.display();
 
         return new ResolvedWeapon(entry.identity(), profile, special, canCharge,
-                stats != null ? stats.chargeBonus() : null,
-                stats != null ? stats.fullChargeTicks() : null,
+                stats != null && stats.chargeBonus() != null ? stats.chargeBonus()
+                        : union != null ? union.chargeBonus() : null,
+                stats != null && stats.fullChargeTicks() != null ? stats.fullChargeTicks()
+                        : union != null ? union.chargeTicks() : null,
                 stats != null ? stats.damage() : null,
                 stats != null ? stats.damagePoints() : null,
                 stats != null ? stats.attackSpeed() : null,
                 stats != null ? stats.maxTargets() : null,
                 stats != null ? stats.durability() : null,
-                entry.reach() != null ? entry.reach().distance() : null,
-                entry.cone(),
-                entry.shot(),
-                stats != null ? stats.knockback() : null,
+                entry.reach() != null ? entry.reach().distance()
+                        : union != null ? union.reachDistance() : null,
+                entry.cone() != null ? entry.cone()
+                        : union != null && union.coneHorizontal() != null
+                        ? new WeaponPackSpec.Cone(union.coneHorizontal(), union.coneVertical())
+                        : null,
+                entry.shot() != null ? entry.shot()
+                        : union != null && union.shotDistance() != null
+                        ? new WeaponPackSpec.ShotReach(union.shotDistance(),
+                                union.shotHorizontal(), union.shotVertical())
+                        : null,
+                stats != null && stats.knockback() != null ? stats.knockback()
+                        : union != null && union.knockbackHorizontal() != null
+                        ? new WeaponPackSpec.Knockback(union.knockbackHorizontal(),
+                                union.knockbackVertical())
+                        : null,
                 entry.guard(),
                 slash, pose,
                 sounds != null ? sounds.swing() : null,

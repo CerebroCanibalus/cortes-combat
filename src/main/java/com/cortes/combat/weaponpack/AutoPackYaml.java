@@ -1,6 +1,13 @@
 package com.cortes.combat.weaponpack;
 
+import com.cortes.combat.balance.BalanceYaml;
+import com.cortes.combat.core.weapon.ChargeProfile;
+import com.cortes.combat.core.weapon.KnockbackProfile;
+import com.cortes.combat.core.weapon.ReachProfile;
+import com.cortes.combat.core.weapon.SpecialType;
+import com.cortes.combat.core.weapon.WeaponProfile;
 import com.cortes.combat.item.AutoProfile;
+import com.cortes.combat.item.WeaponTables;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -47,13 +54,30 @@ public final class AutoPackYaml {
      * es literalmente el reporte "solo la mitad de Simply Swords tiene stats": metadatos viejos
      * con un clasificador nuevo. (μ_μ)</p>
      */
-    public static final int GENERATOR_VERSION = 2;
+    public static final int GENERATOR_VERSION = 3;
 
     /** El prefijo de los archivos que escribe este mod, y que no cuentan como cobertura. */
     public static final String AUTO_PREFIX = "auto-";
 
-    /** Una arma ajena detectada, lista para el YAML. */
-    public record Detected(String id, String archetype, Float longReach, AutoProfile.OreTier tier) {
+    /**
+     * A foreign weapon detected, ready for the YAML.
+     *
+     * @param damage what the item brings, in points, the same unit the tooltip uses. It is
+     *               written as a comment and not as a field: see {@link #of}.
+     * @param speed what the item brings, in attacks per second
+     */
+    public record Detected(String id, String archetype, Float longReach, AutoProfile.OreTier tier,
+                           Float damage, Float speed) {
+
+        /**
+         * The constructor without the numbers the item brings.
+         *
+         * <p>A detected weapon without a damage is one whose damage nobody read: the file says
+         * "?" and says so, instead of pretending it knows.</p>
+         */
+        public Detected(String id, String archetype, Float longReach, AutoProfile.OreTier tier) {
+            this(id, archetype, longReach, tier, null, null);
+        }
     }
 
     /** El orden de las secciones: el mismo de la portada de arquetipos. */
@@ -98,9 +122,17 @@ public final class AutoPackYaml {
         out.append("#     (When this mod updates its rules, the OLD file is kept as\n");
         out.append("#     <file>.bak and a new one is written: your edits live there.)\n");
         out.append("#  REGLAS / RULES:\n");
+        out.append("#   - los STATS DE COMBATE estan escritos (alcance, cono, carga,\n");
+        out.append("#     knockback, especial): el archivo se edita y se recarga, y el\n");
+        out.append("#     jugador solo cambia numeros (the combat stats are written down:\n");
+        out.append("#     edit the file, reload, and the player only changes numbers)\n");
+        out.append("#   - la CARGA ya trae el tier aplicado: el mejor material carga\n");
+        out.append("#     antes, y eso queda escrito (the charge already has the tier in it)\n");
         out.append("#   - dano y velocidad NO se declaran: el arma ya trae los suyos por\n");
-        out.append("#     material, del mod que la hizo (damage and attack speed are NOT\n");
-        out.append("#     declared: the item already carries its own per-material numbers)\n");
+        out.append("#     material, del mod que la hizo, y declararlos desharia nuestro\n");
+        out.append("#     rebalance de las espadas. Se muestran en un comentario\n");
+        out.append("#     (damage and attack speed are NOT declared: the item already\n");
+        out.append("#     carries its own per-material numbers; they are shown in a comment)\n");
         out.append("#   - el tier anotado escala la CARGA en el codigo: mejor material =\n");
         out.append("#     carga completa antes y con mas bonus (the tier scales CHARGE in\n");
         out.append("#     code: better material = faster full charge and a bigger bonus)\n");
@@ -121,11 +153,70 @@ public final class AutoPackYaml {
             out.append("  - match: { id: ").append(d.id()).append(" }   # tier: ");
             out.append(d.tier().name()).append('\n');
             out.append("    archetype: ").append(d.archetype()).append('\n');
+            appendStats(out, d);
             if (d.longReach() != null) {
                 out.append("    reach: { distance: ").append(d.longReach()).append(" }\n");
             }
         }
         return out.toString();
+    }
+
+    /**
+     * The numbers of the weapon, written down so the player can change them.
+     *
+     * <p><b>The charge is written with the tier already applied.</b> The tier scales the charge
+     * of a foreign weapon in code, and a pack that declares the charge says "this is the
+     * number" -- so a file that wrote the unscaled number would quietly switch the tier
+     * scaling off for six hundred weapons. The file has to say the number the game ends up
+     * using.</p>
+     *
+     * <p><b>The damage and the speed are written as comments and not as fields.</b> They are
+     * the other mod's balance, and declaring them would undo our rebalance of the vanilla
+     * swords: the pack wins over the rebalance, so a file with the item's original damage
+     * would give back the point we took off. The player still sees the numbers, which is what
+     * the file is for.</p>
+     */
+    private static void appendStats(StringBuilder out, Detected d) {
+        ArchetypeSpec archetype = ArchetypeSpec.builtins().get(d.archetype());
+        if (archetype == null || archetype.profile() == null) {
+            return;
+        }
+        WeaponProfile profile = archetype.profile();
+        ReachProfile reach = WeaponTables.reach(profile);
+        KnockbackProfile knockback = WeaponTables.knockback(profile);
+        ChargeProfile charge = WeaponTables.charge(profile);
+        out.append("    # ").append(d.id()).append(": dano ")
+                .append(d.damage() != null ? BalanceYaml.num(d.damage()) : "?")
+                .append(", velocidad ")
+                .append(d.speed() != null ? BalanceYaml.num(d.speed()) : "?")
+                .append(" -- los trae el item; no se declaran (el pack le gana al rebalance)\n");
+        if (reach != null) {
+            out.append("    reach: { distance: ").append(BalanceYaml.num(reach.distance()))
+                    .append(" }\n");
+            out.append("    cone: { horizontal: ").append(BalanceYaml.num(reach.horizontalAngle()))
+                    .append(", vertical: ").append(BalanceYaml.num(reach.verticalAngle()))
+                    .append(" }\n");
+        }
+        out.append("    stats:\n");
+        if (charge != null && charge.canCharge()) {
+            out.append("      charge: { can_charge: true, bonus: ")
+                    .append(BalanceYaml.num(AutoProfile.tieredChargeBonus(charge.bonus(), d.tier())))
+                    .append(", full_charge_ticks: ")
+                    .append(AutoProfile.tieredChargeTicks(charge.fullChargeTicks(), d.tier()))
+                    .append(" }\n");
+        } else {
+            out.append("      charge: { can_charge: false }\n");
+        }
+        if (knockback != null) {
+            out.append("      knockback: { horizontal: ")
+                    .append(BalanceYaml.num(knockback.horizontal()))
+                    .append(", vertical: ").append(BalanceYaml.num(knockback.vertical()))
+                    .append(" }\n");
+        }
+        SpecialType special = archetype.special();
+        if (special != null && special != SpecialType.NONE) {
+            out.append("    special: ").append(special.id()).append('\n');
+        }
     }
 
     private static int order(String archetype) {

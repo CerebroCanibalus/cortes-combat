@@ -41,8 +41,8 @@ public final class WeaponPackLoader {
     private static final String BUILT_IN_RESOURCE = "data/cortescombat/weapon_packs/builtin.yaml";
     private static final Set<String> ROOT_KEYS = Set.of("version", "strict", "archetypes", "weapons");
     private static final Set<String> ENTRY_KEYS = Set.of("creates", "match", "archetype",
-            "profile", "stats", "special", "cone", "reach", "shot", "texture", "sounds",
-            "animation", "display", "guard");
+            "archetypes", "profile", "stats", "special", "cone", "reach", "shot", "texture",
+            "sounds", "animation", "display", "guard");
     private static final Set<String> MATCH_KEYS = Set.of("tag", "id");
     private static final Set<String> STATS_KEYS = Set.of("damage", "damage_points", "attack_speed",
             "durability", "charge", "max_targets", "knockback");
@@ -417,7 +417,41 @@ public final class WeaponPackLoader {
                 text(origin, where, map, "profile", warnings),
                 stats,
                 text(origin, where, map, "special", warnings),
-                cone, reach, shot, slash, sounds, pose, display, guard);
+                cone, reach, shot, slash, sounds, pose, display, guard,
+                textList(origin, where, map, "archetypes", warnings));
+    }
+
+    /**
+     * A list of strings, or {@code null} when the key is absent.
+     *
+     * <p><b>A single value is accepted as a list of one</b>, because a pack that writes
+     * {@code archetypes: dagger} means the same thing as {@code archetypes: [dagger]} and
+     * making the author care about the difference is a rule with no payoff.</p>
+     */
+    private static List<String> textList(String origin, String where, Map<?, ?> map, String key,
+                                         List<String> warnings) {
+        Object raw = map.get(key);
+        if (raw == null) {
+            return List.of();
+        }
+        if (raw instanceof List<?> list) {
+            List<String> out = new ArrayList<>(list.size());
+            for (Object item : list) {
+                if (item instanceof String text) {
+                    out.add(text);
+                } else {
+                    warnings.add(origin + " :: " + where + "." + key
+                            + " tiene un elemento que no es un texto -- se ignora");
+                }
+            }
+            return out;
+        }
+        if (raw instanceof String text) {
+            return List.of(text);
+        }
+        warnings.add(origin + " :: " + where + "." + key
+                + " no es una lista de arquetipos -- se ignora");
+        return List.of();
     }
 
     private static ArchetypeSpec parseArchetype(String origin, String name, Object raw,

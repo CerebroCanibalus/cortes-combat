@@ -33,7 +33,38 @@ public record WeaponPackSpec(String origin, List<Entry> weapons, Map<String, Arc
      */
     public record Entry(String creates, String id, String tag, String archetype, String profile,
                         Stats stats, String special, Cone cone, Reach reach, ShotReach shot,
-                        String slash, Sounds sounds, String pose, Display display, Guard guard) {
+                        String slash, Sounds sounds, String pose, Display display, Guard guard,
+                        List<String> archetypes) {
+
+        public Entry {
+            archetypes = archetypes == null ? List.of() : List.copyOf(archetypes);
+        }
+
+        /**
+         * The constructor without the list of archetypes, kept so the callers that build an
+         * entry by hand keep compiling.
+         *
+         * <p>A record grows a component and every caller of the canonical constructor has to
+         * learn about it. This one does not have to: an entry without archetypes is an entry
+         * with none, and that is what this says.</p>
+         */
+        public Entry(String creates, String id, String tag, String archetype, String profile,
+                     Stats stats, String special, Cone cone, Reach reach, ShotReach shot,
+                     String slash, Sounds sounds, String pose, Display display, Guard guard) {
+            this(creates, id, tag, archetype, profile, stats, special, cone, reach, shot,
+                    slash, sounds, pose, display, guard, List.of());
+        }
+
+        /**
+         * Whether this entry declares more than one archetype.
+         *
+         * <p><b>The chaotic weapon of a custom pack.</b> It is not a weapon of the mod and not
+         * a new kind of weapon: it is a tool for the author of a pack, who wants an item that
+         * carries several archetypes at once and has to design the stats of each of them.</p>
+         */
+        public boolean isChaotic() {
+            return archetypes.size() > 1;
+        }
 
         /** 2 = id o creates (más específico), 1 = tag; 0 = sin identidad, nunca matchea. */
         public int specificity() {
