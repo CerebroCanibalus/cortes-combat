@@ -45,7 +45,15 @@ public final class WeaponPackAttributes {
         if (pack == null) {
             return;
         }
-        if (pack.damage() != null) {
+        // **The points win over the hearts, and that is a decision about units.**
+        // `damage_points` is the number the tooltip shows and the hit deals; `damage` is in
+        // hearts and is what the packs have always used. Two numbers for one thing in two
+        // units is a trap for the player, so the file says which one the mod reads.
+        Float damagePoints = pack.damagePoints();
+        if (damagePoints != null) {
+            replace(event, Attributes.ATTACK_DAMAGE, Item.BASE_ATTACK_DAMAGE_ID,
+                    pointsAmount(damagePoints));
+        } else if (pack.damage() != null) {
             replace(event, Attributes.ATTACK_DAMAGE, Item.BASE_ATTACK_DAMAGE_ID,
                     damageAmount(pack.damage()));
         }
@@ -53,6 +61,18 @@ public final class WeaponPackAttributes {
             replace(event, Attributes.ATTACK_SPEED, Item.BASE_ATTACK_SPEED_ID,
                     speedAmount(pack.attackSpeed()));
         }
+    }
+
+    /**
+     * From points to the modifier.
+     *
+     * <p><b>The attribute starts at 1.0 and the modifier is added on top of it</b> -- vanilla's
+     * own {@code SwordItem.createAttributes} adds {@code damage + tierBonus} to a base of one.
+     * So a weapon that must read 9.5 needs a modifier of 8.5, and writing 9.5 in the modifier
+     * would make every weapon deal one point more than it says.</p>
+     */
+    static float pointsAmount(float points) {
+        return points - BASE_DAMAGE;
     }
 
     /**

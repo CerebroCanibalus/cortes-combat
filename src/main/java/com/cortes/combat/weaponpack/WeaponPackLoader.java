@@ -44,8 +44,8 @@ public final class WeaponPackLoader {
             "profile", "stats", "special", "cone", "reach", "shot", "texture", "sounds",
             "animation", "display", "guard");
     private static final Set<String> MATCH_KEYS = Set.of("tag", "id");
-    private static final Set<String> STATS_KEYS = Set.of("damage", "attack_speed", "durability",
-            "charge", "max_targets", "knockback");
+    private static final Set<String> STATS_KEYS = Set.of("damage", "damage_points", "attack_speed",
+            "durability", "charge", "max_targets", "knockback");
     private static final Set<String> CHARGE_KEYS = Set.of("can_charge", "bonus",
             "full_charge_ticks");
     private static final Set<String> REACH_KEYS = Set.of("distance");
@@ -311,6 +311,7 @@ public final class WeaponPackLoader {
             }
             stats = new WeaponPackSpec.Stats(
                     number(origin, where + ".stats", statsMap, "damage", warnings),
+                    number(origin, where + ".stats", statsMap, "damage_points", warnings),
                     number(origin, where + ".stats", statsMap, "attack_speed", warnings),
                     whole(origin, where + ".stats", statsMap, "durability", warnings),
                     canCharge, chargeBonus, fullChargeTicks,

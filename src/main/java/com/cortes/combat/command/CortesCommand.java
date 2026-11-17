@@ -281,8 +281,17 @@ public final class CortesCommand {
 
     private static int exportWeapons(CommandContext<CommandSourceStack> ctx) {
         try {
-            var path = com.cortes.combat.weaponpack.WeaponPackExporter.export();
-            ctx.getSource().sendSuccess(() -> Component.literal("Armas propias exportadas a " + path.toAbsolutePath() + ". Edita y usa /cc reload."), false);
+            // **El balance son un archivo por grupo, y el comando los escribe.**
+            // El exportador viejo (un solo archivo con todo) se archivó: competía con estos y,
+            // al cargarse después, ganaba -- el síntoma era "cambié el número y no pasó nada".
+            boolean wrote = com.cortes.combat.balance.BalanceExporter.export();
+            if (wrote) {
+                com.cortes.combat.weaponpack.WeaponPackStore.reload();
+            }
+            ctx.getSource().sendSuccess(() -> Component.literal(
+                    wrote ? "Balance escrito en config/cortescombat/weapons/balance_*.yaml."
+                            + " Editalo y usa /cc reload."
+                            : "El balance ya estaba al día (tus archivos no se tocaron)."), false);
             return 1;
         } catch (Exception e) {
             ctx.getSource().sendFailure(Component.literal("Error al exportar: " + e.getMessage()));

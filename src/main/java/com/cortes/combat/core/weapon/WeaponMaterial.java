@@ -94,6 +94,29 @@ public enum WeaponMaterial {
         return rank;
     }
 
+    /**
+     * The attack damage bonus this material adds on top of a weapon's family damage.
+     *
+     * <p><b>It lives here and not only in {@code CortesTier}, because the number is ours and the
+     * tier is only the adapter to Minecraft's {@code Tier}.</b> The balance exporter needs it
+     * with no Minecraft on the classpath, and a second copy of the same switch is a second copy
+     * of the same balance: the day one of them moves and the other does not, the tooltip and the
+     * hit disagree and nothing says which one is lying.</p>
+     *
+     * <p>Copper sits below stone, and that is the price of its durability: it lasts and it does
+     * not hit.</p>
+     */
+    public float attackDamageBonus() {
+        return switch (this) {
+            case WOODEN, GOLDEN -> 0.0F;
+            case COPPER -> 0.5F;
+            case STONE -> 1.0F;
+            case IRON -> 2.0F;
+            case DIAMOND -> 3.0F;
+            case NETHERITE -> 4.0F;
+        };
+    }
+
     public int uses() {
         return uses;
     }

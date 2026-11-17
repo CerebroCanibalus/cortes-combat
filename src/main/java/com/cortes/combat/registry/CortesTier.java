@@ -60,14 +60,7 @@ public record CortesTier(WeaponMaterial material) implements Tier {
      */
     @Override
     public float getAttackDamageBonus() {
-        return switch (material) {
-            case WOODEN, GOLDEN -> 0.0F;
-            case COPPER -> 0.5F;
-            case STONE -> 1.0F;
-            case IRON -> 2.0F;
-            case DIAMOND -> 3.0F;
-            case NETHERITE -> 4.0F;
-        };
+        return material.attackDamageBonus();
     }
 
     /**

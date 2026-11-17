@@ -84,6 +84,14 @@ public final class PackResolver {
                 : archetype != null ? archetype.special() : null;
 
         WeaponPackSpec.Stats stats = entry.stats();
+        if (stats != null && stats.damage() != null && stats.damagePoints() != null) {
+            // **Two damage fields in one entry is one number written twice, in two units.**
+            // The points one wins because it is the unit the tooltip and the hit speak, and the
+            // warning names the entry so the player knows which of the two numbers is ignored.
+            warnings.add(origin + " :: '" + entry.identity()
+                    + "' declara damage y damage_points -- gana damage_points (los puntos);"
+                    + " el damage en corazones se ignora");
+        }
         Boolean canCharge = stats != null && stats.canCharge() != null
                 ? stats.canCharge()
                 : archetype != null ? archetype.canCharge() : null;
@@ -99,6 +107,7 @@ public final class PackResolver {
                 stats != null ? stats.chargeBonus() : null,
                 stats != null ? stats.fullChargeTicks() : null,
                 stats != null ? stats.damage() : null,
+                stats != null ? stats.damagePoints() : null,
                 stats != null ? stats.attackSpeed() : null,
                 stats != null ? stats.maxTargets() : null,
                 stats != null ? stats.durability() : null,

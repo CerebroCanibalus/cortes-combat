@@ -76,10 +76,14 @@ public final class ModPlatform {
 
     private static void autoPackGenerate(
             net.minecraftforge.event.server.ServerStartedEvent event) {
-        // **Las armas base del mod, en YAML editable, y recien aca.** El constructor no
-        // puede: los items no estan registrados (ver `WeaponPackExporter`). Si escribio,
-        // la tienda se recarga para que el archivo nuevo cuente en este mismo arranque.
-        if (com.cortes.combat.weaponpack.WeaponPackExporter.exportIfMissing()) {
+        // **El balance en archivos editables, y antes que la tienda se recargue.**
+        // El balance son un archivo por grupo, con los numeros que el juego usa hoy, y el
+        // jugador los edita ahi. Si algo se escribio o cambio, la tienda se recarga para que
+        // los numeros nuevos cuenten en este mismo arranque.
+        //
+        // El exportador viejo (`WeaponPackExporter`) ya no se llama: su archivo de todo en uno
+        // compite con estos y, al cargarse despues, gana. Lo archiva `BalanceFiles`.
+        if (com.cortes.combat.balance.BalanceExporter.export()) {
             com.cortes.combat.weaponpack.WeaponPackStore.reload();
         }
         com.cortes.combat.weaponpack.AutoPackGenerator.generate();

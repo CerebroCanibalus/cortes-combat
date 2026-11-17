@@ -86,9 +86,4 @@ public final class CortesWeaponItem extends SwordItem {
     public WeaponProfile profile() {
         return family.profile();
     }
-
-    /** Attack damage for the tooltip, same formula as the shared twin. */
-    public float totalAttackDamage() {
-        return family.attackDamage() + CortesTier.of(material).getAttackDamageBonus();
-    }
 }

@@ -91,15 +91,4 @@ public final class CortesWeaponItem extends SwordItem {
     public WeaponProfile profile() {
         return family.profile();
     }
-
-    /**
-     * Attack damage for this exact material, as the tooltip will show it.
-     *
-     * <p>Vanilla's own formula: the family's number plus the material's bonus. A wooden dagger is
-     * 2 and a netherite ropera is 8, out of the same two inputs, which is the reason materials
-     * are data rather than thirty hand-written items.</p>
-     */
-    public float totalAttackDamage() {
-        return family.attackDamage() + CortesTier.of(material).getAttackDamageBonus();
-    }
 }

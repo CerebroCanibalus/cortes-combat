@@ -101,12 +101,23 @@ public record WeaponPackSpec(String origin, List<Entry> weapons, Map<String, Arc
     }
 
     /**
-     * Los números del arma, y sin {@code cooldown} a propósito: el tempo del golpe es
-     * {@code attack_speed} (lo que vanilla llama toques por segundo y {@code attackInterval}
-     * lee del holder). Dos campos para la misma magnitud serían dos verdades, y el jugador
-     * terminaría escribiendo uno que no rige.
+     * The numbers of the weapon, and without {@code cooldown} on purpose: the tempo of the hit
+     * is {@code attack_speed} (what vanilla calls attacks per second and what
+     * {@code attackInterval} reads off the holder). Two fields for the same magnitude would be
+     * two truths, and the player would end up writing the one that does not rule.
+     *
+     * <p><b>Two damage fields, and the units are the reason.</b> {@code damage} is in hearts and
+     * is what the packs have always used; {@code damagePoints} is in points, which is the number
+     * the tooltip shows and the number the hit deals. They are not the same unit and they are not
+     * the same number: a ropera that deals 9.5 points is 4.75 hearts. A balance file that speaks
+     * hearts while the game speaks points is a file whose numbers the player cannot check
+     * against what he reads, and the whole point of the file is that he can.</p>
+     *
+     * @param damage legacy: hearts
+     * @param damagePoints points, the same unit the tooltip uses. Wins over {@code damage} when
+     *                    both are declared.
      */
-    public record Stats(Float damage, Float attackSpeed, Integer durability,
+    public record Stats(Float damage, Float damagePoints, Float attackSpeed, Integer durability,
                         Boolean canCharge, Float chargeBonus, Integer fullChargeTicks,
                         Integer maxTargets, Knockback knockback) {
     }

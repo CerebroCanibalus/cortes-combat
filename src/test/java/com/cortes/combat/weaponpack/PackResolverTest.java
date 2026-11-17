@@ -77,10 +77,10 @@ class PackResolverTest {
     @Test
     void specificityBeatsOrder() {
         Entry tagEntry = new Entry(null, null, "mymod:knives", "dagger",
-                null, new WeaponPackSpec.Stats(3.0F, null, null, null, null, null, null, null),
+                null, new WeaponPackSpec.Stats(3.0F, null, null, null, null, null, null, null, null),
                 null, null, null, null, null, null, null, null, null);
         Entry idEntry = new Entry(null, "mymod:ruby", null, "dagger",
-                null, new WeaponPackSpec.Stats(7.0F, null, null, null, null, null, null, null),
+                null, new WeaponPackSpec.Stats(7.0F, null, null, null, null, null, null, null, null),
                 null, null, null, null, null, null, null, null, null);
 
         ResolvedWeapon resolved = PackResolver.resolve("mymod:ruby", List.of("mymod:knives"),
@@ -95,10 +95,10 @@ class PackResolverTest {
     @Test
     void onATieTheLowerOneWins() {
         Entry first = new Entry(null, null, "t", "dagger", null,
-                new WeaponPackSpec.Stats(1.0F, null, null, null, null, null, null, null),
+                new WeaponPackSpec.Stats(1.0F, null, null, null, null, null, null, null, null),
                 null, null, null, null, null, null, null, null, null);
         Entry second = new Entry(null, null, "t", "sword", null,
-                new WeaponPackSpec.Stats(2.0F, null, null, null, null, null, null, null),
+                new WeaponPackSpec.Stats(2.0F, null, null, null, null, null, null, null, null),
                 null, null, null, null, null, null, null, null, null);
 
         ResolvedWeapon sameFile = PackResolver.resolve("x", List.of("t"),

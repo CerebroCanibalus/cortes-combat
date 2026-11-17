@@ -32,4 +32,25 @@ class WeaponPackAttributesTest {
         // Más rápido que el default: un offset positivo, que el evento admite sin truco.
         assertEquals(1.0F, WeaponPackAttributes.speedAmount(5.0F), 1e-6F);
     }
+
+    @Test
+    void pointsBecomeTheModifierTheGameExpects() {
+        // **El atributo arranca en 1.0 y el modifier se suma encima.**
+        // Una ropera que debe pegarle 9.5 al jugador necesita un modifier de 8.5: poner 9.5
+        // en el modifier haría que pegara un punto más de lo que el archivo dice.
+        assertEquals(8.5F, WeaponPackAttributes.pointsAmount(9.5F), 1e-6F);
+        assertEquals(1.0F, WeaponPackAttributes.pointsAmount(2.0F), 1e-6F);
+        assertEquals(0.0F, WeaponPackAttributes.pointsAmount(1.0F), 1e-6F);
+    }
+
+    @Test
+    void theTwoUnitsAreTheSameNumberInDifferentWords() {
+        // 9.5 puntos son 4.75 corazones: las dos declaraciones producen el MISMO modifier
+        // (8.5) y por lo tanto el mismo atributo (9.5). La diferencia entre las dos es de
+        // unidades, no de número, y un archivo que mezclara las dos mentiría por un punto.
+        assertEquals(WeaponPackAttributes.damageAmount(4.75F),
+                WeaponPackAttributes.pointsAmount(9.5F), 1e-6F);
+        assertEquals(9.5F,
+                WeaponPackAttributes.pointsAmount(9.5F) + 1.0F, 1e-6F);
+    }
 }
