@@ -33,7 +33,14 @@ class AutoPackGeneratorTest {
 
     private static AutoPackYaml.Detected detected(String id, String archetype, Float longReach,
                                                   AutoProfile.OreTier tier) {
-        return new AutoPackYaml.Detected(id, archetype, longReach, tier);
+        return detected(id, archetype, longReach, tier, 7.0F, 1.6F);
+    }
+
+    /** Con los numeros que trae el item: el dano ya con nuestro rebalance aplicado. */
+    private static AutoPackYaml.Detected detected(String id, String archetype, Float longReach,
+                                                  AutoProfile.OreTier tier, float damage,
+                                                  float speed) {
+        return new AutoPackYaml.Detected(id, archetype, longReach, tier, damage, speed);
     }
 
     @Test
@@ -94,13 +101,16 @@ class AutoPackGeneratorTest {
         assertTrue(yaml.contains("AUTOGENERADO POR CORTES COMBAT"),
                 "y el archivo dice quien lo escribio y como se regenera");
         assertTrue(yaml.contains("version: 1"), "la version es obligatoria para el loader");
-        // El dano JAMAS se declara: pisar el atributo del arma ajena es pelear contra el
-        // balance del mod que la hizo -- y deshacer nuestro rebalance de las espadas, que
-        // le saca un punto. Se escribe como comentario, para que el jugador lo LEA.
-        assertFalse(yaml.contains("damage:"),
-                "el generador no escribe dano: el arma ya trae el suyo por material");
-        assertTrue(yaml.contains("# testmod:diamond_spear: dano "),
-                "el dano se escribe como comentario: el jugador tiene que poder LEERlo");
+        // **El dano Y la velocidad se declaran, por pedido del General:** el archivo
+        // automatico es para que el jugador cambie numeros, y el dano es el que mas se toca.
+        // El numero que se escribe ya lleva nuestro rebalance (lo calcula el generador),
+        // porque declarar el dano original le devolveria el punto a las espadas ajenas.
+        assertTrue(yaml.contains("damage_points:"),
+                "el generador no escribe el dano: el jugador tiene que poder cambiarlo");
+        assertTrue(yaml.contains("attack_speed:"),
+                "ni la velocidad: es el otro numero que el jugador toca");
+        assertFalse(yaml.contains("damage: "),
+                "el campo viejo (en corazones) no se escribe: el archivo habla en puntos");
     }
 
     @Test

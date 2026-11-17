@@ -3,8 +3,10 @@ package com.cortes.combat.weaponpack;
 import com.cortes.combat.CortesCombat;
 import com.cortes.combat.item.AutoProfile;
 import com.cortes.combat.platform.WeaponAttr;
+import com.cortes.combat.weapon.RebalanceMath;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.loading.FMLPaths;
@@ -118,7 +120,7 @@ public final class AutoPackGenerator {
                 byMod.computeIfAbsent(id.getNamespace(), k -> new ArrayList<>())
                         .add(new AutoPackYaml.Detected(id.toString(), archetype, longReach,
                                 AutoProfile.OreTier.of(id.getPath()),
-                                hand.damage(), hand.speed()));
+                                rebalancedDamage(stack, hand.damage()), hand.speed()));
             }
             int written = 0;
             int replaced = 0;
@@ -159,6 +161,32 @@ public final class AutoPackGenerator {
      * <p>Sobrescribe un `.bak` previo a proposito: el que interesa es el de la version que se
      * esta reemplazando ahora, no el de hace tres upgrades. (￣ε￣＠)</p>
      */
+    /**
+     * The damage the weapon will really deal, with our rebalance of the vanilla tools already
+     * applied.
+     *
+     * <p><b>Why not just the item's own damage.</b> The file declares the damage, and a pack
+     * that declares a damage wins over our rebalance (the pack writes the attribute last).
+     * A file with the item's ORIGINAL number would therefore hand back the point we take off
+     * every sword -- for six hundred weapons, silently.</p>
+     *
+     * <p><b>So the file says the number the game ends up using.</b> The sword loses its point
+     * and the hoe gains its one and a half, exactly as the events do, and the file is
+     * truthful about what the weapon hits for.</p>
+     *
+     * <p>The mace is not here: our mace rebalance only touches the vanilla mace, which is
+     * not a foreign item and never reaches an automatic file.</p>
+     */
+    private static float rebalancedDamage(ItemStack stack, float damage) {
+        if (stack.is(ItemTags.SWORDS)) {
+            return 1.0F + RebalanceMath.swordReduced(damage - 1.0F);
+        }
+        if (stack.is(ItemTags.HOES)) {
+            return 1.0F + RebalanceMath.hoeRaised(damage - 1.0F);
+        }
+        return damage;
+    }
+
     private static void backup(Path file) {
         try {
             Files.copy(file, file.resolveSibling(file.getFileName() + ".bak"),

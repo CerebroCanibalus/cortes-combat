@@ -150,9 +150,38 @@ class AutoCompatWiringTest {
         assertTrue(generator.contains("AutoPackYaml.isCurrent("),
                 "el generador perdio el marcador de version: una partida vieja no recibiria las "
                         + "reglas nuevas");
-        assertFalse(generator.contains("ItemTags.SWORDS"),
-                "el generador volvio a depender solo del tag de vanilla: eso es lo que dejaba "
-                        + "fuera a Simply Swords");
+        assertFalse(methodBlock(generator, "public static void generate(").contains("ItemTags"),
+                "el generador volvio a depender del tag de vanilla para CLASIFICAR: eso es lo "
+                        + "que dejaba fuera a Simply Swords");
+        // **El tag SI se usa, pero para otra cosa: el rebalance.**
+        // El archivo automatico declara el dano, y un pack que declara un dano le gana a
+        // nuestro rebalance: escribir el dano original le devolveria el punto a las espadas
+        // ajenas. El numero que se escribe tiene que ser el que el juego va a usar.
+        String rebalance = methodBlock(generator, "private static float rebalancedDamage(");
+        assertTrue(rebalance.contains("ItemTags.SWORDS"),
+                "el dano que se escribe no lleva el rebalance de las espadas");
+        assertTrue(rebalance.contains("ItemTags.HOES"),
+                "ni el de las azadas, que el nuestro sube");
+    }
+
+    /** The body of a method, from its brace to its closing one. */
+    private static String methodBlock(String source, String signature) {
+        int start = source.indexOf(signature);
+        assertTrue(start >= 0, "the method " + signature + " is not there");
+        int open = source.indexOf('{', start);
+        int depth = 0;
+        for (int i = open; i < source.length(); i++) {
+            char c = source.charAt(i);
+            if (c == '{') {
+                depth++;
+            } else if (c == '}') {
+                depth--;
+                if (depth == 0) {
+                    return source.substring(start, i + 1);
+                }
+            }
+        }
+        throw new AssertionError("the method " + signature + " never closes");
     }
 
     private static String methodBody(Path file, String method) {

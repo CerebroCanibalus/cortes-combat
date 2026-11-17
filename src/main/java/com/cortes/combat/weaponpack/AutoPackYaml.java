@@ -122,17 +122,12 @@ public final class AutoPackYaml {
         out.append("#     (When this mod updates its rules, the OLD file is kept as\n");
         out.append("#     <file>.bak and a new one is written: your edits live there.)\n");
         out.append("#  REGLAS / RULES:\n");
-        out.append("#   - los STATS DE COMBATE estan escritos (alcance, cono, carga,\n");
-        out.append("#     knockback, especial): el archivo se edita y se recarga, y el\n");
-        out.append("#     jugador solo cambia numeros (the combat stats are written down:\n");
-        out.append("#     edit the file, reload, and the player only changes numbers)\n");
+        out.append("#   - el DANO y la VELOCIDAD se declaran, con nuestro rebalance ya\n");
+        out.append("#     aplicado: el archivo es para que el jugador cambie numeros\n");
+        out.append("#     (damage and attack speed ARE declared, with our rebalance already\n");
+        out.append("#     applied: the file is there so the player changes numbers)\n");
         out.append("#   - la CARGA ya trae el tier aplicado: el mejor material carga\n");
         out.append("#     antes, y eso queda escrito (the charge already has the tier in it)\n");
-        out.append("#   - dano y velocidad NO se declaran: el arma ya trae los suyos por\n");
-        out.append("#     material, del mod que la hizo, y declararlos desharia nuestro\n");
-        out.append("#     rebalance de las espadas. Se muestran en un comentario\n");
-        out.append("#     (damage and attack speed are NOT declared: the item already\n");
-        out.append("#     carries its own per-material numbers; they are shown in a comment)\n");
         out.append("#   - el tier anotado escala la CARGA en el codigo: mejor material =\n");
         out.append("#     carga completa antes y con mas bonus (the tier scales CHARGE in\n");
         out.append("#     code: better material = faster full charge and a bigger bonus)\n");
@@ -189,7 +184,7 @@ public final class AutoPackYaml {
                 .append(d.damage() != null ? BalanceYaml.num(d.damage()) : "?")
                 .append(", velocidad ")
                 .append(d.speed() != null ? BalanceYaml.num(d.speed()) : "?")
-                .append(" -- los trae el item; no se declaran (el pack le gana al rebalance)\n");
+                .append(" -- declarados abajo (el dano ya con nuestro rebalance)\n");
         if (reach != null && d.longReach() == null) {
             // **Una sola clave `reach` por entrada.** La espada larga lleva la suya y el
             // arquetipo escribiria la de su molde: dos claves iguales en la misma entrada son
@@ -203,6 +198,17 @@ public final class AutoPackYaml {
                     .append(" }\n");
         }
         out.append("    stats:\n");
+        if (d.damage() != null) {
+            // **El dano y la velocidad SI se declaran, por pedido del General.** El archivo
+            // automatico es para que el jugador cambie numeros, y el dano es el numero que
+            // mas se toca. Lo que se escribe es el dano CON NUESTRO REBALANCE YA APLICADO
+            // (ver AutoPackGenerator#rebalancedDamage): declarar el dano original le
+            // devolveria el punto a las espadas ajenas, porque el pack le gana al rebalance.
+            out.append("      damage_points: ").append(BalanceYaml.num(d.damage())).append('\n');
+        }
+        if (d.speed() != null) {
+            out.append("      attack_speed: ").append(BalanceYaml.num(d.speed())).append('\n');
+        }
         if (charge != null && charge.canCharge()) {
             out.append("      charge: { can_charge: true, bonus: ")
                     .append(BalanceYaml.num(AutoProfile.tieredChargeBonus(charge.bonus(), d.tier())))
