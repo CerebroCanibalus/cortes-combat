@@ -190,7 +190,12 @@ public final class AutoPackYaml {
                 .append(", velocidad ")
                 .append(d.speed() != null ? BalanceYaml.num(d.speed()) : "?")
                 .append(" -- los trae el item; no se declaran (el pack le gana al rebalance)\n");
-        if (reach != null) {
+        if (reach != null && d.longReach() == null) {
+            // **Una sola clave `reach` por entrada.** La espada larga lleva la suya y el
+            // arquetipo escribiria la de su molde: dos claves iguales en la misma entrada son
+            // una duplicada, y un parser estricto la rechaza (el nuestro la tolera y se queda
+            // con la ultima, que es exactamente el tipo de cosa que funciona en tu maquina y
+            // falla en la del otro).
             out.append("    reach: { distance: ").append(BalanceYaml.num(reach.distance()))
                     .append(" }\n");
             out.append("    cone: { horizontal: ").append(BalanceYaml.num(reach.horizontalAngle()))

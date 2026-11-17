@@ -104,6 +104,27 @@ class AutoPackGeneratorTest {
     }
 
     @Test
+    @DisplayName("no entry writes the same key twice")
+    void noEntryHasADuplicatedKey() {
+        // **La espada larga escribe su alcance y el arquetipo escribia el suyo: dos claves
+        // `reach` en la misma entrada.** Nuestro loader tolera la duplicada y se queda con la
+        // ultima, asi que el archivo "funcionaba" -- y un parser estricto lo rechaza. El
+        // archivo que el mod escribe tiene que ser un archivo que cualquier parser acepta.
+        String yaml = AutoPackYaml.of("testmod", List.of(
+                detected("testmod:wood_longsword", "sword", AutoProfile.LONGSWORD_REACH,
+                        AutoProfile.OreTier.WOODEN)));
+
+        int reaches = 0;
+        for (String line : yaml.split("\n", -1)) {
+            if (line.trim().startsWith("reach:")) {
+                reaches++;
+            }
+        }
+        assertEquals(1, reaches,
+                "la entrada escribe el alcance mas de una vez: " + yaml);
+    }
+
+    @Test
     @DisplayName("the charge is written with the tier already applied")
     void theChargeIsWrittenWithTheTierApplied() {
         // **El tier escala la carga en el codigo, y un pack que declara la carga dice 'este
