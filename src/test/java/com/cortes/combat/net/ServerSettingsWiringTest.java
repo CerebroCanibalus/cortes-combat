@@ -131,6 +131,7 @@ class ServerSettingsWiringTest {
         int balance = networking.indexOf("messageBuilder(BalancePayload.class");
         int offhand = networking.indexOf("messageBuilder(OffhandSwingPayload.class");
         int offhandState = networking.indexOf("messageBuilder(OffhandStatePayload.class");
+        int offhandDuel = networking.indexOf("messageBuilder(OffhandCombatStatePayload.class");
         assertTrue(settings > 0, "el mensaje tiene que estar registrado en el canal");
         assertTrue(request > settings,
                 "**el mensaje de la config no se puede mover.** Los ids se asignan por posicion, "
@@ -138,11 +139,14 @@ class ServerSettingsWiringTest {
                         + "un jar anterior leeria un mensaje con el nombre de otro");
         assertTrue(balance > request, "y el del balance va despues, no antes");
         assertTrue(offhand > balance, "y el del swing de la offhand, al final de todos");
-        assertTrue(offhandState > offhand, "y el del estado de la offhand, el ultimo");
+        assertTrue(offhandState > offhand, "y el del estado de la offhand, despues");
+        assertTrue(offhandDuel > offhandState,
+                "y el del estado de la offhand de otro jugador (el duelo en tercera persona), "
+                        + "el ultimo de todos");
 
-        assertEquals(-1, networking.substring(offhandState).replace(
-                        "messageBuilder(OffhandStatePayload.class", "").indexOf("messageBuilder("),
-                "**y el ULTIMO tiene que ser el del estado de la offhand.** Un id desconocido en un "
+        assertEquals(-1, networking.substring(offhandDuel).replace(
+                        "messageBuilder(OffhandCombatStatePayload.class", "").indexOf("messageBuilder("),
+                "**y el ULTIMO tiene que ser el del duelo en tercera persona.** Un id desconocido en un "
                         + "canal de Forge se loguea y se tira (verificado en el fuente de 47.4.28, "
                         + "IndexedMessageCodec#consume), asi que un cliente con un jar anterior no "
                         + "se desconecta -- pero solo si el id que le llega es el nuevo y no uno "

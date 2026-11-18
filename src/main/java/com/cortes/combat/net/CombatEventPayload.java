@@ -54,7 +54,22 @@ public record CombatEventPayload(int entityId, Kind kind, float charge, int dura
         /** The right button swept. */
         SWEEP,
         /** Whatever was held was released without a swing. */
-        CANCEL
+        CANCEL,
+        /**
+         * The <b>off hand</b> swung: the duel.
+         *
+         * <p><b>Al FINAL de la lista, y por eso los ordinales de los otros tres no se
+         * mueven.</b> Los ordinales viajan, asi que agregar al final es la unica forma de
+         * agregar sin romper el contrato con un cliente que ya esta jugando.</p>
+         *
+         * <p><b>Y un cliente con el jar anterior lo lee FUERA de rango, que la regla de este
+         * enum convierte en CANCEL.</b> Es la regla que el archivo ya documenta ("a version
+         * skew on this enum animates a cancel rather than a strike"), y aca es exactamente
+         * la que hace falta: el cliente viejo no dibujaba el duelo, y con esto sigue sin
+         * dibujarlo, sin que se caiga la conexion y sin que aparezca un golpe que nadie
+         * dio.</p>
+         */
+        OFFHAND_STRIKE
     }
 
     public static final Type<CombatEventPayload> TYPE = new Type<>(
@@ -108,6 +123,18 @@ public record CombatEventPayload(int entityId, Kind kind, float charge, int dura
     /** A hold released without a swing. */
     public static CombatEventPayload cancel(int entityId) {
         return new CombatEventPayload(entityId, Kind.CANCEL, 0.0F, 0);
+    }
+
+    /**
+     * The off hand swung: the duel.
+     *
+     * <p><b>Un kind nuevo y no un flag en el de la main.</b> El kind es la manera de que el
+     * mismo mensaje diga <em>que mano</em> golpeo, y el enum ya tiene la regla de los
+     * ordinales: los de antes no se mueven y un cliente viejo lee el nuevo fuera de rango,
+     * que es un CANCEL.</p>
+     */
+    public static CombatEventPayload offhandStrike(int entityId, float charge, int durationTicks) {
+        return new CombatEventPayload(entityId, Kind.OFFHAND_STRIKE, charge, durationTicks);
     }
 
     @Override

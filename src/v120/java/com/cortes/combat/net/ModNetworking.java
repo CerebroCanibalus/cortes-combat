@@ -109,6 +109,35 @@ public final class ModNetworking {
         CHANNEL.messageBuilder(OffhandStatePayload.class, id++)
                 .encoder(OffhandStatePayload::encode).decoder(OffhandStatePayload::decode)
                 .consumerMainThread(ModNetworking::handleOffhandState).add();
+        // **El estado de la offhand de OTRO jugador: el duelo en tercera persona.** Al final
+        // de la lista, como todos los mensajes nuevos: los ids se asignan por posicion, asi que
+        // uno nuevo al final no mueve los de atras, y un id desconocido en un canal de Forge se
+        // loguea y se tira (verificado en el fuente de 47.4.28), asi que un cliente con un jar
+        // anterior no se desconecta.
+        CHANNEL.messageBuilder(OffhandCombatStatePayload.class, id++)
+                .encoder(OffhandCombatStatePayload::encode)
+                .decoder(OffhandCombatStatePayload::decode)
+                .consumerMainThread(ModNetworking::handleOffhandCombatState).add();
+    }
+
+    /** El estado de la offhand de otro jugador: el duelo, en tercera persona. */
+    private static void handleOffhandCombatState(OffhandCombatStatePayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> {
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.player == null || mc.level == null) {
+                return;
+            }
+            OffhandCombatState state = payload.state();
+            net.minecraft.world.entity.Entity found = mc.level.getEntity(state.entityId());
+            if (found instanceof net.minecraft.client.player.AbstractClientPlayer player) {
+                com.cortes.combat.client.RemotePoseStates.acceptOffhand(state, player);
+            } else {
+                com.cortes.combat.client.RemotePoseStates.forget(state.entityId());
+            }
+        });
+        context.setPacketHandled(true);
     }
 
     /** El estado de la offhand: la barrita chica del HUD. */
@@ -151,8 +180,11 @@ public final class ModNetworking {
             float charged = CombatEngine.resolveSwing(player, payload.entityId(),
                     com.cortes.combat.core.weapon.Hand.OFF);
             if (charged != CombatEngine.NO_SWING) {
+                // **El kind nuevo, y no el de la main.** Antes este mensaje no decia que mano
+                // golpeo, asi que el duelo de un opponent movia el brazo DERECHO de los que lo
+                // veian: el brazo equivocado, con el arma equivocada, y el brazo real quieto.
                 CombatPackets.sendToPlayersTrackingEntity(player,
-                        CombatEventPayload.strike(player.getId(), charged,
+                        CombatEventPayload.offhandStrike(player.getId(), charged,
                                 AttackCooldown.intervalFor(player,
                                         com.cortes.combat.core.weapon.Hand.OFF)));
             }
@@ -332,6 +364,11 @@ public final class ModNetworking {
                 break;
             case CANCEL:
                 com.cortes.combat.client.RemotePoseStates.cancel(id);
+                break;
+            // **El golpe de la offhand: el reloj de la IZQUIERDA, no el de la main.**
+            case OFFHAND_STRIKE:
+                com.cortes.combat.client.RemotePoseStates.offhandStrike(
+                        id, payload.charge(), payload.durationTicks());
                 break;
         }
     }

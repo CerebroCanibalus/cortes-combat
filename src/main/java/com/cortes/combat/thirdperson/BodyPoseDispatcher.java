@@ -165,7 +165,7 @@ public final class BodyPoseDispatcher {
         // which meant a hundred lines of gating no test could reach and the only verification was
         // a playtest. The parry was already missed once exactly that way, and a gate left out of
         // a rewrite renders a weapon whose arm does not move without failing anything.
-        return PoseSolver.body(new PoseState(
+        BodyPose main = PoseSolver.body(new PoseState(
                 stats.profile(),
                 stats.charge(),
                 GuardStats.best(local).profile(),
@@ -175,6 +175,15 @@ public final class BodyPoseDispatcher {
                 // perfil del molde. Misma puerta que la primera persona, para que la mano
                 // y el brazo no cuenten dos historias distintas. (⌒‿⌒)
                 com.cortes.combat.client.PackPose.profileFor(stack, stats.profile())));
+        // **Y el brazo izquierdo, que es del arma de la izquierda.** El duelo: la otra mano
+        // tiene su propio reloj y su propia carga, y su pose se escribe en el brazo que la
+        // sostiene. Se REEMPLAZA y no se suma, porque la contribucion de "el otro brazo" de
+        // la main (unos -52 grados de un brazo que no esta haciendo nada) y la del duelo
+        // sumarian mas alla de la vertical.
+        BodyPose offhand = com.cortes.combat.client.OffhandViewModel.bodyPose();
+        return offhand.isZero()
+                ? main
+                : main.withLeftArm(offhand.weaponArmOnTheLeftArm());
     }
 
     /** Drops a player, so a disconnect does not leak two entries. */

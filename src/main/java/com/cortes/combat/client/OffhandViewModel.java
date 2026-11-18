@@ -4,6 +4,9 @@ import com.cortes.combat.attack.WeaponStats;
 import com.cortes.combat.config.ClientConfig;
 import com.cortes.combat.core.weapon.HandRules;
 import com.cortes.combat.core.weapon.WeaponProfile;
+import com.cortes.combat.pose.PoseSolver;
+import com.cortes.combat.pose.PoseState;
+import com.cortes.combat.thirdperson.BodyPose;
 import com.cortes.combat.viewmodel.Offset;
 import com.cortes.combat.viewmodel.ViewModelInput;
 import com.cortes.combat.viewmodel.ViewModelMotion;
@@ -192,6 +195,42 @@ public final class OffhandViewModel {
                 applied.x(), applied.y(), applied.z(),
                 applied.pitch(), applied.yaw(), applied.roll(),
                 applied.isZero());
+    }
+
+    /**
+     * The off hand's body pose, for the third person.
+     *
+     * <p><b>La misma cuenta que la main, con los numeros de la izquierda.</b> El pose del
+     * cuerpo se calcula con {@link PoseSolver}, que es el mismo para las dos manos: lo que
+     * cambia es el reloj y el perfil, y por eso esta pregunta vive al lado del viewmodel y no
+     * dentro de la solver.</p>
+     *
+     * <p><b>Y sin guardia.</b> En un duelo la guardia esta fuera (es una postura que prohibe
+     * golpear), asi que el estado de la guardia va en null y la solver no tiene que preguntar
+     * nada que no pueda preguntar.</p>
+     */
+    public static BodyPose bodyPose() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return BodyPose.NONE;
+        }
+        ItemStack stack = player.getOffhandItem();
+        if (stack.isEmpty()) {
+            return BodyPose.NONE;
+        }
+        WeaponProfile off = WeaponStats.of(stack).profile();
+        if (!HandRules.offhandIsWeapon(off)) {
+            return BodyPose.NONE;
+        }
+        ViewModelProfile profile = RESOLVER.resolve(stack, off);
+        if (profile.isEmpty()) {
+            return BodyPose.NONE;
+        }
+        PoseState state = new PoseState(off, WeaponStats.of(stack).charge(), null, false,
+                MOTION.snapshot(ItemViewModel.partialTick(),
+                        1.0F - ClientCombatState.offhandCooldownRatio()),
+                profile);
+        return PoseSolver.body(state);
     }
 
     /**

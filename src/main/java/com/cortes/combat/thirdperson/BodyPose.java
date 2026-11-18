@@ -94,4 +94,43 @@ public BodyPose lerp(BodyPose other, float t) {
                 leftArmPitch * factor, leftArmYaw * factor, leftArmRoll * factor,
                 bodyPitch * factor, bodyYaw * factor);
     }
+
+    /**
+     * The same pose, with the weapon arm on the <b>other</b> arm and mirrored.
+     *
+     * <p><b>La izquierda es el espejo de la derecha.</b> El pitch se queda (adelante es
+     * adelante en las dos manos) y el yaw y el roll cambian de signo, porque son los que
+     * cruzan el cuerpo: un corte que va hacia la derecha con la derecha va hacia la
+     * izquierda con la izquierda.</p>
+     *
+     * <p><b>Y el torso no gira.</b> El yaw del cuerpo se pone en cero a proposito: la pose
+     * de la offhand no tiene guardia (en un duelo la guardia esta fuera), ni lunge ni
+     * barrido (los tres son de la main), asi que su torso nunca tiene nada que decir. El
+     * torso lo cuenta la pose de la main.</p>
+     */
+    public BodyPose weaponArmOnTheLeftArm() {
+        return new BodyPose(
+                0.0F, 0.0F, 0.0F,
+                rightArmPitch, -rightArmYaw, -rightArmRoll,
+                0.0F, 0.0F);
+    }
+
+    /**
+     * The same pose with the left arm's numbers replaced by another's.
+     *
+     * <p><b>Reemplazar y no sumar, y esa es la razon de que exista.</b> La pose de la main
+     * escribe en el brazo izquierdo su contribucion de "el otro brazo" (el wind-up de dos
+     * manos, la guardia, el punteria del arcabuz): unos -52 grados que son los de un brazo
+     * que <b>no</b> esta haciendo nada. En un duelo ese brazo tiene un arma y esta
+     * haciendo su propia cosa, y las dos contribuciones sumarian -156: mas alla de la
+     * vertical, que es el somersault que este proyecto ya lanzo una vez.</p>
+     *
+     * <p>Un brazo es del arma que tiene en la mano, y de ahi el nombre del metodo.</p>
+     */
+    public BodyPose withLeftArm(BodyPose other) {
+        return new BodyPose(
+                rightArmPitch, rightArmYaw, rightArmRoll,
+                other.leftArmPitch, other.leftArmYaw, other.leftArmRoll,
+                bodyPitch, bodyYaw);
+    }
 }

@@ -5,6 +5,7 @@ import com.cortes.combat.attack.WeaponStats;
 import com.cortes.combat.guard.GuardStats;
 import com.cortes.combat.core.weapon.ChargeProfile;
 import com.cortes.combat.core.weapon.GuardProfile;
+import com.cortes.combat.net.OffhandCombatState;
 import com.cortes.combat.net.PlayerCombatState;
 import com.cortes.combat.pose.PoseSolver;
 import com.cortes.combat.pose.PoseState;
@@ -74,6 +75,17 @@ public final class RemotePoseStates {
      */
     private static final class RemoteMotion {
         private final ViewModelMotion motion = new ViewModelMotion();
+
+        /**
+         * The off hand's own clock: the duel.
+         *
+         * <p><b>Dos relojes y no uno.</b> El duelo son dos ataques con dos cargas: el de la
+         * main y el de la offhand tienen su propio wind-up, su propio golpe y su propio
+         * cooldown. Un solo reloj no puede dibujar dos cosas a la vez, y la primera que se
+         * perdiese seria la carga, que es el numero que el jugador mira.</p>
+         */
+        private final ViewModelMotion offhandMotion = new ViewModelMotion();
+
         private BodyPose previous = BodyPose.NONE;
         private BodyPose current = BodyPose.NONE;
         private boolean hadAny;
@@ -81,10 +93,16 @@ public final class RemotePoseStates {
         /** The state this player last described themselves with. */
         private PlayerCombatState state = PlayerCombatState.STILL;
 
+        /** The off hand's state, as the server last described it. */
+        private OffhandCombatState offhandState = OffhandCombatState.STILL;
+
         private ChargeProfile charge;
         private GuardProfile guard;
         private boolean vanillaShield;
         private float cooldownRatio = 1.0F;
+
+        /** The off hand's charge profile, read off the entity once per packet. */
+        private ChargeProfile offhandCharge;
 
         /**
          * The viewmodel profile for the item they were holding when the last packet arrived:
@@ -93,6 +111,9 @@ public final class RemotePoseStates {
          * same reason as the charge and the guard above.
          */
         private ViewModelProfile viewmodel;
+
+        /** The same, for the item in the other hand. */
+        private ViewModelProfile offhandViewmodel;
 
         /** A state has arrived that this tick has not consumed yet. */
         private boolean pending;
@@ -183,8 +204,40 @@ public final class RemotePoseStates {
     public static void strike(int entityId, float charge, int durationTicks) {
         RemoteMotion remote = CLOCKS.get(entityId);
         if (remote != null) {
-            remote.motion.onStrike(charge, durationTicks);
+            remote.offhandMotion.onStrike(charge, durationTicks);
         }
+    }
+
+    /**
+     * The <b>off hand</b> swung: the duel.
+     *
+     * <p><b>El reloj de la izquierda, no el de la derecha.</b> Antes este mensaje no decia
+     * que mano golpeo, y el duelo de un opponent movia el brazo derecho de los que lo
+     * veian: el brazo equivocado, con el arma equivocada, y el brazo real quieto.</p>
+     */
+    public static void offhandStrike(int entityId, float charge, int durationTicks) {
+        RemoteMotion remote = CLOCKS.get(entityId);
+        if (remote != null) {
+            remote.offhandMotion.onStrike(charge, durationTicks);
+        }
+    }
+
+    /**
+     * The off hand's state arrived: the duel, with its wind-up.
+     *
+     * <p><b>Un mensaje aparte y no dos campos mas del estado de la main.</b> Cambiar la
+     * forma de un payload rompe a un cliente con el jar anterior, y el estado de la main son
+     * nueve campos que ya cruzan el cable.</p>
+     */
+    public static void acceptOffhand(OffhandCombatState state, AbstractClientPlayer player) {
+        RemoteMotion remote = CLOCKS.computeIfAbsent(state.entityId(), id -> new RemoteMotion());
+        remote.offhandState = state;
+        // **El perfil de carga se lee del item que el cliente ya tiene en la offhand**, por la
+        // misma razon que el de la main: es un componente de datos, no un numero que viaje.
+        ItemStack off = player.getOffhandItem();
+        remote.offhandCharge = WeaponStats.of(off).charge();
+        remote.offhandViewmodel = PackPose.profileFor(off, state.weapon());
+        remote.hadAny = true;
     }
 
     /** The right click swept. An event with twenty ticks of life and no field to remember to clear. */
@@ -229,6 +282,12 @@ public final class RemotePoseStates {
                 : ViewModelDefaults.of(remote.state.weapon());
     }
 
+    /** The same, for the off hand's clock. */
+    private static ViewModelProfile offhandViewmodelOf(RemoteMotion remote) {
+        return remote.offhandViewmodel != null ? remote.offhandViewmodel
+                : ViewModelDefaults.of(remote.offhandState.weapon());
+    }
+
     /**
      * One tick of one remote clock, and the pose that comes out of it.
      *
@@ -258,8 +317,8 @@ public final class RemotePoseStates {
         ViewModelProfile profile = viewmodelOf(remote);
 
         remote.motion.tick(state.holding(),
-                rawCharge(remote),
-                classifiedCharge(remote),
+                rawCharge(state.holding(), state.holdTicks(), remote.charge),
+                classifiedCharge(state.holding(), state.holdTicks(), remote.charge),
                 state.guarding(),
                 state.stagger(),
                 // **The parry and the lunge are gated on the profile here too**, and not at the
@@ -270,7 +329,25 @@ public final class RemotePoseStates {
                 profile.reads(Channel.PARRY) && state.parryActive(),
                 profile.reads(Channel.LUNGE) && state.lunging());
 
-        remote.current = PoseSolver.body(stateFor(remote, state, profile));
+        // **Y el reloj de la offhand, que es otro reloj.** El duelo son dos ataques: el de la
+        // main y el de la offhand tienen su propia carga y su propio golpe. Sin guardia, sin
+        // parry y sin especial: las tres son de la main.
+        OffhandCombatState offState = remote.offhandState;
+        ViewModelProfile offProfile = offhandViewmodelOf(remote);
+        remote.offhandMotion.tick(offState.holding(),
+                rawCharge(offState.holding(), offState.holdTicks(), remote.offhandCharge),
+                classifiedCharge(offState.holding(), offState.holdTicks(), remote.offhandCharge),
+                false, 0.0F, false, false);
+
+        BodyPose main = PoseSolver.body(stateFor(remote, state, profile));
+        BodyPose offhand = PoseSolver.body(offhandStateFor(remote, offState, offProfile));
+        // **El brazo izquierdo es del arma de la izquierda.** Y se REEMPLAZA, no se suma: la
+        // pose de la main escribe en ese brazo su contribucion de "el otro brazo" (unos -52
+        // grados de un brazo que no esta haciendo nada), y en un duelo ese brazo tiene un arma
+        // y esta haciendo lo suyo. Las dos sumarian -156: mas alla de la vertical.
+        remote.current = offhand.isZero()
+                ? main
+                : main.withLeftArm(offhand.weaponArmOnTheLeftArm());
         remote.pending = false;
     }
 
@@ -287,12 +364,11 @@ public final class RemotePoseStates {
      * charge profile are different objects, so asking the wrong one here would be a silent
      * division by the wrong number rather than an error.</p>
      */
-    private static float rawCharge(RemoteMotion remote) {
-        ChargeProfile charge = remote.charge;
-        if (!remote.state.holding() || charge == null || charge.fullChargeTicks() <= 0) {
+    private static float rawCharge(boolean holding, int holdTicks, ChargeProfile charge) {
+        if (!holding || charge == null || charge.fullChargeTicks() <= 0) {
             return 0.0F;
         }
-        return Math.min(1.0F, (float) remote.state.holdTicks() / (float) charge.fullChargeTicks());
+        return Math.min(1.0F, (float) holdTicks / (float) charge.fullChargeTicks());
     }
 
     /**
@@ -304,12 +380,11 @@ public final class RemotePoseStates {
      * paid for, when a gate was forgotten in the call sites and a dagger reported a full charge on
      * a one second hold.</p>
      */
-    private static float classifiedCharge(RemoteMotion remote) {
-        ChargeProfile charge = remote.charge;
-        if (!remote.state.holding() || charge == null) {
+    private static float classifiedCharge(boolean holding, int holdTicks, ChargeProfile charge) {
+        if (!holding || charge == null) {
             return 0.0F;
         }
-        return AttackTiming.chargeRatioFor(remote.state.holdTicks(), charge.fullChargeTicks(),
+        return AttackTiming.chargeRatioFor(holdTicks, charge.fullChargeTicks(),
                 charge.canCharge());
     }
 
@@ -322,5 +397,19 @@ public final class RemotePoseStates {
         // looks like when nobody notices and everybody can feel it.
         return new PoseState(state.weapon(), remote.charge, remote.guard, remote.vanillaShield,
                 remote.motion.snapshot(0.0F, 1.0F - remote.cooldownRatio), profile);
+    }
+
+    /**
+     * The off hand's pose state: the same shape, with the other hand's numbers.
+     *
+     * <p><b>Sin guardia y sin escudo de vanilla.</b> En un duelo la guardia esta fuera (es una
+     * postura que prohibe golpear) y la offhand no puede tener un escudo de vanilla en el
+     * duelo, asi que los dos campos van en null/false: la solver no tiene que preguntar
+     * nada que no pueda preguntar.</p>
+     */
+    private static PoseState offhandStateFor(RemoteMotion remote, OffhandCombatState state,
+                                              ViewModelProfile profile) {
+        return new PoseState(state.weapon(), remote.offhandCharge, null, false,
+                remote.offhandMotion.snapshot(0.0F, 1.0F), profile);
     }
 }

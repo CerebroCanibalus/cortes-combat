@@ -13,11 +13,25 @@ public record CombatEventPayload(int entityId, Kind kind, float charge, int dura
     public enum Kind {
         STRIKE,
         SWEEP,
-        CANCEL
+        CANCEL,
+        /**
+         * The off hand swung: the duel.
+         *
+         * <p><b>Al FINAL de la lista, y por eso los ordinales de los otros tres no se
+         * mueven.</b> Y un cliente con el jar anterior lo lee fuera de rango, que la regla
+         * de este enum convierte en CANCEL: no se dibuja el duelo, pero no se cae la
+         * conexion.</p>
+         */
+        OFFHAND_STRIKE
     }
 
     public static CombatEventPayload strike(int entityId, float charge, int durationTicks) {
         return new CombatEventPayload(entityId, Kind.STRIKE, charge, durationTicks);
+    }
+
+    /** The off hand swung: the duel. */
+    public static CombatEventPayload offhandStrike(int entityId, float charge, int durationTicks) {
+        return new CombatEventPayload(entityId, Kind.OFFHAND_STRIKE, charge, durationTicks);
     }
 
     public static CombatEventPayload sweep(int entityId) {

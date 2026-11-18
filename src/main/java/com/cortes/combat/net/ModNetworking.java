@@ -74,7 +74,6 @@ public final class ModNetworking {
         // The three moments a clock cannot work out from state: the strike, the sweep, the cancel.
         registrar.playToClient(CombatEventPayload.TYPE, CombatEventPayload.STREAM_CODEC,
                 ModNetworking::handleCombatEvent);
-
         // "You fired", and the things it reached. The server cannot place the muzzle flash --
         // the weapon's transform is the client's, and the only point the server can produce is
         // the player's eye, which is on the view axis and reads as the screen flickering. So it
@@ -152,6 +151,22 @@ public final class ModNetworking {
         PayloadRegistrar offhandState = registrar.optional();
         offhandState.playToClient(OffhandStatePayload.TYPE, OffhandStatePayload.STREAM_CODEC,
                 ModNetworking::handleOffhandState);
+
+        // **El estado de la offhand de OTRO jugador: el duelo en tercera persona.**
+        //
+        // <p>Va por el registrar que DEVUELVE {@code optional()}, como todos los mensajes
+        // nuevos de este bloque: un cliente con el jar anterior no lo conoce y la conexion no
+        // se cae (verificado en el fuente de NeoForge 21.1.250: si falta un payload no
+        // opcional, la conexion falla).</p>
+        //
+        // <p><b>Y es un mensaje NUEVO y no dos campos mas del estado de la main.</b> El estado
+        // de la main son nueve campos que ya cruzan el cable, y agregar dos mas haria que un
+        // cliente viejo leyera numeros plausibles en los campos equivocados: no un crash, que
+        // es lo de menos, sino datos que no significan nada.</p>
+        PayloadRegistrar offhandCombatState = registrar.optional();
+        offhandCombatState.playToClient(OffhandCombatStatePayload.TYPE,
+                OffhandCombatStatePayload.STREAM_CODEC,
+                ModNetworking::handleOffhandCombatState);
     }
 
     /** El estado de la offhand: la barrita chica del HUD. */
@@ -190,8 +205,11 @@ public final class ModNetworking {
         float charged = CombatEngine.resolveSwing(player, payload.entityId(),
                 com.cortes.combat.core.weapon.Hand.OFF);
         if (charged != CombatEngine.NO_SWING) {
+            // **El kind nuevo, y no el de la main.** Antes este mensaje no decia que mano
+            // golpeo, asi que el duelo de un opponent movia el brazo DERECHO de los que lo
+            // veian: el brazo equivocado, con el arma equivocada, y el brazo real quieto.
             PacketDistributor.sendToPlayersTrackingEntity(player,
-                    CombatEventPayload.strike(player.getId(), charged,
+                    CombatEventPayload.offhandStrike(player.getId(), charged,
                             com.cortes.combat.attack.AttackCooldown.intervalFor(player,
                                     com.cortes.combat.core.weapon.Hand.OFF)));
         }
@@ -310,7 +328,37 @@ public final class ModNetworking {
                     id, payload.charge(), payload.durationTicks());
             case SWEEP -> com.cortes.combat.client.RemotePoseStates.sweep(id);
             case CANCEL -> com.cortes.combat.client.RemotePoseStates.cancel(id);
+            // **El golpe de la offhand: el reloj de la IZQUIERDA, no el de la main.** Antes
+            // este mensaje no distinguia la mano, asi que el duelo de un opponent movia el
+            // brazo derecho de los que lo veian: el brazo equivocado, con el arma equivocada.
+            case OFFHAND_STRIKE -> com.cortes.combat.client.RemotePoseStates.offhandStrike(
+                    id, payload.charge(), payload.durationTicks());
         }
+    }
+
+    /**
+     * The off hand of another player: the duel, in third person.
+     *
+     * <p><b>El estado, no el momento.</b> El wind-up de la offhand necesita los ticks que el
+     * boton lleva abajo, y eso es un estado: el server lo cuenta y lo manda, y el cliente
+     * corre el mismo reloj que corre para la main.</p>
+     */
+    private static void handleOffhandCombatState(OffhandCombatStatePayload payload,
+            IPayloadContext context) {
+        if (!(context.player() instanceof net.minecraft.client.player.LocalPlayer local)) {
+            return;
+        }
+        OffhandCombatState state = payload.state();
+        net.minecraft.world.entity.Entity found = local.level().getEntity(state.entityId());
+        if (!(found instanceof net.minecraft.client.player.AbstractClientPlayer player)) {
+            // **Olvidar y no guardar un estado a medias.** Un reloj sin perfiles encima todavia
+            // produce una pose: una sin carga y sin guardia, en silencio. Es la forma de bug que
+            // este proyecto ya pago dos veces, y un jugador dibujado a medio animar es peor que
+            // uno dibujado quieto, porque el primero parece intencional.
+            com.cortes.combat.client.RemotePoseStates.forget(state.entityId());
+            return;
+        }
+        com.cortes.combat.client.RemotePoseStates.acceptOffhand(state, player);
     }
 
     /**

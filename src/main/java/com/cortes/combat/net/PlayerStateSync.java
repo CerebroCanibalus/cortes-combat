@@ -71,11 +71,44 @@ public final class PlayerStateSync {
      */
     public static void sync(ServerPlayer player) {
         PlayerCombatState state = describe(player);
-        if (state == null) {
-            return;
+        if (state != null) {
+            CombatPackets.sendToPlayersTrackingEntity(player,
+                    new PlayerCombatStatePayload(state));
         }
-        CombatPackets.sendToPlayersTrackingEntity(player,
-                new PlayerCombatStatePayload(state));
+        // **Y el de la offhand, en SU mensaje.**
+        //
+        // <p>No son dos campos mas del estado de la main: cambiar la forma de un payload
+        // rompe a un cliente con el jar anterior, y el estado de la main son nueve campos que
+        // ya cruzan el cable. Ademas la pregunta es otra -- el estado de la main es "que
+        // esta haciendo este jugador" y este es "que esta haciendo <b>la otra mano</b>",
+        // que es la del duelo.</p>
+        OffhandCombatState offhand = describeOffhand(player);
+        if (offhand != null) {
+            CombatPackets.sendToPlayersTrackingEntity(player,
+                    new OffhandCombatStatePayload(offhand));
+        }
+    }
+
+    /**
+     * This player's off hand, or {@code null} if there is nothing worth saying yet.
+     *
+     * <p><b>La misma cadencia que la main, y por la misma razon.</b> El contador de ticks
+     * sube (1, 2, 3, 4), asi que no hay un "borde" que detectarlo: un golpe a un tercio de
+     * carga y el mismo a dos tercios son estados distintos. Asi que va cada tick mientras hay
+     * algo pasando, y cada {@link #IDLE_HEARTBEAT} cuando no.</p>
+     *
+     * <p><b>Y el latido tambien importa aca.</b> Un cliente que empieza a mirar a un jugador
+     * no tiene estado de el: sin un paquete por jugador quieto cada veinte ticks, lo primero
+     * que se ve de un desconocido es la nada.</p>
+     */
+    private static OffhandCombatState describeOffhand(ServerPlayer player) {
+        ChargeState charge = CombatState.chargeOffhand(player);
+        if (!charge.holding() && (player.tickCount % IDLE_HEARTBEAT) != 0) {
+            return null;
+        }
+        ItemStack off = player.getOffhandItem();
+        return new OffhandCombatState(player.getId(), WeaponStats.of(off).profile(),
+                charge.holding(), charge.ticks());
     }
 
     /**
