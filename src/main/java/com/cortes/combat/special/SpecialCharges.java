@@ -71,6 +71,11 @@ public final class SpecialCharges {
             if (!armed(player)) {
                 return;
             }
+            // **La especial entra en la misma exclusividad que los golpes.** El General: solo
+            // UN arma carga a la vez, y la barra de siempre muestra la que esta pasando. Una
+            // carga de golpe que queda viva mientras se carga la especial seria una segunda
+            // barra con vida, que es justo lo que se quiere evitar.
+            com.cortes.combat.attack.AttackCooldown.cancelHitCharges(player);
             CombatState.setSpecialCharge(player, new ChargeState(0, true));
             return;
         }

@@ -534,7 +534,20 @@ public final class ModNetworking {
      */
     public static void syncTo(ServerPlayer player) {
         WeaponStats stats = WeaponStats.of(player.getMainHandItem());
-        float charge = AttackCooldown.chargeRatio(player, stats.charge());
+        // **El ratio de QUIEN este cargando, y no el de la main.** Con una sola carga a la vez
+        // (el General: solo un arma carga el golpe a la vez) la barra de siempre dibuja la que
+        // esta pasando, sea de la main o de la offhand: por eso no hace falta una segunda
+        // barra de carga para el arma del lado izquierdo.
+        com.cortes.combat.core.weapon.Hand charging =
+                com.cortes.combat.attack.AttackCooldown.chargingHand(player);
+        float charge = 0.0F;
+        if (charging != null) {
+            WeaponStats chargingStats = charging == com.cortes.combat.core.weapon.Hand.OFF
+                    ? WeaponStats.of(player.getOffhandItem())
+                    : stats;
+            charge = com.cortes.combat.attack.AttackCooldown.chargeRatio(player,
+                    chargingStats.charge(), charging);
+        }
         float cooldown = CombatState.cooldown(player)
                 .ratio(AttackCooldown.intervalFor(player));
         com.cortes.combat.state.GuardState guard =

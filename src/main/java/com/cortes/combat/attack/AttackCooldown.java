@@ -131,11 +131,74 @@ public final class AttackCooldown {
         if (GuardHandler.isGuarding(player)) {
             return false;
         }
+        // **Solo UNA carga a la vez, y la de esta mano se queda con el boton.**
+        //
+        // <p>El General lo pidio asi: no hace falta una segunda barra de carga para el arma
+        // del lado izquierdo si <b>solo un arma puede cargar el golpe a la vez</b>, porque la
+        // barra de siempre muestra la carga que esta pasando, sea de la main o de la
+        // offhand.</p>
+        //
+        // <p>Y lo mismo para las habilidades cargadas (la pala antimaterial): la especial
+        // entra en la misma exclusividad, asi que nunca hay dos barras con vida al mismo
+        // tiempo.</p>
+        cancelOtherCharges(player, hand);
         ChargeState current = chargeOf(player, hand);
         if (!current.holding()) {
             setChargeOf(player, hand, new ChargeState(0, true));
         }
         return true;
+    }
+
+    /**
+     * Drops every charge that is not this hand's.
+     *
+     * <p><b>La otra mano y la especial.</b> La carga abandonada no se cobra: el swing que la
+     * estaba contando se queda sin nada que resolver, y el server lo ve como un release sin
+     * press abierto, que no cuesta nada.</p>
+     */
+    private static void cancelOtherCharges(Player player, Hand hand) {
+        if (hand != Hand.OFF && CombatState.chargeOffhand(player).holding()) {
+            CombatState.setChargeOffhand(player, CombatState.chargeOffhand(player).reset());
+        }
+        if (hand != Hand.MAIN && CombatState.charge(player).holding()) {
+            CombatState.setCharge(player, CombatState.charge(player).reset());
+        }
+        if (CombatState.specialCharge(player).holding()) {
+            CombatState.setSpecialCharge(player, CombatState.specialCharge(player).reset());
+        }
+    }
+
+    /**
+     * Drops both hit charges, whoever is holding them.
+     *
+     * <p><b>La puerta de la especial.</b> Cuando una habilidad cargada (la pala
+     * antimaterial) arranca a cargar, los golpes se quedan sin carga: la exclusividad es de
+     * una carga a la vez, y la de la especial es una carga mas.</p>
+     */
+    public static void cancelHitCharges(Player player) {
+        if (CombatState.chargeOffhand(player).holding()) {
+            CombatState.setChargeOffhand(player, CombatState.chargeOffhand(player).reset());
+        }
+        if (CombatState.charge(player).holding()) {
+            CombatState.setCharge(player, CombatState.charge(player).reset());
+        }
+    }
+
+    /**
+     * Which hand is charging right now, or {@code null} if none is.
+     *
+     * <p><b>La pregunta de la barra unica.</b> El server manda el ratio de <em>quien</em> este
+     * cargando, y la barra de siempre lo dibuja: por eso no hace falta una segunda barra para
+     * el arma del lado izquierdo.</p>
+     */
+    public static Hand chargingHand(Player player) {
+        if (CombatState.chargeOffhand(player).holding()) {
+            return Hand.OFF;
+        }
+        if (CombatState.charge(player).holding()) {
+            return Hand.MAIN;
+        }
+        return null;
     }
 
     /** Stop accumulating without spending anything, for a press that was abandoned. */

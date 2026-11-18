@@ -21,20 +21,14 @@ import net.minecraftforge.client.gui.overlay.IGuiOverlay;
  */
 public class OffhandCooldownLayer implements IGuiOverlay {
 
-    /** How wide the small bar is, in pixels. */
-    private static final int BAR_WIDTH = 24;
+    /** How long the small bar is, in pixels: a fourth of the main's, and the same shape. */
+    private static final int LENGTH = 24;
 
     /** Two pixels, the same as the main's bar. */
     private static final int BAR_THICKNESS = 2;
 
-    /**
-     * How far below the centre of the crosshair it sits.
-     *
-     * <p><b>Cinco, y no "lo que ocupa la mira".</b> La barra de carga vive en
-     * {@code centreY + crosshairReach() + 9} y llega hasta las 31 filas: una barrita a 14
-     * queda pegada a su zocalo y las dos se leen como un widget.</p>
-     */
-    private static final int OFFSET = 5;
+    /** How many rows below the main's bar it sits. */
+    private static final int DROP = 4;
 
     @Override
     public void render(ForgeGui gui, GuiGraphics graphics, float partialTick,
@@ -68,20 +62,27 @@ public class OffhandCooldownLayer implements IGuiOverlay {
         float presence = visibility * emphasis;
 
         int centreX = HudAnchor.centreX(graphics);
-        int y = HudAnchor.centreY(graphics) + OFFSET;
-        int filled = Math.round(BAR_WIDTH * ratio);
+        int y = HudAnchor.centreY(graphics) + DROP;
+        int filled = Math.round(LENGTH * ratio);
         if (filled <= 0) {
             return;
         }
-        // **Un alpha constante, y no el degradado de ConeGauge#barAlpha.** Ese degradado
-        // arranca en cero del lado de la mira: la barra de la main es larga y termina en
-        // corchetes, asi que lo tenue es lo que ya esta lleno. Una barrita de 24 pixeles con
-        // ese degradado es invisible a media carga.
-        int alpha = Math.round(ConeGauge.peakBarAlpha() * presence);
-        if (alpha <= 0) {
-            return;
+        // **El mismo degradado que la barra de la main**, porque el relleno crece hacia afuera
+        // en las dos: lo tenue es lo que ya esta lleno y lo brillante es el frente que avanza.
+        int origin = HudAnchor.crosshairReach() + 1;
+        for (int side : new int[]{-1, 1}) {
+            for (int i = 0; i < LENGTH; i++) {
+                int shape = ConeGauge.barAlpha(i, LENGTH, filled);
+                if (shape <= 0) {
+                    continue;
+                }
+                int alpha = Math.round(shape * presence);
+                if (alpha <= 0) {
+                    continue;
+                }
+                int x = centreX + side * (origin + i);
+                graphics.fill(x, y, x + 1, y + BAR_THICKNESS, (alpha << 24) | rgb);
+            }
         }
-        int x0 = centreX - BAR_WIDTH / 2;
-        graphics.fill(x0, y, x0 + filled, y + BAR_THICKNESS, (alpha << 24) | rgb);
     }
 }

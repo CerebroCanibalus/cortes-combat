@@ -30,28 +30,25 @@ import net.minecraft.client.player.LocalPlayer;
 public class OffhandCooldownLayer implements LayeredDraw.Layer {
 
     /**
-     * How wide the small bar is, in pixels.
+     * How long the small bar is, in pixels.
      *
-     * <p><b>Chica a proposito.</b> La barra de la main mide lo que el boton principal va a
-     * alcanzar; esta mide lo que el segundo arma tiene para recargar. Son dos preguntas
-     * distintas y no pueden ocupar el mismo lugar.</p>
+     * <p><b>Una cuarta parte de la principal, y con la misma forma.</b> La barra de la main
+     * mide la mitad de la pantalla (el cono es ancho a proposito); esta es un rayito que dice
+     * lo mismo con menos ruido: la segunda arma esta lista.</p>
      */
-    private static final int BAR_WIDTH = 24;
+    private static final int LENGTH = 24;
 
     /** Two pixels, the same as the main's bar: one breaks up at GUI scale one. */
     private static final int BAR_THICKNESS = 2;
 
     /**
-     * How far below the centre of the crosshair it sits.
+     * How many rows below the main's bar it sits.
      *
-     * <p><b>Cinco, y no "lo que ocupa la mira".</b> La barra de carga vive en
-     * {@code centreY + crosshairReach() + 9} y llega hasta las 31 filas: una barrita a 14
-     * queda pegada a su zocalo y las dos se leen como un widget. A cinco queda con diez filas
-     * de aire de por medio, y el hueco crece solo cuando la mira crece (la barra de carga se
-     * aleja con el crecimiento y esta se queda, que es lo que tiene que pasar: un widget que
-     * se mueve con cada golpe distrae).</p>
+     * <p><b>Cuatro, y no pegada a la principal.</b> La principal esta a la altura de la mira
+     * ({@code centreY - 1}) y ocupa las filas de al lado; esta va dos filas mas abajo, con
+     * una de aire, para que se lean como dos widgets y no como uno con dos rayas.</p>
      */
-    private static final int OFFSET = 5;
+    private static final int DROP = 4;
 
     @Override
     public void render(GuiGraphics graphics, DeltaTracker delta) {
@@ -86,26 +83,34 @@ public class OffhandCooldownLayer implements LayeredDraw.Layer {
         float presence = visibility * emphasis;
 
         int centreX = HudAnchor.centreX(graphics);
-        int y = HudAnchor.centreY(graphics) + OFFSET;
-        int filled = Math.round(BAR_WIDTH * ratio);
+        int y = HudAnchor.centreY(graphics) + DROP;
+        int filled = Math.round(LENGTH * ratio);
         if (filled <= 0) {
             return;
         }
-        // **Un alpha constante, y no el degradado de {@link ConeGauge#barAlpha}.**
+        // **El mismo degradado que la barra de la main, y por eso el relleno crece hacia
+        // afuera.** El degradado de {@link ConeGauge#barAlpha} arranca en cero del lado de la
+        // mira: en la barra de la main lo tenue es lo que ya esta lleno y lo brillante es el
+        // frente que avanza. Una barrita lateral es lo mismo, y por eso puede usar el mismo
+        // degradado -- una barra horizontal con el relleno creciendo a la derecha llenaba
+        // primero el extremo invisible y era invisible a media carga.
         //
-        // <p>El degradado de la barra de la main arranca en cero del lado de la mira: esa
-        // barra es larga y termina en corchetes, asi que el frente que avanza es el brillo y
-        // lo tenue es lo que ya esta lleno. <b>Una barrita de 24 pixeles con ese degradado
-        // es invisible a media carga</b>: el relleno crece por el extremo tenue, que es
-        // justamente el que no se ve. Medido en el render: al 45% se ve un punto.</p>
-        //
-        // <p>El pico del widget es el mismo numero que usa la barra de la main para su
-        // extremo mas brillante, asi que las dos barras tienen la misma voz.</p>
-        int alpha = Math.round(ConeGauge.peakBarAlpha() * presence);
-        if (alpha <= 0) {
-            return;
+        // <p>Arranca en el mismo lugar que la principal (justo afuera de la mira) y crece
+        // hacia el mismo lado: el ojo las lee como la misma cosa, una mas corta.</p>
+        int origin = HudAnchor.crosshairReach() + 1;
+        for (int side : new int[]{-1, 1}) {
+            for (int i = 0; i < LENGTH; i++) {
+                int shape = ConeGauge.barAlpha(i, LENGTH, filled);
+                if (shape <= 0) {
+                    continue;
+                }
+                int alpha = Math.round(shape * presence);
+                if (alpha <= 0) {
+                    continue;
+                }
+                int x = centreX + side * (origin + i);
+                graphics.fill(x, y, x + 1, y + BAR_THICKNESS, (alpha << 24) | rgb);
+            }
         }
-        int x0 = centreX - BAR_WIDTH / 2;
-        graphics.fill(x0, y, x0 + filled, y + BAR_THICKNESS, (alpha << 24) | rgb);
     }
 }

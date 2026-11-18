@@ -95,6 +95,10 @@ public final class OffhandSwing {
         claimed = false;
         holding = false;
         swingTargetId = OffhandSwingPayload.NO_TARGET;
+        // **La carga de la MAIN se abandona: solo un arma carga a la vez.** El General lo pidio
+        // asi, y es lo que hace falta para que la barra de siempre (una sola) pueda mostrar la
+        // carga que esta pasando, sea de la main o de la offhand.
+        SwingInputHandler.abandon("carga de la offhand");
         if (!com.cortes.combat.client.SyncedSettings.combatRework()) {
             return;
         }
@@ -178,6 +182,23 @@ public final class OffhandSwing {
         predictedTicks = 0;
         swingTargetId = OffhandSwingPayload.NO_TARGET;
         readyAtTick = 0;
+    }
+
+    /**
+     * Drops the off hand's open swing.
+     *
+     * <p><b>La carga de la main se queda con el boton.</b> Con una sola carga a la vez, el
+     * boton que se acaba de apretar se queda con la carga y la otra se abandona. Sin esto, el
+     * HUD tendria dos barras con vida y la de la main seria la de un golpe que ya no
+     * existe.</p>
+     */
+    public static void abandon(String reason) {
+        if (!holding) {
+            return;
+        }
+        holding = false;
+        predictedTicks = 0;
+        swingTargetId = OffhandSwingPayload.NO_TARGET;
     }
 
     /** Whether the off hand may swing again. */

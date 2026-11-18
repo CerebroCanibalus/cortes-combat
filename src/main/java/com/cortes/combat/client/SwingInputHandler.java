@@ -254,6 +254,10 @@ public final class SwingInputHandler {
         parkedPress = PressBuffer.EMPTY;
         firedOnPress = false;
         swingTargetId = SwingPayload.NO_TARGET;
+        // **La carga de la OFFHAND se abandona: solo un arma carga a la vez.** El boton que se
+        // acaba de apretar se queda con la carga, y la barra de siempre (una sola) muestra la
+        // que esta pasando.
+        OffhandSwing.abandon("carga de la main");
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null || player.isSpectator() || player.isUsingItem()) {
             debug("press RECHAZADO: sin jugador, spectator o usando item");

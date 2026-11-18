@@ -92,6 +92,54 @@ class HandPolicyWiringTest {
     }
 
     @Test
+    @DisplayName("only one weapon charges at a time, and the one bar shows it")
+    void onlyOneChargeAtATime() {
+        // **La regla del General: "solo UN ARMA pueda cargar el golpe a la vez y siempre se usa
+        // la misma barra de carga".** Es lo que hace falta para que la barra de siempre
+        // pueda mostrar la carga que esta pasando sin una segunda barra para el lado
+        // izquierdo.
+        String cooldown = code(Path.of("src", "main", "java", "com", "cortes", "combat",
+                "attack", "AttackCooldown.java"));
+        assertTrue(cooldown.contains("cancelOtherCharges(player, hand)"),
+                "**una carga no cancela a las otras**: dos barras con vida al mismo tiempo, y la "
+                        + "de la main seria la de un golpe que ya no existe");
+        assertTrue(cooldown.contains("public static Hand chargingHand("),
+                "nadie pregunta quien esta cargando: la barra unica no tiene de donde sacar el "
+                        + "numero");
+        String special = code(Path.of("src", "main", "java", "com", "cortes", "combat",
+                "special", "SpecialCharges.java"));
+        assertTrue(special.contains("AttackCooldown.cancelHitCharges(player)"),
+                "**la especial queda fuera de la exclusividad**: la pala cargando mientras un "
+                        + "golpe carga son dos barras con vida");
+    }
+
+    @Test
+    @DisplayName("the server sends the ratio of whoever is charging")
+    void theSyncSendsWhoseChargeItIs() {
+        for (Path file : new Path[]{
+                MAIN.resolve(Path.of("com", "cortes", "combat", "net", "ModNetworking.java")),
+                V120.resolve(Path.of("com", "cortes", "combat", "net", "ModNetworking.java"))}) {
+            String networking = code(file);
+            assertTrue(networking.contains("AttackCooldown.chargingHand(player)"),
+                    file + " manda el ratio de la MAIN siempre: con el duelo, la barra de carga "
+                            + "mostraria la carga de un golpe que no es el que se esta cargando");
+        }
+    }
+
+    @Test
+    @DisplayName("the client abandons the other hand's charge when the button goes down")
+    void theClientDropsTheOtherCharge() {
+        String swing = code(Path.of("src", "main", "java", "com", "cortes", "combat", "client",
+                "SwingInputHandler.java"));
+        assertTrue(swing.contains("OffhandSwing.abandon("),
+                "la main no abandona la carga de la offhand: el HUD mostraria dos cargas");
+        String offhand = code(Path.of("src", "main", "java", "com", "cortes", "combat", "client",
+                "OffhandSwing.java"));
+        assertTrue(offhand.contains("SwingInputHandler.abandon("),
+                "la offhand no abandona la carga de la main: lo mismo del otro lado");
+    }
+
+    @Test
     @DisplayName("the small bar asks the rules, and it draws the server's number")
     void theOffhandBarIsWired() {
         for (Path root : new Path[]{MAIN, V120}) {
