@@ -759,7 +759,9 @@ if (!mc121) {
                 'com/cortes/combat/net/ServerSettingsPayload.java',
                 'com/cortes/combat/net/BalancePayload.java',
                 'com/cortes/combat/net/BalanceRequestPayload.java',
-                'com/cortes/combat/net/OffhandSwingPayload.java']
+                'com/cortes/combat/net/OffhandSwingPayload.java',
+                'com/cortes/combat/net/OffhandStatePayload.java',
+                'com/cortes/combat/client/OffhandCooldownLayer.java']
         into('java') {
             from(rootProject.file('src/main/java')) {
                 include '**/*.java'

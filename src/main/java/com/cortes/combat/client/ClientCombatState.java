@@ -57,6 +57,15 @@ public final class ClientCombatState {
     private static boolean parryActive;
     private static int parryCooldown;
 
+    /**
+     * The readiness of the off hand's weapon, as the server said it.
+     *
+     * <p><b>Optimista por defecto, como el de la main.</b> Un cliente que no sabe todavia
+     * muestra la segunda arma lista: si se equivoca, pierde un paquete y nada mas, y un valor
+     * pesimista seria un jugador que no puede jugar hasta que la red colabore.</p>
+     */
+    private static float offhandCooldownRatio = 1.0F;
+
     private ClientCombatState() {
     }
 
@@ -111,6 +120,27 @@ public final class ClientCombatState {
         chargeRatio = charge;
         cooldownRatio = cooldown;
         cooldownKnown = true;
+    }
+
+    /**
+     * The readiness of the weapon in the off hand, as the server last said it.
+     *
+     * <p><b>Un numero del server, no una prediccion del cliente.</b> El cooldown de la segunda
+     * arma es del server, igual que el de la main: una barra que el cliente predice sola puede
+     * mentir por un par de ticks con lag, y el jugador ve que el arma esta lista y el click no
+     * sale.</p>
+     *
+     * <p>Y es un setter aparte (y no un tercer argumento de {@link #set}) porque los dos
+     * cooldowns tienen relojes distintos: el de la main y el de la offhand cuentan por
+     * separado.</p>
+     */
+    public static void setOffhandCooldown(float ratio) {
+        offhandCooldownRatio = ratio;
+    }
+
+    /** How ready the off hand's weapon is: 1 means it can swing. */
+    public static float offhandCooldownRatio() {
+        return offhandCooldownRatio;
     }
 
     /**

@@ -63,6 +63,14 @@ public final class ClientConfig {
     /** The charge bar under the crosshair (both slots: the hit charge and the arcane one). */
     public static final ModConfigSpec.BooleanValue HUD_CHARGE_BAR;
 
+    /**
+     * The small bar under the crosshair that shows the off hand's weapon getting ready.
+     *
+     * <p><b>Un widget con su propio toggle, como todos los del HUD.</b> Un widget que el
+     * jugador no puede apagar es un widget que el jugador va a quejarse.</p>
+     */
+    public static final ModConfigSpec.BooleanValue HUD_OFFHAND_BAR;
+
     /** Size multiplier on the crosshair art. 1.0 is the drawn size. */
     public static final ModConfigSpec.DoubleValue HUD_CROSSHAIR_SIZE;
 
@@ -151,6 +159,11 @@ public final class ClientConfig {
                         "Off leaves the crosshair and the brackets, and nothing else tells you",
                         "how far the charge got.")
                 .define("chargeBar", true);
+        HUD_OFFHAND_BAR = BUILDER
+                .comment("The small bar under the crosshair that shows the OFF HAND weapon",
+                        "getting ready. Only appears when there is a weapon in the off hand,",
+                        "and only in a duel (two armed hands).")
+                .define("offhandBar", true);
         HUD_CROSSHAIR_SIZE = BUILDER
                 .comment("How big the crosshair is drawn, as a multiplier on the art's own size.",
                         "0.5 is half, 1.0 is the drawn size, 3.0 is triple. The hit and aim growth",

@@ -213,6 +213,10 @@ public final class CortesCombatClient {
                 new CooldownBracketLayer());
         event.registerAbove(VanillaGuiOverlay.CROSSHAIR.id(), "guard_orbs",
                 new GuardOrbsLayer());
+        // **La barrita chica de la offhand**, debajo de la mira. Encima de la capa de la mira
+        // de vanilla, como las otras dos.
+        event.registerAbove(VanillaGuiOverlay.CROSSHAIR.id(), "offhand_cooldown",
+                new OffhandCooldownLayer());
     }
 
     /**

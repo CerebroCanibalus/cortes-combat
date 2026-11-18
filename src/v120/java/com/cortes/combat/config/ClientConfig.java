@@ -47,6 +47,8 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.BooleanValue HUD_COOLDOWN_BRACKETS;
     public static final ForgeConfigSpec.BooleanValue HUD_GUARD_ORBS;
     public static final ForgeConfigSpec.BooleanValue HUD_CHARGE_BAR;
+    /** The small bar under the crosshair that shows the off hand's weapon getting ready. */
+    public static final ForgeConfigSpec.BooleanValue HUD_OFFHAND_BAR;
     public static final ForgeConfigSpec.DoubleValue HUD_CROSSHAIR_SIZE;
     public static final ForgeConfigSpec.ConfigValue<String> HUD_CROSSHAIR_COLOR;
     public static final ForgeConfigSpec.ConfigValue<String> HUD_CROSSHAIR_AIM_COLOR;
@@ -110,6 +112,11 @@ public final class ClientConfig {
                         "Off leaves the crosshair and the brackets, and nothing else tells you",
                         "how far the charge got.")
                 .define("chargeBar", true);
+        HUD_OFFHAND_BAR = BUILDER
+                .comment("The small bar under the crosshair that shows the OFF HAND weapon",
+                        "getting ready. Only appears when there is a weapon in the off hand,",
+                        "and only in a duel (two armed hands).")
+                .define("offhandBar", true);
         HUD_CROSSHAIR_SIZE = BUILDER
                 .comment("How big the crosshair is drawn, as a multiplier on the art's own size.",
                         "0.5 is half, 1.0 is the drawn size, 3.0 is triple. The hit and aim growth",

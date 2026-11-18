@@ -142,6 +142,23 @@ public final class ModNetworking {
         PayloadRegistrar offhandSwing = registrar.optional();
         offhandSwing.playToServer(OffhandSwingPayload.TYPE, OffhandSwingPayload.STREAM_CODEC,
                 ModNetworking::handleOffhandSwing);
+
+        // **El estado de la offhand para la barrita chica del HUD.**
+        //
+        // <p>Es un mensaje NUEVO porque el del estado de la main esta en su techo de seis campos
+        // (el techo de {@code StreamCodec.composite} en 1.21.1) y porque cambiar la forma de un
+        // payload rompe a un cliente con el jar anterior. Opcional, como los demas de este
+        // bloque: un cliente viejo no lo conoce y sigue con su copia local.</p>
+        PayloadRegistrar offhandState = registrar.optional();
+        offhandState.playToClient(OffhandStatePayload.TYPE, OffhandStatePayload.STREAM_CODEC,
+                ModNetworking::handleOffhandState);
+    }
+
+    /** El estado de la offhand: la barrita chica del HUD. */
+    private static void handleOffhandState(OffhandStatePayload payload, IPayloadContext context) {
+        context.enqueueWork(() ->
+                com.cortes.combat.client.ClientCombatState.setOffhandCooldown(
+                        payload.cooldownRatio()));
     }
 
     /**
@@ -533,12 +550,39 @@ public final class ModNetworking {
         float specialCharge =
                 com.cortes.combat.net.PlayerStateSync.specialChargeRatio(player);
         if (!last.isDirty(charge, cooldown, stamina, max, held, specialCharge, SYNC_EPSILON)) {
+            // **El estado de la offhand va en su propio mensaje y con su propia pregunta.**
+            // El de la main ya se mando (o no tenia que mandarse); el de la offhand se manda
+            // solo si se movio, y en un mensaje aparte: mezclarlo en la pregunta del de la main
+            // mandaria el paquete de la main cada vez que la segunda arma recarga.
+            float offhandCooldown = offhandCooldownRatio(player);
+            if (last.isOffhandDirty(offhandCooldown, SYNC_EPSILON)) {
+                CombatState.setLastSynced(player, last.withOffhandCooldown(offhandCooldown));
+                PacketDistributor.sendToPlayer(player, new OffhandStatePayload(offhandCooldown));
+            }
             return;
         }
         CombatState.setLastSynced(player,
-                new SyncState(charge, cooldown, stamina, max, held, specialCharge));
+                new SyncState(charge, cooldown, stamina, max, held, specialCharge,
+                        last.lastOffhandCooldown()));
         PacketDistributor.sendToPlayer(player,
                 new CombatStatePayload(charge, cooldown, stamina, max, held, specialCharge));
+    }
+
+    /**
+     * How ready the off hand's weapon is, for the small bar under the crosshair.
+     *
+     * <p><b>Uno si no hay nada que medir.</b> Sin un arma en la offhand no hay nada que
+     * recargar, y la barra no se dibuja: el numero es el de "listo" y el widget no aparece.</p>
+     */
+    private static float offhandCooldownRatio(ServerPlayer player) {
+        com.cortes.combat.core.weapon.WeaponProfile offProfile =
+                com.cortes.combat.attack.WeaponStats.of(player.getOffhandItem()).profile();
+        if (!com.cortes.combat.core.weapon.HandRules.offhandIsWeapon(offProfile)) {
+            return 1.0F;
+        }
+        int interval = com.cortes.combat.attack.AttackCooldown.intervalFor(player,
+                com.cortes.combat.core.weapon.Hand.OFF);
+        return CombatState.cooldownOffhand(player).ratio(interval);
     }
 
 }

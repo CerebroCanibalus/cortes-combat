@@ -92,6 +92,22 @@ class HandPolicyWiringTest {
     }
 
     @Test
+    @DisplayName("the small bar asks the rules, and it draws the server's number")
+    void theOffhandBarIsWired() {
+        for (Path root : new Path[]{MAIN, V120}) {
+            String layer = code(root.resolve(
+                    Path.of("com", "cortes", "combat", "client", "OffhandCooldownLayer.java")));
+            assertTrue(layer.contains("HandRules.offhandIsWeapon("),
+                    root + ": la barrita se dibuja sin preguntar si lo que hay en la offhand es un "
+                            + "arma: un widget que dice 'que va a hacer tu boton' para un item que "
+                            + "no tiene boton esta inventando un numero");
+            assertTrue(layer.contains("ClientCombatState.offhandCooldownRatio()"),
+                    root + ": la barrita no dibuja el numero del server, y una barra que el "
+                            + "cliente predice sola puede mentir por un par de ticks con lag");
+        }
+    }
+
+    @Test
     @DisplayName("the player is told what the weapon does with its hands")
     void theCommandShowsThePolicy() {
         for (Path file : new Path[]{COMMAND, V120_COMMAND}) {

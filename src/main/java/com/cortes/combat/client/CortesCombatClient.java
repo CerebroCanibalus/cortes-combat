@@ -212,6 +212,10 @@ public class CortesCombatClient {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR,
                 ResourceIds.rl("guard_orbs"),
                 new GuardOrbsLayer());
+        // **La barrita chica de la offhand**, debajo de la mira: el segundo arma recargando.
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR,
+                ResourceIds.rl("offhand_cooldown"),
+                new OffhandCooldownLayer());
     }
 
     /**
