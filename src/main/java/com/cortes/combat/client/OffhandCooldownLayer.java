@@ -41,8 +41,17 @@ public class OffhandCooldownLayer implements LayeredDraw.Layer {
     /** Two pixels, the same as the main's bar: one breaks up at GUI scale one. */
     private static final int BAR_THICKNESS = 2;
 
-    /** How far below the crosshair it sits. */
-    private static final int GAP = 7;
+    /**
+     * How far below the centre of the crosshair it sits.
+     *
+     * <p><b>Cinco, y no "lo que ocupa la mira".</b> La barra de carga vive en
+     * {@code centreY + crosshairReach() + 9} y llega hasta las 31 filas: una barrita a 14
+     * queda pegada a su zocalo y las dos se leen como un widget. A cinco queda con diez filas
+     * de aire de por medio, y el hueco crece solo cuando la mira crece (la barra de carga se
+     * aleja con el crecimiento y esta se queda, que es lo que tiene que pasar: un widget que
+     * se mueve con cada golpe distrae).</p>
+     */
+    private static final int OFFSET = 5;
 
     @Override
     public void render(GuiGraphics graphics, DeltaTracker delta) {
@@ -77,19 +86,26 @@ public class OffhandCooldownLayer implements LayeredDraw.Layer {
         float presence = visibility * emphasis;
 
         int centreX = HudAnchor.centreX(graphics);
-        int y = HudAnchor.centreY(graphics) + HudAnchor.crosshairHalf() + GAP;
+        int y = HudAnchor.centreY(graphics) + OFFSET;
         int filled = Math.round(BAR_WIDTH * ratio);
-        int x0 = centreX - BAR_WIDTH / 2;
-        for (int i = 0; i < BAR_WIDTH; i++) {
-            int shape = ConeGauge.barAlpha(i, BAR_WIDTH, filled);
-            if (shape <= 0) {
-                continue;
-            }
-            int alpha = Math.round(shape * presence);
-            if (alpha <= 0) {
-                continue;
-            }
-            graphics.fill(x0 + i, y, x0 + i + 1, y + BAR_THICKNESS, (alpha << 24) | rgb);
+        if (filled <= 0) {
+            return;
         }
+        // **Un alpha constante, y no el degradado de {@link ConeGauge#barAlpha}.**
+        //
+        // <p>El degradado de la barra de la main arranca en cero del lado de la mira: esa
+        // barra es larga y termina en corchetes, asi que el frente que avanza es el brillo y
+        // lo tenue es lo que ya esta lleno. <b>Una barrita de 24 pixeles con ese degradado
+        // es invisible a media carga</b>: el relleno crece por el extremo tenue, que es
+        // justamente el que no se ve. Medido en el render: al 45% se ve un punto.</p>
+        //
+        // <p>El pico del widget es el mismo numero que usa la barra de la main para su
+        // extremo mas brillante, asi que las dos barras tienen la misma voz.</p>
+        int alpha = Math.round(ConeGauge.peakBarAlpha() * presence);
+        if (alpha <= 0) {
+            return;
+        }
+        int x0 = centreX - BAR_WIDTH / 2;
+        graphics.fill(x0, y, x0 + filled, y + BAR_THICKNESS, (alpha << 24) | rgb);
     }
 }
