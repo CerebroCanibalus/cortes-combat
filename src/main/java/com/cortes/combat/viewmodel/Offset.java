@@ -44,6 +44,29 @@ public record Offset(double x, double y, double z, double pitch, double yaw, dou
                 pitch * factor, yaw * factor, roll * factor);
     }
 
+    /**
+     * The same displacement, mirrored across the vertical plane of the screen.
+     *
+     * <p><b>La misma animacion, invertida.</b> La mano izquierda es el espejo de la derecha:
+     * lo que la derecha hace hacia la derecha, la izquierda lo hace hacia la izquierda. Y lo
+     * que se invierte es el <em>eje horizontal</em>: la X y los tres angulos cambian de signo,
+     * la Y y la Z no.</p>
+     *
+     * <p><b>Por que los tres angulos y no solo el balanceo.</b> Un reflejo no es "darle la
+     * vuelta al lado": es la transformacion {@code M} que cambia la X de signo. Y esa
+     * transformacion manda {@code Rx(t) -> Rx(-t)}, {@code Ry(t) -> Ry(-t)} y
+     * {@code Rz(t) -> Rz(-t)}: los tres angulos cambian de signo, porque el reflejo invierte
+     * el sentido de giro dentro del plano que toca. Aplicarlos "a mano" (negando solo el
+     * balanceo, que es lo que se hace por costumbre) deja la inclinacion y la guiñada
+     * apuntando al lado equivocado, que es un arma que se pasa por encima en vez de al lado.</p>
+     *
+     * <p>Pure, como todo lo de este paquete: el mirror es una regla, no un efecto, y se
+     * prueba sin abrir el juego.</p>
+     */
+    public Offset mirrored() {
+        return new Offset(-x, y, z, -pitch, -yaw, -roll);
+    }
+
     /** Whether this offset would move nothing at all, so the pose can be skipped entirely. */
     public boolean isZero() {
         return x == 0.0 && y == 0.0 && z == 0.0

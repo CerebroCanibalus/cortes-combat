@@ -254,6 +254,10 @@ public final class CortesCommand {
         }
         player.connection.send(
                 new ClientboundSetActionBarTextPacket(Component.literal("viewmodel: " + line)));
+        // **La offhand, en el chat y no en la barra.** La barra de accion es una linea y la de
+        // la main ya la llena: la de la izquierda va al chat, que es donde se leen los numeros.
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                "offhand: " + com.cortes.combat.client.OffhandViewModel.debug()), false);
         ctx.getSource().sendSuccess(() -> Component.literal(
                 "Viewmodel enviado al cliente. Mirmilo con la carga en el aire."), false);
         return 1;

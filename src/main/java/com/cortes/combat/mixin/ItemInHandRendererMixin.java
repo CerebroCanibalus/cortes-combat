@@ -119,8 +119,12 @@ public abstract class ItemInHandRendererMixin {
             float equipProgressAnimation, PoseStack pose,
             MultiBufferSource buffers, int packedLight, CallbackInfo ci) {
         logSeam("item");
-        ItemViewModel.applyInHand(pose, hand == InteractionHand.MAIN_HAND
-                ? HumanoidArm.RIGHT : HumanoidArm.LEFT);
+        // **La mano, y no un brazo adivinado.** La version anterior traducía MAIN_HAND a
+        // RIGHT y OFF_HAND a LEFT, y eso miente cuando el jugador tiene la mano principal
+        // izquierda en las opciones: vanilla dibuja la main con `player.getMainArm()`, asi que
+        // el viewmodel se aplicaba a la mano equivocada y el guardia lo rechazaba entero --
+        // con la mano principal izquierda, el viewmodel no se dibujaba nunca.
+        ItemViewModel.applyInHand(pose, hand);
     }
 
     /**

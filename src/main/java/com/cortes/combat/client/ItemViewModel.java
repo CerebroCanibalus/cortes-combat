@@ -11,9 +11,7 @@ import com.cortes.combat.viewmodel.ViewModelProfile;
 import com.cortes.combat.config.ClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import org.joml.Quaternionf;
 
 /**
  * The one place the viewmodel library touches the game.
@@ -51,17 +49,8 @@ import org.joml.Quaternionf;
  */
 public final class ItemViewModel {
 
-    /**
-     * One reusable quaternion, mutated and handed to the pose immediately.
-     *
-     * <p>{@code Axis.rotationDegrees} allocates a new {@code Quaternionf} on every call, and the
-     * naive version of this composes three of them per axis per frame, inside the item renderer.
-     * {@code mulPose} reads the value before it returns, so a single shared instance is safe on
-     * the render thread and costs nothing.</p>
-     */
-    private static final Quaternionf SCRATCH = new Quaternionf();
-
-    private static final float DEGREES_TO_RADIANS = (float) (Math.PI / 180.0);
+    /** The main hand's own profile resolver, so the two hands cannot overwrite each other. */
+    private static final ViewModelResolver RESOLVER = new ViewModelResolver();
 
     /**
      * The swing state of the item in the player's hand.
@@ -95,10 +84,8 @@ public final class ItemViewModel {
     // Resolution is cached on two reference compares rather than read per frame. The item
     // reference catches a swap, and the component reference catches a mod rewriting the profile
     // on the same item, which is rare enough that it should not happen and cheap enough that it
-    // does not matter if it does.
-    private static Item cachedItem;
-    private static ViewModelProfile cachedComponent;
-    private static ViewModelProfile cachedProfile;
+    // does not matter if it does. The cache itself lives in {@link ViewModelResolver}, and there
+    // is one per hand.
 
     /** The held item's cooldown last tick, for the edge that means "the guard just broke". */
     private static float lastStagger = 0.0F;
@@ -370,7 +357,7 @@ public final class ItemViewModel {
     };
 
     /**
-     * Applies the profile to a hand, in the frame the hand is actually drawn in.
+     * Apply the profile to a hand, in the frame the hand is actually drawn in.
      *
      * <p>Called from the tail of {@code ItemInHandRenderer.applyItemArmTransform}, which is where
      * vanilla puts its own swing arc one call later. That is the item's frame: the hand has been
@@ -385,14 +372,28 @@ public final class ItemViewModel {
      * like a cut and the reason was the frame, not the numbers. Keeping both seams would apply
      * the offset twice, once in each frame, so the old handler is gone rather than disabled.</p>
      *
-     * <p>Main hand only, decided by comparing against the player's main arm rather than by
-     * hardcoding right: a player who flips their main arm in the settings would otherwise get
-     * their off hand animated. The channels describe one weapon's swing, and WINDUP is the main
-     * hand's charge, so putting it on the shield would move the shield while the sword charges.</p>
+     * <p><b>La mano, y no un {@code HumanoidArm} adivinado.</b> La version anterior traducía
+     * {@code MAIN_HAND} a {@code RIGHT} y {@code OFF_HAND} a {@code LEFT}, y esa traduccion
+     * miente cuando el jugador tiene la mano principal <b>izquierda</b> en las opciones: vanilla
+     * dibuja la main con {@code player.getMainArm()} (que seria {@code LEFT}), asi que el
+     * viewmodel se aplicaba a la mano equivocada y --peor-- el guardia de
+     * {@code arm != player.getMainArm()} lo rechazaba entero: <b>con la mano principal
+     * izquierda, el viewmodel no se dibujaba nunca.</b> Preguntar por la mano es la pregunta
+     * correcta y no depende de la configuracion del jugador.</p>
      */
     public static void applyInHand(com.mojang.blaze3d.vertex.PoseStack pose,
-                                   net.minecraft.world.entity.HumanoidArm arm) {
-        applyProfile(pose, arm, false);
+                                   net.minecraft.world.InteractionHand hand) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+        if (hand == net.minecraft.world.InteractionHand.OFF_HAND) {
+            // **La offhand tiene su propio perfil, su propia maquina y el offset ESPEJADO.**
+            // Ver `OffhandViewModel`: las mismas animaciones, invertidas.
+            OffhandViewModel.apply(pose);
+            return;
+        }
+        applyProfile(pose, player.getMainArm(), false);
     }
 
     /**
@@ -431,7 +432,7 @@ public final class ItemViewModel {
         }
         Offset offset = profile.evaluate(input(PARTIAL_TICK.get()));
         if (!offset.isZero()) {
-            apply(pose, offset);
+            ViewModelPose.apply(pose, offset);
         }
         // **Captured after the profile transform, and that ordering is the whole point.**
         //
@@ -486,6 +487,18 @@ public final class ItemViewModel {
     private static final org.joml.Matrix4f DRAWN_FRAME = new org.joml.Matrix4f();
 
     private static boolean drawnFrameValid;
+
+    /**
+     * The frame's interpolation value, for anything else that renders on the same thread.
+     *
+     * <p><b>Public porque la offhand lo necesita.</b> La version de este numero es distinta en
+     * cada pata ({@code getTimer()} en 1.21.1, {@code getFrameTime()} en 1.20.1) y esta clase ya
+     * era la que la tenía: el viewmodel de la offhand es compartido entre las dos patas, asi
+     * que no puede preguntar el numero por su cuenta.</p>
+     */
+    public static float partialTick() {
+        return PARTIAL_TICK.get();
+    }
 
     /**
      * The frame to evaluate, interpolated between the last tick and the next one.
@@ -603,40 +616,14 @@ public final class ItemViewModel {
      * override file and the derivation from an item's attack attributes, and both of those exist
      * to answer "how hard does this hit". A viewmodel has no such question to answer, and
      * deriving one from damage numbers would be inventing a look nobody asked for.</p>
+     *
+     * <p><b>La cache es de esta mano.</b> La offhand tiene la suya ({@link OffhandViewModel}),
+     * y el motivo es el mismo que el de no compartir el reloj del swing: una cache de un solo
+     * item hace que el arma de la izquierda y la de la derecha se pisen, y la que se resolvio
+     * al final le gana a la otra.</p>
      */
     private static ViewModelProfile resolve(ItemStack stack) {
-        if (stack == null) {
-            return ViewModelDefaults.of(WeaponProfile.UNARMED);
-        }
-        if (stack.isEmpty()) {
-            // NOT ViewModelProfile.NONE. That was here from the start and it made the whole
-            // UNARMED profile unreachable: an empty hand short circuits to NONE, and NONE is not
-            // a weapon, so `chargingFist()` was dead code that three rounds of playtesting
-            // reported as "the fist does not animate". A bare hand is a weapon in this design --
-            // WeaponStats.of already answers UNARMED for it, and the fists are the fastest thing
-            // in the game.
-            return ViewModelDefaults.of(WeaponProfile.UNARMED);
-        }
-        ViewModelProfile own = com.cortes.combat.platform.WeaponData.viewmodelProfile(stack);
-        if (cachedProfile != null
-                && cachedItem == stack.getItem()
-                && cachedComponent == own
-                && (own != null || com.cortes.combat.weaponpack.WeaponPackStore.isEmpty())) {
-            return cachedProfile;
-        }
-        // Sin componente: la pose del pack (capa 2) y si no, el perfil del molde (capa 3).
-        // Fresco en cada frame a propósito cuando hay packs: se recargan en vivo y un perfil
-        // cacheado congelaría el archivo de ayer. El fast-path del store deja el caso sin
-        // packs en dos lecturas volátiles, así que el costo sólo existe para quien usa packs.
-        ViewModelProfile resolved = own != null
-                ? own
-                : PackPose.profileFor(stack, WeaponStats.of(stack).profile());
-        if (own != null || com.cortes.combat.weaponpack.WeaponPackStore.isEmpty()) {
-            cachedItem = stack.getItem();
-            cachedComponent = own;
-            cachedProfile = resolved;
-        }
-        return resolved;
+        return RESOLVER.resolve(stack);
     }
 
     /**
@@ -685,24 +672,7 @@ public final class ItemViewModel {
     }
 
     /**
-     * Translate, then rotate, all in one matrix.
-     *
-     * <p>The order is the vanilla one, because the numbers in a profile are written against
-     * vanilla's frame: item transforms translate first and rotate about the item's own origin
-     * afterwards, so a pitch of 40 degrees tips the blade about its grip rather than swinging it
-     * around the camera.</p>
+     * The pose math itself lives in {@link ViewModelPose}, because the off hand applies it too
+     * and two copies of the same quaternion arithmetic are two copies that can drift apart.
      */
-    private static void apply(com.mojang.blaze3d.vertex.PoseStack pose, Offset offset) {
-        if (offset.x() != 0.0 || offset.y() != 0.0 || offset.z() != 0.0) {
-            pose.translate(offset.x(), offset.y(), offset.z());
-        }
-        if (offset.pitch() == 0.0 && offset.yaw() == 0.0 && offset.roll() == 0.0) {
-            return;
-        }
-        SCRATCH.identity()
-                .rotateX((float) offset.pitch() * DEGREES_TO_RADIANS)
-                .rotateY((float) offset.yaw() * DEGREES_TO_RADIANS)
-                .rotateZ((float) offset.roll() * DEGREES_TO_RADIANS);
-        pose.mulPose(SCRATCH);
-    }
 }

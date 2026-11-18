@@ -64,6 +64,15 @@ public final class ClientTasks {
         ClientCombatState.tickParry();
         ClientCombatState.tickLunge();
         SwingInputHandler.tick();
+        // **Y el de la offhand.** El duelo tiene su propia maquina y su propio reloj de carga:
+        // el ataque de la segunda arma cuenta sus propios ticks, como los de la main. Sin esta
+        // linea la pata 1.20.1 contaba la carga de la offhand en cero: el click salia, pero la
+        // barra de carga y el viewmodel de la izquierda no se movian nunca.
+        // **Y el de la offhand.** El duelo tiene su propia maquina y su propio reloj de carga:
+        // el ataque de la segunda arma cuenta sus propios ticks, como los de la main. Sin esta
+        // linea la pata 1.20.1 contaba la carga de la offhand en cero: el click salia, pero la
+        // barra de carga y el viewmodel de la izquierda no se movian nunca.
+        com.cortes.combat.client.OffhandSwing.tick();
         // **After the swing handler**, and that order is the whole thing: the body's poses read
         // the viewmodel's frame, so the frame has to have been advanced first. Putting this above
         // `SwingInputHandler.tick` would draw the arms one tick behind the weapon, which on a

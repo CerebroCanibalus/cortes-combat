@@ -71,9 +71,20 @@ public final class OffhandSwing {
         return holding;
     }
 
-    /** The charge of the off hand, as the player sees it. */
+    /**
+     * The charge of the off hand, as the player sees it.
+     *
+     * <p><b>El threshold, no la amplitud.</b> Es el mismo numero que el server va a cobrar
+     * (la cuenta es una sola para las dos manos, {@code AttackTiming#chargeRatioFor}), asi que
+     * lo que el jugador ve y lo que le pegan son la misma cosa.</p>
+     */
     public static float predictedRatio() {
         LocalPlayer player = Minecraft.getInstance().player;
+        return player == null ? 0.0F : predictedRatio(player);
+    }
+
+    /** The charge of the off hand, for a player who is already in hand. */
+    public static float predictedRatio(LocalPlayer player) {
         if (player == null || !holding) {
             return 0.0F;
         }
@@ -82,6 +93,28 @@ public final class OffhandSwing {
                 AttackTiming.effectiveFullChargeTicks(charge.fullChargeTicks(),
                         WeaponStats.hasteLevelOf(player)),
                 charge.canCharge());
+    }
+
+    /**
+     * The raw hold progress, 0..1: what the wind-up reads.
+     *
+     * <p><b>La otra resolucion del mismo boton.</b> El wind-up quiere el crudo (el arma tiene
+     * que empezar a moverse en el frame uno, que es lo que le dice al jugador que el server
+     * escucho el click) y el canal de la carga quiere el thresholded. Son dos lecturas de una
+     * sola cuenta, y el wind-up de la offhand no puede usar el numero de la main.</p>
+     */
+    public static float rawRatio() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || !holding) {
+            return 0.0F;
+        }
+        ChargeProfile charge = WeaponStats.of(player.getOffhandItem()).charge();
+        int full = AttackTiming.effectiveFullChargeTicks(charge.fullChargeTicks(),
+                WeaponStats.hasteLevelOf(player));
+        if (full <= 0) {
+            return 0.0F;
+        }
+        return Math.min(1.0F, (float) predictedTicks / (float) full);
     }
 
     /**
@@ -149,22 +182,35 @@ public final class OffhandSwing {
         if (!holding) {
             return;
         }
+        // **La carga se lee ANTES de cerrar el swing.**
+        //
+        // <p>`predictedRatio` devuelve cero cuando no hay un swing abierto, asi que leerla
+        // despues de `holding = false` daba cero <b>siempre</b>: cada golpe de la offhand era
+        // un tap para el cliente, aunque el server cobrara la carga completa y el jugador
+        // recibiera el dano de una carga. Es el mismo bug que la main ya pago ("la
+        // clasificacion se lee con `holding` todavia true"), y aqui nadie lo habiaTodavia
+        // notado porque la offhand todavia no dibujaba nada: el numero estaba mal y no se
+        // veia.</p>
+        float charge = predictedRatio();
         holding = false;
         LocalPlayer player = mc.player;
         if (player == null) {
             predictedTicks = 0;
             return;
         }
-        float charge = predictedRatio();
         predictedTicks = 0;
         readyAtTick = tick + interval(player);
         int targetId = resolveTargetId(player);
         CombatPackets.sendToServer(new OffhandSwingPayload(targetId, false));
-        // **El brazo de vanilla, y no el viewmodel.** El viewmodel de este mod dibuja el arma de
-        // la MAIN; el item de la offhand lo dibuja vanilla, que ya sabe hacerlo. Lo que no hay
-        // todavia es el viewmodel propio de la offhand: eso es otra ronda, y sin el el duelo
-        // se ve con el item de la offhand en su sitio, que no es poco.
-        player.swing(InteractionHand.OFF_HAND);
+        // **El viewmodel de la offhand, con el MISMO numero que la main.** La misma
+        // clasificacion (el threshold que cobra el server), la misma maquina y el offset
+        // espejado: la izquierda corta al lado contrario que la derecha.
+        OffhandViewModel.onStrike(charge, interval(player));
+        // El brazo de vanilla, y solo cuando el perfil no dibuja su propio golpe: las dos
+        // animaciones una encima de la otra son el bug que este proyecto ya pago una vez.
+        if (!OffhandViewModel.ownsSwing(player.getOffhandItem())) {
+            player.swing(InteractionHand.OFF_HAND);
+        }
     }
 
     /** The tick, for the charge counter and the clock. */
@@ -173,6 +219,9 @@ public final class OffhandSwing {
         if (holding) {
             predictedTicks++;
         }
+        // **Y el viewmodel de la offhand, con su propio reloj.** La maquina de la main y la
+        // de la offhand son dos relojes, y el de la izquierda lleva la carga de la izquierda.
+        OffhandViewModel.tick();
     }
 
     /** Forget everything, for a world change or a logout. */
@@ -182,6 +231,7 @@ public final class OffhandSwing {
         predictedTicks = 0;
         swingTargetId = OffhandSwingPayload.NO_TARGET;
         readyAtTick = 0;
+        OffhandViewModel.onCancel();
     }
 
     /**
@@ -199,6 +249,9 @@ public final class OffhandSwing {
         holding = false;
         predictedTicks = 0;
         swingTargetId = OffhandSwingPayload.NO_TARGET;
+        // **El wind-up de la izquierda se cae con el.** El otro boton se queda con la carga, y
+        // el arma de la izquierda tiene que dejar de levantarse.
+        OffhandViewModel.onCancel();
     }
 
     /** Whether the off hand may swing again. */
