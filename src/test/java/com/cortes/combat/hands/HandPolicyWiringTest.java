@@ -100,15 +100,18 @@ class HandPolicyWiringTest {
         // izquierdo.
         String cooldown = code(Path.of("src", "main", "java", "com", "cortes", "combat",
                 "attack", "AttackCooldown.java"));
-        assertTrue(cooldown.contains("cancelOtherCharges(player, hand)"),
+        assertTrue(cooldown.contains("\n        cancelOtherCharges(player, hand);"),
                 "**una carga no cancela a las otras**: dos barras con vida al mismo tiempo, y la "
-                        + "de la main seria la de un golpe que ya no existe");
+                        + "de la main seria la de un golpe que ya no existe. Y la llamada va AL "
+                        + "RAS, con su sangria: dentro de un `if (false)` el nombre esta pero la "
+                        + "regla no");
         assertTrue(cooldown.contains("public static Hand chargingHand("),
                 "nadie pregunta quien esta cargando: la barra unica no tiene de donde sacar el "
                         + "numero");
         String special = code(Path.of("src", "main", "java", "com", "cortes", "combat",
                 "special", "SpecialCharges.java"));
-        assertTrue(special.contains("AttackCooldown.cancelHitCharges(player)"),
+        assertTrue(special.contains(
+                        "\n            com.cortes.combat.attack.AttackCooldown.cancelHitCharges(player);"),
                 "**la especial queda fuera de la exclusividad**: la pala cargando mientras un "
                         + "golpe carga son dos barras con vida");
     }
@@ -123,6 +126,9 @@ class HandPolicyWiringTest {
             assertTrue(networking.contains("AttackCooldown.chargingHand(player)"),
                     file + " manda el ratio de la MAIN siempre: con el duelo, la barra de carga "
                             + "mostraria la carga de un golpe que no es el que se esta cargando");
+            assertFalse(networking.contains("chargeRatio(player, stats.charge())"),
+                    file + " manda el ratio de la main a ciegas: la barra unica tiene que mostrar "
+                            + "la de quien este cargando");
         }
     }
 
@@ -131,11 +137,11 @@ class HandPolicyWiringTest {
     void theClientDropsTheOtherCharge() {
         String swing = code(Path.of("src", "main", "java", "com", "cortes", "combat", "client",
                 "SwingInputHandler.java"));
-        assertTrue(swing.contains("OffhandSwing.abandon("),
+        assertTrue(swing.contains("\n        OffhandSwing.abandon(\"carga de la main\");"),
                 "la main no abandona la carga de la offhand: el HUD mostraria dos cargas");
         String offhand = code(Path.of("src", "main", "java", "com", "cortes", "combat", "client",
                 "OffhandSwing.java"));
-        assertTrue(offhand.contains("SwingInputHandler.abandon("),
+        assertTrue(offhand.contains("\n        SwingInputHandler.abandon(\"carga de la offhand\");"),
                 "la offhand no abandona la carga de la main: lo mismo del otro lado");
     }
 
