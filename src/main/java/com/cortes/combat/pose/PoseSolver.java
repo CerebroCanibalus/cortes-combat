@@ -125,6 +125,18 @@ public final class PoseSolver {
             pose = pose.plus(BodyPoses.guarding(state.guard(), in.guard()));
         }
 
+        // **El astil, y solo si el arma es de dos manos.** La tabla de manos es la unica que
+        // sabe que armas las hay, y la pregunta es la del perfil y no la del arma: "es de dos
+        // manos" sale de la politica, que sale del perfil, que es el molde.
+        //
+        // <p><b>Y va SUMADO, porque es el mismo brazo.</b> El wind-up de dos manos ya sube el
+        // otro brazo (-52) y la guardia tambien lo mueve (-10): esas son el brazo del astil en
+        // otra posicion, y el astil dice donde esta la mano. Sumados dan la pose del astil,
+        // que es lo que un jugador ve de espaldas.</p>
+        if (com.cortes.combat.core.weapon.HandRules.isTwoHanded(state.weapon())) {
+            pose = pose.plus(BodyPoses.onTheHaft());
+        }
+
         // **The parry, which was in the viewmodel and missing from the body.** The playtest said
         // "the shotel has no animation for when it parries", and it was true from behind: the
         // viewmodel had a PARRY track the whole time, so the blade snapped across in first person

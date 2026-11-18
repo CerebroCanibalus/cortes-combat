@@ -58,6 +58,15 @@ public final class CombatTicker {
         // orbe de la pala se carga sosteniendo y sale al soltar; sin este tick el attachment se
         // quedaria en cero y el disparo nunca llegaria al tope.
         com.cortes.combat.special.SpecialCharges.tick(player);
+        // **Y las manos: un arma de dos manos se lleva las dos.** La red de seguridad: hay
+        // caminos que no pasan por el slot de la offhand ni por el swap (elegir en la hotbar
+        // un arma de dos manos con un escudo en la offhand), y el juego no los va a impedir
+        // por si solo.
+        com.cortes.combat.hands.Hands.enforce(player);
+        // **Y las manos: un arma de dos manos se lleva las dos.** La red de seguridad: hay
+        // caminos que no pasan por el slot de la offhand ni por el swap (elegir en la hotbar
+        // un arma de dos manos con un escudo en la offhand), y el juego no los va a impedir
+        // por si solo.
         ModNetworking.syncTo(player);
         // **After every other tick above, and the order is load-bearing.**
         //

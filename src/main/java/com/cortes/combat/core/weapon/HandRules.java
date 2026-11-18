@@ -105,6 +105,29 @@ public final class HandRules {
     }
 
     /**
+     * Whether the weapon takes both hands.
+     *
+     * <p><b>La misma forma que {@link #isDual}, y por el mismo motivo.</b> Un call site que
+     * compara contra {@code HandPolicy.TWO_HANDED} tiene su propia opinion sobre la tabla, y
+     * la tabla tiene que estar escrita una sola vez: el day que a weapon se agrege a una y no
+     * a la otra, dos mitades del juego discreparon en silencio.</p>
+     */
+    public static boolean isTwoHanded(WeaponProfile profile) {
+        return isTwoHanded(policyOf(profile));
+    }
+
+    /**
+     * Whether these hands are the ones of a weapon of two hands.
+     *
+     * <p><b>La pregunta con una politica y no con un perfil</b>, para el lado que ya tiene la
+     * politica en la mano (el item de la offhand, el de la main) y no necesita volver a
+     * resolver el perfil.</p>
+     */
+    public static boolean isTwoHanded(HandPolicy policy) {
+        return policy != null && policy.occupiesOffhand();
+    }
+
+    /**
      * Whether the off hand is busy because of what the main hand holds.
      *
      * <p><b>The question the indicator asks and the duel asks.</b> A two handed weapon in the
@@ -247,6 +270,44 @@ public final class HandRules {
             return PressOutcome.ITEM_USE;
         }
         return PressOutcome.VANILLA;
+    }
+
+    /**
+     * Whether the off hand may hold an item while the main hand holds this one.
+     *
+     * <p><b>Dos preguntas, y las dos son de la tabla.</b> La primera: el arma de la main ocupa
+     * la offhand (una alabarda se maneja con las dos manos, asi que no hay segunda mano libre
+     * para un escudo). La segunda: <b>un arma de dos manos no va en la offhand</b>, porque
+     * necesita las dos manos y en la offhand solo tiene una: un arma de dos manos en la
+     * izquierda es un arma a la que le falta la mitad.</p>
+     *
+     * <p><b>Y lo que no esta en la offhand esta bien: la regla es sobre el arma, no sobre el
+     * slot.</b> Una antorcha o un bloque en la offhand no molestan; lo que molesta es el arma
+     * que se pelea con dos manos.</p>
+     *
+     * @param mainPolicy the hands of the main hand's weapon
+     * @param offPolicy  the hands of the item that wants to go in the off hand
+     */
+    public static boolean offhandAccepts(HandPolicy mainPolicy, HandPolicy offPolicy) {
+        if (offPolicy == HandPolicy.TWO_HANDED) {
+            return false;
+        }
+        return !offhandOccupied(mainPolicy);
+    }
+
+    /**
+     * Whether the swap of the two hands is legal.
+     *
+     * <p><b>La pregunta es sobre el estado DESPUES.</b> El swap intercambia las dos manos, asi
+     * que lo que hay que mirar no es lo que hay ahora sino lo que habria: si la main tiene una
+     * alabarda y la offhand un escudo, el swap dejaria la alabarda en la offhand, que es un arma
+     * a la que le falta la mitad, y el escudo en la main, que es un arma que no pelea.</p>
+     *
+     * <p>Y el caso que de verdad molesta: una alabarda en la main y un escudo en la offhand no
+     * son un estado legal (la alabarda ocupa la offhand), asi que el swap tampoco lo es.</p>
+     */
+    public static boolean swapIsLegal(HandPolicy mainPolicy, HandPolicy offPolicy) {
+        return offhandAccepts(offPolicy, mainPolicy);
     }
 
     /**

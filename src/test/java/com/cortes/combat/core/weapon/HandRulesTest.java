@@ -201,6 +201,60 @@ class HandRulesTest {
     }
 
     @Test
+    @DisplayName("a weapon of two hands takes the off hand, and never goes into it")
+    void twoHandsTakeTheOffHand() {
+        // **La main se lleva las dos: la offhand no puede tener nada.**
+        assertFalse(HandRules.offhandAccepts(HandPolicy.TWO_HANDED, HandPolicy.SINGLE),
+                "una alabarda en la main y un escudo en la offhand es un estado que el juego "
+                        + "tiene que negar: el escudo ahi no hace nada y el jugador no lo sabe");
+        assertFalse(HandRules.offhandAccepts(HandPolicy.TWO_HANDED, HandPolicy.DUAL),
+                "ni un segundo arma: la offhand esta ocupada por el astil");
+
+        // **Y un arma de dos manos no va en la offhand: necesita las dos manos.**
+        assertFalse(HandRules.offhandAccepts(HandPolicy.SINGLE, HandPolicy.TWO_HANDED),
+                "una alabarda en la offhand es un arma a la que le falta la mitad");
+        assertFalse(HandRules.offhandAccepts(HandPolicy.DUAL, HandPolicy.TWO_HANDED),
+                "tampoco con un arma dual en la otra mano");
+
+        // **Y lo demas entra.**
+        assertTrue(HandRules.offhandAccepts(HandPolicy.SINGLE, HandPolicy.SINGLE),
+                "una antorcha en la offhand no molesta: la regla es sobre el arma que pelea");
+        assertTrue(HandRules.offhandAccepts(HandPolicy.DUAL, HandPolicy.DUAL),
+                "y dos armas duales son el duelo, que es lo que la offhand es para");
+    }
+
+    @Test
+    @DisplayName("the swap is judged on the state it would leave behind")
+    void theSwapIsJudgedOnTheStateAfter() {
+        // **Alabarda en la main y escudo en la offhand: el swap es ilegal**, porque dejaria la
+        // alabarda en la offhand, que es un arma a la que le falta la mitad.
+        assertFalse(HandRules.swapIsLegal(HandPolicy.TWO_HANDED, HandPolicy.SINGLE),
+                "el swap de una alabarda con un escudo deja las dos mitades separadas");
+
+        // **Y el caso normal: dos espadas se pueden intercambiar.**
+        assertTrue(HandRules.swapIsLegal(HandPolicy.DUAL, HandPolicy.DUAL),
+                "dos armas duales se cambian de mano sin problema");
+        assertTrue(HandRules.swapIsLegal(HandPolicy.SINGLE, HandPolicy.SINGLE),
+                "y dos cosas de una mano tambien");
+        assertFalse(HandRules.swapIsLegal(HandPolicy.SINGLE, HandPolicy.TWO_HANDED),
+                "pero un arma de dos manos no se puede mandar a la offhand ni por el swap");
+    }
+
+    @Test
+    @DisplayName("the two handed question is asked through the rules")
+    void twoHandedIsAskedThroughTheRules() {
+        assertTrue(HandRules.isTwoHanded(WeaponProfile.HALBERD));
+        assertTrue(HandRules.isTwoHanded(WeaponProfile.ARCABUZ));
+        assertTrue(HandRules.isTwoHanded(WeaponProfile.MACE));
+        assertFalse(HandRules.isTwoHanded(WeaponProfile.SWORD));
+        assertFalse(HandRules.isTwoHanded(WeaponProfile.ROPERA));
+        assertFalse(HandRules.isTwoHanded((WeaponProfile) null));
+        assertTrue(HandRules.isTwoHanded(HandPolicy.TWO_HANDED));
+        assertFalse(HandRules.isTwoHanded(HandPolicy.SINGLE));
+        assertFalse(HandRules.isTwoHanded((HandPolicy) null));
+    }
+
+    @Test
     @DisplayName("the policy survives its own codec")
     void theCodecRoundTrips() {
         for (HandPolicy policy : HandPolicy.values()) {

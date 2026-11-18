@@ -6,6 +6,8 @@
   "refmap": "cortescombat.refmap.json",
   "mixins": [
     "FoodDataMixin",
+    "OffhandSlotMixin",
+    "SlotAccessor",
     "GoldDurabilityMixin",
     "ItemStackDrinkDurationMixin",
     "MobEffectInstanceAccessor",

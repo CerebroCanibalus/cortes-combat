@@ -140,6 +140,26 @@ public final class BodyPoses {
     private static final float CHOP_OFF_ARM_PITCH = 0.0F;
 
     /**
+     * The off hand on the haft: the second grip of a weapon of two hands.
+     *
+     * <p><b>El brazo que no esta haciendo nada tambien dice algo.</b> Una alabarda se maneja
+     * con las dos manos, asi que el brazo izquierdo no cuelga: esta en el astil. Y en tercera
+     * persona eso es la unica senal de que el arma es de dos manos -- sin ella, un jugador con
+     * una alabarda en una mano y un escudo en la otra parece el mismo que cualquier otro, y el
+     * escudo (que la alabarda ocupa) parece estar haciendo algo.</p>
+     *
+     * <p><b>Los numeros son una primera pasada, y estan para el playtest.</b> El pitch es
+     * adelante (la convention del archivo: negativo es adelante) y el yaw cruza el cuerpo, que
+     * es lo que hace un brazo que llega al astil en diagonal. Lo que no es una guess es el
+     * signo: el yaw de la izquierda es POSITIVO, como el del arcabuz (que es el otro caso de
+     * las dos manos en este archivo) y como el de vanilla en
+     * {@code animateCrossbowHold}.</p>
+     */
+    private static final float HAFT_OFF_ARM_PITCH = -40.0F;
+
+    private static final float HAFT_OFF_ARM_YAW = 20.0F;
+
+    /**
      * The sabre's parry, which is the guard's height and none of the guard's stillness.
      *
      * <p><b>The playtest's "the shotel has no animation for when it parries" was true of the body
@@ -411,12 +431,31 @@ public final class BodyPoses {
     private static final float BAYONET_ARM_PITCH = -12.0F;
 
     /**
+     * The off hand on the haft: the second grip of a weapon of two hands.
+     *
+     * <p><b>Solo el brazo que agarra el astil.</b> El brazo del arma no se toca: su pose la
+     * cuentan el wind-up, el golpe y el chop, y esta solo le pone la otra mano encima. Asi el
+     * astil no se dibuja dos veces.</p>
+     *
+     * <p><b>Y es una postura, no un movimiento.</b> No hay canal ni curva: el astil esta ahi
+     * siempre que el arma es de dos manos, como la guardia esta ahi siempre que el jugador
+     * cubre. Un canal que restinga en uno necesitaria un caso especial en cada track que lo
+     * leyera, y "cual es el valor de reposo de este canal" tiene que tener una sola
+     * respuesta.</p>
+     */
+    public static BodyPose onTheHaft() {
+        return new BodyPose(
+                0.0F, 0.0F, 0.0F,
+                HAFT_OFF_ARM_PITCH, HAFT_OFF_ARM_YAW, 0.0F,
+                0.0F, 0.0F);
+    }
+
+    /**
      * The body holding a shouldered weapon: both arms out, level, like a charged crossbow.
      *
      * @param howFar 0..1, and the arcabuz passes one -- this is a posture, not a motion
      */
-    public static BodyPose aiming(float howFar) {
-        float how = clamp01(howFar);
+    public static BodyPose aiming(float howFar) {        float how = clamp01(howFar);
         if (how <= 0.0F) {
             return BodyPose.NONE;
         }

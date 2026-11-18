@@ -51,6 +51,15 @@ public final class CombatTicker {
         com.cortes.combat.special.Lunge.tick(player);
         com.cortes.combat.special.Arcabuz.tick(player);
         com.cortes.combat.special.SpecialCharges.tick(player);
+        // **Y las manos: un arma de dos manos se lleva las dos.** La red de seguridad: hay
+        // caminos que no pasan por el slot de la offhand ni por el swap (elegir en la hotbar
+        // un arma de dos manos con un escudo en la offhand), y el juego no los va a impedir
+        // por si solo.
+        com.cortes.combat.hands.Hands.enforce(player);
+        // **Y las manos: un arma de dos manos se lleva las dos.** La red de seguridad: hay
+        // caminos que no pasan por el slot de la offhand ni por el swap (elegir en la hotbar
+        // un arma de dos manos con un escudo en la offhand), y el juego no los va a impedir
+        // por si solo.
         ModNetworking.syncTo(player);
         PlayerStateSync.sync(player);
     }
