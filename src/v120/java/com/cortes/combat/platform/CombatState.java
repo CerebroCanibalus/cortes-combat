@@ -129,6 +129,30 @@ public final class CombatState {
         bag(entity).cooldown = state;
     }
 
+    /**
+     * La carga de la mano OFF: el duelo.
+     *
+     * <p><b>Un estado por mano.</b> El gemelo del attachment: la main conserva
+     * {@link #charge(Entity)} y la offhand tiene el suyo, porque las dos armas se cargan por
+     * separado.</p>
+     */
+    public static ChargeState chargeOffhand(Entity entity) {
+        return bag(entity).chargeOffhand;
+    }
+
+    public static void setChargeOffhand(Entity entity, ChargeState state) {
+        bag(entity).chargeOffhand = state;
+    }
+
+    /** El cooldown de la mano OFF: el duelo. Cada arma tiene su tempo. */
+    public static CooldownState cooldownOffhand(Entity entity) {
+        return bag(entity).cooldownOffhand;
+    }
+
+    public static void setCooldownOffhand(Entity entity, CooldownState state) {
+        bag(entity).cooldownOffhand = state;
+    }
+
     public static PendingHit pendingHit(Entity entity) {
         return bag(entity).pendingHit;
     }
@@ -356,10 +380,12 @@ public final class CombatState {
         private final LazyOptional<StateBag> self = LazyOptional.of(() -> this);
 
         ChargeState charge = ChargeState.EMPTY;
+        ChargeState chargeOffhand = ChargeState.EMPTY;
         GuardState guard = GuardState.EMPTY;
         GuardStamp lastBlock = GuardStamp.NONE;
         int guardPreInvuln = -1;
         CooldownState cooldown = CooldownState.READY;
+        CooldownState cooldownOffhand = CooldownState.READY;
         StreakState hammerStreak = StreakState.EMPTY;
         ParryState parry = ParryState.READY;
         ContragolpeWindow contragolpe = ContragolpeWindow.NONE;

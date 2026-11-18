@@ -490,6 +490,29 @@ public final class WeaponStats {
     }
 
     /**
+     * The tempo of the weapon in the off hand, in ticks.
+     *
+     * <p><b>Se lee del ITEM, y no del atributo del jugador.</b> El atributo
+     * {@code ATTACK_SPEED} de un jugador lleva el modificador del item de la MAIN (es lo que
+     * vanilla hace al equipar): el item de la offhand nunca entra en el atributo, asi que leerlo
+     * de ahi daria el tempo de la OTRA arma. El item de la offhand se lee del item, que es donde
+     * estan sus numeros -- y en la misma escala del tooltip (4 + las sumas).</p>
+     *
+     * <p><b>Y el duel frena tambien a la offhand.</b> El factor es el mismo que en la main: las
+     * dos manos estan ocupadas igual.</p>
+     */
+    public static int offhandAttackInterval(LivingEntity holder) {
+        ItemStack stack = holder.getOffhandItem();
+        WeaponProfile profile = of(stack).profile();
+        float speed = com.cortes.combat.platform.WeaponAttr.of(stack).speed();
+        float tempo = tempoFor(profile) * duelFactor(holder, profile);
+        int interval = AttackTiming.scaleFor(speed, tempo);
+        int hasteLevel = hasteLevelOf(holder);
+        double multiplier = AttackTiming.hasteCooldownMultiplier(hasteLevel);
+        return Math.max(1, (int) Math.round(interval * multiplier));
+    }
+
+    /**
      * The tempo factor of a duel, which is one while there is one weapon.
      *
      * <p><b>The other hand is only resolved when a duel is even possible.</b> The main hand's

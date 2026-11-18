@@ -19,7 +19,8 @@
     "TrabazonSprintMixin",
     "OverlayTextureMixin",
     "LivingEntityOverlayMixin",
-    "LivingEntityRenderMixin"
+    "LivingEntityRenderMixin",
+    "DuelUseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

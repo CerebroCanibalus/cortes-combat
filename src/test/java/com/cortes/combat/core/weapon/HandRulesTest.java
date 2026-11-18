@@ -130,6 +130,63 @@ class HandRulesTest {
     }
 
     @Test
+    @DisplayName("the off hand attacks only with a WEAPON, and never with a block")
+    void theOffhandIsForWeaponsOnly() {
+        // **La regla del General: "solo se da para ARMAS".** Un bloque, una antorcha o un
+        // escudo en la offhand no atacan nunca, ni en el cliente ni en el server.
+        assertTrue(HandRules.offhandIsWeapon(WeaponProfile.SWORD),
+                "una espada en la offhand ataca");
+        assertTrue(HandRules.offhandIsWeapon(WeaponProfile.SABRE));
+        assertFalse(HandRules.offhandIsWeapon(WeaponProfile.NONE),
+                "un bloque no es un arma");
+        assertFalse(HandRules.offhandIsWeapon(WeaponProfile.PICKAXE),
+                "el pico no pelea: eso es una decision del proyecto");
+        assertFalse(HandRules.offhandIsWeapon(WeaponProfile.HALBERD),
+                "la alabarda es de dos manos: ocupa la offhand, no la usa");
+        assertFalse(HandRules.offhandIsWeapon(null),
+                "una mano vacia no ataca");
+    }
+
+    @Test
+    @DisplayName("a duel needs two armed dual hands")
+    void theDuelNeedsTwoDualWeapons() {
+        assertTrue(HandRules.isDuel(WeaponProfile.SWORD, WeaponProfile.SABRE),
+                "espada y shotel es el duelo");
+        assertFalse(HandRules.isDuel(WeaponProfile.SWORD, WeaponProfile.NONE),
+                "espada y bloque no es un duelo: el bloque no pelea");
+        assertFalse(HandRules.isDuel(WeaponProfile.HALBERD, WeaponProfile.SWORD),
+                "una alabarda ocupa la offhand: no hay duelo");
+    }
+
+    @Test
+    @DisplayName("placing blocks always wins, and the attack beats the interaction")
+    void thePrioritiesAreInTheOrderTheGeneralAsked() {
+        // **1. Poner bloques SIEMPRE es prioridad.** Aunque el ataque sea posible, el bloque se
+        // coloca: el jugador que quiere colocar esta colocando.
+        assertEquals(HandRules.PressOutcome.BLOCK_INTERACTION,
+                HandRules.decide(true, true, true),
+                "colocar gana contra todo");
+        assertEquals(HandRules.PressOutcome.BLOCK_INTERACTION,
+                HandRules.decide(true, false, true),
+                "colocar gana tambien sin interaccion y con ataque posible");
+
+        // **2. Atacar tiene prioridad sobre interactuar.** En plena pelea el boton es un
+        // ataque, y el cofre no se abre.
+        assertEquals(HandRules.PressOutcome.ATTACK,
+                HandRules.decide(false, true, true),
+                "el ataque le gana a la interaccion");
+        assertEquals(HandRules.PressOutcome.ATTACK,
+                HandRules.decide(false, false, true));
+
+        // **3. Y lo demas es de vanilla.**
+        assertEquals(HandRules.PressOutcome.ITEM_USE,
+                HandRules.decide(false, true, false),
+                "sin ataque posible, la interaccion es de vanilla");
+        assertEquals(HandRules.PressOutcome.VANILLA,
+                HandRules.decide(false, false, false));
+    }
+
+    @Test
     @DisplayName("the duel makes the swing slower, and the slower part is the tempo")
     void theDuelCostsTempo() {
         // The number that decides it is the tempo, and the tempo is a multiplier on the

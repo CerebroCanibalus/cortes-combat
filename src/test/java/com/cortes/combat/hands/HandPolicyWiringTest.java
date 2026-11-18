@@ -102,6 +102,48 @@ class HandPolicyWiringTest {
     }
 
     @Test
+    @DisplayName("the off hand attacks only with a weapon, and the server says so")
+    void theOffhandIsForWeaponsOnly() {
+        // **La puerta del SERVER.** El cliente puede mentir; el server es el que cobra el
+        // dano, asi que la pregunta "esto es un arma" tiene que estar de su lado tambien.
+        for (Path file : new Path[]{
+                MAIN.resolve(Path.of("com", "cortes", "combat", "net", "ModNetworking.java")),
+                V120.resolve(Path.of("com", "cortes", "combat", "net", "ModNetworking.java"))}) {
+            String networking = code(file);
+            assertTrue(networking.contains("HandRules.offhandIsWeapon("),
+                    file + " resuelve el swing de la offhand sin preguntar si lo que hay ahi es un "
+                            + "arma: un bloque en la offhand golpearia");
+        }
+    }
+
+    @Test
+    @DisplayName("the client asks the rules before it gives the button to the off hand")
+    void theClientAsksTheRules() {
+        String duel = code(Path.of("src", "main", "java", "com", "cortes", "combat", "client",
+                "DuelInput.java"));
+        assertTrue(duel.contains("HandRules.offhandIsWeapon("),
+                "el cliente no pregunta si lo de la offhand es un arma");
+        assertTrue(duel.contains("HandRules.decide("),
+                "**el reparto de botones no pasa por la regla pura**: las prioridades del General "
+                        + "serian tres if sueltos que pueden no coincidir con la regla");
+    }
+
+    @Test
+    @DisplayName("in a duel the attack beats the interaction, and vanilla's use never runs")
+    void theAttackBeatsTheInteraction() {
+        String mixin = code(Path.of("src", "main", "java", "com", "cortes", "combat", "mixin",
+                "DuelUseMixin.java"));
+        assertTrue(mixin.contains("DuelInput.rightButtonIsTheAttack("),
+                "**el uso de vanilla no se cancela en un duelo**: el cofre se abriria en medio del "
+                        + "combate, que es la interrupcion que la regla prohibe");
+        String guard = code(Path.of("src", "main", "java", "com", "cortes", "combat", "client",
+                "GuardInputHandler.java"));
+        assertTrue(guard.contains("DuelInput.isDuel("),
+                "**la guardia sigue subiendo en un duelo**: el combate dual es sin parry ni "
+                        + "bloqueo, y una guardia es una postura que prohibe golpear");
+    }
+
+    @Test
     @DisplayName("the table of hands lives in one place and nowhere else")
     void theTableIsInOnePlace() {
         // **A second table is a second opinion.** The rule that decides which weapon takes

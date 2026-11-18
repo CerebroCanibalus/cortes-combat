@@ -1,5 +1,6 @@
 package com.cortes.combat.attack;
 
+import com.cortes.combat.core.weapon.Hand;
 import com.cortes.combat.platform.CombatState;
 
 import com.cortes.combat.CombatTrace;
@@ -11,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -81,13 +83,19 @@ public final class HitCoyote {
             clear(player);
             return;
         }
+        // **La mano del swing, no la main por defecto.** El duelo tiene dos manos y la
+        // confirmacion tiene que mirar el item de la mano que lanzo el golpe: si mira la main,
+        // un golpe de la offhand se compararia contra el item equivocado y venceria solo.
+        ItemStack weapon = pending.hand() == Hand.OFF
+                ? player.getOffhandItem()
+                : player.getMainHandItem();
         String heldId = BuiltInRegistries.ITEM
-                .getKey(player.getMainHandItem().getItem()).toString();
+                .getKey(weapon.getItem()).toString();
         if (!heldId.equals(pending.itemId())) {
             expire(player, "arma cambiada a " + heldId);
             return;
         }
-        WeaponStats stats = WeaponStats.of(player.getMainHandItem());
+        WeaponStats stats = WeaponStats.of(weapon);
         Entity found = player.level().getEntity(pending.targetId());
         if (found instanceof LivingEntity target && target != player && target.isAlive()
                 && !target.isSpectator() && !target.isRemoved()) {
@@ -98,7 +106,8 @@ public final class HitCoyote {
                 clear(player);
                 debug(player, "coyote CONECTO target=" + pending.targetId()
                         + " cargo=" + pending.chargeRatio());
-                CombatEngine.landTheHit(player, target, stats, pending.chargeRatio(), false);
+                CombatEngine.landTheHit(player, target, stats, pending.chargeRatio(), false,
+                        weapon, pending.hand());
                 return;
             }
             if (!pending.expiredAt(player.level().getGameTime())) {

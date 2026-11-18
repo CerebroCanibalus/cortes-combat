@@ -82,6 +82,32 @@ public final class ModAttachments {
                     .serialize(CooldownState.CODEC)
                     .build());
 
+    /**
+     * La carga de la mano OFF: el duelo.
+     *
+     * <p><b>Un estado por mano, y no uno compartido.</b> Las dos armas tienen su propio tempo y
+     * su propia ventana de carga: si compartieran el estado, la carga de una seria la de la otra
+     * y un click cerraria un golpe que no se cargo. El estado de la main sigue siendo
+     * {@code CHARGE}: todo lo que ya existia sigue siendo de la main.</p>
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<ChargeState>> CHARGE_OFFHAND =
+            ATTACHMENT_TYPES.register("charge_offhand", () -> AttachmentType.builder(() -> ChargeState.EMPTY)
+                    .serialize(ChargeState.CODEC)
+                    .build());
+
+    /**
+     * El cooldown de la mano OFF: el duelo.
+     *
+     * <p><b>Un cooldown por arma, y esa es la diferencia entre un duelo y una traba.</b> Con un
+     * solo cooldown, golpear con la offhand frenaria a la main y al reves: el jugador senteria
+     * que el juego le come los clicks. Cada arma tiene su tempo, y el duelo ya paga su costo
+     * con el factor de velocidad.</p>
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<CooldownState>> COOLDOWN_OFFHAND =
+            ATTACHMENT_TYPES.register("cooldown_offhand", () -> AttachmentType.builder(() -> CooldownState.READY)
+                    .serialize(CooldownState.CODEC)
+                    .build());
+
     /** Warhammer consecutive-hit escalation. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<StreakState>> HAMMER_STREAK =
             ATTACHMENT_TYPES.register("hammer_streak", () -> AttachmentType.builder(() -> StreakState.EMPTY)

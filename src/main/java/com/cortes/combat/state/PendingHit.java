@@ -1,5 +1,6 @@
 package com.cortes.combat.state;
 
+import com.cortes.combat.core.weapon.Hand;
 import com.cortes.combat.net.SwingPayload;
 
 /**
@@ -35,12 +36,26 @@ import com.cortes.combat.net.SwingPayload;
  * @param chargeRatio the charge the release closed at, frozen; the hold is over, this is its verdict
  * @param itemId registry id of the held weapon at release, e.g. {@code "minecraft:iron_sword"}
  * @param dueTick game time when the window stops waiting
+ * @param hand the hand the swing was thrown with: the duel has two, and the confirmation has
+ *             to look at the weapon of the hand that threw it
  */
-public record PendingHit(int targetId, float chargeRatio, String itemId, long dueTick) {
+public record PendingHit(int targetId, float chargeRatio, String itemId, long dueTick, Hand hand) {
+
+    /**
+     * The constructor without the hand, kept so the callers that build a pending hit by hand
+     * keep compiling.
+     *
+     * <p><b>A pending hit without a hand is a main hand one.</b> Every swing that existed before
+     * the duel was a main hand swing, and the default is what keeps that true without touching
+     * a single call site.</p>
+     */
+    public PendingHit(int targetId, float chargeRatio, String itemId, long dueTick) {
+        this(targetId, chargeRatio, itemId, dueTick, Hand.MAIN);
+    }
 
     /** Nothing waiting. The resting value, and the one the window closes back into. */
     public static final PendingHit NONE =
-            new PendingHit(SwingPayload.NO_TARGET, 0.0F, "", 0L);
+            new PendingHit(SwingPayload.NO_TARGET, 0.0F, "", 0L, Hand.MAIN);
 
     /**
      * How long a slipped swing waits for the cone to agree, in ticks. Five is 250 ms: one or two

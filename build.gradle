@@ -758,7 +758,8 @@ if (!mc121) {
                 'com/cortes/combat/net/DelayedSoundPayload.java',
                 'com/cortes/combat/net/ServerSettingsPayload.java',
                 'com/cortes/combat/net/BalancePayload.java',
-                'com/cortes/combat/net/BalanceRequestPayload.java']
+                'com/cortes/combat/net/BalanceRequestPayload.java',
+                'com/cortes/combat/net/OffhandSwingPayload.java']
         into('java') {
             from(rootProject.file('src/main/java')) {
                 include '**/*.java'

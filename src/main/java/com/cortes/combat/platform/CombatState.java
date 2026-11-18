@@ -86,6 +86,30 @@ public final class CombatState {
         entity.setData(ModAttachments.COOLDOWN.get(), state);
     }
 
+    /**
+     * La carga de la mano OFF: el duelo.
+     *
+     * <p><b>Un estado por mano.</b> La main conserva {@link #charge(Entity)} y la offhand tiene
+     * el suyo: las dos armas se cargan por separado y el estado de una no puede ser el de la
+     * otra.</p>
+     */
+    public static ChargeState chargeOffhand(Entity entity) {
+        return entity.getData(ModAttachments.CHARGE_OFFHAND.get());
+    }
+
+    public static void setChargeOffhand(Entity entity, ChargeState state) {
+        entity.setData(ModAttachments.CHARGE_OFFHAND.get(), state);
+    }
+
+    /** El cooldown de la mano OFF: el duelo. Cada arma tiene su tempo. */
+    public static CooldownState cooldownOffhand(Entity entity) {
+        return entity.getData(ModAttachments.COOLDOWN_OFFHAND.get());
+    }
+
+    public static void setCooldownOffhand(Entity entity, CooldownState state) {
+        entity.setData(ModAttachments.COOLDOWN_OFFHAND.get(), state);
+    }
+
     /** A swing waiting for the cone to agree with the aim it was thrown with. See {@link PendingHit}. */
     public static PendingHit pendingHit(Entity entity) {
         return entity.getData(ModAttachments.PENDING_HIT.get());

@@ -84,6 +84,12 @@ public final class SpecialInputHandler {
             // El release rearma la especial: sin esto, un press dentro del mismo tick del release
             // se perderia contra el latch del hold anterior. (⌒‿⌒)
             firedThisHold = false;
+            // **Y en un duelo, el release es el de la MAIN.** El boton derecho del duelo es el
+            // ataque de la main, y su release es lo que cierra ese swing. Vale igual para el
+            // raton y para el teclado: el boton de usar puede ser cualquiera de los dos.
+            if (DuelInput.isDuel(Minecraft.getInstance().player)) {
+                SwingInputHandler.releaseWithTheRightButton(Minecraft.getInstance());
+            }
             return;
         }
         if (event.getAction() != org.lwjgl.glfw.GLFW.GLFW_PRESS) {
@@ -106,6 +112,12 @@ public final class SpecialInputHandler {
         }
         if (event.getAction() == org.lwjgl.glfw.GLFW.GLFW_RELEASE) {
             firedThisHold = false;
+            // **Y en un duelo, el release es el de la MAIN.** El boton derecho del duelo es el
+            // ataque de la main, y su release es lo que cierra ese swing. Vale igual para el
+            // raton y para el teclado: el boton de usar puede ser cualquiera de los dos.
+            if (DuelInput.isDuel(Minecraft.getInstance().player)) {
+                SwingInputHandler.releaseWithTheRightButton(Minecraft.getInstance());
+            }
             return;
         }
         if (event.getAction() != org.lwjgl.glfw.GLFW.GLFW_PRESS) {
@@ -132,6 +144,20 @@ public final class SpecialInputHandler {
         }
         LocalPlayer player = mc.player;
         if (player == null || mc.screen != null || player.isSpectator() || player.isUsingItem()) {
+            return;
+        }
+
+        // **En un duelo el boton derecho es el ATAQUE de la MAIN.**
+        //
+        // <p>La regla del General: "atacar tiene prioridad sobre interactuar, para no
+        // interrumpir al jugador en plena pelea". Un cofre que se abre en medio de un combate es
+        // una interrupcion; un ataque es lo que el jugador pidio.</p>
+        //
+        // <p>Y "poner bloques siempre es prioridad": si la main tiene un bloque y el cursor
+        // esta sobre una cara de un bloque, la colocacion gana y el click no es un ataque. La
+        // regla que decide esto vive en {@code HandRules#decide}, y es pura.</p>
+        if (DuelInput.rightButtonIsTheAttack(mc, player)) {
+            SwingInputHandler.pressWithTheRightButton(mc);
             return;
         }
 
@@ -180,6 +206,12 @@ public final class SpecialInputHandler {
         }
         LocalPlayer player = mc.player;
         if (player == null || mc.screen != null || player.isSpectator() || player.isUsingItem()) {
+            return;
+        }
+        // **En un duelo no hay especial.** El boton derecho es el ataque de la main, y el
+        // ataque que se lanzo al press ya esta en camino: disparar la especial ademas seria
+        // hacer dos cosas con un click.
+        if (DuelInput.isDuel(player)) {
             return;
         }
         // Una tecla sostenida es una sola especial. Ver el javadoc del campo. (￣ε￣＠)

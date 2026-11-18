@@ -98,6 +98,51 @@ public final class ModNetworking {
         CHANNEL.messageBuilder(BalancePayload.class, id++)
                 .encoder(BalancePayload::encode).decoder(BalancePayload::decode)
                 .consumerMainThread(ModNetworking::handleBalance).add();
+        // **El swing de la OFFHAND: el duelo.** Al FINAL de la lista: los ids se asignan por
+        // posicion, asi que uno nuevo al final no mueve los de atras, y un id desconocido en un
+        // canal de Forge se loguea y se tira (verificado en el fuente de 47.4.28).
+        CHANNEL.messageBuilder(OffhandSwingPayload.class, id++)
+                .encoder(OffhandSwingPayload::encode).decoder(OffhandSwingPayload::decode)
+                .consumerMainThread(ModNetworking::handleOffhandSwing).add();
+    }
+
+    /**
+     * El swing de la offhand: lo resuelve la mano que golpeo.
+     *
+     * <p><b>El server decide si la offhand puede atacar.</b> Un bloque, una antorcha o un escudo
+     * ahi no atacan nunca, y la regla es del server porque es el server el que cobra el dano.
+     * El cuerpo es el mismo del swing de la main, con la mano cambiada.</p>
+     */
+    private static void handleOffhandSwing(OffhandSwingPayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> {
+            ServerPlayer player = context.getSender();
+            if (player == null) {
+                return;
+            }
+            com.cortes.combat.core.weapon.WeaponProfile offProfile =
+                    WeaponStats.of(player.getOffhandItem()).profile();
+            if (!com.cortes.combat.core.weapon.HandRules.offhandIsWeapon(offProfile)) {
+                return;
+            }
+            if (payload.pressed()) {
+                if (!AttackCooldown.beginCharge(player,
+                        com.cortes.combat.core.weapon.Hand.OFF)) {
+                    CombatState.setSwingBuffer(player, player.level().getGameTime());
+                }
+                return;
+            }
+            float charged = CombatEngine.resolveSwing(player, payload.entityId(),
+                    com.cortes.combat.core.weapon.Hand.OFF);
+            if (charged != CombatEngine.NO_SWING) {
+                CombatPackets.sendToPlayersTrackingEntity(player,
+                        CombatEventPayload.strike(player.getId(), charged,
+                                AttackCooldown.intervalFor(player,
+                                        com.cortes.combat.core.weapon.Hand.OFF)));
+            }
+        });
+        context.setPacketHandled(true);
     }
 
     /**

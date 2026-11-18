@@ -127,6 +127,64 @@ public final class ModNetworking {
         PayloadRegistrar balanceOptional = registrar.optional();
         balanceOptional.playToClient(BalancePayload.TYPE, BalancePayload.STREAM_CODEC,
                 ModNetworking::handleBalance);
+
+        // **El swing de la OFFHAND: el duelo.**
+        //
+        // <p>Va por el registrar que DEVUELVE {@code optional()}, y no por el original: un
+        // {@code playToServer} obligatorio que el cliente no conoce hace <b>caer la conexion</b>
+        // (verificado en el fuente de NeoForge 21.1.250: si falta un payload no opcional, la
+        // conexion falla). Un cliente con un jar anterior no manda este mensaje nunca, y por eso
+        // tiene que ser opcional: lo que no se manda no puede romper la conexion.
+        //
+        // <p>Y es un mensaje NUEVO, no un campo nuevo en el del swing: cambiar la forma del
+        // mensaje del swing rompe a un cliente con el jar anterior, que leeria basura donde
+        // espera tres campos.</p>
+        PayloadRegistrar offhandSwing = registrar.optional();
+        offhandSwing.playToServer(OffhandSwingPayload.TYPE, OffhandSwingPayload.STREAM_CODEC,
+                ModNetworking::handleOffhandSwing);
+    }
+
+    /**
+     * El swing de la offhand: lo resuelve la mano que golpeo.
+     *
+     * <p><b>El server decide si la offhand puede atacar.</b> El cliente dice "ataco con la
+     * offhand" y el server mira que el item de la offhand sea de verdad un arma que pelea: un
+     * bloque, una antorcha o un escudo ahi no atacan nunca, y la regla es del server porque es
+     * el server el que cobra el dano.</p>
+     */
+    private static void handleOffhandSwing(OffhandSwingPayload payload,
+            IPayloadContext context) {
+        if (!(context.player() instanceof ServerPlayer player)) {
+            return;
+        }
+        com.cortes.combat.core.weapon.WeaponProfile offProfile =
+                com.cortes.combat.attack.WeaponStats.of(player.getOffhandItem()).profile();
+        if (!com.cortes.combat.core.weapon.HandRules.offhandIsWeapon(offProfile)) {
+            debug("swing de offhand ignorado: " + offProfile.id() + " no es un arma de la offhand");
+            return;
+        }
+        if (payload.pressed()) {
+            if (!AttackCooldown.beginCharge(player,
+                    com.cortes.combat.core.weapon.Hand.OFF)) {
+                CombatState.setSwingBuffer(player, player.level().getGameTime());
+            }
+            return;
+        }
+        float charged = CombatEngine.resolveSwing(player, payload.entityId(),
+                com.cortes.combat.core.weapon.Hand.OFF);
+        if (charged != CombatEngine.NO_SWING) {
+            PacketDistributor.sendToPlayersTrackingEntity(player,
+                    CombatEventPayload.strike(player.getId(), charged,
+                            com.cortes.combat.attack.AttackCooldown.intervalFor(player,
+                                    com.cortes.combat.core.weapon.Hand.OFF)));
+        }
+    }
+
+    /** One line, only when the debug switch is on. */
+    private static void debug(String message) {
+        if (com.cortes.combat.config.ServerConfig.debug()) {
+            org.slf4j.LoggerFactory.getLogger("cortescombat").info("[server] " + message);
+        }
     }
 
     /**

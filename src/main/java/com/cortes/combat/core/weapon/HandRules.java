@@ -175,6 +175,83 @@ public final class HandRules {
     /**
      * Whether the off hand's weapon can attack.
      *
+     * <p><b>The question the General asked, y la respuesta tiene dos partes.</b> El arma de la
+     * offhand ataca solo si **es un arma** y **es dual**: un bloque, una antorcha o un escudo en
+     * la offhand no atacan jamas. La primera parte es la invariante del proyecto ("lo que no
+     * pelea no pelea") y la segunda es la de las manos: un arma de una mano no se pelea con la
+     * otra.</p>
+     */
+    public static boolean offhandIsWeapon(WeaponProfile offProfile) {
+        return offProfile != null
+                && com.cortes.combat.item.WeaponKinds.fights(offProfile)
+                && policyOf(offProfile) == HandPolicy.DUAL;
+    }
+
+    /**
+     * Whether the two hands are duelling.
+     *
+     * <p><b>Las dos tienen que ser duales y pelear.</b> Una espada y un escudo es el kit de
+     * siempre, no un duelo: la offhand esta cubriendo, y cubrir es una postura que prohibe
+     * golpear.</p>
+     */
+    public static boolean isDuel(WeaponProfile mainProfile, WeaponProfile offProfile) {
+        return offhandIsWeapon(offProfile)
+                && mainProfile != null
+                && com.cortes.combat.item.WeaponKinds.fights(mainProfile)
+                && HandPolicy.DUAL == policyOf(mainProfile);
+    }
+
+    /**
+     * What a press of the use button does.
+     *
+     * <p><b>Cuatro salidas y una sola pregunta.</b> Es el arbitration que el General pidio, y
+     * vive aqui para que ni el cliente ni el server lo decidan por su cuenta.</p>
+     */
+    public enum PressOutcome {
+        /** The press attacks. */
+        ATTACK,
+        /** The press interacts with the block under the cursor: placing, opening, pressing. */
+        BLOCK_INTERACTION,
+        /** The press uses the item in hand: eating, drinking, drawing. */
+        ITEM_USE,
+        /** The press is nobody's: vanilla owns it. */
+        VANILLA
+    }
+
+    /**
+     * The arbitration of a press, in the order the General asked for.
+     *
+     * <p><b>1. Poner bloques SIEMPRE es prioridad.</b> Un bloque bajo la mira se coloca, aunque
+     * la offhand tenga un arma: el jugador que quiere colocar esta colocando, y un golpe que se
+     * come la colocacion es un bug que se siente como "el juego me ignoro".</p>
+     *
+     * <p><b>2. Atacar tiene prioridad sobre interactuar.</b> En plena pelea, el boton es un
+     * ataque; que el item en la mano tambien se pueda usar es un detalle, no una intencion del
+     * jugador. Es lo contrario de "atacar mientras comes", que es una interrupcion.</p>
+     *
+     * <p><b>3. Y lo demas es de vanilla.</b></p>
+     *
+     * @param blockInteraction whether the press would interact with the block under the cursor
+     * @param itemUse          whether the press would use the item in hand
+     * @param canAttack        whether an attack is possible at all
+     */
+    public static PressOutcome decide(boolean blockInteraction, boolean itemUse,
+                                       boolean canAttack) {
+        if (blockInteraction) {
+            return PressOutcome.BLOCK_INTERACTION;
+        }
+        if (canAttack) {
+            return PressOutcome.ATTACK;
+        }
+        if (itemUse) {
+            return PressOutcome.ITEM_USE;
+        }
+        return PressOutcome.VANILLA;
+    }
+
+    /**
+     * Whether the off hand's weapon can attack.
+     *
      * <p><b>The gate of the off hand attack, and it asks two questions.</b> The weapon has
      * to be a dual one, and the main hand has to have left the off hand alone.</p>
      */

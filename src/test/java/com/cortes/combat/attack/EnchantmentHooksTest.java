@@ -208,7 +208,8 @@ class EnchantmentHooksTest {
     @DisplayName("los seis de la ultima ronda llegan a sus hooks")
     void theLastRoundReachesTheirHooks() {
         String engine = read();
-        assertTrue(engine.contains("\n        lastRoundOnHit(player, target, stats, result, chargeRatio);"),
+        assertTrue(engine.contains(
+                        "\n        lastRoundOnHit(player, target, stats, result, chargeRatio, weapon);"),
                 "**los cinco del golpe no se cobran**: los encantamientos existen, se pueden poner en "
                         + "su arma, y el golpe hace lo de siempre");
         assertTrue(engine.contains("CombatEnchantRules.SENTENCIA_STREAK"),
@@ -813,7 +814,7 @@ class EnchantmentHooksTest {
                         + "golpe sigue empujando hacia adelante");
         assertTrue(engine.contains("Knockback.applyLift("),
                 "y el empuje tiene que ir al metodo que sube, no al que empuja hacia adelante");
-        assertTrue(engine.contains("\n        ensarte(player, target, stats, result);"),
+        assertTrue(engine.contains("\n        ensarte(player, target, stats, result, weapon);"),
                 "**Ensarte no atraviesa**: la estocada sigue cobrando a un solo cuerpo. Y la "
                         + "asercion pide la llamada AL RAS y no el nombre de la funcion, porque un "
                         + "guard que busca `ensarteShare(` queda verde con la llamada envuelta en un "

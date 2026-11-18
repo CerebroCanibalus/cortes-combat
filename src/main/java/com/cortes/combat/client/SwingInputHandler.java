@@ -204,6 +204,27 @@ public final class SwingInputHandler {
         if (Minecraft.getInstance().getConnection() == null) {
             return;
         }
+        Minecraft mc = Minecraft.getInstance();
+        // **El boton izquierdo es de la OFFHAND cuando la offhand puede atacar.**
+        //
+        // <p>La regla del General: el ataque de la offhand es <b>solo para armas</b>, y cuando
+        // lo que hay en la offhand es un arma, ese boton es de ese arma. Un bloque, una antorcha
+        // o un escudo ahi no atacan nunca, y el boton sigue siendo del de la main como siempre.</p>
+        //
+        // <p>Y es tambien el reparto que hace que la regla de "atacar tiene prioridad sobre
+        // interactuar" tenga a que decir: con un arma en la offhand, el click es un ataque y no
+        // un pique.</p>
+        if (DuelInput.offhandCanAttack(mc.player)) {
+            // El claim de la main se limpia: en un duel el click izquierdo no es suyo, y un
+            // claim viejo cancelaria el ataque de vanilla en el proximo click.
+            claim = Claim.NOT_OURS;
+            if (event.getAction() == org.lwjgl.glfw.GLFW.GLFW_PRESS) {
+                OffhandSwing.press(mc);
+            } else {
+                OffhandSwing.release(mc);
+            }
+            return;
+        }
         if (event.getAction() == org.lwjgl.glfw.GLFW.GLFW_PRESS) {
             attackHeld = true;
             press(Minecraft.getInstance());
@@ -662,7 +683,27 @@ public final class SwingInputHandler {
      * too.</p>
      */
     public static Claim claim() {
-        return claim;
+        // **La offhand tambien reclama su click.** El mixin que cancela el ataque de vanilla
+        // hace una sola pregunta, y las dos maquinas contestan la suya: sin esto, el click de la
+        // offhand seria un ataque de vanilla en la main, con el arma equivocada.
+        return OffhandSwing.claim() ? Claim.OURS : claim;
+    }
+
+    /**
+     * The main hand's swing, driven by the <b>right</b> button in a duel.
+     *
+     * <p><b>La misma maquina, otro boton.</b> En un duelo el boton derecho es el ataque de la
+     * main, y la maquina de la main es la que sabe de ACERTAR de todo lo que un swing tiene (el
+     * objetivo recordado, el coyote, la carga, el viewmodel). Duplicarla seria una segunda
+     * opinion; cambiar el boton que la maneja es un dato.</p>
+     */
+    static void pressWithTheRightButton(Minecraft mc) {
+        press(mc);
+    }
+
+    /** The release of the main hand's swing, in a duel. */
+    static void releaseWithTheRightButton(Minecraft mc) {
+        release(mc);
     }
 
     /**

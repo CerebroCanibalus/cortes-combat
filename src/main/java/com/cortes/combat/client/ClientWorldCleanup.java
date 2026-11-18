@@ -53,6 +53,10 @@ public final class ClientWorldCleanup {
         HudIdle.reset();
         CrosshairFeedback.reset();
         CombatAim.reset();
+        // **Y el swing de la offhand.** Un swing abierto en el mundo anterior no es un swing de
+        // este: sin esto, entrar a un mundo con el boton apretado en el otro dejaria una carga
+        // de la offhand contando desde el mundo viejo.
+        com.cortes.combat.client.OffhandSwing.reset();
         // **Y la config que el server nos mando.** Sin esto la puerta sigue respondiendo con los
         // numeros del ultimo server en el que estuvimos, y el inventario creativo -- que no
         // tiene server -- mostraria el dano de una partida que ya termino.

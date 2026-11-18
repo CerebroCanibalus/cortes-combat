@@ -11,6 +11,7 @@ import java.util.List;
 import com.cortes.combat.core.CombatFeedback;
 import com.cortes.combat.CombatTrace;
 import com.cortes.combat.core.weapon.ChargeProfile;
+import com.cortes.combat.core.weapon.Hand;
 import com.cortes.combat.core.weapon.WeaponProfile;
 import com.cortes.combat.enchant.CombatEnchantRules;
 import com.cortes.combat.enchant.CombatEnchantments;
@@ -86,7 +87,25 @@ public final class CombatEngine {
      *         charged is the shape that drifts.</p>
      */
     public static float resolveSwing(Player player, int targetId) {
-        ChargeState charge = CombatState.charge(player);
+        return resolveSwing(player, targetId, Hand.MAIN);
+    }
+
+    /**
+     * Resolve the swing of one hand.
+     *
+     * <p><b>La misma puerta para las dos manos, con la mano como dato.</b> El duelo no es un
+     * motor aparte: es este metodo con {@link Hand#OFF}, y por eso el arma, la carga, el cooldown
+     * y el cono son los mismos objetos que ya existen, leidos de la mano que golpeo.</p>
+     *
+     * <p><b>Y el arma viaja por el camino del golpe.</b> Un golpe de la offhand con el dano del
+     * item de la main seria un bug que el jugador ve como "pega mas de lo que deberia" y que
+     * nadie podria explicar: por eso el stack se pasa explicito a las funciones que antes leian
+     * {@code getMainHandItem()} por su cuenta.</p>
+     */
+    public static float resolveSwing(Player player, int targetId, Hand hand) {
+        ChargeState charge = hand == Hand.OFF
+                ? CombatState.chargeOffhand(player)
+                : CombatState.charge(player);
         if (!charge.holding()) {
             // No open swing. Either the release arrived twice, or it arrived without a press,
             // or the press was refused client side because the cooldown was not ready. All three
@@ -95,13 +114,13 @@ public final class CombatEngine {
             return NO_SWING;
         }
 
-        ItemStack held = player.getMainHandItem();
+        ItemStack held = AttackCooldown.heldItem(player, hand);
         WeaponStats stats = WeaponStats.of(held);
-        int interval = AttackCooldown.intervalFor(player);
+        int interval = AttackCooldown.intervalFor(player, hand);
 
         // Paid first, hit or miss, and it closes the swing. A second release for the same press
         // finds nothing open and stops here.
-        AttackCooldown.consume(player, interval);
+        AttackCooldown.consume(player, interval, hand);
 
         // **A new swing supersedes any confirmation the previous one still awaited.** The pending
         // window is five ticks and the fastest weapon in the game can legally fire again inside
@@ -112,7 +131,7 @@ public final class CombatEngine {
                 com.cortes.combat.state.PendingHit.NONE);
 
         float ratio = chargedRatio(player, charge, stats.charge());
-        resolveTarget(player, targetId, stats, ratio);
+        resolveTarget(player, targetId, stats, ratio, held, hand);
 
         // **La onda de filo sale con el tajo, acierte o no.** Ver fireSweepingWave: vive acá porque
         // `resolveSwing` es el único lugar donde un tajo existe exactamente una vez -- `landTheHit`
@@ -120,7 +139,7 @@ public final class CombatEngine {
         // dispara, que es lo que el diseño dice ("al dar un ataque cargado", no "al acertar"), y
         // `targetId` viaja como el objetivo a saltear para que el melé y la onda no cobren dos veces
         // al mismo cuerpo.
-        fireSweepingWave(player, targetId, stats, ratio);
+        fireSweepingWave(player, targetId, stats, ratio, held);
         return ratio;
     }
 
@@ -159,10 +178,10 @@ public final class CombatEngine {
     }
 
     private static void resolveTarget(Player player, int targetId, WeaponStats stats,
-                                      float chargeRatio) {
+                                      float chargeRatio, ItemStack weapon, Hand hand) {
         if (targetId == com.cortes.combat.net.SwingPayload.NO_TARGET) {
             debug(player, "sin objetivo, whiff");
-            swingArm(player);
+            swingArm(player, hand);
             playMiss(player, stats);
             return;
         }
@@ -176,7 +195,7 @@ public final class CombatEngine {
                     + (found == null ? "no existe" : found.getClass().getSimpleName()
                     + " vivo=" + (found instanceof LivingEntity le ? le.isAlive() : "n/a")
                     + " spectator=" + (found instanceof LivingEntity le2 ? le2.isSpectator() : "n/a")));
-            swingArm(player);
+            swingArm(player, hand);
             playMiss(player, stats);
             return;
         }
@@ -203,11 +222,11 @@ public final class CombatEngine {
                     + ") FUERA del cono: coyote "
                     + com.cortes.combat.state.PendingHit.WINDOW_TICKS + " ticks, alcance="
                     + stats.reach().distance());
-            swingArm(player);
-            openPending(player, targetId, chargeRatio);
+            swingArm(player, hand);
+            openPending(player, targetId, chargeRatio, weapon, hand);
             return;
         }
-        landTheHit(player, target, stats, chargeRatio, true);
+        landTheHit(player, target, stats, chargeRatio, true, weapon, hand);
     }
 
     /**
@@ -224,7 +243,7 @@ public final class CombatEngine {
      *         second attack.
      */
     static void landTheHit(Player player, LivingEntity target, WeaponStats stats,
-                           float chargeRatio, boolean swingNow) {
+                           float chargeRatio, boolean swingNow, ItemStack weapon, Hand hand) {
         debug(player, "objetivo " + target.getId() + " (" + target.getName().getString()
                 + ") VALIDO, aplicando dano");
 
@@ -239,10 +258,10 @@ public final class CombatEngine {
         }
 
         if (swingNow) {
-            swingArm(player);
+            swingArm(player, hand);
         }
 
-        float base = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        float base = baseDamage(player, weapon, hand);
         StreakState streak = CombatState.hammerStreak(player);
         // **Los dos numeros del martillo, leidos una vez por golpe.** El tope va dentro de la
         // formula del dano, asi que la formula la tiene que recibir; y la penetracion decide que
@@ -267,7 +286,7 @@ public final class CombatEngine {
         int density = CombatEnchantments.densityLevel(player);
         AttackResult result = DamageResolver.resolve(base, stats.charge(), stats.profile(),
                 chargeRatio, streak, player.fallDistance, density,
-                enchantBonus(player, target, source, base), tuning);
+                enchantBonus(player, weapon, target, source, base), tuning);
 
         // **The one the player was aiming at pays first, and the area weapons add the rest.**
         //
@@ -287,7 +306,7 @@ public final class CombatEngine {
         // the same way -- see `MaceSmash.Landing`. Created here, before the bodies are applied.
         MaceSmash.Landing smash = smashLanding(player, stats);
 
-        apply(player, target, stats, result, chargeRatio, smash, tuning);
+        apply(player, target, stats, result, chargeRatio, smash, tuning, weapon);
 
         // **La onda de filo NO se dispara acá, a propósito.** Este método corre dos veces para un
         // solo tajo cuando la ventana de coyote confirma el golpe diferido, así que dispararla acá
@@ -312,8 +331,8 @@ public final class CombatEngine {
                 // being hit. The source does not change: it is still the player's swing.
                 AttackResult otherResult = DamageResolver.resolve(base, stats.charge(),
                         stats.profile(), chargeRatio, streak, player.fallDistance, density,
-                        enchantBonus(player, other, source, base), tuning);
-                apply(player, other, stats, otherResult, chargeRatio, smash, tuning);
+                        enchantBonus(player, weapon, other, source, base), tuning);
+                apply(player, other, stats, otherResult, chargeRatio, smash, tuning, weapon);
                 landed++;
             }
             debug(player, "area: " + landed + "/" + extra + " objetivos extra (tope "
@@ -330,8 +349,27 @@ public final class CombatEngine {
      * {@code ItemViewModel.ownsSwing} is what the input code asks before calling
      * {@code player.swing} locally.</p>
      */
-    private static void swingArm(Player player) {
-        player.swing(InteractionHand.MAIN_HAND);
+    private static void swingArm(Player player, Hand hand) {
+        player.swing(hand == Hand.OFF ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+    }
+
+    /**
+     * The damage base of the hand's weapon.
+     *
+     * <p><b>La main se lee del atributo; la offhand, del item.</b> El atributo
+     * {@code ATTACK_DAMAGE} de un jugador lleva el modificador del item de la MAIN (es lo que
+     * vanilla hace al equipar): el item de la offhand nunca entra en el atributo, asi que
+     * leerlo de ahi daria el dano de la OTRA arma -- un golpe de la offhand con el dano del
+     * item de la main, que es un bug que el jugador ve como "pega mas de lo que deberia" y que
+     * nadie puede explicar.</p>
+     *
+     * <p>La escala es la misma que el tooltip: 1 + las sumas del item. Ver {@code WeaponAttr}.</p>
+     */
+    private static float baseDamage(Player player, ItemStack weapon, Hand hand) {
+        if (hand == Hand.OFF) {
+            return com.cortes.combat.platform.WeaponAttr.of(weapon).damage();
+        }
+        return (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
     }
 
     /**
@@ -348,7 +386,7 @@ public final class CombatEngine {
 
     private static void apply(Player player, Entity target, WeaponStats stats,
                               AttackResult result, float chargeRatio, MaceSmash.Landing smash,
-                              WarhammerTuning tuning) {
+                              WarhammerTuning tuning, ItemStack weapon) {
         // Read before the hit: afterwards a dead mob reads 0 health and there is no way to tell
         // "the swing killed it" from "the swing finished it off". Only a living thing has health
         // to read, and only a living thing can be in the cone to be hit, so the cast is safe
@@ -444,12 +482,12 @@ public final class CombatEngine {
                 // daga de madera que en una de netherite -- un flat de medio corazon seria, contra
                 // los 1,6 de base de la daga, mas de un tercio del dano entero devuelto como vida.
                 float leech = CombatEnchantRules.sanguijuela(CombatEnchantments.level(
-                        player.level().registryAccess(), player.getMainHandItem(),
+                        player.level().registryAccess(), weapon,
                         CombatEnchantments.SANGUJUELA));
                 if (leech > 0.0F) {
                     player.heal(result.damage() * leech);
                 }
-                applyOnHitEffects(player, armoured, chargeRatio);
+                applyOnHitEffects(player, armoured, chargeRatio, weapon);
                 // **La lectura del impacto: los puntos de color.**
                 //
                 // Cuánto entró, cuánto comió la armadura y cuánto la poción, con el reparto de
@@ -477,7 +515,7 @@ public final class CombatEngine {
                 // The knockback goes on the first cut only. Twice the push would throw a mob
                 // across the room, and a second cut that shoves is not a second cut.
                 if (i == 0) {
-                    onHit(player, target, stats, result, chargeRatio);
+                    onHit(player, target, stats, result, chargeRatio, weapon);
                     // **Inside `hurt`, and after it returned true.**
                     //
                     // The guard is on the target, not the attacker. Two weapons come through
@@ -723,13 +761,15 @@ public final class CombatEngine {
      * state stays loadable outside the game, and the swap check at connection compares ids
      * rather than references.</p>
      */
-    private static void openPending(Player player, int targetId, float chargeRatio) {
+    private static void openPending(Player player, int targetId, float chargeRatio,
+                                    ItemStack weapon, Hand hand) {
         String itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM
-                .getKey(player.getMainHandItem().getItem()).toString();
+                .getKey(weapon.getItem()).toString();
         CombatState.setPendingHit(player,
                 new com.cortes.combat.state.PendingHit(targetId, chargeRatio, itemId,
                         player.level().getGameTime()
-                                + com.cortes.combat.state.PendingHit.WINDOW_TICKS));
+                                + com.cortes.combat.state.PendingHit.WINDOW_TICKS,
+                        hand));
     }
 
     /**
@@ -793,7 +833,7 @@ public final class CombatEngine {
     // Y la duracion se mudo con el: ShakeKind.KILL son seis ticks.
 
     private static void onHit(Player player, Entity target, WeaponStats stats,
-                              AttackResult result, float chargeRatio) {
+                              AttackResult result, float chargeRatio, ItemStack weapon) {
         // **La partícula de daño de vanilla, BORRADA de acá.**
         //
         // Estaba desde que el flujo de ataque reemplazado la perdió, y el playtest la mandó a sacar:
@@ -810,7 +850,7 @@ public final class CombatEngine {
             // mitad de cadena no la colapsa con una regla con la que nunca empezó. Ver StreakState.
             int window = com.cortes.combat.enchant.CombatEnchantRules.streakWindow(
                     com.cortes.combat.enchant.CombatEnchantments.level(
-                            player.level().registryAccess(), player.getMainHandItem(),
+                            player.level().registryAccess(), weapon,
                             com.cortes.combat.enchant.CombatEnchantments.RHYTHM_OF_IRON));
             StreakState streak = CombatState.hammerStreak(player).onHit(window);
             CombatState.setHammerStreak(player, streak);
@@ -845,7 +885,7 @@ public final class CombatEngine {
             if (stats.profile() == WeaponProfile.WARHAMMER) {
                 lift = com.cortes.combat.enchant.CombatEnchantRules.inerciaLift(
                         com.cortes.combat.enchant.CombatEnchantments.level(
-                                player.level().registryAccess(), player.getMainHandItem(),
+                                player.level().registryAccess(), weapon,
                                 com.cortes.combat.enchant.CombatEnchantments.INERCIA),
                         CombatState.hammerStreak(player).hits());
             }
@@ -860,7 +900,7 @@ public final class CombatEngine {
                 // the weapon's special wins.
                 Knockback.apply(player, target, stats.knockback(),
                         DamageResolver.knockbackFor(chargeRatio),
-                        enchantPush(player, target, result));
+                        enchantPush(player, target, result, weapon));
             }
         }
 
@@ -870,10 +910,10 @@ public final class CombatEngine {
         // fraccion del que cobro el primer cuerpo, y el primer cuerpo no cobra hasta que `apply`
         // termina. Y va en `onHit` -- el camino de una-vez-por-objetivo -- porque un golpe que
         // atraviesa a dos tiene que decidir una vez, no una por cada cuerpo que encuentre.
-        ensarte(player, target, stats, result);
+        ensarte(player, target, stats, result, weapon);
 
         // Y los cinco de la ultima ronda, que tambien se cobran en el golpe.
-        lastRoundOnHit(player, target, stats, result, chargeRatio);
+        lastRoundOnHit(player, target, stats, result, chargeRatio, weapon);
     }
 
     /**
@@ -895,7 +935,8 @@ public final class CombatEngine {
      * depende del segundo cuerpo en vez de del primero. Lo que atraviesa es el <b>dano base</b>, que
      * es lo que la estocada puso.</p>
      */
-    private static void ensarte(Player player, Entity target, WeaponStats stats, AttackResult result) {
+    private static void ensarte(Player player, Entity target, WeaponStats stats, AttackResult result,
+                                 ItemStack weapon) {
         // El gate es el perfil, que es lo que da la clase: Ensarte es de las largas (alabarda y
         // tridente), y una alabarda de otro mod con nuestro tag de molde hereda el perfil y con el
         // el encantamiento.
@@ -905,7 +946,7 @@ public final class CombatEngine {
         }
         float share = com.cortes.combat.enchant.CombatEnchantRules.ensarteShare(
                 com.cortes.combat.enchant.CombatEnchantments.level(
-                        player.level().registryAccess(), player.getMainHandItem(),
+                        player.level().registryAccess(), weapon,
                         com.cortes.combat.enchant.CombatEnchantments.ENSARTE));
         if (share <= 0.0F) {
             return;
@@ -970,13 +1011,13 @@ public final class CombatEngine {
      * mecanica de otra. Es la misma puerta que el resto del proyecto, cinco veces.</p>
      */
     private static void lastRoundOnHit(Player player, Entity target, WeaponStats stats,
-                                       AttackResult result, float chargeRatio) {
+                                       AttackResult result, float chargeRatio, ItemStack weapon) {
         if (!(target instanceof LivingEntity living)) {
             return;
         }
         long now = player.level().getGameTime();
         var access = player.level().registryAccess();
-        ItemStack held = player.getMainHandItem();
+        ItemStack held = weapon;
         boolean charged = chargeRatio >= DamageResolver.FULL_CHARGE;
 
         // --- Sentencia: cinco golpes de cadena y el cuerpo revienta.
@@ -1125,9 +1166,9 @@ public final class CombatEngine {
      *       no tiene nada que apilar: su nivel es su nivel.</li>
      * </ul>
      */
-    private static void applyOnHitEffects(Player player, LivingEntity target, float chargeRatio) {
+    private static void applyOnHitEffects(Player player, LivingEntity target, float chargeRatio,
+                                           ItemStack weapon) {
         var access = player.level().registryAccess();
-        ItemStack weapon = player.getMainHandItem();
 
         int bruiser = CombatEnchantments.level(access, weapon, CombatEnchantments.CICATRIZADOR);
         if (bruiser > 0) {
@@ -1184,11 +1225,11 @@ public final class CombatEngine {
      * the player on as the direct entity, which is exactly what that read needs. So it survives the
      * replaced flow untouched. <b>A future auditor should not look for it again.</b></p>
      */
-    private static float enchantBonus(Player player, Entity target, DamageSource source, float base) {
+    private static float enchantBonus(Player player, ItemStack weapon, Entity target,
+                                      DamageSource source, float base) {
         if (!(player.level() instanceof net.minecraft.server.level.ServerLevel level)) {
             return 0.0F;
         }
-        ItemStack weapon = player.getMainHandItem();
         float enchanted = EnchantView.modifiedDamage(level, weapon, target, source, base) - base;
         return Math.max(0.0F, enchanted + perTargetBonus(player, weapon, target, base));
     }
@@ -1284,13 +1325,13 @@ public final class CombatEngine {
      * {@code NO_TARGET}, que no es ninguna entidad y no saltea a nadie.</p>
      */
     private static void fireSweepingWave(Player player, int aimedId, WeaponStats stats,
-                                         float chargeRatio) {
+                                         float chargeRatio, ItemStack weapon) {
         if (stats.profile() != WeaponProfile.SWORD
                 || chargeRatio < DamageResolver.FULL_CHARGE
                 || !(player.level() instanceof net.minecraft.server.level.ServerLevel level)) {
             return;
         }
-        int enchant = CombatEnchantments.sweepingEdgeLevel(level, player.getMainHandItem());
+        int enchant = CombatEnchantments.sweepingEdgeLevel(level, weapon);
         if (!com.cortes.combat.weapon.SweepingEdge.fires(enchant)) {
             return;
         }
@@ -1361,11 +1402,11 @@ public final class CombatEngine {
      * about the same shove it is worth in vanilla rather than twice it, which is the difference
      * between a shove and a launch on a number the player did not ask to be enormous.</p>
      */
-    private static float enchantPush(Player player, Entity target, AttackResult result) {
+    private static float enchantPush(Player player, Entity target, AttackResult result,
+                                     ItemStack weapon) {
         if (!(player.level() instanceof net.minecraft.server.level.ServerLevel level)) {
             return 0.0F;
         }
-        ItemStack weapon = player.getMainHandItem();
         float strength = EnchantView.modifiedKnockback(level, weapon, target,
                 damageSource(player, result.kind()),
                 NO_WEAPON_KNOCKBACK);

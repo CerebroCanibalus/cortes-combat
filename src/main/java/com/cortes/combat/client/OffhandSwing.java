@@ -1,0 +1,226 @@
+package com.cortes.combat.client;
+
+import com.cortes.combat.attack.AttackTiming;
+import com.cortes.combat.attack.WeaponStats;
+import com.cortes.combat.core.weapon.ChargeProfile;
+import com.cortes.combat.core.weapon.WeaponProfile;
+import com.cortes.combat.net.OffhandSwingPayload;
+import com.cortes.combat.platform.CombatPackets;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+
+import java.util.Optional;
+
+/**
+ * The swing of the off hand: the second weapon of a duel.
+ *
+ * <p><b>Su propia maquina, y no la del swing principal.</b> La maquina de la main tiene sus
+ * estados (holding, ticks, readyAtTick, el objetivo recordado) y todas las reglas que se
+ * ganaron en diez rondas de playtest. Meterle una segunda mano dentro seria meter una segunda
+ * opinion en un archivo que ya funciona: esta clase tiene sus estados, y comparte con la otra
+ * las <em>puertas</em>, que son las que importan.</p>
+ *
+ * <p><b>Lo que hace y lo que no hace.</b> Hace lo que el swing de la main hace menos el
+ * viewmodel (que es de la main), el press buffer y el auto-repeticion (que son del boton
+ * principal). El server resuelve el golpe entero: el dano, el cono y la carga son los del
+ * server, como siempre.</p>
+ *
+ * <p><b>La puerta que decide si esto existe: el item de la offhand tiene que ser un ARMA.</b>
+ * Un bloque, una antorcha o un escudo ahi no atacan nunca, ni en el cliente ni en el server --
+ * y el server lo vuelve a preguntar, porque el server es el que cobra el dano.</p>
+ */
+public final class OffhandSwing {
+
+    /** The press was ours and the click must not reach vanilla. */
+    private static boolean claimed;
+
+    /** A swing is open. */
+    private static boolean holding;
+
+    /** How many ticks the button has been down. */
+    private static int predictedTicks;
+
+    /** The target the press found, remembered for the release's fallback. */
+    private static int swingTargetId = OffhandSwingPayload.NO_TARGET;
+
+    /** The tick the off hand may swing again. */
+    private static int readyAtTick;
+
+    /** The client's clock. */
+    private static int tick;
+
+    private OffhandSwing() {
+    }
+
+    /**
+     * Whether the last press was claimed by this system.
+     *
+     * <p><b>La misma palabra que la maquina de la main</b> ({@code SwingInputHandler.claim}):
+     * el mixin que cancela el ataque de vanilla pregunta una sola cosa, y esta clase responde
+     * la suya.</p>
+     */
+    public static boolean claim() {
+        return claimed;
+    }
+
+    /** Whether a swing of the off hand is open right now. */
+    public static boolean holding() {
+        return holding;
+    }
+
+    /** The charge of the off hand, as the player sees it. */
+    public static float predictedRatio() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || !holding) {
+            return 0.0F;
+        }
+        ChargeProfile charge = WeaponStats.of(player.getOffhandItem()).charge();
+        return AttackTiming.chargeRatioFor(predictedTicks,
+                AttackTiming.effectiveFullChargeTicks(charge.fullChargeTicks(),
+                        WeaponStats.hasteLevelOf(player)),
+                charge.canCharge());
+    }
+
+    /**
+     * Open a swing of the off hand.
+     *
+     * <p><b>Las mismas puertas que el swing de la main, en el mismo orden.</b> Sin jugador, sin
+     * pantalla, sin espectador, sin item en uso: un click en un menu no es un ataque. Y la
+     * primera de todas: <b>que lo que hay en la offhand sea un arma.</b></p>
+     */
+    public static void press(Minecraft mc) {
+        claimed = false;
+        holding = false;
+        swingTargetId = OffhandSwingPayload.NO_TARGET;
+        if (!com.cortes.combat.client.SyncedSettings.combatRework()) {
+            return;
+        }
+        LocalPlayer player = mc.player;
+        if (player == null || mc.level == null || player.isSpectator() || player.isUsingItem()) {
+            return;
+        }
+        if (mc.screen != null) {
+            return;
+        }
+        if (!DuelInput.offhandCanAttack(player)) {
+            return;
+        }
+        // A ranged weapon in the off hand is vanilla's business, like in the main hand.
+        if (CombatAim.isRanged(player.getOffhandItem())) {
+            return;
+        }
+        // A thing under the crosshair that is not alive is vanilla's click, whole. The same rule
+        // the main hand's swing applies, and for the same reason: a frame is not a body.
+        if (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult pointed
+                && !(pointed.getEntity() instanceof LivingEntity)) {
+            return;
+        }
+        if (!ready()) {
+            return;
+        }
+        Optional<LivingEntity> target = findTarget(player);
+        if (target.isEmpty() && isOnBlock(mc)) {
+            // Mining, and only mining when there is nothing to hit: the same trade the main
+            // hand's swing makes, and the playtest asked for it in that order.
+            return;
+        }
+        holding = true;
+        predictedTicks = 0;
+        swingTargetId = target.map(net.minecraft.world.entity.Entity::getId)
+                .orElse(OffhandSwingPayload.NO_TARGET);
+        claimed = true;
+        CombatPackets.sendToServer(new OffhandSwingPayload(OffhandSwingPayload.NO_TARGET, true));
+    }
+
+    /**
+     * Close the swing of the off hand and send the hit.
+     *
+     * <p><b>El release es donde el golpe cae</b>, igual que en la main: el objetivo es donde
+     * el jugador estaba mirando cuando se decidio, y la carga es la que el server conto.</p>
+     */
+    public static void release(Minecraft mc) {
+        if (!holding) {
+            return;
+        }
+        holding = false;
+        LocalPlayer player = mc.player;
+        if (player == null) {
+            predictedTicks = 0;
+            return;
+        }
+        float charge = predictedRatio();
+        predictedTicks = 0;
+        readyAtTick = tick + interval(player);
+        int targetId = resolveTargetId(player);
+        CombatPackets.sendToServer(new OffhandSwingPayload(targetId, false));
+        // **El brazo de vanilla, y no el viewmodel.** El viewmodel de este mod dibuja el arma de
+        // la MAIN; el item de la offhand lo dibuja vanilla, que ya sabe hacerlo. Lo que no hay
+        // todavia es el viewmodel propio de la offhand: eso es otra ronda, y sin el el duelo
+        // se ve con el item de la offhand en su sitio, que no es poco.
+        player.swing(InteractionHand.OFF_HAND);
+    }
+
+    /** The tick, for the charge counter and the clock. */
+    public static void tick() {
+        tick++;
+        if (holding) {
+            predictedTicks++;
+        }
+    }
+
+    /** Forget everything, for a world change or a logout. */
+    public static void reset() {
+        claimed = false;
+        holding = false;
+        predictedTicks = 0;
+        swingTargetId = OffhandSwingPayload.NO_TARGET;
+        readyAtTick = 0;
+    }
+
+    /** Whether the off hand may swing again. */
+    private static boolean ready() {
+        return tick >= readyAtTick;
+    }
+
+    /** The off hand's own tempo, with the duel penalty already in it. */
+    private static int interval(LocalPlayer player) {
+        return WeaponStats.offhandAttackInterval(player);
+    }
+
+    /** The target, with the off hand's own cone. */
+    private static Optional<LivingEntity> findTarget(LocalPlayer player) {
+        return ConeTargeting.findTarget(player, com.cortes.combat.attack.MaceAir.reachFor(
+                WeaponStats.of(player.getOffhandItem()), player));
+    }
+
+    /**
+     * The target at the moment of the release, with the coyote fallback.
+     *
+     * <p><b>El mismo contrato que el swing de la main</b>: el escaneo fresco es la pregunta
+     * estricta y va primero; solo si no encuentra nada se pregunta al recuerdo, y solo contra el
+     * cono con holgura. El server vuelve a chequear el cono estricto cuando llega.</p>
+     */
+    private static int resolveTargetId(LocalPlayer player) {
+        Optional<LivingEntity> fresh = findTarget(player);
+        if (fresh.isPresent()) {
+            swingTargetId = fresh.get().getId();
+            return swingTargetId;
+        }
+        if (swingTargetId != OffhandSwingPayload.NO_TARGET
+                && player.level().getEntity(swingTargetId) instanceof LivingEntity remembered
+                && ConeTargeting.stillInSlackCone(player, remembered,
+                        com.cortes.combat.attack.MaceAir.reachFor(
+                                WeaponStats.of(player.getOffhandItem()), player))) {
+            return swingTargetId;
+        }
+        return OffhandSwingPayload.NO_TARGET;
+    }
+
+    /** Whether the cursor is on a block. */
+    private static boolean isOnBlock(Minecraft mc) {
+        return mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult;
+    }
+}

@@ -230,7 +230,17 @@ public final class GuardInputHandler {
      * {@code stopUsingItem} and a cancelled meal. The rule is cheap to apply here and it is
      * {@link GuardHandler#setGuard}'s job to be sure of it.</p>
      */
+    /**
+     * Whether the guard may go up right now.
+     *
+     * <p><b>En un duelo, no.</b> El combate dual es "sin parry ni bloqueo": las dos manos
+     * estan peleando, y una guardia es una postura que prohibe golpear. El boton derecho del
+     * duelo es el ataque de la main, asi que la guardia no tiene donde vivir.</p>
+     */
     private static boolean canGuard(LocalPlayer player) {
+        if (DuelInput.isDuel(player)) {
+            return false;
+        }
         return GuardRules.mayRaiseGuard(
                 GuardHandler.bestFor(player).canGuard() && ClientCombatState.guardStamina() > 0,
                 GuardHandler.isEating(player));
