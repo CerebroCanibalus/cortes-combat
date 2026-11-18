@@ -110,7 +110,10 @@ class HandPolicyWiringTest {
                 MAIN.resolve(Path.of("com", "cortes", "combat", "net", "ModNetworking.java")),
                 V120.resolve(Path.of("com", "cortes", "combat", "net", "ModNetworking.java"))}) {
             String networking = code(file);
-            assertTrue(networking.contains("HandRules.offhandIsWeapon("),
+            // **La forma, no el nombre.** Un `&& false` deja la llamada en el archivo y la
+            // puerta abierta: es la forma exacta en que un guard de nombre no protege nada.
+            assertTrue(networking.contains(
+                            "if (!com.cortes.combat.core.weapon.HandRules.offhandIsWeapon(offProfile)) {"),
                     file + " resuelve el swing de la offhand sin preguntar si lo que hay ahi es un "
                             + "arma: un bloque en la offhand golpearia");
         }
