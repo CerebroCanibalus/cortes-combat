@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * The off hand slot refuses what does not fit in it.
@@ -44,7 +44,7 @@ public abstract class OffhandSlotMixin {
      * contenedor, sin preguntar nada al mundo.</p>
      */
     @Inject(method = "mayPlace", at = @At("HEAD"), cancellable = true)
-    private void cortescombat$twoHandsTakeBoth(ItemStack stack, CallbackInfo ci) {
+    private void cortescombat$twoHandsTakeBoth(ItemStack stack, CallbackInfoReturnable<Boolean> ci) {
         Slot self = (Slot) (Object) this;
         if (((SlotAccessor) self).cortescombat$slot() != Inventory.SLOT_OFFHAND) {
             return;
@@ -57,7 +57,7 @@ public abstract class OffhandSlotMixin {
             return;
         }
         if (!Hands.offhandAccepts(player, stack)) {
-            ci.cancel();
+            ci.setReturnValue(false);
         }
     }
 }

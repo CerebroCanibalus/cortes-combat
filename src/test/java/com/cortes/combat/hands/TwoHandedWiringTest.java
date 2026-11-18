@@ -43,7 +43,7 @@ class TwoHandedWiringTest {
         assertTrue(mixin.contains("\n        if (!Hands.offhandAccepts(player, stack)) {"),
                 "el slot de la offhand no pregunta la regla: el jugador puede meter un escudo "
                         + "al lado de una alabarda, y ese escudo no hace nada");
-        assertTrue(mixin.contains("\n            ci.cancel();"),
+        assertTrue(mixin.contains("\n            ci.setReturnValue(false);"),
                 "y la pregunta no cancela: el slot acepta lo que no cabe");
         // **Y el mixin esta registrado en las dos patas**, que es lo que hace que el cliente
         // lo grissee y el server lo niegue. Un mixin registrado en una pata y no en la otra
