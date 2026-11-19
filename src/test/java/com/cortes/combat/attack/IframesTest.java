@@ -54,13 +54,14 @@ class IframesTest {
             }
         }
 
-        assertEquals(WeaponFamily.DAGA, fastest,
-                "the dagger is meant to be the fastest thing in the game. If another family took "
+        assertEquals(WeaponFamily.GUANTES, fastest,
+                "the gloves are the fastest thing in the game (the General asked for ten percent "
+                        + "more speed and the interval is whole ticks). If another family took "
                         + "the crown then this test is no longer checking the weapon the design "
                         + "gave the tightest margin to");
-        assertEquals(6, fastestTicks,
-                "six ticks, against a four tick window. A two tick margin, and the reason the "
-                        + "speed cannot go to five without this file failing");
+        assertEquals(5, fastestTicks,
+                "five ticks, against a three tick window. A two tick margin, and the reason the "
+                        + "speed cannot go to four without this file failing");
     }
 
     /**

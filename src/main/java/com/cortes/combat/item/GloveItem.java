@@ -61,13 +61,18 @@ public final class GloveItem extends Item {
     private static ItemAttributeModifiers attributesFor(WeaponFamily family,
                                                         WeaponMaterial material) {
         // The same arithmetic as `SwordItem#createAttributes`, written out because this item is
-        // not a tiered item and has no tier to ask. The damage is the family's own plus the
-        // material's bonus; the speed is the family's offset, which is already the offset from
-        // the player's base of four.
+        // not a tiered item and has no tier to ask.
+        //
+        // **El factor del 20% va aqui y en el catalogo del balance, y en los dos sobre el
+        // TOTAL** (la base 1.0 del jugador mas la familia mas el material): el numero que el
+        // jugador lee es el total, y "un 20% menos" tiene que ser cierto del numero que se lee.
+        // El modificador sale hacia atras: total x factor menos la base, porque la base es del
+        // jugador y no es nuestra para escalarla.
+        float total = 1.0F + family.attackDamage() + material.attackDamageBonus();
+        float modifier = total * family.damageFactor() - 1.0F;
         return ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(
-                        Item.BASE_ATTACK_DAMAGE_ID,
-                        family.attackDamage() + material.attackDamageBonus(),
+                        Item.BASE_ATTACK_DAMAGE_ID, modifier,
                         AttributeModifier.Operation.ADD_VALUE),
                         net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND)
                 .add(Attributes.ATTACK_SPEED, new AttributeModifier(

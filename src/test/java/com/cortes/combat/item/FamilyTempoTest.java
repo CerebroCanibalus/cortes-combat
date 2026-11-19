@@ -74,7 +74,7 @@ class FamilyTempoTest {
         // fast on every single weapon, and the difference is the player's base attack speed, which
         // is a number that appears exactly once in the whole catalogue.
         for (WeaponFamily family : WeaponFamily.values()) {
-            assertTrue(family.attackSpeedOffset() < 0.0F,
+            assertTrue(family.attackSpeedOffset() <= 0.0F,
                     family + " has a positive speed offset, which means the total was passed "
                             + "through as an offset and it would swing at "
                             + (BASE + family.attackSpeed()) + " instead of " + family.attackSpeed());
@@ -82,9 +82,12 @@ class FamilyTempoTest {
     }
 
     @Test
-    @DisplayName("nobody is faster than the dagger or slower than the warhammer")
+    @DisplayName("nobody is faster than the gloves or slower than the warhammer")
     void theOrderingIsTheCatalogue() {
-        int fastest = WeaponFamily.DAGA.swingInterval();
+        // **Los guanteletes, y no la daga.** El General los pidio un diez por ciento mas
+        // rapidos y el intervalo es entero: seis ticks redondeados a cinco es el paso real, y
+        // con eso los guanteletes son lo mas rapido del juego. La daga se queda en seis.
+        int fastest = WeaponFamily.GUANTES.swingInterval();
         // **The halberd, and it was the warhammer.** The halberd went from eighteen ticks to
         // twenty three in the retune -- "20% more range, 20% slower" -- and that made it the
         // slowest swing in the game. Naming the warhammer here instead of reading the maximum is a
@@ -97,8 +100,8 @@ class FamilyTempoTest {
         for (WeaponFamily family : WeaponFamily.values()) {
             int ticks = family.swingInterval();
             assertTrue(ticks >= fastest,
-                    family + " at " + ticks + " beats the dagger's " + fastest
-                            + ", and the dagger is the fastest weapon in the game");
+                    family + " at " + ticks + " beats the gloves' " + fastest
+                            + ", and the gloves are the fastest weapon in the game");
             assertTrue(ticks <= slowest,
                     family + " at " + ticks + " is slower than the warhammer's " + slowest
                             + ", and it is the slowest thing in the game");

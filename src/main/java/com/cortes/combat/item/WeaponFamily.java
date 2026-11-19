@@ -126,7 +126,7 @@ public enum WeaponFamily {
      * is that both hands are busy.</p>
      */
     GUANTES("guantes", "Guantes", "Gloves", WeaponProfile.GUANTES, WeaponShape.GUANTES,
-            1.5F, 3.2F);
+            1.5F, 4.0F);
     /**
      * Every player starts with this much ATTACK_SPEED, and a weapon's attribute is an offset from
      * it rather than a total.
@@ -461,6 +461,24 @@ public enum WeaponFamily {
      */
     public int stackSize() {
         return this == GUANTES ? 2 : 1;
+    }
+
+    /**
+     * How much of its damage this family keeps.
+     *
+     * <p><b>One for everybody except the gloves, which keep eight of every ten.</b> The General
+     * asked for "twenty percent less damage, every tier", and the number a player reads is the
+     * <em>total</em> (the base 1.0 plus the family plus the material), so the factor is applied
+     * to the total and the item's modifier is solved backwards from it: the base belongs to the
+     * player and is not ours to scale.</p>
+     *
+     * <p>Without this the only knob would be the family's own number, and that is a flat
+     * subtraction: dropping 1.5 to 1.2 would take a third of a point off every tier, which is
+     * ten percent of a copper glove and five of a netherite one. The factor is the only way to
+     * make "twenty percent less" true of every tier at once.</p>
+     */
+    public float damageFactor() {
+        return this == GUANTES ? 0.8F : 1.0F;
     }
 
     /**

@@ -252,6 +252,10 @@ public class CortesLanguageProvider extends LanguageProvider {
         // "Unsupported format", so "%.1f" here would be a line that does not appear rather than a
         // line that is formatted. The numbers arrive pre-rounded as strings.
         add("tooltip.cortescombat.damage", "%s de daño");
+        // **El aviso de las armas de dos manos.** El item de la offhand no desaparece: va al
+        // inventario, y el mensaje lo dice para que el jugador no lo busque.
+        add("message.cortescombat.two_handed",
+                "%1$s se lleva las dos manos: tu %2$s pasó al inventario.");
         add("tooltip.cortescombat.charged_damage", "%s de daño cargado");
         add("tooltip.cortescombat.attack_speed", "%s golpes por segundo");
         add("tooltip.cortescombat.range", "%s de alcance");
@@ -351,6 +355,8 @@ public class CortesLanguageProvider extends LanguageProvider {
                 "A pair for both hands: they take turns, and the fourth hit finishes.");
 
         add("tooltip.cortescombat.damage", "%s Damage");
+        add("message.cortescombat.two_handed",
+                "%1$s takes both hands: your %2$s went to your inventory.");
         add("tooltip.cortescombat.charged_damage", "%s Charged Damage");
         add("tooltip.cortescombat.attack_speed", "%s Attacks per Second");
         add("tooltip.cortescombat.range", "%s Reach");

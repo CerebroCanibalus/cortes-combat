@@ -84,6 +84,16 @@ public final class SpecialInputHandler {
             // El release rearma la especial: sin esto, un press dentro del mismo tick del release
             // se perderia contra el latch del hold anterior. (⌒‿⌒)
             firedThisHold = false;
+            // **Y en un duel, el release es el de la OFFHAND.** El reparto del General:
+            // principal -> derecha, secundario -> izquierda. El boton de usar puede ser el click
+            // derecho del mouse o una tecla, y los dos caminos tienen que cerrar el mismo
+            // swing.
+            LocalPlayer released = Minecraft.getInstance().player;
+            if (DuelInput.isDuel(released)) {
+                OffhandSwing.release(Minecraft.getInstance());
+            } else if (com.cortes.combat.hands.Gloves.isPair(released)) {
+                SwingInputHandler.releaseWithTheRightButton(Minecraft.getInstance());
+            }
             return;
         }
         if (event.getAction() != org.lwjgl.glfw.GLFW.GLFW_PRESS) {
@@ -106,6 +116,14 @@ public final class SpecialInputHandler {
         }
         if (event.getAction() == org.lwjgl.glfw.GLFW.GLFW_RELEASE) {
             firedThisHold = false;
+            // **Y en un duel, el release es el de la OFFHAND.** La misma regla del mouse: el
+            // boton de usar puede ser una tecla y el swing que abre es el mismo.
+            LocalPlayer released = Minecraft.getInstance().player;
+            if (DuelInput.isDuel(released)) {
+                OffhandSwing.release(Minecraft.getInstance());
+            } else if (com.cortes.combat.hands.Gloves.isPair(released)) {
+                SwingInputHandler.releaseWithTheRightButton(Minecraft.getInstance());
+            }
             return;
         }
         if (event.getAction() != org.lwjgl.glfw.GLFW.GLFW_PRESS) {
@@ -132,6 +150,18 @@ public final class SpecialInputHandler {
         }
         LocalPlayer player = mc.player;
         if (player == null || mc.screen != null || player.isSpectator() || player.isUsingItem()) {
+            return;
+        }
+
+        // **El boton secundario es de la OFFHAND cuando es un duel.** El reparto del General:
+        // "ataque principal -> derecha, ataque secundario -> izquierda". Y con un par de
+        // guanteletes el secundario es un golpe mas, con el turno de las manos.
+        if (DuelInput.rightButtonIsTheAttack(mc, player)) {
+            if (com.cortes.combat.hands.Gloves.isPair(player)) {
+                SwingInputHandler.pressWithTheRightButton(mc);
+            } else {
+                OffhandSwing.press(mc);
+            }
             return;
         }
 

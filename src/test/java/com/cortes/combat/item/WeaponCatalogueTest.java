@@ -164,9 +164,11 @@ class WeaponCatalogueTest {
         // WeaponFamily and the number the game computes are compared here, and if someone retunes
         // one without the other this fails and says which.
         int actual = AttackTiming.ticksFor(family.attackSpeed());
-        assertTrue(actual >= AttackTiming.ticksFor(WeaponFamily.DAGA.attackSpeed()),
+        // **El mas rapido son los guanteletes** (el General los pidio un 10% mas rapidos y el
+        // intervalo es entero: el paso real es de seis ticks a cinco). La daga se queda en seis.
+        assertTrue(actual >= AttackTiming.ticksFor(WeaponFamily.GUANTES.attackSpeed()),
                 family.id() + " swings in " + actual + " ticks and nothing may be faster than the "
-                        + "dagger's " + AttackTiming.ticksFor(WeaponFamily.DAGA.attackSpeed()));
+                        + "gloves' " + AttackTiming.ticksFor(WeaponFamily.GUANTES.attackSpeed()));
         assertTrue(actual <= AttackTiming.MAX_INTERVAL,
                 family.id() + " at " + actual + " ticks exceeds the cap of " + AttackTiming.MAX_INTERVAL);
     }

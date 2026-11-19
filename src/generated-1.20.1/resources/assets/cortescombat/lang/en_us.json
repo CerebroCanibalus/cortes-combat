@@ -168,6 +168,7 @@
   "item.cortescombat.warden_guantes": "Warden Gloves",
   "item.cortescombat.wooden_daga": "Wooden Dagger",
   "itemGroup.cortescombat.combat": "Cortés Combat",
+  "message.cortescombat.two_handed": "%1$s takes both hands: your %2$s went to your inventory.",
   "tooltip.cortescombat.arcabuz.reload": "Reload: %s s",
   "tooltip.cortescombat.arcabuz.shot": "Shot: %s damage",
   "tooltip.cortescombat.attack_speed": "%s Attacks per Second",

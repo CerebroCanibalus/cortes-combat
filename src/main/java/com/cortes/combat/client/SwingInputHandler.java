@@ -205,26 +205,15 @@ public final class SwingInputHandler {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        // **El boton izquierdo es de la OFFHAND cuando la offhand puede atacar.**
+        // **El boton izquierdo es SIEMPRE de la MAIN.**
         //
-        // <p>La regla del General: el ataque de la offhand es <b>solo para armas</b>, y cuando
-        // lo que hay en la offhand es un arma, ese boton es de ese arma. Un bloque, una antorcha
-        // o un escudo ahi no atacan nunca, y el boton sigue siendo del de la main como siempre.</p>
+        // <p>El reparto del General: "ataque principal -> derecha, ataque secundario ->
+        // izquierda". El click principal es de la main, y el secundario (el boton de usar,
+        // mouse o tecla) es de la offhand cuando las dos manos son armas.</p>
         //
-        // <p>Y es tambien el reparto que hace que la regla de "atacar tiene prioridad sobre
-        // interactuar" tenga a que decir: con un arma en la offhand, el click es un ataque y no
-        // un pique.</p>
-        if (DuelInput.offhandCanAttack(mc.player)) {
-            // El claim de la main se limpia: en un duel el click izquierdo no es suyo, y un
-            // claim viejo cancelaria el ataque de vanilla en el proximo click.
-            claim = Claim.NOT_OURS;
-            if (event.getAction() == org.lwjgl.glfw.GLFW.GLFW_PRESS) {
-                OffhandSwing.press(mc);
-            } else {
-                OffhandSwing.release(mc);
-            }
-            return;
-        }
+        // <p>El secundario vive en `SpecialInputHandler` y no aca: el "usar" puede ser el click
+        // derecho del mouse <b>o una tecla</b>, y el reparto tiene que funcionar con cualquiera
+        // de los dos. Acuirlo al click del mouse seria hardcodear el control.
         if (event.getAction() == org.lwjgl.glfw.GLFW.GLFW_PRESS) {
             attackHeld = true;
             press(Minecraft.getInstance());

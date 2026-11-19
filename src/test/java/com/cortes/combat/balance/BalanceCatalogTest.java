@@ -60,9 +60,10 @@ class BalanceCatalogTest {
         for (WeaponFamily family : WeaponFamily.values()) {
             for (WeaponMaterial material : family.materialsInOrder()) {
                 BalanceEntry entry = entryOf(family.itemName(material));
-                float expected = BalanceCatalog.ATTACK_DAMAGE_BASE
+                float expected = (BalanceCatalog.ATTACK_DAMAGE_BASE
                         + family.attackDamage()
-                        + material.attackDamageBonus();
+                        + material.attackDamageBonus())
+                        * family.damageFactor();
                 assertEquals(expected, entry.damagePoints(), 1e-4F,
                         "the damage of " + entry.itemId() + " is not the number the game deals");
             }

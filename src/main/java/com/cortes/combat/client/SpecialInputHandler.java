@@ -87,8 +87,10 @@ public final class SpecialInputHandler {
             // **Y en un duelo, el release es el de la MAIN.** El boton derecho del duelo es el
             // ataque de la main, y su release es lo que cierra ese swing. Vale igual para el
             // raton y para el teclado: el boton de usar puede ser cualquiera de los dos.
-            if (DuelInput.isDuel(Minecraft.getInstance().player)
-                    || com.cortes.combat.hands.Gloves.isPair(Minecraft.getInstance().player)) {
+            LocalPlayer released = Minecraft.getInstance().player;
+            if (DuelInput.isDuel(released)) {
+                OffhandSwing.release(Minecraft.getInstance());
+            } else if (com.cortes.combat.hands.Gloves.isPair(released)) {
                 SwingInputHandler.releaseWithTheRightButton(Minecraft.getInstance());
             }
             return;
@@ -116,8 +118,10 @@ public final class SpecialInputHandler {
             // **Y en un duelo, el release es el de la MAIN.** El boton derecho del duelo es el
             // ataque de la main, y su release es lo que cierra ese swing. Vale igual para el
             // raton y para el teclado: el boton de usar puede ser cualquiera de los dos.
-            if (DuelInput.isDuel(Minecraft.getInstance().player)
-                    || com.cortes.combat.hands.Gloves.isPair(Minecraft.getInstance().player)) {
+            LocalPlayer released = Minecraft.getInstance().player;
+            if (DuelInput.isDuel(released)) {
+                OffhandSwing.release(Minecraft.getInstance());
+            } else if (com.cortes.combat.hands.Gloves.isPair(released)) {
                 SwingInputHandler.releaseWithTheRightButton(Minecraft.getInstance());
             }
             return;
@@ -159,7 +163,15 @@ public final class SpecialInputHandler {
         // esta sobre una cara de un bloque, la colocacion gana y el click no es un ataque. La
         // regla que decide esto vive en {@code HandRules#decide}, y es pura.</p>
         if (DuelInput.rightButtonIsTheAttack(mc, player)) {
-            SwingInputHandler.pressWithTheRightButton(mc);
+            // **El secundario es de la OFFHAND cuando es un duel.** El reparto del General:
+            // "ataque principal -> derecha, ataque secundario -> izquierda". Y con un par de
+            // guanteletes el secundario es un golpe mas, con el turno de las manos (los
+            // guanteletes no son un duel: `HandRules#isDuel` lo dice).
+            if (com.cortes.combat.hands.Gloves.isPair(player)) {
+                SwingInputHandler.pressWithTheRightButton(mc);
+            } else {
+                OffhandSwing.press(mc);
+            }
             return;
         }
 

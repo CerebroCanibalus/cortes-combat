@@ -74,7 +74,13 @@ public final class BalanceCatalog {
 
     private static BalanceEntry entry(WeaponFamily family, WeaponMaterial material) {
         WeaponProfile profile = family.profile();
-        float damage = ATTACK_DAMAGE_BASE + family.attackDamage() + material.attackDamageBonus();
+        // **El factor de la familia va sobre el TOTAL**, no sobre la parte de familia: el
+        // numero que el jugador lee es el total (la base 1.0 mas la familia mas el material) y
+        // "un 20% menos de dano en todos los tiers" tiene que ser cierto de ese numero. El
+        // item calcula lo mismo (ver `GloveItem#attributesFor`), y los dos tienen que decir lo
+        // mismo o el tooltip miente.
+        float damage = (ATTACK_DAMAGE_BASE + family.attackDamage() + material.attackDamageBonus())
+                * family.damageFactor();
         return new BalanceEntry(
                 MOD_ID + ":" + family.itemName(material),
                 family.id(),

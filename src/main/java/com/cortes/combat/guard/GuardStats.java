@@ -95,6 +95,20 @@ public final class GuardStats {
     public static Resolved best(LivingItems items) {
         Resolved main = resolve(items.mainHand());
         Resolved off = resolve(items.offHand());
+        // **En un duel no hay guardia.**
+        //
+        // <p>La guardia es una POSTURA: mientras esta arriba no se puede golpear. Si las dos
+        // manos estan peleando, el jugador podria cubrir con una y pegarle con la otra, y eso
+        // es exactamente lo que la guardia prohibe. El duelo es el unico estado en el que las
+        // dos manos pelean, asi que ahi la guardia no existe.</p>
+        //
+        // <p>La regla vive en `HandRules` (pura, testeada) y aca solo se le pasan los dos
+        // perfiles de las manos.</p>
+        if (com.cortes.combat.core.weapon.HandRules.isDuel(
+                com.cortes.combat.attack.WeaponStats.of(items.mainHand()).profile(),
+                com.cortes.combat.attack.WeaponStats.of(items.offHand()).profile())) {
+            return new Resolved(GuardProfile.NONE, items.mainHand());
+        }
         // **El bloqueo de la offhand se deshabilita si la main no es bloqueable.**
         // La regla vive en HandRules (pura, testeada) y aqui solo se le pasan los tres
         // hechos: que manos tiene el arma de la main, si pelea, y si puede cubrir.

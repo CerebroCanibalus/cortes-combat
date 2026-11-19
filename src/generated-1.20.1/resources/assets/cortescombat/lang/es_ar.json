@@ -168,6 +168,7 @@
   "item.cortescombat.warden_guantes": "Guantes de Guardián",
   "item.cortescombat.wooden_daga": "Daga de Madera",
   "itemGroup.cortescombat.combat": "Cortés Combat",
+  "message.cortescombat.two_handed": "%1$s se lleva las dos manos: tu %2$s pasó al inventario.",
   "tooltip.cortescombat.arcabuz.reload": "Recarga: %s s",
   "tooltip.cortescombat.arcabuz.shot": "Disparo: %s de daño",
   "tooltip.cortescombat.attack_speed": "%s golpes por segundo",
