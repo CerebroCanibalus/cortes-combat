@@ -46,6 +46,12 @@ public class CortesRecipeProvider implements DataProvider {
             java.util.List<CompletableFuture<?>> futures = new java.util.ArrayList<>();
             for (WeaponFamily family : WeaponFamily.values()) {
                 for (WeaponMaterial material : family.materialsInOrder()) {
+                    // **Las recetas que se escriben a mano no salen de aqui.** La de los
+                    // guanteletes del Guardian necesita el nucleo, y el nucleo no es una celda
+                    // del grid. El provider que la escribe es otro.
+                    if (family.recipeIsHandWritten(material)) {
+                        continue;
+                    }
                     futures.add(write(cached, family, material));
                 }
             }
@@ -73,7 +79,9 @@ public class CortesRecipeProvider implements DataProvider {
         com.google.gson.JsonObject recipe = RecipeJson.shaped(
                 "cortescombat:shiftable_shaped", CraftingBookCategory.EQUIPMENT, "",
                 family.shape().toRecipeRows(), key,
-                new net.minecraft.world.item.ItemStack(result), true);
+                // **El stack de la familia, no el de vanilla.** Los guanteletes se apilan de a
+                // dos y la receta tiene que entregar los dos de una.
+                new net.minecraft.world.item.ItemStack(result, family.stackSize()), true);
 
         TagKey<Item> bodyTag = TagKey.create(Registries.ITEM,
                 ResourceLocation.withDefaultNamespace(material.repairTag()));

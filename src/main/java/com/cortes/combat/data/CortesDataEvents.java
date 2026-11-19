@@ -73,6 +73,10 @@ public final class CortesDataEvents {
         // an advancement: a player who never sees this entry never learns the gun exists, which is
         // exactly what happened for as long as the grid was missing.
         event.createProvider(ArcabuzRecipes::new);
+
+    // The gloves of the Warden: the one recipe of the family that the catalogue's loop cannot
+    // write, because the core of the Warden is an ingredient that exists in one tier only.
+    event.createProvider(GloveRecipes::new);
         // And the copper gear: five tools and four armour pieces, the set vanilla 1.21.1 lacks.
         //
         // **No advancements, and that is a decision rather than an omission.** RecipeBookPopulation

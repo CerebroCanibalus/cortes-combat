@@ -473,6 +473,26 @@ public final class SwingInputHandler {
         int interval = WeaponStats.attackInterval(player);
         readyAtTick = tick + interval;
         send(new SwingPayload(resolveTargetId(player), false));
+        // **Los guanteletes: el turno de las manos, en el cliente tambien.**
+        //
+        // <p>El server decide la mano, y el cliente la PREDICE para dibujar el brazo. Las dos
+        // cuentas avanzan una vez por tajo, asi que van en paralelo; si un paquete se pierde,
+        // el cliente se queda un tajo desfasado y lo unico que se ve es que el brazo se
+        // equivoca una vez. El dario y el cooldown no dependen de esto: los guanteletes pagan
+        // un cooldown solo, el de la main.
+        //
+        // <p>El itemViewModel y el del offhand son los dos: el guante que golpea es el que se
+        // dibuja, y a los dos hay que swingear el brazo que corresponde.
+        com.cortes.combat.core.weapon.Hand strike =
+                com.cortes.combat.hands.Gloves.strikeHand(player,
+                        com.cortes.combat.core.weapon.Hand.MAIN);
+        if (strike == com.cortes.combat.core.weapon.Hand.OFF) {
+            OffhandViewModel.onStrike(charge, interval);
+            if (!OffhandViewModel.ownsSwing(player.getOffhandItem())) {
+                player.swing(InteractionHand.OFF_HAND);
+            }
+            return;
+        }
         ItemViewModel.onStrike(charge, interval);
         if (!ItemViewModel.ownsSwing(player.getMainHandItem())) {
             player.swing(InteractionHand.MAIN_HAND);

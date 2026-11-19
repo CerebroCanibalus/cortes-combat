@@ -113,6 +113,18 @@ public final class ModItems {
     public static final DeferredItem<Item> DEAD_STAR =
             ITEMS.registerSimpleItem("dead_star", new Item.Properties());
 
+    /**
+     * The core of the Warden: the material of the gloves' best tier, and the only thing in the
+     * game that is not made of metal somebody mines.
+     *
+     * <p><b>The Warden drops it.</b> That is the whole point of the tier: the best gauntlets
+     * are not craftable from ore, they are something you go and get. The core is a plain item
+     * with no components, because nothing about it is read by the combat code -- it is an
+     * ingredient and a trophy.</p>
+     */
+    public static final DeferredItem<Item> WARDEN_CORE =
+            ITEMS.registerSimpleItem("warden_core", new Item.Properties());
+
     private static final Map<String, DeferredItem<? extends Item>> WEAPONS = new LinkedHashMap<>();
 
     static {
@@ -127,8 +139,18 @@ public final class ModItems {
 
     private static void registerWeapon(WeaponFamily family, WeaponMaterial material) {
         String name = family.itemName(material);
-        DeferredItem<CortesWeaponItem> item = ITEMS.registerItem(name,
-                properties -> CortesWeaponItem.of(family, material));
+        // **Los guanteletes NO son una espada, y no por capricho.** `TieredItem` (el padre de
+        // `SwordItem`) escribe la durabilidad en las propiedades y con eso el item queda con
+        // stack de uno: en 1.21.1 un item con durability no puede apilar de a mas de uno, y el
+        // General pidio que el par se apile de a dos. Los guanteletes son su propia clase.
+        if (family.hasDurability()) {
+            DeferredItem<CortesWeaponItem> item = ITEMS.registerItem(name,
+                    properties -> CortesWeaponItem.of(family, material));
+            WEAPONS.put(name, item);
+            return;
+        }
+        DeferredItem<com.cortes.combat.item.GloveItem> item = ITEMS.registerItem(name,
+                properties -> com.cortes.combat.item.GloveItem.of(family, material));
         WEAPONS.put(name, item);
     }
 

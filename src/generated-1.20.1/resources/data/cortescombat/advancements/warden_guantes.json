@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_netherite": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:netherite_ingot"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.cortescombat.familia.guantes"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "cortescombat:warden_guantes"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "item.cortescombat.warden_guantes"
+    }
+  },
+  "requirements": [
+    [
+      "has_netherite"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "cortescombat:warden_guantes"
+    ]
+  }
+}

@@ -68,7 +68,23 @@ public enum WeaponMaterial {
     GOLDEN("golden", 4, 190, 22, "gold_tool_materials"),
 
     DIAMOND("diamond", 5, 1561, 10, "diamond_tool_materials"),
-    NETHERITE("netherite", 6, 2031, 15, "netherite_tool_materials");
+    NETHERITE("netherite", 6, 2031, 15, "netherite_tool_materials"),
+
+    /**
+     * The Warden's tier: the only material in the game that is not a metal anybody mines.
+     *
+     * <p><b>The core of the Warden is the material</b>, and that is the whole reason this tier
+     * exists: the gloves are the one weapon whose best version is not craftable from ore. The
+     * Warden drops a core, and the core is what the gauntlets are made of.</p>
+     *
+     * <p><b>It sits above netherite, and it pays for it with enchantability.</b> Two thousand two
+     * hundred uses against netherite's two thousand and thirty one, the best damage bonus in the
+     * set (5.0), and the lowest enchantability of the four top tiers (12): the Warden tier is
+     * the one you fight with, not the one you enchant. A tier that was both the toughest and
+     * the best to enchant would be strictly better than everything and the progression would
+     * stop there.</p>
+     */
+    WARDEN("warden", 7, 2200, 12, "warden_tool_materials");
 
     private final String id;
     private final int rank;
@@ -114,6 +130,7 @@ public enum WeaponMaterial {
             case IRON -> 2.0F;
             case DIAMOND -> 3.0F;
             case NETHERITE -> 4.0F;
+            case WARDEN -> 5.0F;
         };
     }
 
@@ -146,14 +163,32 @@ public enum WeaponMaterial {
      *
      * <p>A rank rather than a list of the three that qualify, so adding a material later cannot
      * leave the warhammer out by omission.</p>
+     *
+     * <p><b>The Warden's tier is not one of them</b>, and the reason is the same as the copper
+     * one's: the core of the Warden is not a metal anybody forges a blade out of, and a warhammer
+     * of the Warden's tier would be a second best weapon with the best durability in the game.
+     * The Warden's material belongs to the gloves alone.</p>
      */
     public boolean isWarhammerMaterial() {
-        return rank >= COPPER.rank;
+        return rank >= COPPER.rank && this != WARDEN;
     }
 
     /** Every material but stone, which the warhammer skips because it is the beginner's tier. */
     public boolean isRapierMaterial() {
-        return this != WOODEN;
+        return this != WOODEN && this != WARDEN;
+    }
+
+    /**
+     * Whether the gloves exist in this material.
+     *
+     * <p><b>The five metals and the Warden, and nothing else.</b> No wooden gloves and no stone
+     * ones: a glove of wood is a mitten with a stick inside it, and the gloves are the one
+     * weapon in the game whose first version already has to be a real fight (they are fast, and
+     * a fast weapon that cannot hit is the bare fist with a texture).</p>
+     */
+    public boolean isGloveMaterial() {
+        return this == COPPER || this == IRON || this == GOLDEN
+                || this == DIAMOND || this == NETHERITE || this == WARDEN;
     }
 
     /**
@@ -178,6 +213,7 @@ public enum WeaponMaterial {
             case GOLDEN -> "Golden";
             case DIAMOND -> "Diamond";
             case NETHERITE -> "Netherite";
+            case WARDEN -> "Warden";
         };
     }
 
@@ -199,6 +235,7 @@ public enum WeaponMaterial {
             case GOLDEN -> "Oro";
             case DIAMOND -> "Diamante";
             case NETHERITE -> "Netherite";
+            case WARDEN -> "Guardián";
         };
     }
 

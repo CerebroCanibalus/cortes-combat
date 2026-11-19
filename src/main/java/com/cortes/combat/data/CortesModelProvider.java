@@ -188,6 +188,9 @@ private boolean handDrawn(ResourceLocation id) {
         // Flat, not handheld: an ingot is not a thing you swing, and the handheld template's
         // display transforms exist to make a held item lie at a believable angle.
         futures.add(write(cached, null, ModItems.COPPER_NUGGET.get(), false));
+        // The core of the Warden: flat, like the nugget. It is an ingredient and a trophy, not
+        // a thing anybody swings.
+        futures.add(write(cached, null, ModItems.WARDEN_CORE.get(), false));
 
         // **The copper set: five tools and four armour pieces, every one an ordinary vanilla
         // shape.** The tools are handheld and the armour is flat, the same distinction the nugget

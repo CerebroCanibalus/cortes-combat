@@ -50,6 +50,17 @@ public final class ViewModelDefaults {
         // `ChopVersusThrustTest` was updated to stop calling them a documented gap.
         TABLE.put(WeaponProfile.SHOVEL, shovel());
         TABLE.put(WeaponProfile.HOE, hoe());
+
+    // The gloves: a punch, and no wind-up at all.
+    //
+    // **Sin wind-up porque no hay carga.** El canal del wind-up es "cuanto esta cockeada el
+    // arma", y los guanteletes no tienen nada que cockear: un puño que se.arma durante medio
+    // segundo es un puño que tarda medio segundo en pegar, y el General los pidio sin carga.
+    //
+    // **Y el golpe es mas corto y mas rapido que el del puño desnudo**, porque el guante tiene
+    // peso: el nudillo del metal llega antes y vuelve mas rapido. Los numeros salen del puño y
+    // no al reves: el guante es el puño con una armadura encima.
+    TABLE.put(WeaponProfile.GUANTES, guantes());
         // **And the pickaxe is deliberately still absent, and now it is the only one.** It was
         // removed from combat at `WeaponKinds.fights`, so it has no charge, no cone worth reading
         // and nothing a motion could say; a weapon with no entry gets the exact vanilla pose, which
@@ -202,8 +213,28 @@ public final class ViewModelDefaults {
      * different and much sillier read than a sword shaking, and it would be the first thing a
      * player noticed and the last thing they would want.</p>
      */
-    private static ViewModelProfile chargingFist() {
+    /**
+     * The gloves: a punch of a gauntlet, and nothing else.
+     *
+     * <p><b>No wind-up.</b> The wind-up channel is "how far back the weapon is cocked", and the
+     * gloves have nothing to cock: no charge, no window, no pull-back. A half second of
+     * cocking before a punch is a weapon that takes half a second to punch, and the General
+     * asked for no charge at all.</p>
+     *
+     * <p><b>The strike is the fist's, with weight.</b> The numbers come from the bare fist and
+     * not the other way round: a gauntlet is a fist with a shell of metal on it, so it travels
+     * a little further, a little faster, and comes back a little harder. The angles stay small
+     * on purpose -- the same rotation on a hand reads as a twitch, and on a blade as a cut.</p>
+     */
+    private static ViewModelProfile guantes() {
         return ViewModelProfile.owningSwing(
+                Track.of(Channel.STRIKE, Curve.LINEAR,
+                        new Offset(0.01, -0.05, -0.12, -72.0, 6.0, -6.0)),
+                Track.of(Channel.RECOVER, Curve.SMOOTH,
+                        new Offset(-0.01, -0.15, 0.06, 50.0, -4.0, 4.0)));
+    }
+
+    private static ViewModelProfile chargingFist() {        return ViewModelProfile.owningSwing(
                 // The wind-up: cocked to the side, which is the part a sword does not do.
                 //
                 // The playtest asked for the lateral cocking on the hand and the sword was moved

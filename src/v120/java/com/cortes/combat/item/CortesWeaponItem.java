@@ -44,8 +44,18 @@ public final class CortesWeaponItem extends SwordItem {
     }
 
     public static Item.Properties propertiesFor(WeaponFamily family, WeaponMaterial material) {
-        return com.cortes.combat.platform.WeaponData.tagWeapon(new Item.Properties()
-                .durability(CortesTier.of(material).getUses()), family);
+        Item.Properties properties = new Item.Properties();
+        // **En 1.20.1 `stacksTo` LANZA si el item tiene damage** ("Unable to have damage AND
+        // stack", verificado en el bytecode de 47.4.28): el `durability` de vanilla ya deja el
+        // stack en uno, asi que aqui no se llama `stacksTo` para las armas que se gastan.
+        //
+        // Y los guanteletes, que no se gastan, si lo llaman: es lo que los hace apilar de a dos.
+        if (family.hasDurability()) {
+            properties.durability(CortesTier.of(material).getUses());
+        } else {
+            properties.stacksTo(family.stackSize());
+        }
+        return com.cortes.combat.platform.WeaponData.tagWeapon(properties, family);
     }
 
     /**

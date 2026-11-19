@@ -11,6 +11,7 @@ import com.cortes.combat.state.CorteGemelo;
 import com.cortes.combat.attack.PressBuffer;
 import com.cortes.combat.state.FallDeferral;
 import com.cortes.combat.state.GuardFree;
+import com.cortes.combat.state.GloveCombo;
 import com.cortes.combat.state.GuardState;
 import com.cortes.combat.state.LungeState;
 import com.cortes.combat.state.ParryState;
@@ -270,6 +271,20 @@ public final class CombatState {
         bag(entity).hammerStreak = streak;
     }
 
+    /**
+     * The gloves' combo: the four hits and the turn of the hands.
+     *
+     * <p>The 1.20.1 body of the shared rule: on this leg the state lives in the capability bag
+     * instead of in an attachment, and the bag is serialized by hand.</p>
+     */
+    public static GloveCombo gloveCombo(Entity entity) {
+        return bag(entity).gloveCombo;
+    }
+
+    public static void setGloveCombo(Entity entity, GloveCombo combo) {
+        bag(entity).gloveCombo = combo;
+    }
+
     public static StreakState palizaStreak(Entity entity) {
         return bag(entity).palizaStreak;
     }
@@ -404,6 +419,7 @@ public final class CombatState {
         CorteGemelo corteGemelo = CorteGemelo.READY;
         SurvivalState survival = SurvivalState.NEW;
         StreakState palizaStreak = StreakState.EMPTY;
+        GloveCombo gloveCombo = GloveCombo.EMPTY;
 
         @Override
         public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
@@ -426,6 +442,7 @@ public final class CombatState {
             tag.put("last_synced", encode(SyncState.CODEC, lastSynced));
             tag.put("fall_deferral", encode(FallDeferral.CODEC, fallDeferral));
             tag.put("paliza_streak", encode(StreakState.CODEC, palizaStreak));
+            tag.put("glove_combo", encode(GloveCombo.CODEC, gloveCombo));
             return tag;
         }
 
@@ -441,6 +458,7 @@ public final class CombatState {
             lastSynced = decode(SyncState.CODEC, tag, "last_synced", SyncState.NEVER);
             fallDeferral = decode(FallDeferral.CODEC, tag, "fall_deferral", FallDeferral.NONE);
             palizaStreak = decode(StreakState.CODEC, tag, "paliza_streak", StreakState.EMPTY);
+            gloveCombo = decode(GloveCombo.CODEC, tag, "glove_combo", GloveCombo.EMPTY);
         }
 
         private static <T> net.minecraft.nbt.Tag encode(com.mojang.serialization.Codec<T> codec, T value) {

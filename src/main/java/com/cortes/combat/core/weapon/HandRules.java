@@ -70,6 +70,11 @@ public final class HandRules {
         map.put(WeaponProfile.SABRE, HandPolicy.DUAL);
         map.put(WeaponProfile.WARHAMMER, HandPolicy.DUAL);
         map.put(WeaponProfile.AXE, HandPolicy.DUAL);
+        // The gloves are dual, and the reason is the same as the sword's: they are fought with
+        // in either hand. What they add on top is that the pair takes turns (see
+        // {@link #cyclesHands}), which is why their policy is written down here instead of
+        // being a special case in the duel.
+        map.put(WeaponProfile.GUANTES, HandPolicy.DUAL);
 
         map.put(WeaponProfile.NONE, HandPolicy.SINGLE);
         map.put(WeaponProfile.UNARMED, HandPolicy.SINGLE);
@@ -216,12 +221,48 @@ public final class HandRules {
      * <p><b>Las dos tienen que ser duales y pelear.</b> Una espada y un escudo es el kit de
      * siempre, no un duelo: la offhand esta cubriendo, y cubrir es una postura que prohibe
      * golpear.</p>
+     *
+     * <p><b>Y un par de guantes NO es un duelo.</b> El duelo reparte los botones: izquierda para
+     * la offhand, derecha para la main. Los guantes reparten las <em>manos</em>: los dos botones
+     * pegan y las manos se turnan. Son dos maneras distintas de usar las dos manos, y por eso el
+     * par de guantes tiene su propia pregunta ({@link #glovePair}) y no se camufla de duelo.</p>
      */
     public static boolean isDuel(WeaponProfile mainProfile, WeaponProfile offProfile) {
+        if (glovePair(mainProfile, offProfile)) {
+            return false;
+        }
         return offhandIsWeapon(offProfile)
                 && mainProfile != null
                 && com.cortes.combat.item.WeaponKinds.fights(mainProfile)
                 && HandPolicy.DUAL == policyOf(mainProfile);
+    }
+
+    /**
+     * Whether these two hands are a pair of gloves.
+     *
+     * <p><b>Los dos lados tienen que ser guantes.</b> Un guante en la main y un escudo en la
+     * offhand no es un par: es un guante y un escudo, y el guante pelea solo. La regla es
+     * simetrica a proposito -- no es "la main es un guante", es "las dos manos son guantes",
+     * porque lo que cambia es el reparto del trabajo entre las dos manos.</p>
+     */
+    public static boolean glovePair(WeaponProfile mainProfile, WeaponProfile offProfile) {
+        return mainProfile == WeaponProfile.GUANTES && offProfile == WeaponProfile.GUANTES;
+    }
+
+    /**
+     * Whether this weapon's hand is decided by the weapon and not by the button.
+     *
+     * <p><b>Los guantes y solo los guantes.</b> Todas las demas armas reparten las manos por
+     * boton (el duelo) o las toman por la politica (una de dos manos). Los guantes eligen la
+     * mano <em>turno por turno</em>, y por eso el server -- no el boton -- decide cual de las dos
+     * golpea.</p>
+     *
+     * <p>La pregunta vive aqui y no en un {@code if} del cliente: el duel, la guarda y el
+     * viewmodel preguntan lo mismo, y tres respuestas distintas a "quien golpea" son tres
+     *ermanos que se contradicen.</p>
+     */
+    public static boolean cyclesHands(WeaponProfile profile) {
+        return profile == WeaponProfile.GUANTES;
     }
 
     /**

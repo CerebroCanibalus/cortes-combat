@@ -116,6 +116,15 @@ public final class ModItems {
     public static final RegistryObject<Item> DEAD_STAR =
             ITEMS.register("dead_star", () -> new Item(new Item.Properties()));
 
+    /**
+     * The core of the Warden: the material of the gloves' best tier.
+     *
+     * <p>The 1.20.1 body of the same item: the Warden drops it, and the gloves of the Warden
+     * are crafted with it. See the shared twin for the why.</p>
+     */
+    public static final RegistryObject<Item> WARDEN_CORE =
+            ITEMS.register("warden_core", () -> new Item(new Item.Properties()));
+
     private static final Map<String, RegistryObject<? extends Item>> WEAPONS = new LinkedHashMap<>();
 
     static {
@@ -130,8 +139,18 @@ public final class ModItems {
 
     private static void registerWeapon(WeaponFamily family, WeaponMaterial material) {
         String name = family.itemName(material);
-        RegistryObject<CortesWeaponItem> item = ITEMS.register(name,
-                () -> CortesWeaponItem.of(family, material));
+        // **Los guanteletes NO son una espada.** `TieredItem` (el padre de `SwordItem`) escribe
+        // la durabilidad en las propiedades, y con eso el item queda con stack de uno. El
+        // General pidio que el par se apile de a dos, asi que los guanteletes son su propia
+        // clase. La misma regla que la pata de 1.21.1.
+        if (family.hasDurability()) {
+            RegistryObject<CortesWeaponItem> item = ITEMS.register(name,
+                    () -> CortesWeaponItem.of(family, material));
+            WEAPONS.put(name, item);
+            return;
+        }
+        RegistryObject<com.cortes.combat.item.GloveItem> item = ITEMS.register(name,
+                () -> com.cortes.combat.item.GloveItem.of(family, material));
         WEAPONS.put(name, item);
     }
 

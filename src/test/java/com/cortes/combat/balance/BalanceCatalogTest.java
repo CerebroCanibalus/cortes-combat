@@ -31,7 +31,7 @@ class BalanceCatalogTest {
     @Test
     void theCatalogueIsTheWholeModAndNothingElse() {
         List<BalanceEntry> entries = BalanceCatalog.entries();
-        assertEquals(31, entries.size(),
+        assertEquals(37, entries.size(),
                 "the catalogue is thirty weapons and the arcabuz");
 
         Set<String> ids = new HashSet<>();
@@ -44,7 +44,7 @@ class BalanceCatalogTest {
 
     @Test
     void theGroupsAreTheFamiliesAndTheArcabuz() {
-        assertEquals(6, BalanceCatalog.groups().size(),
+        assertEquals(7, BalanceCatalog.groups().size(),
                 "five families and the arcabuz, one file each");
         for (String group : List.of("ropera", "alabarda", "martillo", "daga", "shotel", "arcabuz")) {
             assertTrue(BalanceCatalog.group(group).size() > 0, "the group " + group + " is empty");

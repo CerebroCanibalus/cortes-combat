@@ -10,6 +10,7 @@ import com.cortes.combat.state.CooldownState;
 import com.cortes.combat.state.CorteGemelo;
 import com.cortes.combat.state.FallDeferral;
 import com.cortes.combat.state.GuardFree;
+import com.cortes.combat.state.GloveCombo;
 import com.cortes.combat.state.GuardState;
 import com.cortes.combat.state.LungeState;
 import com.cortes.combat.state.ParryState;
@@ -229,6 +230,21 @@ public final class CombatState {
 
     public static void setHammerStreak(Entity entity, StreakState streak) {
         entity.setData(ModAttachments.HAMMER_STREAK.get(), streak);
+    }
+
+    /**
+     * The gloves' combo: the four hits and the turn of the hands.
+     *
+     * <p>Its own attachment and not a field on the hammer's streak: the two count different
+     * things (hits that landed against swings that were thrown) and they have different windows
+     * (three seconds against four).</p>
+     */
+    public static GloveCombo gloveCombo(Entity entity) {
+        return entity.getData(ModAttachments.GLOVE_COMBO.get());
+    }
+
+    public static void setGloveCombo(Entity entity, GloveCombo combo) {
+        entity.setData(ModAttachments.GLOVE_COMBO.get(), combo);
     }
 
     /** La serie de la pala. The same record as the hammer's, on its own clock. */

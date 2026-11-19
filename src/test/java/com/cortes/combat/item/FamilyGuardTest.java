@@ -74,7 +74,7 @@ class FamilyGuardTest {
                             || family.guard() == GuardProfile.NONE,
                     family + " resolves to an unexpected guard profile: " + family.guard());
         }
-        assertEquals(5, decided.size(), "the catalogue grew and this test should notice");
+        assertEquals(6, decided.size(), "the catalogue grew and this test should notice");
     }
 
     @Test

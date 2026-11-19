@@ -44,6 +44,7 @@ public final class CombatTicker {
         tickCharge(player);
         tickGuard(player);
         tickStreak(player);
+        tickGloveCombo(player);
         tickParry(player);
         // The lunge's window. It moves nobody: it measures how far the player got against the
         // material that opened it, and sweeps whatever ground was actually crossed. See Lunge for
@@ -255,6 +256,20 @@ public final class CombatTicker {
         StreakState ticked = streak.tick();
         if (ticked != streak) {
             CombatState.setHammerStreak(player, ticked);
+        }
+    }
+
+    /**
+     * The gloves' combo runs down: three seconds without a hit and the chain is gone.
+     *
+     * <p>Same rule as the warhammer's streak and for the same reason: the chain is a thing the
+     * player is building, and it does not break because somebody hit them.</p>
+     */
+    private static void tickGloveCombo(ServerPlayer player) {
+        com.cortes.combat.state.GloveCombo combo = CombatState.gloveCombo(player);
+        com.cortes.combat.state.GloveCombo ticked = combo.tick();
+        if (ticked != combo) {
+            CombatState.setGloveCombo(player, ticked);
         }
     }
 

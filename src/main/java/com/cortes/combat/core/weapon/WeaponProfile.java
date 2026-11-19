@@ -81,7 +81,23 @@ public enum WeaponProfile {
      * Neither of them kills anything on its own, which is why both sit at the bottom of the damage
      * table and take their value from what surrounds them.</p>
      */
-    HOE("hoe");
+    HOE("hoe"),
+
+    /**
+     * The gloves: a pair of gauntlets fought with both hands, and the only weapon in the mod
+     * whose hand is not decided by the button.
+     *
+     * <p><b>Declared last, and the reason is the same as the hoe's: the ordinals travel.</b>
+     * {@link #byOrdinal} reads a profile out of a number that crossed the wire, and inserting a
+     * value in the middle renumbers every one after it. A client on an older build would read
+     * "gloves" as whatever sits in that slot now.</p>
+     *
+     * <p>It is a profile and not a family of its own for one reason: the gloves are
+     * <b>one</b> weapon worn in two places. Every other profile answers "what is this in my
+     * hand"; this one answers "what are these in my two hands", and the difference is visible
+     * everywhere: both buttons swing, and the hands take turns.</p>
+     */
+    GUANTES("guantes");
 
     private static final Function<String, DataResult<WeaponProfile>> BY_ID = id -> {
         String key = id.toLowerCase(Locale.ROOT);

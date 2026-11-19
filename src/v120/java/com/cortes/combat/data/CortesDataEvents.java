@@ -38,6 +38,9 @@ public final class CortesDataEvents {
         generator.addProvider(event.includeServer(), new NuggetRecipes(output, lookup));
         generator.addProvider(event.includeServer(), new FirestoneRecipes(output, lookup));
         generator.addProvider(event.includeServer(), new ArcabuzRecipes(output, lookup));
+    // The gloves of the Warden: the one recipe of the family that the catalogue's loop cannot
+    // write, because the core of the Warden is an ingredient that exists in one tier only.
+    generator.addProvider(event.includeServer(), new GloveRecipes(output, lookup));
         generator.addProvider(event.includeServer(), new CopperGearRecipes(output, lookup));
         generator.addProvider(event.includeServer(), new FirestoneBlockRecipes(output, lookup));
         generator.addProvider(event.includeServer(), new NetherReactorRecipes(output, lookup));

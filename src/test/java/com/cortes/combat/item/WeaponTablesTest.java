@@ -154,11 +154,12 @@ class WeaponTablesTest {
     @Test
     @DisplayName("and the profiles are all there in the first place")
     void theProfileListIsComplete() {
-        assertEquals(15, EnumSet.allOf(WeaponProfile.class).size(),
-                "a profile was added and the tables were not told. Fifteen is NONE, UNARMED, the "
-                        + "six vanilla, the five new families, and the arcabuz -- which is a "
+        assertEquals(16, EnumSet.allOf(WeaponProfile.class).size(),
+                "a profile was added and the tables were not told. Sixteen is NONE, UNARMED, the "
+                        + "six vanilla, the five new families, the arcabuz -- which is a "
                         + "profile and NOT a family, because a firearm is one item rather than a "
-                        + "(family, material) pair, and the tables are keyed by profile");
+                        + "(family, material) pair, and the tables are keyed by profile -- and the "
+                        + "gloves, which are a family AND a profile");
     }
 
     /** Sanity on the three families' numbers, so a bad edit is loud and not subtle. */

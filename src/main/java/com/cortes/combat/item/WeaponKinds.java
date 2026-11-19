@@ -64,7 +64,11 @@ public final class WeaponKinds {
             // tables had rows for it, the tag `#hoes` existed and matched -- and this list, which
             // is the door the click asks, had never heard of it. A component in place and nobody
             // calling it, which is the shape this project has now paid for four separate times.
-            WeaponProfile.HOE);
+            WeaponProfile.HOE,
+            // The gloves. **They fight in both hands and they take turns**, and the reason they
+            // are here is the same as the hoe's: a profile that exists, has its four rows and
+            // its tag, and is not on this list, is a weapon nobody can swing.
+            WeaponProfile.GUANTES);
 
     private WeaponKinds() {
     }

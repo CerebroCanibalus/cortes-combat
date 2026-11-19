@@ -105,7 +105,25 @@ public enum WeaponShape {
      * <p>Three materials and one stick: the cheapest real weapon in the set, which pairs with its
      * role. It is fast, wide and short, and it is cheap to replace.</p>
      */
-    SHOTEL("shotel", List.of("###", "X##", "XX/"), 3, 1, 0);
+    SHOTEL("shotel", List.of("###", "X##", "XX/"), 3, 1, 0),
+
+    /**
+     * The gloves: three pieces and nothing else.
+     *
+     * <pre>
+     * XX
+     * X
+     * </pre>
+     *
+     * <p><b>Three pieces of the tier's own metal, and no stick.</b> Every other grid in the mod
+     * has a haft, because every other weapon is a thing on a stick. A glove has no haft: it is
+     * the hand itself, and a grid with a stick in it would be crafting a glove with a handle.</p>
+     *
+     * <p><b>The Warden's tier does not use this grid.</b> That recipe is written by hand, because
+     * it needs the core of the Warden and there is no cell for "a thing that only exists in one
+     * tier". See {@code WeaponFamily#recipeIsHandWritten}.</p>
+     */
+    GUANTES("guantes", List.of("XX", "X#"), 3, 0, 0);
 
     private final String id;
     private final List<String> rows;

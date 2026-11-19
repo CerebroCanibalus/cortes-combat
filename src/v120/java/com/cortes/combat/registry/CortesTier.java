@@ -66,6 +66,8 @@ public record CortesTier(WeaponMaterial material) implements Tier {
             case IRON -> 2.0F;
             case DIAMOND -> 3.0F;
             case NETHERITE -> 4.0F;
+            // El material del Guardian: el mejor bonus de dano del juego.
+            case WARDEN -> 5.0F;
         };
     }
 
@@ -83,6 +85,8 @@ public record CortesTier(WeaponMaterial material) implements Tier {
             case IRON -> 2;
             case DIAMOND -> 3;
             case NETHERITE -> 4;
+            // El material del Guardian: sube al nivel del netherite, porque no se mina.
+            case WARDEN -> 4;
         };
     }
 

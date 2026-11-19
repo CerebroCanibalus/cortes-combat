@@ -1,0 +1,19 @@
+{
+  "type": "cortescombat:shiftable_shaped",
+  "category": "equipment",
+  "group": "",
+  "key": {
+    "X": {
+      "tag": "minecraft:copper_tool_materials"
+    }
+  },
+  "pattern": [
+    "XX",
+    "X "
+  ],
+  "result": {
+    "count": 2,
+    "item": "cortescombat:copper_guantes"
+  },
+  "show_notification": true
+}

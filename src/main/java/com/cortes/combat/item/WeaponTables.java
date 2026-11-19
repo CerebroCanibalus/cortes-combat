@@ -212,6 +212,14 @@ REACH.put(WeaponProfile.TRIDENT, new ReachProfile(5.3F, 15.0F, 25.0F));
         // inherited a cone that belonged to a swing. See SHOT_REACH below for where those numbers
         // went.
         REACH.put(WeaponProfile.ARCABUZ, new ReachProfile(2.6F, 46.0F, 35.0F));
+        // The gloves: shorter than a dagger and wider than a fist.
+        //
+        // **2.8 of reach against thirty by twenty five.** A glove is a hand, and a hand does
+        // not reach past the elbow: the dagger's 2.9 is already the shortest blade in the game
+        // and the gloves are a step behind it. The cone is wider than the bare fist's 28 and
+        // narrower than the sword's 35, because the swing of a gauntlet is a short arc and a
+        // short arc does not cover much at once.
+        REACH.put(WeaponProfile.GUANTES, new ReachProfile(2.8F, 30.0F, 25.0F));
     }
 
     // --------------------------------------------------------------- shot reach --
@@ -350,6 +358,12 @@ CHARGE.put(WeaponProfile.AXE, new ChargeProfile(true, 2.0F, 60));
         // So this is a written-down NONE like the ropera's and the daga's, and the system asks
         // the component rather than branching. A click on the arcabuz is exactly vanilla's swing.
         CHARGE.put(WeaponProfile.ARCABUZ, ChargeProfile.NONE);
+        // The gloves: no charge at all.
+        //
+        // **No window, no bonus, no bar.** The gloves are the fastest thing in the game and
+        // their whole identity is the combo de cuatro golpes: a charge would be a second thing
+        // to manage on the fastest weapon in the mod, and the General asked for none.
+        CHARGE.put(WeaponProfile.GUANTES, ChargeProfile.NONE);
     }
 
     // ------------------------------------------------------------- knockback --
@@ -407,6 +421,10 @@ KNOCKBACK.put(WeaponProfile.HOE, new KnockbackProfile(0.06F, 0.01F));
         // a hammer hitting one thing and the halberd's 0.14 is a polearm hitting a line; this is
         // ten things at once, so it sits between them rather than at either end.
         KNOCKBACK.put(WeaponProfile.ARCABUZ, new KnockbackProfile(1.10F, 0.18F));
+        // The gloves: barely any. A gauntlet does not launch anybody -- **the derribo del
+        // cuarto golpe es lo unico que manda a alguien al suelo**, y es un empujon del remate,
+        // no el empuje normal de cada golpe.
+        KNOCKBACK.put(WeaponProfile.GUANTES, new KnockbackProfile(0.20F, 0.04F));
     }
 
     // --------------------------------------------------------------- special --
@@ -479,6 +497,13 @@ KNOCKBACK.put(WeaponProfile.HOE, new KnockbackProfile(0.06F, 0.01F));
         // right button lights the fuse or loads the gun depending on what is already in it, and
         // both halves are the same press, which is why this is one value and not two.
         SPECIAL.put(WeaponProfile.ARCABUZ, SpecialType.FUSEE);
+        // The gloves: no special on the right button.
+        //
+        // **Los dos botones son el golpe.** El design del mod dice que el click derecho es el
+        // movimiento especial por arma, y los guantes no tienen ninguno: los dos botones hacen
+        // autogolpe y las manos se turnan. Un `NONE` aqui no es una falta: es la razon de que
+        // el boton derecho este libre.
+        SPECIAL.put(WeaponProfile.GUANTES, SpecialType.NONE);
     }
 
     /**

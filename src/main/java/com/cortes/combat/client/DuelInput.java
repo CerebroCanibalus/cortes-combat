@@ -60,6 +60,15 @@ public final class DuelInput {
         if (HandRules.offhandOccupied(HandRules.policyOf(main))) {
             return false;
         }
+        // **El par de guanteletes NO es el camino de la offhand.**
+        //
+        // <p>Los guanteletes se llevan en las dos manos y las dos manos se turnan, pero el turno
+        // lo decide el SERVER: el click izquierdo es un click normal y el server elige la mano.
+        // Si el click izquierdo fuera por el camino de la offhand, el servidor recibiria un
+        // "golpe de offhand" y el turno no existiria.</p>
+        if (HandRules.glovePair(main, off)) {
+            return false;
+        }
         return HandRules.offhandIsWeapon(off);
     }
 
@@ -110,7 +119,11 @@ public final class DuelInput {
                 && mc.hitResult.getType() != HitResult.Type.MISS;
         // **En un duelo el boton derecho es el ataque de la main.** Fuera del duelo no lo es:
         // ahi el boton derecho es la especial y la guardia, que son el corazon del diseno.
-        boolean canAttack = isDuel(player);
+        //
+        // **Y con un par de guanteletes tambien.** Los guanteletes no tienen especial (no tienen
+        // nada en el boton derecho), asi que el boton derecho es el golpe, igual que el izquierdo.
+        // Los dos botones hacen autogolpe y las manos se turnan: eso es lo que el General pidio.
+        boolean canAttack = isDuel(player) || com.cortes.combat.hands.Gloves.isPair(player);
         return HandRules.decide(placing, interaction, canAttack);
     }
 

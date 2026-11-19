@@ -87,7 +87,8 @@ public final class SpecialInputHandler {
             // **Y en un duelo, el release es el de la MAIN.** El boton derecho del duelo es el
             // ataque de la main, y su release es lo que cierra ese swing. Vale igual para el
             // raton y para el teclado: el boton de usar puede ser cualquiera de los dos.
-            if (DuelInput.isDuel(Minecraft.getInstance().player)) {
+            if (DuelInput.isDuel(Minecraft.getInstance().player)
+                    || com.cortes.combat.hands.Gloves.isPair(Minecraft.getInstance().player)) {
                 SwingInputHandler.releaseWithTheRightButton(Minecraft.getInstance());
             }
             return;
@@ -115,7 +116,8 @@ public final class SpecialInputHandler {
             // **Y en un duelo, el release es el de la MAIN.** El boton derecho del duelo es el
             // ataque de la main, y su release es lo que cierra ese swing. Vale igual para el
             // raton y para el teclado: el boton de usar puede ser cualquiera de los dos.
-            if (DuelInput.isDuel(Minecraft.getInstance().player)) {
+            if (DuelInput.isDuel(Minecraft.getInstance().player)
+                    || com.cortes.combat.hands.Gloves.isPair(Minecraft.getInstance().player)) {
                 SwingInputHandler.releaseWithTheRightButton(Minecraft.getInstance());
             }
             return;
@@ -211,7 +213,8 @@ public final class SpecialInputHandler {
         // **En un duelo no hay especial.** El boton derecho es el ataque de la main, y el
         // ataque que se lanzo al press ya esta en camino: disparar la especial ademas seria
         // hacer dos cosas con un click.
-        if (DuelInput.isDuel(player)) {
+        if (DuelInput.isDuel(player)
+                || com.cortes.combat.hands.Gloves.isPair(player)) {
             return;
         }
         // Una tecla sostenida es una sola especial. Ver el javadoc del campo. (￣ε￣＠)

@@ -39,7 +39,8 @@ class WeaponKindsTest {
                 WeaponProfile.UNARMED, WeaponProfile.SWORD, WeaponProfile.AXE,
                 WeaponProfile.SHOVEL, WeaponProfile.MACE, WeaponProfile.TRIDENT,
                 WeaponProfile.ROPERA, WeaponProfile.HALBERD, WeaponProfile.WARHAMMER,
-                WeaponProfile.DAGGER, WeaponProfile.SABRE, WeaponProfile.ARCABUZ}) {
+                WeaponProfile.DAGGER, WeaponProfile.SABRE, WeaponProfile.ARCABUZ,
+                WeaponProfile.GUANTES}) {
             assertTrue(WeaponKinds.fights(fights), fights + " is meant to fight");
         }
 
@@ -67,8 +68,8 @@ class WeaponKindsTest {
             assertEquals(WeaponKinds.combatProfiles().contains(profile), WeaponKinds.fights(profile),
                     "the set and the question disagree for " + profile);
         }
-        assertEquals(13, WeaponKinds.combatProfiles().size(),
-                "thirteen fight. **The hoe is the one that was added late**: its "
+        assertEquals(14, WeaponKinds.combatProfiles().size(),
+                "fourteen fight. **The hoe is the one that was added late**: its "
                         + "profile, all four table rows and the tag existed, and it was still not "
                         + "in this list -- so a profile can be complete everywhere else and still "
                         + "not fight. The named test above needs the new name in it");
@@ -97,7 +98,7 @@ class WeaponKindsTest {
 
         assertFalse(handed.contains(WeaponProfile.PICKAXE),
                 "sanity: the pickaxe is not in it to begin with");
-        assertEquals(13, handed.size(), "and the copy has the same thirteen");
+        assertEquals(14, handed.size(), "and the copy has the same fourteen");
 
         // **The first version of this asserted `handed.add(...) == false || true`, which is true
         // whatever happens.** I wrote it because asserting that a set is immutable sounded like it

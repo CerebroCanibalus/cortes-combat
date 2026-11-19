@@ -295,7 +295,7 @@ class ArcabuzBalanceTest {
     }
 
     @Test
-    @DisplayName("it is not one of the five families, and the catalogue is still thirty")
+    @DisplayName("it is not one of the six families, and the catalogue is still thirty-six")
     void itIsNotAFamily() {
         // The arcabuz is a profile, not a family, and the difference is not cosmetic: a family is
         // (shape, materials) and would have meant six identical registrations plus a crafting
@@ -309,8 +309,8 @@ class ArcabuzBalanceTest {
         for (WeaponFamily family : WeaponFamily.values()) {
             count += family.materials().size();
         }
-        assertEquals(30, count,
-                "the catalogue is thirty and the arcabuz is the thirty-first item, which is a "
+        assertEquals(36, count,
+                "the catalogue is thirty-six and the arcabuz is the thirty-seventh item, which is a "
                         + "different sentence");
     }
 

@@ -1,0 +1,17 @@
+{
+  "type": "cortescombat:shiftable_shaped",
+  "category": "equipment",
+  "key": {
+    "X": {
+      "tag": "minecraft:gold_tool_materials"
+    }
+  },
+  "pattern": [
+    "XX",
+    "X "
+  ],
+  "result": {
+    "count": 2,
+    "id": "cortescombat:golden_guantes"
+  }
+}

@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class WeaponCatalogueTest {
 
     /** The number in DESIGN.md 5bis. If this fails, the design changed and nobody wrote it down. */
-    private static final int EXPECTED_ITEMS = 30;
+    private static final int EXPECTED_ITEMS = 36;
 
     @Test
     @DisplayName("the catalogue is thirty items")
@@ -42,7 +42,7 @@ class WeaponCatalogueTest {
             count += family.materials().size();
         }
         assertEquals(EXPECTED_ITEMS, count,
-                "five families times an uneven set of materials should be thirty, was " + count);
+                "six families times an uneven set of materials should be thirty-six, was " + count);
     }
 
     @Test
@@ -172,7 +172,7 @@ class WeaponCatalogueTest {
     }
 
     @Test
-    @DisplayName("the three that do not charge, do not charge")
+    @DisplayName("the four that do not charge, do not charge")
     void nonChargingFamilies() {
         // The design's claim is that three of the five skip charging, and it is load bearing: the
         // auto-attack already carries the charge half of the design, so a catalogue where every
@@ -185,7 +185,7 @@ class WeaponCatalogueTest {
                 charging++;
             }
         }
-        assertEquals(3, charging, "three of the five new families charge");
+        assertEquals(4, charging, "four of the six new families charge");
     }
 
     @Test

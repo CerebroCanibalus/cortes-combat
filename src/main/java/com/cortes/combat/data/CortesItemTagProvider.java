@@ -439,6 +439,12 @@ public class CortesItemTagProvider extends IntrinsicHolderTagsProvider<Item> {
                 case GOLDEN -> tag(CortesTier.repairTag(material)).add(Items.GOLD_INGOT);
                 case DIAMOND -> tag(CortesTier.repairTag(material)).add(Items.DIAMOND);
                 case NETHERITE -> tag(CortesTier.repairTag(material)).add(Items.NETHERITE_INGOT);
+                // **El material del Guardian, y es nuestro tag y no uno de vanilla.** No hay
+                // `warden_tool_materials` en Minecraft y no lo habra: el Guardian no se mina.
+                // El tag lo publica el nucleo, y sin el la receta de los guanteletes del Guardian
+                // resolveria a un conjunto vacio -- la receta carga, "Loaded N recipes" imprime,
+                // y el item no aparece nunca.
+                case WARDEN -> tag(CortesTier.repairTag(material)).add(ModItems.WARDEN_CORE.get());
                 // Vanilla's own, and the one tag the recipes could already reach. Not touched.
                 case STONE -> { }
             }

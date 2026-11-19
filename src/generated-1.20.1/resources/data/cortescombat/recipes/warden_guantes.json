@@ -1,0 +1,22 @@
+{
+  "type": "cortescombat:shiftable_shaped",
+  "category": "equipment",
+  "group": "",
+  "key": {
+    "C": {
+      "item": "cortescombat:warden_core"
+    },
+    "X": {
+      "item": "minecraft:netherite_ingot"
+    }
+  },
+  "pattern": [
+    "XX",
+    "C "
+  ],
+  "result": {
+    "count": 2,
+    "item": "cortescombat:warden_guantes"
+  },
+  "show_notification": true
+}

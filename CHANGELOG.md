@@ -2117,3 +2117,41 @@ lados "tenian la misma version" y no eran el mismo jar.
 cero `Caused by`, y verificado **sobre el jar**: en `Cortes-combat-1.7.0-1.21.1.jar` el
 `playToServer` del pedido va por el clon y `BalanceAsk` llama `hasChannel` antes de `markPending`
 y de `sendToServer`.
+## Ronda de los guanteletes - el arma 32 (2026-11-19)
+
+**Lo que se pidio:** 5 metales y un tier del Guardian (material nuevo que el Guardian suelta),
+guanteletes que apilan de a dos y cuya receta rinde dos, duales, sin carga, autogolpe en las dos
+manos, los dos clicks haciendo autogolpe y turnandose entre las dos manos, y una combo de cuatro
+golpes cuyo cuarto pega el doble, con critico, lentitud, debilidad y derribo.
+
+**Lo que hay:**
+
+- Perfil y familia `GUANTES` con seis tiers (cobre, hierro, oro, diamante, netherite y
+  **warden**), grid de tres piezas sin palo, y un material nuevo: el **nucleo del Guardian**, que
+  el Guardian suelta con un 35% de chance.
+- **El turno de las manos es del servidor**: main, off, main, off. Un estado propio (attachment)
+  con dos relojes: los golpes que pegaron y los swings que se tiraron.
+- **Un cooldown para el par** (el de la main). Con un cooldown por mano, el turno daria un golpe
+  cada tres ticks en vez de cada seis.
+- **El remate**: el doble del dano ya resuelto, el efecto del critico de vanilla, lentitud y
+  debilidad de cuatro segundos, y el derribo (un empujon fuerte, sin estado nuevo).
+- Los dos clicks hacen golpe: el izquierdo deja de ser el camino de la offhand y el derecho
+  pasa a ser el golpe, porque los guanteletes no tienen especial.
+
+**Las tres trampas (verificadas en las fuentes de 21.1.250 y de 47.4.28):**
+
+1. **Un item con durabilidad no puede apilar de a dos**, y `TieredItem` (el padre de
+   `SwordItem`) escribe la durabilidad en las propiedades: un SwordItem SIEMPRE apila de a uno.
+   Los guanteletes son su propia clase (`GloveItem`), no una espada.
+2. **Un item que apila de a dos no se puede encantar** (la regla de vanilla es "stack de uno con
+   durability"). Los guanteletes la sobreescriben, asi que los encantamientos del mod les
+   funcionan; los de vanilla que dependan de la dursbilidad no, porque no se gastan.
+3. **La tabla del material del Guardian**: su loot table vanilla suelta un catalizador de sculk,
+   asi que el nucleo se agrega con un evento y no con una loot table propia.
+
+**Estado:** 1455 tests verdes (+18), las dos patas compilan, server 1.20.1 real `Done (3.409s)`
+con cero `Caused by`, y verificado **sobre el jar**: `GloveItem`, `GloveCombo`, `Gloves`,
+`WardenCoreDrops` y `GloveRecipes` estan dentro del jar de 1.21.1, con las seis texturas de los
+guanteletes y la del nucleo.
+
+**Falta:** el playtest del par en las dos manos y el render propio del guante.

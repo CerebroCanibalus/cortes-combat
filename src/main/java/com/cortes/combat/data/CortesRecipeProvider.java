@@ -98,6 +98,13 @@ public class CortesRecipeProvider implements DataProvider {
             List<CompletableFuture<?>> futures = new ArrayList<>();
             for (WeaponFamily family : WeaponFamily.values()) {
                 for (WeaponMaterial material : family.materialsInOrder()) {
+                    // **Las recetas que se escriben a mano no salen de aqui.** La de los
+                    // guanteletes del Guardian necesita el nucleo, y el nucleo no es una celda
+                    // del grid: es un ingrediente que existe en un solo tier. El provider que
+                    // la escribe es otro.
+                    if (family.recipeIsHandWritten(material)) {
+                        continue;
+                    }
                     futures.add(write(cached, provider, family, material));
                 }
             }
@@ -149,7 +156,11 @@ public class CortesRecipeProvider implements DataProvider {
         // of them so the property belongs to "a recipe of ours" rather than to "a grid that happens
         // to be smaller than the bench", which is not something you can tell by reading a shape.
         ShapedRecipe recipe = new ShiftableShapedRecipe(
-                "", CraftingBookCategory.EQUIPMENT, pattern, new ItemStack(result), true);
+                "", CraftingBookCategory.EQUIPMENT, pattern,
+                // **El stack de la familia, no el de vanilla.** Los guanteletes se apilan de a
+                // dos y la receta tiene que entregar los dos de una: un par en la mesa es lo
+                // que le permite al jugador cubrirse las dos manos sin un segundo viaje.
+                new ItemStack(result, family.stackSize()), true);
 
         return CompletableFuture.allOf(
                 // CONDITIONAL_CODEC, not the plain one: it is what vanilla's own RecipeProvider

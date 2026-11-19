@@ -423,6 +423,9 @@ public class CortesItemTagProvider extends net.minecraft.data.tags.ItemTagsProvi
                 case GOLDEN -> tag(CortesTier.repairTag(material)).add(Items.GOLD_INGOT);
                 case DIAMOND -> tag(CortesTier.repairTag(material)).add(Items.DIAMOND);
                 case NETHERITE -> tag(CortesTier.repairTag(material)).add(Items.NETHERITE_INGOT);
+                // **El material del Guardian, y es nuestro tag y no uno de vanilla.** No hay
+                // `warden_tool_materials` en Minecraft y no lo habra: el Guardian no se mina.
+                case WARDEN -> tag(CortesTier.repairTag(material)).add(ModItems.WARDEN_CORE.get());
                 // Vanilla's own, and the one tag the recipes could already reach. Not touched.
                 case STONE -> { }
             }

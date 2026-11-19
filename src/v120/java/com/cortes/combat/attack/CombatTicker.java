@@ -47,6 +47,7 @@ public final class CombatTicker {
         tickCharge(player);
         tickGuard(player);
         tickStreak(player);
+        tickGloveCombo(player);
         tickParry(player);
         com.cortes.combat.special.Lunge.tick(player);
         com.cortes.combat.special.Arcabuz.tick(player);
@@ -168,6 +169,19 @@ public final class CombatTicker {
         StreakState ticked = streak.tick();
         if (ticked != streak) {
             CombatState.setHammerStreak(player, ticked);
+        }
+    }
+
+    /**
+     * The gloves' combo runs down: three seconds without a hit and the chain is gone.
+     *
+     * <p>The 1.20.1 body of the shared rule.</p>
+     */
+    private static void tickGloveCombo(ServerPlayer player) {
+        com.cortes.combat.state.GloveCombo combo = CombatState.gloveCombo(player);
+        com.cortes.combat.state.GloveCombo ticked = combo.tick();
+        if (ticked != combo) {
+            CombatState.setGloveCombo(player, ticked);
         }
     }
 

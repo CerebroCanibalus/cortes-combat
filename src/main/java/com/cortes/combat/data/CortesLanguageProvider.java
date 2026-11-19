@@ -98,6 +98,10 @@ public class CortesLanguageProvider extends LanguageProvider {
                 spanish ? "Reactor del Nether" : "Nether Reactor");
         addItem(ModItems.DEAD_STAR, spanish ? "Estrella Muerta" : "Dead Star");
 
+        // **El nucleo del Guardian.** Es un item a mano -- no es un arma ni un material del
+        // catalogo -- asi que su nombre se escribe aqui y no sale del bucle de las familias.
+        addItem(ModItems.WARDEN_CORE, spanish ? "Núcleo del Guardián" : "Warden Core");
+
         // **The copper set, which is neither a weapon nor an ingredient.** Five tools and four
         // armour pieces -- vanilla's gear set that 1.21.1 does not ship. Spanish puts the material
         // behind with "de" and English in front, exactly like the catalogue's thirty, and for the
@@ -241,6 +245,8 @@ public class CortesLanguageProvider extends LanguageProvider {
                 "Rapida por encima de todo, y la unica con la base de madera.");
         add("advancements.cortescombat.familia.shotel",
                 "La hoja curva del sable: parria, y su carga pega dos cortes.");
+        add("advancements.cortescombat.familia.guantes",
+                "Un par para las dos manos: alternan, y el cuarto golpe remata.");
 
         // %s and nothing else. TranslatableContents rejects every other format at render time with
         // "Unsupported format", so "%.1f" here would be a line that does not appear rather than a
@@ -341,6 +347,8 @@ public class CortesLanguageProvider extends LanguageProvider {
                 "Swift above everything, and the only one with a wooden grip.");
         add("advancements.cortescombat.familia.shotel",
                 "The curved blade of the sabre: it parries, and a charge lands two cuts.");
+        add("advancements.cortescombat.familia.guantes",
+                "A pair for both hands: they take turns, and the fourth hit finishes.");
 
         add("tooltip.cortescombat.damage", "%s Damage");
         add("tooltip.cortescombat.charged_damage", "%s Charged Damage");

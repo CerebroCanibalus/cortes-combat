@@ -102,7 +102,31 @@ public enum WeaponFamily {
      * window is the shortest in the set: a bigger number needs less time to be a decision.</p>
      */
     SHOTEL("shotel", "Shotel", "Shotel", WeaponProfile.SABRE, WeaponShape.SHOTEL,
-            2.7F, 2.0F);
+            2.7F, 2.0F),
+
+    /**
+     * The gloves: the only weapon in the mod that is worn in two places at once.
+     *
+     * <p><b>A family and not a single item, because the tier is the point.</b> The gloves exist
+     * in the five metals and in the Warden's tier, and each one is the same weapon with a
+     * different toughness -- which is exactly what a family is. The one thing that is NOT like
+     * the other five is the hands: the gloves are fought with both, they take turns, and both
+     * buttons swing them.</p>
+     *
+     * <p><b>The damage is low and the speed is the fastest in the mod</b>, and that is the whole
+     * design in two numbers: 1.5 of damage and 3.2 of attack speed, a swing every six ticks --
+     * the same tempo as the dagger, and <b>not faster</b>: the attack i-frames are four ticks
+     * long, so a weapon that swings every five ticks would lose every second hit to them
+     * silently. The gloves are as fast as the fastest blade in the game, and not a tick more.
+     * What they have instead of the dagger's reach is the combo of four, and the fourth hit is
+     * the one that matters.</p>
+     *
+     * <p><b>No charge and no special.</b> The gloves have no window to fill and nothing on the
+     * right button: both buttons are the swing, because the whole point of a pair of gauntlets
+     * is that both hands are busy.</p>
+     */
+    GUANTES("guantes", "Guantes", "Gloves", WeaponProfile.GUANTES, WeaponShape.GUANTES,
+            1.5F, 3.2F);
     /**
      * Every player starts with this much ATTACK_SPEED, and a weapon's attribute is an offset from
      * it rather than a total.
@@ -396,6 +420,10 @@ public enum WeaponFamily {
                 // throws rather than inventing a tip, so a ropera in wood fails loudly if the
                 // material set ever changes.
                 case WOODEN -> throw new IllegalStateException("no wooden ropera: " + material);
+                // And no ropera of the Warden's tier either: the core of the Warden is the
+                // gloves' material and nobody else's. Same reason as the wooden one: this arm
+                // is unreachable, and it throws rather than inventing a tip.
+                case WARDEN -> throw new IllegalStateException("no warden ropera: " + material);
             };
         }
         if (profile == WeaponProfile.WARHAMMER) {
@@ -405,6 +433,12 @@ public enum WeaponFamily {
             return material == WeaponMaterial.NETHERITE
                     ? IngredientRef.item("minecraft:gold_block")
                     : IngredientRef.item("minecraft:iron_block");
+        }
+        if (profile == WeaponProfile.GUANTES) {
+            // The gloves have no '*' cell: their grid is three pieces of metal and nothing
+            // else. The one recipe that needs something extra -- the Warden's tier, which needs
+            // the core -- is written by hand, so it never comes through this door.
+            return null;
         }
         throw new IllegalStateException(shape.id() + " has a '*' cell and no rule for it");
     }
@@ -416,6 +450,61 @@ public enum WeaponFamily {
      * here is what stops the three from drifting, and the texture rename from {@code rapier} to
      * {@code ropera} was thirty renames for exactly the reason this method exists.</p>
      */
+    /**
+     * How many of this weapon stack in one slot.
+     *
+     * <p><b>Two for the gloves, and one for everything else.</b> A guante is half a pair: the
+     * recipe hands out two so that both hands can be covered without a second trip to the
+     * bench, and the player can drop one and keep fighting with the other. Everything else in
+     * the mod is one item per slot, and that is not a rule anybody has to think about because
+     * there is only one kind of thing in this mod that is worn in two places.</p>
+     */
+    public int stackSize() {
+        return this == GUANTES ? 2 : 1;
+    }
+
+    /**
+     * Whether this family's items wear out.
+     *
+     * <p><b>False for the gloves, and that is not a choice about balance: it is vanilla's
+     * rule.</b> In 1.20.5 an item that has durability cannot have a stack size above one
+     * (verified in the 1.21.1 sources, {@code Item.Properties#validateComponents}: "Item cannot
+     * have both durability and be stackable"), and an item whose stack size is above one cannot
+     * be enchanted ({@code Item#isEnchantable}: "stack.getMaxStackSize() == 1 &amp;&amp;
+     * has(MAX_DAMAGE)").</p>
+     *
+     * <p>So the General's "they stack in two" and "they are a weapon like the others" cannot both
+     * be true in 1.21.1, and this file answers for the stacking: the gloves are a pair of
+     * gauntlets, they live in one slot, and they neither wear out nor take enchantments. The
+     * tiers still differ by damage.</p>
+     */
+    public boolean hasDurability() {
+        return this != GUANTES;
+    }
+
+    /**
+     * Whether the recipe of this exact pair is written by hand.
+     *
+     * <p><b>Only the gloves of the Warden.</b> The generic loop writes a recipe per family and
+     * material out of one grid, and the Warden's tier needs the core of the Warden: an
+     * ingredient that exists in one tier only, which the grid has no cell for. The generic
+     * provider skips these pairs and a hand-written provider writes them.</p>
+     *
+     * <p>The ropera's recipe is the other one that is not generic, for a different reason: its
+     * tip is a different ingredient per tier, and the family expresses that as a rule instead
+     * of a list.</p>
+     */
+    public boolean recipeIsHandWritten(WeaponMaterial material) {
+        return this == GUANTES && material == WeaponMaterial.WARDEN;
+    }
+
+    /**
+     * The core of the Warden, the ingredient of the one hand-written recipe of this family.
+     */
+    public IngredientRef wardenCoreIngredient() {
+        return IngredientRef.item("cortescombat:warden_core");
+    }
+
     public String itemName(WeaponMaterial material) {
         if (!existsIn(material)) {
             throw new IllegalArgumentException(
@@ -445,7 +534,21 @@ public enum WeaponFamily {
                         set.add(material);
                     }
                 }
-                default -> set.add(material);
+                // The gloves: the five metals and the Warden, and nothing else.
+                case GUANTES -> {
+                    if (material.isGloveMaterial()) {
+                        set.add(material);
+                    }
+                }
+                // **Y el material del Warden es solo de los guantes.** El `default` de aqui
+                // metia la daga y cualquier familia nueva en el tier del Guardian, y una daga
+                // del Guardian seria el segundo mejor arma con la mejor durabilidad del juego.
+                // La regla se escribe una vez: el Warden es de los guantes y de nadie mas.
+                default -> {
+                    if (material != WeaponMaterial.WARDEN) {
+                        set.add(material);
+                    }
+                }
             }
         }
         return set;

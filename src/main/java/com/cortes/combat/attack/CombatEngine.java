@@ -114,13 +114,26 @@ public final class CombatEngine {
             return NO_SWING;
         }
 
-        ItemStack held = AttackCooldown.heldItem(player, hand);
+        // **La mano que golpea, y para los guanteletes la elige el ARMA.**
+        //
+        // <p>Todas las demas armas reciben la mano del boton: el duelo reparte izquierda y
+        // derecha, y las de una mano o de dos la tienen por politica. Los guanteletes son una
+        // sola arma en dos manos y se turnan, asi que el server decide -- y el turno avanza
+        // <b>despues</b> de la puerta del press, porque un swing que no abrio no consume turno.
+        Hand strike = com.cortes.combat.hands.Gloves.strikeHand(player, hand);
+
+        ItemStack held = AttackCooldown.heldItem(player, strike);
         WeaponStats stats = WeaponStats.of(held);
-        int interval = AttackCooldown.intervalFor(player, hand);
+        int interval = AttackCooldown.intervalFor(player, strike);
 
         // Paid first, hit or miss, and it closes the swing. A second release for the same press
         // finds nothing open and stops here.
-        AttackCooldown.consume(player, interval, hand);
+        //
+        // **Y los guanteletes pagan UN cooldown, el de la main.** Con un cooldown por mano, el
+        // turno daria al jugador un golpe cada tres ticks en vez de cada seis, y el arma mas
+        // rapida del juego seria el doble de rapida de lo escrito.
+        AttackCooldown.consume(player, interval,
+                com.cortes.combat.hands.Gloves.cooldownHand(player, strike));
 
         // **A new swing supersedes any confirmation the previous one still awaited.** The pending
         // window is five ticks and the fastest weapon in the game can legally fire again inside
@@ -131,7 +144,7 @@ public final class CombatEngine {
                 com.cortes.combat.state.PendingHit.NONE);
 
         float ratio = chargedRatio(player, charge, stats.charge());
-        resolveTarget(player, targetId, stats, ratio, held, hand);
+        resolveTarget(player, targetId, stats, ratio, held, strike);
 
         // **La onda de filo sale con el tajo, acierte o no.** Ver fireSweepingWave: vive acá porque
         // `resolveSwing` es el único lugar donde un tajo existe exactamente una vez -- `landTheHit`
@@ -288,6 +301,22 @@ public final class CombatEngine {
                 chargeRatio, streak, player.fallDistance, density,
                 enchantBonus(player, weapon, target, source, base), tuning);
 
+        // **Los guanteletes: el cuarto golpe pega el doble.**
+        //
+        // <p>La pregunta va <b>antes</b> del golpe y no despues: el remate ES el cuarto golpe, y
+        // preguntarlo despues haria que el multiplicador llegara un golpe tarde y el jugador
+        // veria el remate en el quinto.
+        //
+        // <p>Y el doble es sobre el dano ya resuelto (carga, escalado, encantamientos), no sobre
+        // la base: el remate de un guante cargado tiene que ser el doble de ese golpe, no el doble
+        // de un golpe pelado.
+        boolean finisher = com.cortes.combat.hands.Gloves.isFinisher(player);
+        if (finisher) {
+            result = new AttackResult(result.damage()
+                    * com.cortes.combat.hands.Gloves.FINISH_MULTIPLIER,
+                    result.chargeRatio(), result.kind());
+        }
+
         // **The one the player was aiming at pays first, and the area weapons add the rest.**
         //
         // <p>Order is the whole decision here and it is not "nearest first". The client sent one
@@ -306,7 +335,7 @@ public final class CombatEngine {
         // the same way -- see `MaceSmash.Landing`. Created here, before the bodies are applied.
         MaceSmash.Landing smash = smashLanding(player, stats);
 
-        apply(player, target, stats, result, chargeRatio, smash, tuning, weapon);
+        apply(player, target, stats, result, chargeRatio, smash, tuning, weapon, finisher);
 
         // **La onda de filo NO se dispara acá, a propósito.** Este método corre dos veces para un
         // solo tajo cuando la ventana de coyote confirma el golpe diferido, así que dispararla acá
@@ -332,7 +361,7 @@ public final class CombatEngine {
                 AttackResult otherResult = DamageResolver.resolve(base, stats.charge(),
                         stats.profile(), chargeRatio, streak, player.fallDistance, density,
                         enchantBonus(player, weapon, other, source, base), tuning);
-                apply(player, other, stats, otherResult, chargeRatio, smash, tuning, weapon);
+                apply(player, other, stats, otherResult, chargeRatio, smash, tuning, weapon, false);
                 landed++;
             }
             debug(player, "area: " + landed + "/" + extra + " objetivos extra (tope "
@@ -384,9 +413,47 @@ public final class CombatEngine {
         CombatTrace.server(player.getName().getString(), message);
     }
 
+    /**
+     * The gloves' remate: the slowness, the weakness, the crit and the knockdown.
+     *
+     * <p><b>The knockdown is a push and nothing else.</b> The General chose it over a state of
+     * its own: no new effect, no rule about who cannot attack, just a shove that leaves the
+     * enemy on the floor. A new status would have been a new set of rules to balance and a new
+     * thing for the client to draw; a push is the vanilla verb and it reads on screen.</p>
+     *
+     * <p><b>The crit is the vanilla one.</b> The particles and the extra push are what a
+     * critical hit is in this game: the mod applies the damage through {@code target.hurt}, and
+     * that call has no "critical" flag to set, so the two things a critical hit actually does
+     * are done here by hand.</p>
+     */
+    private static void gloveFinisher(Player player, LivingEntity target,
+                                      net.minecraft.server.level.ServerLevel level) {
+        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,
+                com.cortes.combat.hands.Gloves.SLOWNESS_TICKS, 0, false, true));
+        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.WEAKNESS,
+                com.cortes.combat.hands.Gloves.WEAKNESS_TICKS, 0, false, true));
+        // El critico: las particulas de vanilla, que son las que el jugador ya conoce.
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,
+                target.getX(), target.getEyeY(), target.getZ(),
+                14, 0.4, 0.4, 0.4, 0.05);
+        // El derribo: un empujon fuerte y hacia arriba, en la direccion del jugador.
+        double dx = target.getX() - player.getX();
+        double dz = target.getZ() - player.getZ();
+        double length = Math.sqrt(dx * dx + dz * dz);
+        if (length < 1.0E-4) {
+            dx = 0.0;
+            dz = 1.0;
+            length = 1.0;
+        }
+        target.push(dx / length * 1.15, 0.42, dz / length * 1.15);
+        target.hurtMarked = true;
+    }
+
     private static void apply(Player player, Entity target, WeaponStats stats,
                               AttackResult result, float chargeRatio, MaceSmash.Landing smash,
-                              WarhammerTuning tuning, ItemStack weapon) {
+                              WarhammerTuning tuning, ItemStack weapon, boolean finisher) {
         // Read before the hit: afterwards a dead mob reads 0 health and there is no way to tell
         // "the swing killed it" from "the swing finished it off". Only a living thing has health
         // to read, and only a living thing can be in the cone to be hit, so the cast is safe
@@ -488,6 +555,22 @@ public final class CombatEngine {
                     player.heal(result.damage() * leech);
                 }
                 applyOnHitEffects(player, armoured, chargeRatio, weapon);
+                // **Los guanteletes: el remate y la cadena.**
+                //
+                // <p>El remate es un efecto por golpe que ATERRIZO, no por swing: un golpe que no
+                // llega a nadie no es el cuarto golpe de la cadena. Y la cadena avanza en el mismo
+                // lugar, con la misma pregunta: el cuarto golpe cierra la cadena y el quinto
+                // arranca la siguiente.
+                //
+                // <p>Los guanteletes pegan a un solo cuerpo (no son un arma de area), asi que
+                // `apply` corre una vez por tajo para ellos y la cadena no se cuenta de mas.
+                if (com.cortes.combat.hands.Gloves.isPair(player)) {
+                    if (finisher && armoured != null
+                            && player.level() instanceof net.minecraft.server.level.ServerLevel level) {
+                        gloveFinisher(player, armoured, level);
+                    }
+                    com.cortes.combat.hands.Gloves.onHitLanded(player, finisher);
+                }
                 // **La lectura del impacto: los puntos de color.**
                 //
                 // Cuánto entró, cuánto comió la armadura y cuánto la poción, con el reparto de

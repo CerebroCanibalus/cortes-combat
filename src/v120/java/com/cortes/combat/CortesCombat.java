@@ -47,6 +47,8 @@ public class CortesCombat {
         MinecraftForge.EVENT_BUS.register(com.cortes.combat.special.ParryHandler.class);
         MinecraftForge.EVENT_BUS.register(com.cortes.combat.special.LungeImmunity.class);
         MinecraftForge.EVENT_BUS.register(com.cortes.combat.attack.ArmorWearHandler.class);
+    // The Warden's drop: the core of the Warden. Same rule as the shared twin.
+    MinecraftForge.EVENT_BUS.register(com.cortes.combat.item.WardenCoreDrops.class);
         // **The reactor's resumable sweep, advanced a slice per server tick.**
         MinecraftForge.EVENT_BUS.addListener(com.cortes.combat.block.ReactorScan::onServerTick);
         // **Y un componente puesto dentro de un campo vivo se re-evalua en el momento.**

@@ -7,6 +7,7 @@ import com.cortes.combat.state.ChargeState;
 import com.cortes.combat.state.CooldownState;
 import com.cortes.combat.state.ContragolpeWindow;
 import com.cortes.combat.state.GuardFree;
+import com.cortes.combat.state.GloveCombo;
 import com.cortes.combat.state.SecondWindWindow;
 import com.cortes.combat.state.GuardState;
 import com.cortes.combat.guard.GuardStamp;
@@ -112,6 +113,19 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<StreakState>> HAMMER_STREAK =
             ATTACHMENT_TYPES.register("hammer_streak", () -> AttachmentType.builder(() -> StreakState.EMPTY)
                     .serialize(StreakState.CODEC)
+                    .build());
+
+    /**
+     * The gloves' combo: the four hits and the turn of the hands.
+     *
+     * <p><b>Serializable and NOT copied on death.</b> The combo dies with the player, like a
+     * pressed button dies with the player: nobody dies on the fourth hit of a chain and expects
+     * to come back with the chain still armed. The serialization is there because the state is
+     * a record with a codec and the attachment type wants one.</p>
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<GloveCombo>> GLOVE_COMBO =
+            ATTACHMENT_TYPES.register("glove_combo", () -> AttachmentType.builder(() -> GloveCombo.EMPTY)
+                    .serialize(GloveCombo.CODEC)
                     .build());
 
     /** Sabre parry window and its 5s cooldown. */

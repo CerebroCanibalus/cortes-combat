@@ -46,6 +46,10 @@ public CortesCombat(IEventBus modEventBus, ModContainer modContainer) {
         NeoForge.EVENT_BUS.register(com.cortes.combat.special.ParryHandler.class);
         NeoForge.EVENT_BUS.register(com.cortes.combat.special.LungeImmunity.class);
         NeoForge.EVENT_BUS.register(com.cortes.combat.attack.ArmorWearHandler.class);
+        // The Warden's drop: the core of the Warden, which is the material of the gloves' best
+        // tier. An event and not a loot table, because the vanilla Warden already drops a sculk
+        // catalyst and writing our own table would have replaced it.
+        NeoForge.EVENT_BUS.register(com.cortes.combat.item.WardenCoreDrops.class);
         // **The reactor's resumable sweep, advanced a slice per server tick.** The hook on
         // `SignalGetter` makes a component SEE the reactor's power; this is what makes it re-ask.
         // Registering it on the game bus as a `ServerTickEvent.Post` listener, because the sweep is
