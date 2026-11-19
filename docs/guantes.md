@@ -120,6 +120,36 @@ la misma paleta del mod y con la convención de las texturas existentes (el item
 | ¿Efectos en 1.20.1? | Los mismos: `MobEffectInstance` existe en las dos patas |
 | ¿El crítico de vanilla en 1.20.1? | Sí: `player.attack` con `isCritical` |
 
+## El modelo (decidido con el General, 2026-11-19)
+
+**Un SOLO modelo, espejado.** No 1+1 ni uno de un lado: el guante es el mismo objeto en las dos
+manos, y dos archivos son dos verdades que hay que mantener en paz. El item renderer de vanilla
+ya espeja el modelo en la offhand (`ItemDisplayContext.THIRD_PERSON_LEFT_HAND` → `mirror()`), asi
+que un archivo cubre las dos manos.
+
+**La misma geometria sirve para el item y para la capa.** Un archivo:
+`models/weapon/guantes.json` (el patron que el mod ya usa con las familias: la geometria vive en
+un archivo y cada item es tres lineas que nombran su textura). El pivote va en la **muneca**, no
+en el hombro: asi el item en la mano y la capa sobre el brazo comparten el origen.
+
+| Qué | Path | Tamano |
+|---|---|---|
+| Geometria (una) | `models/weapon/guantes.json` | — |
+| Textura del item (una por tier) | `textures/item/<tier>_guantes.png` | 32x32 |
+| Textura de la capa (una por tier) | `textures/models/armor/<tier>_guantes.png` | 64x64 (la convencion de las capas del player) |
+
+**No es "una capa nada mas": la geometria tiene volumen.** El guante se dibuja con una capa
+propia (un `RenderLayer` agregado **despues** de `HumanoidArmorLayer`), que:
+
+1. Se dibuja **encima de la armadura** (por eso va al final: el guante tiene que resaltar
+   sobre ella).
+2. Sigue al brazo: la capa **lee la transformada del brazo** del `HumanoidModel`
+   (`model.rightArm` / `model.leftArm`) y dibuja el modelo con ella.
+3. Solo aparece en el brazo **cuya mano tiene guante**.
+
+La alternativa (colgar el guante del brazo dentro del player model) sigue la animacion mejor pero
+se dibuja **antes** que la armadura, y eso es justo lo que el General pidio que no pasara.
+
 ## Verificación
 
 - Tests puros del estado de la combo y del ciclo de manos (JVM pelada, sin Minecraft).
