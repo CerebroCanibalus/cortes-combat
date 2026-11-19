@@ -118,10 +118,30 @@ public final class ModNetworking {
 
         // **El balance de un item, el que el server resolvio.**
         //
-        // <p>El pedido va del cliente al server (no es opcional: un cliente viejo que no lo
-        // conoce no lo manda nunca) y la respuesta va del server al cliente (opcional: un
-        // cliente viejo la ignora y sigue con su copia local, que es lo de siempre).
-        registrar.playToServer(BalanceRequestPayload.TYPE, BalanceRequestPayload.STREAM_CODEC,
+        // <p>El pedido va del cliente al server y la respuesta va del server al cliente. LOS
+        // DOS SON OPCIONALES: un canal obligatorio que falta en el otro lado tumba la
+        // conexion (verificado en el fuente de NeoForge 21.1.250), y en las dos direcciones.
+        // **EL PEDIDO TAMBIEN VA POR UN CLON OPCIONAL.**
+        //
+        // Antes iba por el registrar original, y eso CAIA LA CONEXION de cualquier cliente que
+        // no tuviera el canal: un `playToServer` obligatorio que el otro lado no conoce no se
+        // ignora, se EXIGE (verificado en el fuente de NeoForge 21.1.250,
+        // NetworkComponentNegotiator#negotiate: un componente no opcional que falta en el otro
+        // lado da success=false, y el cliente ve la pantalla de mismatch de canales).
+        //
+        // El comentario de abajo de mas abajo razonaba al reves: "un cliente viejo que no lo
+        // conoce no lo manda nunca". No lo manda nunca es verdad, pero el handshake razona
+        // sobre lo que esta REGISTRADO en cada lado, no sobre lo que se mando. Un canal que el
+        // servidor exige y el cliente no tiene tumba la conexion antes de jugar un tick.
+        //
+        // Opcional NO basta solo: un cliente nuevo contra un server viejo mandaria el pedido
+        // por un canal que el server no tiene, y NeoForge lo rechaza con
+        // UnsupportedOperationException (verificado en el fuente de 21.1.250, checkPacket).
+        // Por eso el cliente PREGUNTA el canal antes de mandar (hasChannel) y, si no esta,
+        // no marca el item pendiente: el tooltip se queda con la copia local, que es lo de
+        // siempre.
+        PayloadRegistrar balanceRequest = registrar.optional();
+        balanceRequest.playToServer(BalanceRequestPayload.TYPE, BalanceRequestPayload.STREAM_CODEC,
                 ModNetworking::handleBalanceRequest);
         PayloadRegistrar balanceOptional = registrar.optional();
         balanceOptional.playToClient(BalancePayload.TYPE, BalancePayload.STREAM_CODEC,

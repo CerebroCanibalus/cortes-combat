@@ -2081,3 +2081,39 @@ limpia la carpeta de mods del server y no conoce la del cliente: esa se limpia a
 
 **Las ramas:** `main` es la de los releases, `dev` la de los cambios experimentales. Las tres
 (`main`, `dev`, `port/1.20.1`) quedaron en el mismo commit.
+## Ronda del mismatch de canales - la conexion que se caia (2026-11-18)
+
+**El sintoma:** un cliente con un jar anterior se caia al entrar con la pantalla de NeoForge
+"This channel is missing on the client side, but required on the server!" (`cortescombat:balance_request`).
+
+**La causa (verificada en el fuente de NeoForge 21.1.250, no de memoria):** `BalanceRequestPayload`
+era el unico payload registrado en el registrar **sin** el clon de `optional()`. `optional()`
+devuelve una **copia** del registrar, asi que registrar por el registrar original deja el payload
+**OBLIGATORIO**, y el handshake **exige** los canales no opcionales
+(`NetworkComponentNegotiator#negotiate` -> `success=false`). El comentario del codigo razonaba al
+reves: "un cliente viejo que no lo conoce no lo manda nunca" es verdad, pero el handshake razona
+sobre lo que esta **registrado** en cada lado, no sobre lo que se mando.
+
+**El arreglo, dos partes:**
+
+1. El pedido del balance se registra por un clon de `optional()` (como todos los payloads nuevos).
+2. El cliente **pregunta el canal** antes de mandar (`ICommonPacketListener#hasChannel`) y, si no
+   esta, no marca el item pendiente. Opcional no basta solo: mandar por un canal no negociado
+   lanza `UnsupportedOperationException` (`checkPacket`), asi que un cliente nuevo contra un
+   server viejo se revienta al pedir el tooltip.
+
+En 1.20.1 (Forge) no hay negociacion de canales: un id desconocido se loguea y se tira
+(`IndexedMessageCodec#consume`), asi que ahi la pregunta responde "si".
+
+**La regla que queda:** todo payload nuevo es opcional **en las dos direcciones**, y el que manda
+un payload opcional pregunta el canal antes de mandarlo. El guard vive en
+`src/test/java/com/cortes/combat/net/PayloadNegotiationTest.java` y mira el codigo sin comentarios.
+
+**Ademas:** `mod_version` sube a **1.7.0**. Dos builds distintos con el MISMO numero de version
+son indistinguibles para el jugador, y eso fue justo lo que hizo perder la ronda: los dos
+lados "tenian la misma version" y no eran el mismo jar.
+
+**Estado:** 1437 tests verdes (+4), las dos patas compilan, server 1.20.1 real `Done (3.786s)` con
+cero `Caused by`, y verificado **sobre el jar**: en `Cortes-combat-1.7.0-1.21.1.jar` el
+`playToServer` del pedido va por el clon y `BalanceAsk` llama `hasChannel` antes de `markPending`
+y de `sendToServer`.

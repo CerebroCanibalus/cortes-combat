@@ -27,6 +27,31 @@ public final class CombatPackets {
         PacketDistributor.sendToServer(msg);
     }
 
+    /**
+     * Whether the other side of the current connection has the channel of this payload.
+     *
+     * <p><b>Why a payload that is registered as optional still has to ask this.</b> "Optional"
+     * means that the channel is not EXIGED at the handshake; it does not mean that sending it
+     * to a peer that does not have it is free. NeoForge checks the negotiated channels before
+     * sending and throws {@code UnsupportedOperationException} when the payload is not one of
+     * them (verified in the 21.1.250 source, {@code checkPacket}). So a client that only has a
+     * NEW jar has to ask before it sends a message the server may not know.</p>
+     *
+     * <p>The answer comes from the connection itself: the negotiated channel list is the
+     * intersection of what both sides registered, minus the optional pieces the other side
+     * does not have.</p>
+     */
+    public static boolean hasChannel(CustomPacketPayload msg) {
+        if (msg == null) {
+            return false;
+        }
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc == null || mc.getConnection() == null) {
+            return false;
+        }
+        return mc.getConnection().hasChannel(msg);
+    }
+
     public static void sendToPlayer(ServerPlayer player, CustomPacketPayload msg) {
         PacketDistributor.sendToPlayer(player, msg);
     }

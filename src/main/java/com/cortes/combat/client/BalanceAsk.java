@@ -37,7 +37,22 @@ public final class BalanceAsk {
         if (SyncedBalance.get(id) != null || SyncedBalance.isPending(id)) {
             return;
         }
+        BalanceRequestPayload request = new BalanceRequestPayload(id);
+        // **Pregunta el canal antes de mandar.** El pedido es opcional en el registro (un
+        // canal obligatorio que el otro lado no tiene tumba la conexion), pero "opcional" no
+        // significa que mandarlo a un server que no lo tiene sea gratis: NeoForge revisa los
+        // canales negociados antes de enviar y lanza UnsupportedOperationException si el
+        // payload no esta entre ellos (verificado en el fuente de 21.1.250, checkPacket).
+        // Sin esta pregunta, un cliente nuevo contra un server viejo revienta al pedir el
+        // tooltip.
+        //
+        // Y si el canal no esta, el item NO se marca pendiente: el tooltip se queda con la
+        // copia local, que es lo de siempre, y no queda esperando una respuesta que no va a
+        // llegar.
+        if (!CombatPackets.hasChannel(request)) {
+            return;
+        }
         SyncedBalance.markPending(id);
-        CombatPackets.sendToServer(new BalanceRequestPayload(id));
+        CombatPackets.sendToServer(request);
     }
 }
