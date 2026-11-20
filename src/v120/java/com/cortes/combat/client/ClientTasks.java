@@ -47,6 +47,12 @@ public final class ClientTasks {
         // tick by tick and the player had no steering against it. It is now one `push` at the press
         // and then the game's own physics, so there is nothing to advance.
         CrosshairFeedback.onTick(ClientCombatState.aiming());
+        // **El reloj de la mira, separado del de las barras.** La misma regla de la otra pata:
+        // dos segundos mirando o atacando, diez despues de un golpe. (^o^)
+        net.minecraft.world.entity.player.Player presenceHolder =
+                net.minecraft.client.Minecraft.getInstance().player;
+        CrosshairPresence.onTick(ClientCombatState.aiming(),
+                presenceHolder == null ? 0 : presenceHolder.hurtTime);
         // El reloj de inactividad del HUD: misma definicion de "pelear" que la otra pata.
         // **Y no cuenta ni el golpe ni el boton sostenido**, que es un cambio pedido por el
         // dueno: el HUD no debe reaparecer por golpear ni por picar un bloque.

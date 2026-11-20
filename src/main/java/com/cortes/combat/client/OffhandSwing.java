@@ -142,6 +142,9 @@ public final class OffhandSwing {
         if (mc.screen != null) {
             return;
         }
+        // **La segunda mano tambien es un ataque.** En un duelo el boton secundario mueve la
+        // izquierda, y esa mira tiene que encenderse igual que con la principal. (^o^)
+        CrosshairPresence.onSwing();
         if (!DuelInput.offhandCanAttack(player)) {
             return;
         }

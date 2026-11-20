@@ -48,6 +48,12 @@ public class CombatCrosshairLayer implements LayeredDraw.Layer {
         // desvanece en vez de desaparecer de golpe (el fade pedido), asi que lo que se dibuja
         // es "cuanto presente esta la mira ahora", y el mismo numero multiplica el alpha.
         float crosshairVisibility = HudIdle.crosshairVisibility();
+        // **La mira tiene su propio reloj, y el toggle manda.** Con el reactive apagado se
+        // multiplica por uno y queda como siempre; con el encendido, el alpha de los dos
+        // relojes se multiplica, así que el mas restrictivo gana y no hay dos miras. (^o^)
+        if (ClientConfig.HUD_REACTIVE_CROSSHAIR.get()) {
+            crosshairVisibility *= CrosshairPresence.visibility();
+        }
         if (crosshairVisibility > 0.0F) {
             float growth = CrosshairFeedback.growth();
             // **El shake es config y se apaga aca.** El reloj del golpe sigue corriendo: apagarlo

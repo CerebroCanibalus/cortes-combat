@@ -294,6 +294,9 @@ public final class SwingInputHandler {
                     + mc.screen.getClass().getSimpleName() + ")");
             return;
         }
+        // **Atacar enciende la mira dos segundos**, aunque el golpe no aterrice: el pedido fue
+        // "al mirar/atacar", no "al acertar". El impacto, si llega, la extiende a diez. (^o^)
+        CrosshairPresence.onSwing();
         // A bow and a crossbow are not ours. Letting vanilla own the whole press is not a
         // fallback: the cone deliberately does not contain projectiles, so there is no target to
         // find and nothing for this system to decide.

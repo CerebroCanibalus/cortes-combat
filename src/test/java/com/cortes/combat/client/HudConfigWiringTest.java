@@ -32,7 +32,7 @@ class HudConfigWiringTest {
             "combatCrosshair", "cooldownBrackets", "guardOrbs", "chargeBar", "crosshairSize",
             "crosshairColor", "crosshairAimColor", "bracketColor", "chargeBarColor",
             "arcaneBarColor", "crosshairShake", "hideWhenIdle", "hideIdleTicks",
-            "hideCrosshairWhenIdle",
+            "hideCrosshairWhenIdle", "reactiveCrosshair",
     };
 
     private static final Path MAIN_CONFIG = Path.of("src", "main", "java", "com", "cortes",
@@ -75,6 +75,10 @@ class HudConfigWiringTest {
             String cross = code(crosshair);
             assertTrue(cross.contains("HudIdle.crosshairVisibility()"),
                     crosshair + " no consulta el ocultamiento de la crosshair");
+            assertTrue(cross.contains("HUD_REACTIVE_CROSSHAIR"),
+                    crosshair + " no consulta el toggle de la mira reactiva");
+            assertTrue(cross.contains("CrosshairPresence.visibility()"),
+                    crosshair + " no multiplica su alpha por el reloj propio de la mira");
             assertTrue(cross.contains("HUD_CHARGE_BAR"),
                     crosshair + " no consulta el toggle de la barra de carga");
             assertTrue(cross.contains("HUD_CROSSHAIR_SHAKE"),
@@ -121,6 +125,8 @@ class HudConfigWiringTest {
             String body = code(tasks);
             assertTrue(body.contains("HudIdle.onTick("),
                     tasks + " no tickea el reloj de inactividad");
+            assertTrue(body.contains("CrosshairPresence.onTick("),
+                    tasks + " no tickea el reloj propio de la mira");
 
             String activity = activityCall(body);
             assertTrue(activity.contains("ClientCombatState.aiming()"),

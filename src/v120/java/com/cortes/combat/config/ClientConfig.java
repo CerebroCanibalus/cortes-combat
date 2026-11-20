@@ -59,6 +59,7 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.BooleanValue HUD_HIDE_WHEN_IDLE;
     public static final ForgeConfigSpec.IntValue HUD_HIDE_IDLE_TICKS;
     public static final ForgeConfigSpec.BooleanValue HUD_HIDE_CROSSHAIR_WHEN_IDLE;
+    public static final ForgeConfigSpec.BooleanValue HUD_REACTIVE_CROSSHAIR;
 
     static {
         STARTING_FOV = BUILDER
@@ -156,6 +157,11 @@ public final class ClientConfig {
         HUD_HIDE_CROSSHAIR_WHEN_IDLE = BUILDER
                 .comment("Whether the idle fade takes the crosshair too. Off by default.")
                 .define("hideCrosshairWhenIdle", false);
+        HUD_REACTIVE_CROSSHAIR = BUILDER
+                .comment("Give the crosshair its own timer: two seconds after looking at a",
+                        "target or attacking, ten seconds after a hit dealt or taken. Off keeps",
+                        "the crosshair on screen at all times, as it was before this setting.")
+                .define("reactiveCrosshair", true);
         BUILDER.pop();
 
         SPEC = BUILDER.build();

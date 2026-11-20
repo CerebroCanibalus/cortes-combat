@@ -52,6 +52,11 @@ public class CombatCrosshairLayer implements IGuiOverlay {
         // desvanece en vez de desaparecer de golpe (el fade pedido), asi que lo que se dibuja
         // es "cuanto presente esta la mira ahora", y el mismo numero multiplica el alpha.
         float crosshairVisibility = HudIdle.crosshairVisibility();
+        // **La mira tiene su propio reloj, y el toggle manda.** Con el reactive apagado se
+        // multiplica por uno y queda como siempre. (^o^)
+        if (com.cortes.combat.config.ClientConfig.HUD_REACTIVE_CROSSHAIR.get()) {
+            crosshairVisibility *= CrosshairPresence.visibility();
+        }
         if (crosshairVisibility > 0.0F) {
             float growth = CrosshairFeedback.growth();
             // El shake es config; el reloj del golpe sigue corriendo (crecimiento y color quedan).

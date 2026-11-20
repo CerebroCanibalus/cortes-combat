@@ -101,6 +101,14 @@ public final class ClientConfig {
     /** Whether the idle fade also takes the crosshair itself. */
     public static final ModConfigSpec.BooleanValue HUD_HIDE_CROSSHAIR_WHEN_IDLE;
 
+    /**
+     * Whether the crosshair has its own two-clock presence timer.
+     *
+     * <p>Two seconds after looking or attacking, ten after a hit dealt or taken. Off leaves the
+     * crosshair up always, which is how it behaves before this setting existed.</p>
+     */
+    public static final ModConfigSpec.BooleanValue HUD_REACTIVE_CROSSHAIR;
+
     static {
         STARTING_FOV = BUILDER
                 .comment("Field of view the client starts at, on the first launch that still has",
@@ -210,6 +218,11 @@ public final class ClientConfig {
                         "crosshair is what the player aims with, and a pointer that vanishes is",
                         "not a cleaner HUD, it is a missing pointer.")
                 .define("hideCrosshairWhenIdle", false);
+        HUD_REACTIVE_CROSSHAIR = BUILDER
+                .comment("Give the crosshair its own timer: two seconds after looking at a",
+                        "target or attacking, ten seconds after a hit dealt or taken. Off keeps",
+                        "the crosshair on screen at all times, as it was before this setting.")
+                .define("reactiveCrosshair", true);
         BUILDER.pop();
 
         SPEC = BUILDER.build();

@@ -67,6 +67,12 @@ public final class CrosshairFeedback {
         kind = event;
         age = 0;
         seed++;
+        // **Un golpe dado enciende la mira diez segundos.** El bloqueo no: ahi no golpeaste a
+        // nadie, y el feedback azul de GUARDED no tiene que pedir la atencion que pide un
+        // impacto. (^o^)
+        if (event == CombatFeedback.HIT || event == CombatFeedback.KILL) {
+            CrosshairPresence.onImpact();
+        }
     }
 
     /**

@@ -44,6 +44,13 @@ public final class ClientTasks {
         // tick by tick and the player had no steering against it. It is now one `push` at the press
         // and then the game's own physics, so there is nothing to advance.
         CrosshairFeedback.onTick(ClientCombatState.aiming());
+        // **El reloj de la mira, separado del de las barras.** Mirar la enciende dos segundos y
+        // un golpe recibido (hurtTime, que SÍ se sincroniza al cliente) diez. El golpe dado
+        // entra por `CrosshairFeedback.onEvent`, que es el camino del server. (^o^)
+        net.minecraft.world.entity.player.Player presenceHolder =
+                net.minecraft.client.Minecraft.getInstance().player;
+        CrosshairPresence.onTick(ClientCombatState.aiming(),
+                presenceHolder == null ? 0 : presenceHolder.hurtTime);
         // **El arma de la mano: se le pregunta al server como pelea.**
         // El tooltip pregunta cuando el mouse pasa por encima, pero el HUD (los corchetes de
         // cooldown, la barra de carga) lee los numeros del arma en la mano en cada frame, y en
