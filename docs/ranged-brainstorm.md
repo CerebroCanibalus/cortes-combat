@@ -123,8 +123,8 @@ en vez de una explosion. Si los dos se parecen, sobra uno.
   al click).
 - Su "cabeza" y su "cono" son datos del servidor; el cliente solo dibuja lo que el servidor
   resolvio.
-- La crosshair reactiva recien hecha sirve para que el foco del disparo se lea: dos segundos al
-  apuntar, diez despues de un impacto. No hace falta un HUD nuevo.
+- La crosshair reactiva recien hecha sirve para que el foco del disparo se lea: ocho segundos al
+  apuntar y treinta despues de un impacto de combate. No hace falta un HUD nuevo.
 
 ### Alternativas descartadas por ahora
 

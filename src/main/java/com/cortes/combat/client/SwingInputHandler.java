@@ -294,8 +294,9 @@ public final class SwingInputHandler {
                     + mc.screen.getClass().getSimpleName() + ")");
             return;
         }
-        // **Atacar enciende la mira dos segundos**, aunque el golpe no aterrice: el pedido fue
-        // "al mirar/atacar", no "al acertar". El impacto, si llega, la extiende a diez. (^o^)
+        // **Cualquier click izquierdo enciende la mira**, incluso picar un bloque: el jugador
+        // esta mirando eso y la mira tiene que estar ahi. Las barras NO se encienden aca --
+        // eso lo decide `HudActivity.attack()` mas abajo, cuando el swing ya es nuestro. (^o^)
         CrosshairPresence.onSwing();
         // A bow and a crossbow are not ours. Letting vanilla own the whole press is not a
         // fallback: the cone deliberately does not contain projectiles, so there is no target to
@@ -408,6 +409,9 @@ public final class SwingInputHandler {
         swingTargetId = target.map(net.minecraft.world.entity.Entity::getId)
                 .orElse(SwingPayload.NO_TARGET);
         claim = Claim.OURS;
+        // **Aqui ya sabemos que es un ataque, no minar.** Las barras se encienden con este
+        // criterio y no con el click crudo: minar no debe sacarlas. (o_O)
+        HudActivity.attack();
         debug("press NUESTRO: objetivo=" + target.map(net.minecraft.world.entity.Entity::getId)
                 .orElse(SwingPayload.NO_TARGET));
         // The open, sent first so the server has a swing to resolve against. A weapon that fires

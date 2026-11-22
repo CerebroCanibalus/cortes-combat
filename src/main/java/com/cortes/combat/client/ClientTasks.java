@@ -44,13 +44,14 @@ public final class ClientTasks {
         // tick by tick and the player had no steering against it. It is now one `push` at the press
         // and then the game's own physics, so there is nothing to advance.
         CrosshairFeedback.onTick(ClientCombatState.aiming());
-        // **El reloj de la mira, separado del de las barras.** Mirar la enciende dos segundos y
-        // un golpe recibido (hurtTime, que SÍ se sincroniza al cliente) diez. El golpe dado
-        // entra por `CrosshairFeedback.onEvent`, que es el camino del server. (^o^)
-        net.minecraft.world.entity.player.Player presenceHolder =
-                net.minecraft.client.Minecraft.getInstance().player;
-        CrosshairPresence.onTick(ClientCombatState.aiming(),
-                presenceHolder == null ? 0 : presenceHolder.hurtTime);
+        // **La mira tiene reloj propio y LARGO; las barras van por HudIdle con el suyo, corto.**
+        // La mira se enciende al mirar, atacar, minar y recibir/dar un golpe de combate. Las
+        // barras comparten los mismos criterios MENOS minar. El dano se clasifica en el server
+        // (CombatDamage), asi que la caida y el ahogamiento no encienden nada. (^o^)
+        CrosshairPresence.configure(com.cortes.combat.config.ClientConfig.crosshairLookTicks(),
+                com.cortes.combat.config.ClientConfig.crosshairImpactTicks());
+        boolean mining = SwingInputHandler.onBlock() && SwingInputHandler.buttonDownForDebug();
+        CrosshairPresence.onTick(ClientCombatState.aiming(), mining);
         // **El arma de la mano: se le pregunta al server como pelea.**
         // El tooltip pregunta cuando el mouse pasa por encima, pero el HUD (los corchetes de
         // cooldown, la barra de carga) lee los numeros del arma en la mano en cada frame, y en
@@ -62,17 +63,14 @@ public final class ClientTasks {
             BalanceAsk.ask(mc.player.getMainHandItem());
             BalanceAsk.ask(mc.player.getOffhandItem());
         }
-        // **El reloj de inactividad del HUD, con la misma definicion de "pelear" en las dos
-        // patas.** Actividad = **intencion de pelear**: un objetivo en el cono o una carga en
-        // curso. No cuenta caminar ni girar: si contara, las barras nunca se irian.
-        //
-        // **Y no cuenta ni el golpe ni el boton sostenido**, que es un cambio pedido por el
-        // dueno: el HUD no debe reaparecer por golpear ni por picar un bloque. Un HUD que
-        // vuelve con cada golpe es un HUD que esta siempre en pantalla, que es justo lo que
-        // el ocultamiento por inactividad vino a resolver.
+        // **El reloj de inactividad de las BARRAS, con la misma definicion en las dos patas.**
+        // Cuenta lo mismo que la mira (mirar, atacar, golpear, recibir un golpe de combate)
+        // MENOS minar, y con un timeout mucho mas corto. No cuenta caminar ni girar: si contara,
+        // las barras nunca se irian. (o_O)
         HudIdle.onTick(ClientCombatState.aiming()
                 || ClientCombatState.chargeRatio() > 0.0F
-                || ClientCombatState.specialCharge() > 0.0F);
+                || ClientCombatState.specialCharge() > 0.0F
+                || HudActivity.combat());
         // Advances the local charge, which the meter and the viewmodel both read.
         //
         // SwingInputHandler.tick reconciles its own swing against the physical button, because it
@@ -99,5 +97,9 @@ public final class ClientTasks {
         // than once in a tick, and every one of those has to see the same verdict. Clearing it
         // anywhere earlier would let the second of them through to a free vanilla attack.
         SwingInputHandler.endTick();
+        // **Las banderas de actividad viven un tick.** Se limpian al final, despues de que
+        // HudIdle ya las leyó; si se limpiaran antes, un golpe que llega por la red nunca
+        // alcanzaria a encender las barras. (o_O)
+        HudActivity.endTick();
     }
 }

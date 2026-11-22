@@ -109,6 +109,12 @@ public final class ClientConfig {
      */
     public static final ModConfigSpec.BooleanValue HUD_REACTIVE_CROSSHAIR;
 
+    /** How long the crosshair stays after looking, attacking or mining, in ticks. */
+    public static final ModConfigSpec.IntValue HUD_CROSSHAIR_LOOK_TICKS;
+
+    /** How long the crosshair stays after a combat hit, in ticks. */
+    public static final ModConfigSpec.IntValue HUD_CROSSHAIR_IMPACT_TICKS;
+
     static {
         STARTING_FOV = BUILDER
                 .comment("Field of view the client starts at, on the first launch that still has",
@@ -210,9 +216,10 @@ public final class ClientConfig {
                         "always; the delay is hideIdleTicks.")
                 .define("hideWhenIdle", true);
         HUD_HIDE_IDLE_TICKS = BUILDER
-                .comment("How long the bars stay up without activity, in ticks (20 = one second).",
-                        "The default is 160, which is the eight seconds the design asked for.")
-                .defineInRange("hideIdleTicks", 160, 20, 2400);
+                .comment("How long the BARS stay up without combat activity, in ticks.",
+                        "The default is 80 (four seconds), deliberately much shorter than the",
+                        "crosshair's timers: the bars are a readout, the crosshair is the aim.")
+                .defineInRange("hideIdleTicks", 80, 20, 2400);
         HUD_HIDE_CROSSHAIR_WHEN_IDLE = BUILDER
                 .comment("Whether the idle fade takes the crosshair too. Off by default: the",
                         "crosshair is what the player aims with, and a pointer that vanishes is",
@@ -223,6 +230,15 @@ public final class ClientConfig {
                         "target or attacking, ten seconds after a hit dealt or taken. Off keeps",
                         "the crosshair on screen at all times, as it was before this setting.")
                 .define("reactiveCrosshair", true);
+        HUD_CROSSHAIR_LOOK_TICKS = BUILDER
+                .comment("Ticks the crosshair stays after looking at a target, attacking or",
+                        "mining (20 = one second). 160 is eight seconds, four times the old value:",
+                        "the crosshair is the aim and has to outlive a pause in the fight.")
+                .defineInRange("crosshairLookTicks", 160, 20, 1200);
+        HUD_CROSSHAIR_IMPACT_TICKS = BUILDER
+                .comment("Ticks the crosshair stays after a COMBAT hit dealt or taken.",
+                        "600 is thirty seconds. Fall damage and drowning do not count.")
+                .defineInRange("crosshairImpactTicks", 600, 20, 2400);
         BUILDER.pop();
 
         SPEC = BUILDER.build();
@@ -244,6 +260,16 @@ public final class ClientConfig {
     /** Ticks without activity before the bars hide. */
     public static int hideIdleTicks() {
         return HUD_HIDE_IDLE_TICKS.get();
+    }
+
+    /** Ticks the crosshair stays after looking, attacking or mining. */
+    public static int crosshairLookTicks() {
+        return HUD_CROSSHAIR_LOOK_TICKS.get();
+    }
+
+    /** Ticks the crosshair stays after a combat hit. */
+    public static int crosshairImpactTicks() {
+        return HUD_CROSSHAIR_IMPACT_TICKS.get();
     }
 
     private ClientConfig() {

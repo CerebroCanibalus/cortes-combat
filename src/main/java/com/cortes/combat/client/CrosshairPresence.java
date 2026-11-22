@@ -3,29 +3,29 @@ package com.cortes.combat.client;
 /**
  * Cuanto rato se queda la mira en pantalla despues de que el jugador haya hecho algo.
  *
- * <p><b>Dos relojes, no uno.</b> Mirar un objetivo o atacar la enciende dos segundos; un golpe
- * -- dado o recibido -- la enciende diez. El golpe no suma encima del reloj corto: lo REEMPLAZA,
- * porque si sumara, una pelea larga dejaria la mira pegada para siempre. (^o^)</p>
+ * <p><b>Dos relojes, no uno.</b> Mirar, atacar o minar enciende el reloj corto; un golpe de
+ * combate, dado o recibido, enciende el largo. El golpe no suma encima del reloj corto: lo
+ * REEMPLAZA, porque si sumara, una pelea larga dejaria la mira pegada para siempre. (^o^)</p>
  *
- * <p><b>No es el reloj del HUD.</b> {@link HudIdle} decide si se ocultan las BARRAS y su regla
- * dice que un golpe no cuenta como actividad. Aca cuenta, y esta bien que cuente: son dos
- * preguntas distintas y dos relojes distintos. Meter el golpe en el reloj de las barras las
- * dejaria siempre en pantalla, que es justo lo que ese reloj vino a evitar. (o_O)</p>
+ * <p><b>La mira es mas relevante que las barras y por eso vive mas.</b> Las barras tienen su
+ * propio timeout corto en {@link HudIdle}; aca los numeros son largos y configurables. (o_O)</p>
+ *
+ * <p><b>El dano no combativo NO entra aca.</b> No se mira `hurtTime`: el servidor clasifica el
+ * dano y manda HURT solo cuando es de combate. La caida y el ahogamiento no encienden nada. (^o^)</p>
  *
  * <p>Puro, sin un solo tipo de Minecraft: ticks y milisegundos del sistema, que es lo que el
  * reloj del juego usa por debajo. El borde del fade se testea en una JVM pelada. (^o^)</p>
  */
 public final class CrosshairPresence {
 
-    /** Dos segundos mirando o atacando. El pedido dijo "1-2 s" y dos es el extremo legible. */
-    static final int LOOK_TICKS = 40;
+    /** Valores de partida; la config del cliente los cambia con `configure`. */
+    static final int DEFAULT_LOOK_TICKS = 160;
+    static final int DEFAULT_IMPACT_TICKS = 600;
 
-    /** Diez segundos despues de un golpe. El pedido dijo "~10 s". */
-    static final int IMPACT_TICKS = 200;
+    private static int lookTicks = DEFAULT_LOOK_TICKS;
+    private static int impactTicks = DEFAULT_IMPACT_TICKS;
 
     private static int remaining;
-    /** El ultimo valor visto de `hurtTime`, para detectar el borde y no el nivel. */
-    private static int lastHurtTime;
     private static boolean shown;
 
     private static float fadeFrom;
@@ -36,19 +36,30 @@ public final class CrosshairPresence {
     private CrosshairPresence() {
     }
 
-    /** Hay un objetivo al alcance: dos segundos mas de mira. */
+    /** Los numeros vienen de la config del cliente, una vez por tick. */
+    public static void configure(int look, int impact) {
+        lookTicks = Math.max(1, look);
+        impactTicks = Math.max(lookTicks, impact);
+    }
+
+    /** Hay un objetivo al alcance: enciende el reloj corto. */
     public static void onLook() {
-        hold(LOOK_TICKS);
+        hold(lookTicks);
     }
 
-    /** El jugador apreto el boton de atacar: dos segundos mas de mira. */
+    /** El jugador apreto el boton de atacar, aunque el golpe no aterrice. */
     public static void onSwing() {
-        hold(LOOK_TICKS);
+        hold(lookTicks);
     }
 
-    /** Golpe dado o recibido: diez segundos, y se lleva por delante el reloj corto. */
+    /** El jugador esta minando un bloque: la mira tambien tiene que estar ahi. */
+    public static void onMine() {
+        hold(lookTicks);
+    }
+
+    /** Golpe de combate dado o recibido: enciende el reloj largo. */
     public static void onImpact() {
-        hold(IMPACT_TICKS);
+        hold(impactTicks);
     }
 
     private static void hold(int ticks) {
@@ -58,22 +69,18 @@ public final class CrosshairPresence {
     /**
      * Un tick de cliente.
      *
-     * @param aiming   whether the held weapon currently has something it can hit
-     * @param hurtTime the local player's hurt counter; a RISE means a new hit landed
+     * @param aiming whether the held weapon has something it can hit
+     * @param mining whether the crosshair rests on a block and the attack button is held
      */
-    public static void onTick(boolean aiming, int hurtTime) {
-        onTick(aiming, hurtTime, System.currentTimeMillis());
+    public static void onTick(boolean aiming, boolean mining) {
+        onTick(aiming, mining, System.currentTimeMillis());
     }
 
     /** El mismo tick con el reloj afuera, para que el fade se testee sin dormir. */
-    static void onTick(boolean aiming, int hurtTime, long nowMillis) {
-        // **El borde, no el nivel.** `hurtTime` cuenta para abajo desde diez: preguntar si es
-        // mayor que cero mantendria la mira encendida los diez ticks que dura el parpadeo del
-        // cuerpo, y eso no es un evento, es un estado. (o_O)
-        if (hurtTime > lastHurtTime) {
-            onImpact();
+    static void onTick(boolean aiming, boolean mining, long nowMillis) {
+        if (mining) {
+            onMine();
         }
-        lastHurtTime = hurtTime;
         if (aiming) {
             onLook();
         }
@@ -113,10 +120,15 @@ public final class CrosshairPresence {
         return shown;
     }
 
+    static int remaining() {
+        return remaining;
+    }
+
     /** Test hook: el estado de una partida recien abierta, con la mira apagada. */
     public static void reset() {
+        lookTicks = DEFAULT_LOOK_TICKS;
+        impactTicks = DEFAULT_IMPACT_TICKS;
         remaining = 0;
-        lastHurtTime = 0;
         shown = false;
         fadeFrom = 0.0F;
         fadeTo = 0.0F;

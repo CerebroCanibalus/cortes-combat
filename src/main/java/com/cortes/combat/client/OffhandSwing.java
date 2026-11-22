@@ -172,6 +172,9 @@ public final class OffhandSwing {
         swingTargetId = target.map(net.minecraft.world.entity.Entity::getId)
                 .orElse(OffhandSwingPayload.NO_TARGET);
         claimed = true;
+        // **Solo cuando el swing de la izquierda es de verdad.** Antes del escape de minado
+        // no se puede saber, y minar no enciende las barras. (o_O)
+        HudActivity.attack();
         CombatPackets.sendToServer(new OffhandSwingPayload(OffhandSwingPayload.NO_TARGET, true));
     }
 

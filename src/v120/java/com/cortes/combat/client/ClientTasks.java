@@ -47,18 +47,19 @@ public final class ClientTasks {
         // tick by tick and the player had no steering against it. It is now one `push` at the press
         // and then the game's own physics, so there is nothing to advance.
         CrosshairFeedback.onTick(ClientCombatState.aiming());
-        // **El reloj de la mira, separado del de las barras.** La misma regla de la otra pata:
-        // dos segundos mirando o atacando, diez despues de un golpe. (^o^)
-        net.minecraft.world.entity.player.Player presenceHolder =
-                net.minecraft.client.Minecraft.getInstance().player;
-        CrosshairPresence.onTick(ClientCombatState.aiming(),
-                presenceHolder == null ? 0 : presenceHolder.hurtTime);
-        // El reloj de inactividad del HUD: misma definicion de "pelear" que la otra pata.
-        // **Y no cuenta ni el golpe ni el boton sostenido**, que es un cambio pedido por el
-        // dueno: el HUD no debe reaparecer por golpear ni por picar un bloque.
+        // **Misma regla que la otra pata:** mira larga con minado incluido, barras cortas sin
+        // minado, y el dano clasificado en el servidor (caida y ahogamiento no cuentan). (^o^)
+        CrosshairPresence.configure(com.cortes.combat.config.ClientConfig.crosshairLookTicks(),
+                com.cortes.combat.config.ClientConfig.crosshairImpactTicks());
+        boolean mining = SwingInputHandler.onBlock() && SwingInputHandler.buttonDownForDebug();
+        CrosshairPresence.onTick(ClientCombatState.aiming(), mining);
+        // **El reloj de inactividad de las BARRAS, con la misma definicion en las dos patas.**
+        // Cuenta lo mismo que la mira (mirar, atacar, golpear, recibir un golpe de combate)
+        // MENOS minar, y con un timeout mucho mas corto. No cuenta caminar ni girar. (o_O)
         HudIdle.onTick(ClientCombatState.aiming()
                 || ClientCombatState.chargeRatio() > 0.0F
-                || ClientCombatState.specialCharge() > 0.0F);
+                || ClientCombatState.specialCharge() > 0.0F
+                || HudActivity.combat());
         // Advances the local charge, which the meter and the viewmodel both read.
         //
         // SwingInputHandler.tick reconciles its own swing against the physical button, because it
@@ -91,5 +92,7 @@ public final class ClientTasks {
         // than once in a tick, and every one of those has to see the same verdict. Clearing it
         // anywhere earlier would let the second of them through to a free vanilla attack.
         SwingInputHandler.endTick();
+        // Las banderas de combate se leen arriba y se limpian aqui, al final del tick. (o_O)
+        HudActivity.endTick();
     }
 }

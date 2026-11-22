@@ -67,11 +67,16 @@ public final class CrosshairFeedback {
         kind = event;
         age = 0;
         seed++;
-        // **Un golpe dado enciende la mira diez segundos.** El bloqueo no: ahi no golpeaste a
-        // nadie, y el feedback azul de GUARDED no tiene que pedir la atencion que pide un
-        // impacto. (^o^)
+        // **Un golpe de combate enciende la mira y las barras.** El bloqueo no: ahi no golpeaste
+        // a nadie, y el feedback azul de GUARDED no tiene que pedir la atencion que pide un
+        // impacto. HURT llega solo del servidor y solo para dano de combate (ver CombatDamage):
+        // la caida y el ahogamiento no encienden nada. (^o^)
         if (event == CombatFeedback.HIT || event == CombatFeedback.KILL) {
             CrosshairPresence.onImpact();
+            HudActivity.hit();
+        } else if (event == CombatFeedback.HURT) {
+            CrosshairPresence.onImpact();
+            HudActivity.hurt();
         }
     }
 

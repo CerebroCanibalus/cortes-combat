@@ -24,7 +24,16 @@ public enum CombatFeedback {
     KILL(12),
 
     /** A hit successfully blocked. No growth: nothing was thrown at you. */
-    GUARDED(8);
+    GUARDED(8),
+
+    /**
+     * Combat damage TAKEN, classified on the server. Appended last on purpose: the ordinal
+     * travels in the packet, and an older client reads this id as HIT (a red flash) instead of
+     * crashing or refusing the channel.
+     *
+     * <p>Fall damage, drowning and the like never produce this value: see {@link CombatDamage}.
+     */
+    HURT(8);
 
     private final int tintTicks;
 
@@ -49,6 +58,9 @@ public enum CombatFeedback {
             case KILL -> 0xE11B1B;
             // Blue grey. Cold, and deliberately not blue: a hit blocked is not a reward.
             case GUARDED -> 0x8296AD;
+            // Blood red, the same family as HIT: being hit is feedback too, and the colour is
+            // what tells the player the timer it just extended was a real impact.
+            case HURT -> 0x8C1A14;
         };
     }
 

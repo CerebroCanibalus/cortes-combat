@@ -32,7 +32,8 @@ class HudConfigWiringTest {
             "combatCrosshair", "cooldownBrackets", "guardOrbs", "chargeBar", "crosshairSize",
             "crosshairColor", "crosshairAimColor", "bracketColor", "chargeBarColor",
             "arcaneBarColor", "crosshairShake", "hideWhenIdle", "hideIdleTicks",
-            "hideCrosshairWhenIdle", "reactiveCrosshair",
+            "hideCrosshairWhenIdle", "reactiveCrosshair", "crosshairLookTicks",
+            "crosshairImpactTicks",
     };
 
     private static final Path MAIN_CONFIG = Path.of("src", "main", "java", "com", "cortes",
@@ -127,6 +128,11 @@ class HudConfigWiringTest {
                     tasks + " no tickea el reloj de inactividad");
             assertTrue(body.contains("CrosshairPresence.onTick("),
                     tasks + " no tickea el reloj propio de la mira");
+            assertTrue(body.contains("HudActivity.combat()"),
+                    tasks + " no cuenta las banderas de combate en las barras: mirar y golpear "
+                            + "dejarian de encenderlas");
+            assertTrue(body.contains("SwingInputHandler.onBlock()"),
+                    tasks + " nodetecta minar: la mira se quedaria apagada al picar un bloque");
 
             String activity = activityCall(body);
             assertTrue(activity.contains("ClientCombatState.aiming()"),
@@ -136,9 +142,9 @@ class HudConfigWiringTest {
                     tasks + " no cuenta la carga como actividad: la barra que el jugador esta "
                             + "llenando se le iria debajo");
 
-            // **Y lo que NO cuenta, que es un cambio pedido por el dueno**: ni el golpe ni el
-            // boton sostenido (picar un bloque). Un HUD que vuelve con cada golpe es un HUD
-            // que esta siempre en pantalla, que es lo que el ocultamiento vino a resolver.
+            // **Lo que NO cuenta sigue sin contar:** ni el estado crudo del feedback ni el
+            // boton sostenido. El golpe entra por HudActivity (banderas de un tick) y minar
+            // NO entra en ningun reloj de barras; los dos deben seguir apagandose solos.
             assertFalse(activity.contains("CrosshairFeedback.active()"),
                     tasks + " cuenta el golpe como actividad: el HUD reaparece por golpear, y el "
                             + "dueno pidio que no");

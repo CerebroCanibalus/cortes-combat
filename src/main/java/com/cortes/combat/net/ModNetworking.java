@@ -452,7 +452,11 @@ public final class ModNetworking {
 
     private static void handleCombatFeedback(CombatFeedbackPayload payload,
                                              IPayloadContext context) {
-        com.cortes.combat.client.CrosshairFeedback.onEvent(payload.kind());
+        // **El handler corre en el hilo de RED, no en el del cliente.** Escribir el estado del
+        // HUD ahi es una carrera con el tick que lo lee: las banderas de actividad se pueden
+        // perder. enqueueWork lo mueve al hilo del juego, que es donde CrosshairFeedback ya
+        // deberia haber estado. (o_O)
+        context.enqueueWork(() -> com.cortes.combat.client.CrosshairFeedback.onEvent(payload.kind()));
     }
 
     /**
