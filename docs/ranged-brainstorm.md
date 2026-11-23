@@ -180,40 +180,67 @@ sitio donde todavia se confia en la cruz.
 
 **Lo que se quiere no es una mira mas grande, es una promesa que el servidor pueda cumplir.**
 
-### 8.2 Que se va a dibujar (propuesta)
+### 8.2 El lenguaje visual: un disco, no una caja
 
-Tres capas, todas client-only, todas con el mismo ciclo de vida que la crosshair reactiva:
+**La referencia (PTP, `maDU59/ProjectilesTrajectoryPreview`):** dibuja la trayectoria como puntos
+en el mundo y resalta la zona de impacto con una **caja** de debug (`RenderType.debugFilledBox` y
+`renderLineBox`), con color y alpha configurables por separado. Es buena referencia de **que**
+informar (la caida y el punto de impacto) y mala de **como**: una caja es un rectangulo opaco
+pegado a una superficie, y a cuarenta bloques se lee como un bloque raro. El mod ademas tiene un
+handshake para que no funcione en servidores sin el mod, por anti-cheat.
 
-1. **Trayectoria corta** desde la boca del arma hasta el primer punto interesante: una linea
-   punteada, no un rayo solido. Se calcula con la misma velocidad inicial y gravedad que el
-   servidor usara; si el balance del server es distinto, el numero viene del payload de balance,
-   no de una constante del cliente.
-2. **Marcador de impacto en bloques**: un arito pequeno donde la trayectoria toca una superficie.
-   Es el unico punto que se puede prometer con certeza, porque un bloque no se mueve.
-3. **Estado del blanco vivo**: si en el cono hay una entidad, el marcador NO se pone sobre ella.
-   Se pinta el bracket de aim (que ya existe) y punto. Poner un circulo sobre un mob en movimiento
-   seria una promesa que el servidor puede refutar, y este modulo ya pago demasiadas veces por
-   un HUD que prometia un golpe que no iba a pasar.
+**Lo que se propone aca:** la misma informacion, con **un solo elemento** y sin ruido de geometria.
 
-**Colores (propuesta):** neutro cuando no hay nada, calido cuando el impacto esta en un bloque,
-y el color de aim del mod cuando hay un objetivo vivo. Nunca "verde de golpe seguro".
+1. **Un disco difuminado** en el punto de impacto, no una caja. Es un quad orientado a camara con
+   una textura de gradiente radial (`assets/cortescombat/textures/gui/glow_disc.png`), mezcla
+   aditiva, sin escritura de profundidad. Se lee como una **luz**, no como un bloque.
+2. **Sin trayectoria completa.** En su lugar, **un arco corto**: cuatro o cinco puntos que salen
+   del arma y se apagan. Da la direccion y el primer tramo de la caida, y nada mas. Se puede
+   apagar entero con el toggle.
 
-### 8.3 Por armas
+El disco es lo unico que dice "aca va a caer". Todo lo demas vive en el **color**.
+
+### 8.3 El disco es reactivo: dos canales, dos variables
+
+El radio y el color son canales distintos y no se mezclan:
+
+- **Radio = incertidumbre.** Chico cuando el tiro es preciso, y crece con la **dispersion** real
+  del arma en ese momento (carga incompleta, corriendo, el arma misma). Un disco grande no dice
+  "el tiro va lejos": dice "el tiro va a cualquier lado". Esa es la lectura util.
+- **Color = estado.** Un color por significado, el mismo en todos los widgets del mod:
+
+| Color | Significado |
+|---|---|
+| Gris frio | Sin informacion: sin carga, o sin balance del server. |
+| Ambar -> naranja | Cargando: la mezcla va del gris al naranja con el ratio de carga. |
+| Verde azulado | Hay un blanco vivo en el cono de disparo. |
+| Rojo apagado | Fuera de alcance, o el tiro esta bloqueado por un muro. |
+| Violeta | Cara del Colimador: Prisma o Diafragma. |
+
+**El verde azulado nunca se pone sobre el blanco.** El color dice "hay algo ahi"; el marcador
+sigue en el suelo. Un circulo sobre un mob en movimiento seria una promesa que el server puede
+refutar, y este modulo ya pago demasiadas veces por un HUD que prometia un golpe que no iba a
+pasar.
+
+### 8.4 Por armas
 
 | Arma | Lo que se ve |
 |---|---|
-| Arco | Linea con caida visible y arito en el suelo o en la pared. Con carga parcial, el arito se mueve: ese movimiento ensena la relacion carga/distancia mejor que cualquier tooltip. |
-| Ballesta | Linea mas corta y recta (menos caida) y arito mas grande: es un arma de punto, no de arco. Si se descartan las ballestas precargadas, el marcador aparece **solo cuando el arma tiene un perno listo**. |
-| Colimador (amatista) | **No hay trayectoria**: el haz es instantaneo. El marcador es el punto final del rayo, y cambia con la cara: Foco = un punto, Prisma = el segmento reflejado, Diafragma = un abanico de tres puntos. Es la forma de explicar las tres caras sin texto. |
+| Arco | Disco en el punto de impacto, con la caida visible en el arco corto. Con carga parcial el disco se acerca y el radio crece: ese par ensena la relacion carga/distancia mejor que cualquier tooltip. |
+| Ballesta | Sin arco (no hay caida que ver) y disco mas chico y nitido: es un arma de punto. Si se descartan las ballestas precargadas, el disco aparece **solo cuando el arma tiene un perno listo**. |
+| Colimador (amatista) | **Sin arco**: el haz es instantaneo. El disco es el punto final del rayo y cambia con la cara: Foco = punto unico, Prisma = el punto del rebote, Diafragma = un abanico de tres. Es la forma de explicar las tres caras sin texto. |
 
-### 8.4 Reglas que no se pueden romper
+### 8.5 Reglas que no se pueden romper
 
 - **No es un tercer indicador permanente.** El preview comparte el ciclo de vida de la crosshair
   reactiva: aparece al mirar/atacar, se queda al golpear y se desvanece con ella. Un marcador
   siempre en pantalla competiria con la mira y con las barras.
 - **El servidor sigue resolviendo.** Esto es prediccion para dibujar -- permitida y ya usada por
-  el viewmodel --, nunca autoridad. El "arito" no dania, no selecciona objetivo y no entra en
+  el viewmodel --, nunca autoridad. El disco no dania, no selecciona objetivo y no entra en
   `ConeTargeting`.
+- **La dispersion y la velocidad vienen del balance del server**, no de constantes del cliente: si
+  el YAML del pack cambia el patron del arma, el disco cambia con el. Un preview que miente es
+  peor que ningun preview.
 - **Nada de escaneo por frame.** `CombatAim` ya escanea con cadencia; el preview se calcula a la
   misma frecuencia y se guarda. La leccion del reactor (247 sonidos por un escaneo sin liberar)
   aplica igual a un raycast largo por frame.
@@ -225,21 +252,64 @@ y el color de aim del mod cuando hay un objetivo vivo. Nunca "verde de golpe seg
 - **El arco y la ballesta siguen fuera del cono** (DESIGN 6bis) salvo que se elija el camino A.
   El preview es un dibujo del proyectil, no una razon para meterlo adentro.
 
-### 8.5 Lo que queda por decidir
+### 8.6 Que mas se podria mostrar (candidatos, sin codigo)
 
-1. **¿Linea completa o solo el ultimo tramo?** La completa ensena la caida; la corta ensena el
-   impacto sin llenar la pantalla. Recomendacion: completa mientras se carga, corta cuando no.
-2. **¿El arito aparece siempre que miras o solo al cargar?** Siempre ensena; solo al cargar es mas
-   limpio. Recomendacion: siempre que la crosshair reactiva este viva, con alpha bajo.
-3. **¿Mostrar caida sobre entidades?** Recomendacion: no, por la razon de honestidad del 8.2.
-4. **¿El preview del Colimador rompe bloques?** No. El arito se detiene en la primera superficie
-   y punto; si el Prisma rebota, el rebote se dibuja sobre superficies, nunca a traves.
-5. **¿Se muestra el punto donde cayo el ultimo tiro?** Es la mejor herramienta de aprendizaje
-   ("dispare aqui, cayo alla"), pero es un widget mas. Recomendacion: un fantasma muy tenue que
-   dure lo mismo que la crosshair reactiva, y solo si el toggle de preview esta encendido.
+Ordenados por lo que el jugador **no puede saber hoy**. Los tres primeros son casi gratis si el
+disco ya existe: son el mismo quad con otro color, otro radio u otra animacion.
 
-### 8.6 Criterio de cierre
+**Nivel 1 -- informacion que el juego esconde**
+
+1. **La distancia al impacto.** El alcance es el dato que el jugador no tiene nunca: el vanilla no
+   dice a cuanto llega la flecha. Se puede codificar en el radio (disco mas grande = mas lejos)
+   o en un numero chico al lado. Radio: menos texto y menos widget.
+2. **El tiempo de vuelo.** El disco late al ritmo al que va a llegar el proyectil, o un anillo
+   que se cierra. Enseña a liderar el blanco: "va a tardar un segundo, esta mas alla".
+3. **El alcance maximo.** Cuando el impacto cae fuera del alcance efectivo del arma, el disco se
+   pone rojo apagado. Sin esto el jugador no entiende por que no le pega.
+4. **La dispersion real.** Radio del disco = dispersion del arma en ese instante. Un disco que se
+   agranda cuando estas corriendo o cuando la carga no esta completa ensena a parar y a esperar.
+5. **El error del ultimo tiro.** El fantasma del punto de impacto **real**, comparado con el
+   predicho. Es la mejor herramienta de aprendizaje: "dispare aca, cayo alla" sin entender fisica.
+
+**Nivel 2 -- el estado del arma**
+
+6. **Sobrecalentamiento del Colimador** y **perno listo de la ballesta**: el disco se apaga o se
+   pone gris cuando no se puede disparar. El jugador no tiene que fallar para enterarse.
+7. **La cara activa del Colimador** en el color del disco (violeta), y el punto de salida del haz
+   para el Prisma. Es la unica forma de explicar las tres caras sin texto.
+
+**Nivel 3 -- lo caro, para despues**
+
+8. **El patron de dispersion por pack.** Que cada weapon pack declare su patron (cono, dispersion
+   por carga, color) y el disco lo respete. Es el mismo contrato que ya tiene el YAML, pero
+   necesita tocar el loader de packs y las dos patas.
+9. **El punto de salida real** cuando el proyectil sale de la mano y no del ojo: el desvio se
+   ve como una linea de un pixel, no como una caja.
+
+**Lo que yo NO mostraria, y por que**
+
+- **El numero de dano, la vida del blanco o si el golpe es letal.** Eso lo decide el server con
+  sus reglas (armadura, resistances, el estado de guardia del otro) y prometerlo en el HUD es la
+  via corta a que el HUD mienta. El mod ya se quemo con esa clase de promesa.
+- **La trayectoria completa.** Enseña la fisica, no el juego. Y llena la pantalla: el objetivo es
+  que el jugador **deje de pensar en la fisica** y apunte.
+
+### 8.7 Lo que queda por decidir
+
+1. **El arco corto: entra o no?** Recomiendo que si, pero solo 4-5 puntos y solo mientras se
+   carga. Sin el, el disco no explica de donde sale el tiro.
+2. **El disco aparece siempre que la mira esta viva, o solo cuando el arma puede disparar?** Si
+   el arma esta vacia (ballesta sin perno, Colimador sobrecalentado) el disco no dice nada util.
+   Recomiendo: siempre, pero **apagado** cuando no se puede disparar.
+3. **El color del blanco vivo: verde azulado, o el color del cono del mod?** Recomiendo el color
+   del cono, para que el jugador aprenda un solo idioma de color.
+4. **La distancia: radio o numero?** Recomiendo radio, porque un numero es un widget mas y el
+   radio ya esta ocupado por la dispersion. **Ojo: los dos no pueden ir en el radio.**
+5. **El fantasma del ultimo tiro: entra?** Es el mejor item de aprendizaje de la lista, pero es un
+   widget mas. Recomiendo que si, muy tenue, con el mismo toggle.
+
+### 8.8 Criterio de cierre
 
 El plan se da por terminado cuando el General elija las cinco respuestas de arriba **y** la ruta
-A/B/C del apartado 2. Recien ahi se escribe el diseno de implementacion (datos, payloads y capas),
-y despues el codigo. No antes.
+A/B/C del apartado 2. Recien ahi se escribe el diseno de implementacion (textura, capa, datos del
+payload de balance y estados del color), y despues el codigo. No antes.
