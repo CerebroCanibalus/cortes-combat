@@ -180,77 +180,81 @@ sitio donde todavia se confia en la cruz.
 
 **Lo que se quiere no es una mira mas grande, es una promesa que el servidor pueda cumplir.**
 
-### 8.2 El lenguaje visual: un disco, no una caja
+### 8.2 El lenguaje visual: puntos sueles y un disco, sin cajas
 
 **La referencia (PTP, `maDU59/ProjectilesTrajectoryPreview`):** dibuja la trayectoria como puntos
 en el mundo y resalta la zona de impacto con una **caja** de debug (`RenderType.debugFilledBox` y
 `renderLineBox`), con color y alpha configurables por separado. Es buena referencia de **que**
-informar (la caida y el punto de impacto) y mala de **como**: una caja es un rectangulo opaco
-pegado a una superficie, y a cuarenta bloques se lee como un bloque raro. El mod ademas tiene un
-handshake para que no funcione en servidores sin el mod, por anti-cheat.
+informar y mala de **como**: una caja es un rectangulo opaco pegado a una superficie, y a cuarenta
+bloques se lee como un bloque raro. El mod ademas tiene un handshake para que no funcione en
+servidores sin el mod, por anti-cheat.
 
-**Lo que se propone aca:** la misma informacion, con **un solo elemento** y sin ruido de geometria.
+**Lo que se decide (General, 2026-11-23):** la misma informacion, con dos elementos y sin ruido de
+geometria.
 
-1. **Un disco difuminado** en el punto de impacto, no una caja. Es un quad orientado a camara con
-   una textura de gradiente radial (`assets/cortescombat/textures/gui/glow_disc.png`), mezcla
-   aditiva, sin escritura de profundidad. Se lee como una **luz**, no como un bloque.
-2. **Sin trayectoria completa.** En su lugar, **un arco corto**: cuatro o cinco puntos que salen
-   del arma y se apagan. Da la direccion y el primer tramo de la caida, y nada mas. Se puede
-   apagar entero con el toggle.
+1. **La trayectoria COMPLETA, en puntos.** No un arco corto: la caida entera, que es lo que hay
+   que ver para entender el arma. Pero los puntos son **muy transparentes y suaves**: no una linea,
+   no una polilinea, una nube de puntos que se desvanecen. El punto no es un pixel: es un quad
+   chico con gradiente radial, con alpha bajo.
+2. **El disco difuminado** en el punto de impacto. Quad orientado a camara, gradiente radial,
+   mezcla aditiva, sin escritura de profundidad. Se lee como una **luz**, no como un bloque.
+3. **El disco solo aparece cuando el arma se puede disparar.** Un disco que dice "aca va a caer"
+   cuando el arma no puede tirar es ruido, y el jugador ya sabe que no tiene perno.
 
-El disco es lo unico que dice "aca va a caer". Todo lo demas vive en el **color**.
+**La distancia no es un numero ni un radio reservado: es la propia trayectoria.** Los puntos se
+esparcen a lo largo del camino, asi que el largo de la nube ES la distancia, y se mueve solo con
+la carga y con el arma. El radio del disco queda libre para la **dispersion**.
 
 ### 8.3 El disco es reactivo: dos canales, dos variables
 
-El radio y el color son canales distintos y no se mezclan:
-
 - **Radio = incertidumbre.** Chico cuando el tiro es preciso, y crece con la **dispersion** real
   del arma en ese momento (carga incompleta, corriendo, el arma misma). Un disco grande no dice
-  "el tiro va lejos": dice "el tiro va a cualquier lado". Esa es la lectura util.
+  "el tiro va lejos": dice "el tiro va a cualquier lado".
 - **Color = estado.** Un color por significado, el mismo en todos los widgets del mod:
 
-| Color | Significado |
+| Estado | Color |
 |---|---|
-| Gris frio | Sin informacion: sin carga, o sin balance del server. |
-| Ambar -> naranja | Cargando: la mezcla va del gris al naranja con el ratio de carga. |
-| Verde azulado | Hay un blanco vivo en el cono de disparo. |
-| Rojo apagado | Fuera de alcance, o el tiro esta bloqueado por un muro. |
-| Violeta | Cara del Colimador: Prisma o Diafragma. |
+| Sin blanco (apunta a piedra o al aire) | **Verde apagado** |
+| Con blanco vivo en el cono | **Anaranjado suave** |
+| Cargando | El mismo color base, mas apagado, con un pulso lento. **La carga no cambia el tono**: el tono es del blanco, el brillo es de la carga. |
+| Fuera de alcance o bloqueado por muro | Rojo apagado |
+| Sin informacion (sin balance del server) | Gris frio |
+| Sobrecalentado o sin perno | **No se dibuja nada**: no se puede disparar |
 
-**El verde azulado nunca se pone sobre el blanco.** El color dice "hay algo ahi"; el marcador
-sigue en el suelo. Un circulo sobre un mob en movimiento seria una promesa que el server puede
-refutar, y este modulo ya pago demasiadas veces por un HUD que prometia un golpe que no iba a
-pasar.
+**El color nunca se pone sobre el blanco.** El color dice "hay algo ahi"; el marcador sigue en el
+suelo. Un circulo sobre un mob en movimiento seria una promesa que el server puede refutar, y este
+modulo ya pago demasiadas veces por un HUD que prometia un golpe que no iba a pasar.
 
 ### 8.4 Por armas
 
 | Arma | Lo que se ve |
 |---|---|
-| Arco | Disco en el punto de impacto, con la caida visible en el arco corto. Con carga parcial el disco se acerca y el radio crece: ese par ensena la relacion carga/distancia mejor que cualquier tooltip. |
-| Ballesta | Sin arco (no hay caida que ver) y disco mas chico y nitido: es un arma de punto. Si se descartan las ballestas precargadas, el disco aparece **solo cuando el arma tiene un perno listo**. |
-| Colimador (amatista) | **Sin arco**: el haz es instantaneo. El disco es el punto final del rayo y cambia con la cara: Foco = punto unico, Prisma = el punto del rebote, Diafragma = un abanico de tres. Es la forma de explicar las tres caras sin texto. |
+| Arco | La caida entera en puntos y el disco donde toca. Con carga parcial la nube se acorta y el disco se acerca: ese par ensena la relacion carga/distancia mejor que cualquier tooltip. |
+| Ballesta | Sin caida que ver: la nube es casi recta y el disco mas chico y nitido. Es un arma de punto. El disco aparece **solo con perno listo**. |
+| Colimador (amatista) | **Sin nube**: el haz es instantaneo. El disco es el punto final del rayo y cambia con la cara: Foco = punto unico, Prisma = el punto del rebote, Diafragma = un abanico de tres. Es la forma de explicar las tres caras sin texto. |
 
-### 8.5 Reglas que no se pueden romper
+### 8.5 Multijugador: lo mio y lo de los demas
 
-- **No es un tercer indicador permanente.** El preview comparte el ciclo de vida de la crosshair
-  reactiva: aparece al mirar/atacar, se queda al golpear y se desvanece con ella. Un marcador
-  siempre en pantalla competiria con la mira y con las barras.
-- **El servidor sigue resolviendo.** Esto es prediccion para dibujar -- permitida y ya usada por
-  el viewmodel --, nunca autoridad. El disco no dania, no selecciona objetivo y no entra en
-  `ConeTargeting`.
-- **La dispersion y la velocidad vienen del balance del server**, no de constantes del cliente: si
-  el YAML del pack cambia el patron del arma, el disco cambia con el. Un preview que miente es
-  peor que ningun preview.
-- **Nada de escaneo por frame.** `CombatAim` ya escanea con cadencia; el preview se calcula a la
-  misma frecuencia y se guarda. La leccion del reactor (247 sonidos por un escaneo sin liberar)
-  aplica igual a un raycast largo por frame.
-- **Un toggle por widget**, como todos los del HUD, en las dos patas: `hud.projectilePreview`.
-  Apagado, el juego queda como hoy. Y con guard de paridad de config, porque las dos patas tienen
-  `ClientConfig` escrito a mano.
-- **Dos capas gemelas**: `LayeredDraw.Layer` en 1.21.1, `IGuiOverlay` en 1.20.1, con el mismo
-  cuerpo y un guard que lea el codigo sin comentarios.
-- **El arco y la ballesta siguen fuera del cono** (DESIGN 6bis) salvo que se elija el camino A.
-  El preview es un dibujo del proyectil, no una razon para meterlo adentro.
+**Lo que ve cada cliente:**
+
+| | Trayectoria | Disco | Color |
+|---|---|---|---|
+| **Yo** | Puntos completos, alpha normal | Si, si el arma puede disparar | Verde apagado / anaranjado suave |
+| **Otro jugador** | Puntos, **grisaceos y mas tenues** | Si, pero **gris**, y solo cuando el server nos dice que dispara | Gris |
+
+**El de los demas NO es "mi preview con otro color".** Es informacion distinta:
+
+- **No se puede predecir su tiro con exactitud.** Su carga es privada, asi que su nube se
+  calcularia con una potencia que no es la suya. **Por eso la nube de otro jugador es solo la
+  direccion**: unos puntos tenues desde su boca, que dicen "va para alla", y nada mas.
+- **Si dispara, si sabemos donde cayo.** Cuando aparece el proyectil, el cliente ya tiene la
+  trayectoria real (el mismo escaneo que usa el zumbido de flecha). Ahi se puede poner el disco
+  gris, tenue, en el punto de impacto real. Es el **fantasma del tiro ajeno**: dice "le pegue
+  alla", y es la unica version honesta porque es el hecho, no una prediccion.
+- **El color gris es una decision de lectura, no de estilo.** El verde y el anaranjado son los que
+  significan "esto es lo que YO estoy por pegar". Si el de otro tambien es verde, el jugador no
+  distingue su propia mira de la ajena, y el color pierde su unico trabajo: avisar que **alguien
+  te esta apuntando**.
 
 ### 8.6 Que mas se podria mostrar (candidatos, sin codigo)
 
@@ -259,57 +263,84 @@ disco ya existe: son el mismo quad con otro color, otro radio u otra animacion.
 
 **Nivel 1 -- informacion que el juego esconde**
 
-1. **La distancia al impacto.** El alcance es el dato que el jugador no tiene nunca: el vanilla no
-   dice a cuanto llega la flecha. Se puede codificar en el radio (disco mas grande = mas lejos)
-   o en un numero chico al lado. Radio: menos texto y menos widget.
+1. **La distancia al impacto.** Ya esta implícita en el largo de la nube, pero un numero ayuda al
+   que quiere calcular la punteria. El radio esta ocupado por la dispersion, asi que el numero
+   tendria que ir aparte.
 2. **El tiempo de vuelo.** El disco late al ritmo al que va a llegar el proyectil, o un anillo
    que se cierra. Enseña a liderar el blanco: "va a tardar un segundo, esta mas alla".
 3. **El alcance maximo.** Cuando el impacto cae fuera del alcance efectivo del arma, el disco se
    pone rojo apagado. Sin esto el jugador no entiende por que no le pega.
-4. **La dispersion real.** Radio del disco = dispersion del arma en ese instante. Un disco que se
-   agranda cuando estas corriendo o cuando la carga no esta completa ensena a parar y a esperar.
-5. **El error del ultimo tiro.** El fantasma del punto de impacto **real**, comparado con el
-   predicho. Es la mejor herramienta de aprendizaje: "dispare aca, cayo alla" sin entender fisica.
-
-**Nivel 2 -- el estado del arma**
-
-6. **Sobrecalentamiento del Colimador** y **perno listo de la ballesta**: el disco se apaga o se
-   pone gris cuando no se puede disparar. El jugador no tiene que fallar para enterarse.
-7. **La cara activa del Colimador** en el color del disco (violeta), y el punto de salida del haz
+4. **La dispersion real.** Radio del disco = dispersion del arma en este instante. Un disco que se
+   agranda cuando estas corriendo o con la carga incompleta ensena a parar y a esperar.
+5. **La cara activa del Colimador** en el color del disco (violeta), y el punto de salida del haz
    para el Prisma. Es la unica forma de explicar las tres caras sin texto.
 
-**Nivel 3 -- lo caro, para despues**
+**Nivel 2 -- lo caro, para despues**
 
-8. **El patron de dispersion por pack.** Que cada weapon pack declare su patron (cono, dispersion
-   por carga, color) y el disco lo respete. Es el mismo contrato que ya tiene el YAML, pero
-   necesita tocar el loader de packs y las dos patas.
-9. **El punto de salida real** cuando el proyectil sale de la mano y no del ojo: el desvio se
-   ve como una linea de un pixel, no como una caja.
+6. **El patron de dispersion por pack.** Que cada weapon pack declare su patron (cono, dispersion
+   por carga, color) y el preview lo respete. Necesita tocar el loader de packs y las dos patas.
+7. **El punto de salida real** cuando el proyectil sale de la mano y no del ojo: el desvio se ve
+   como una linea de un pixel, no como una caja.
 
-**Lo que yo NO mostraria, y por que**
+**Lo que NO se muestra, y por que**
 
 - **El numero de dano, la vida del blanco o si el golpe es letal.** Eso lo decide el server con
   sus reglas (armadura, resistances, el estado de guardia del otro) y prometerlo en el HUD es la
   via corta a que el HUD mienta. El mod ya se quemo con esa clase de promesa.
-- **La trayectoria completa.** Enseña la fisica, no el juego. Y llena la pantalla: el objetivo es
-  que el jugador **deje de pensar en la fisica** y apunte.
+- **El fantasma del ULTIMO TIRO PROPIO.** Descartado: es un widget mas y el jugador ya ve donde
+  cayo (por el proyectil y por el impacto). **El del otro si se muestra**, y solo cuando se ve el
+  hecho.
 
-### 8.7 Lo que queda por decidir
+### 8.7 Configuracion (las dos patas, con guard de paridad)
 
-1. **El arco corto: entra o no?** Recomiendo que si, pero solo 4-5 puntos y solo mientras se
-   carga. Sin el, el disco no explica de donde sale el tiro.
-2. **El disco aparece siempre que la mira esta viva, o solo cuando el arma puede disparar?** Si
-   el arma esta vacia (ballesta sin perno, Colimador sobrecalentado) el disco no dice nada util.
-   Recomiendo: siempre, pero **apagado** cuando no se puede disparar.
-3. **El color del blanco vivo: verde azulado, o el color del cono del mod?** Recomiendo el color
-   del cono, para que el jugador aprenda un solo idioma de color.
-4. **La distancia: radio o numero?** Recomiendo radio, porque un numero es un widget mas y el
-   radio ya esta ocupado por la dispersion. **Ojo: los dos no pueden ir en el radio.**
-5. **El fantasma del ultimo tiro: entra?** Es el mejor item de aprendizaje de la lista, pero es un
-   widget mas. Recomiendo que si, muy tenue, con el mismo toggle.
+El pedido del General: "que sea configurable". Todo esto vive en `ClientConfig` (1.21.1 y su gemelo
+de 1.20.1), con el guard de paridad que ya existe:
 
-### 8.8 Criterio de cierre
+| Clave | Default | Que hace |
+|---|---|---|
+| `hud.projectilePreview` | true | Maestro: apaga todo el preview |
+| `hud.projectilePreviewOthers` | true | Ver el preview de los demas |
+| `hud.projectilePreviewDots` | true | Los puntos de la trayectoria |
+| `hud.projectilePreviewDisc` | true | El disco de impacto |
+| `hud.projectilePreviewAlpha` | 0.35 | Alpha base de mis puntos |
+| `hud.projectilePreviewOthersAlpha` | 0.12 | Alpha de los puntos ajenos (gris y mas tenue) |
+| `hud.projectilePreviewMaxBlocks` | 48 | Distancia maxima de la nube |
+| `hud.projectilePreviewDotSpacing` | 0.6 | Separacion entre puntos, en bloques |
 
-El plan se da por terminado cuando el General elija las cinco respuestas de arriba **y** la ruta
-A/B/C del apartado 2. Recien ahi se escribe el diseno de implementacion (textura, capa, datos del
-payload de balance y estados del color), y despues el codigo. No antes.
+### 8.8 Rendimiento (la parte que hay que designing bien)
+
+Un preview de trayectoria es tentador de hacer "cada frame, para todos". Eso es exactamente el
+error del reactor (247 sonidos simultaneos). Las reglas, antes de la primera linea:
+
+- **La simulacion es un paso fijo, no un frame.** La trayectoria se integra con pasos de 1/3 de
+  tick (o el paso que use el server), **una vez cada N ticks**, y el resultado se cachea. El render
+  dibuja la cache, no recalcula.
+- **Un solo buffer de puntos, reutilizado.** Sin `new` por frame: el buffer se llena y se dibuja.
+  El proyecto ya tiene la doctrina de cero allocaciones en el camino caliente.
+- **Un solo draw call.** Todos los puntos de todos los jugadores en un `VertexConsumer` y un
+  `RenderType` (translucido, aditivo, sin depth write).
+- **Tope de puntos.** Un maximo por nube (por ejemplo 96) y un maximo en pantalla (por ejemplo
+  256). Cuando hay mas jugadores, el de menor prioridad (el mas lejano) se descarta.
+- **Culling por distancia y por visibilidad.** Solo jugadores a menos de 48 bloques y visibles en
+  camara. El chequeo de visibilidad va en la **misma cadencia** que la simulacion, nunca por frame.
+- **Sin raycast por punto.** El raycast del impacto es **uno** por nube, no uno por punto.
+- **El impacto real de los demas se sacude del escaneo de proyectiles** que ya existe
+  (`ArrowWhizz`): no hay un segundo escaneo.
+
+### 8.9 Lo que queda por decidir
+
+1. **La lectura del color (lo unico que falta confirmar).** La frase fue "verde apagado,
+   anaranjado suave con un objetivo", y el plan la lee asi: **verde apagado = sin blanco**, y
+   **anaranjado suave = con blanco**. La carga, entonces, no cambia el tono: cambia el brillo y
+   mete un pulso. Si la intencion era al reves (verde = con blanco), se corrige en una linea.
+2. **La ruta A/B/C** del apartado 2: si el arco y la ballesta entran al cono de combate o siguen
+   fuera (hoy siguen fuera, por DESIGN 6bis).
+3. **Si la nube de otro jugador es solo direccion** (como propone 8.5) o se quiere calcular con
+   la potencia maxima del arma, asumiendo carga completa. La primera es honesta; la segunda es
+   mas bonita y mas falsa.
+
+### 8.10 Criterio de cierre
+
+El plan se da por terminado cuando el General confirme el color, la ruta A/B/C y la nube ajena.
+Recien ahi se escribe el diseno de implementacion (textura, capa, cadencia, buffer, estados del
+color, que datos del payload de balance entran) y despues el codigo. No antes.
