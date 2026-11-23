@@ -43,6 +43,12 @@ public final class WhizzGeometry {
      * @param vx,vy,vz la velocidad
      * @return las tres coordenadas del punto, o la posición misma si el rayo no se acerca
      */
+    /** Velocidad MEDIDA, no la que el servidor mando. Una flecha clavada no se mueve. (o_O) */
+    public static double[] motion(double px, double py, double pz,
+                                  double cx, double cy, double cz, int ticks) {
+        double dt = Math.max(1, ticks);
+        return new double[]{(cx - px) / dt, (cy - py) / dt, (cz - pz) / dt};
+    }
     public static double[] closestPoint(double rx, double ry, double rz,
                                         double vx, double vy, double vz) {
         double speed2 = vx * vx + vy * vy + vz * vz;

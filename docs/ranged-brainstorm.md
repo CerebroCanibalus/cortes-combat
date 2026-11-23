@@ -162,3 +162,84 @@ en vez de una explosion. Si los dos se parecen, sobra uno.
   durabilidad no aplican a armas que no se gastan (leccion de los guanteletes).
 - **Tests:** la logica de las tres caras, el sobrecalentamiento y el cono de precision tienen que
   ser clases puras y testeables sin Minecraft, como `ConeMath` o `GloveCombo`.
+
+---
+
+## 8. Plan de visuales y predicción de impacto (2026-11-22) -- SOLO PLAN
+
+> **No hay codigo todavia.** Esto es lo que hay que decidir antes de escribir la primera clase.
+> El pedido del General: "mejorar los visuales y mostrar donde caera tu proyectil".
+
+### 8.1 El problema que resuelve
+
+Un proyectil de vanilla miente dos veces: la mira senala el centro pero la flecha **cae** con la
+gravedad, y ademas tarda en llegar, asi que un blanco que se mueve ya no esta ahi. El jugador no
+puede aprender el arma porque nunca ve la relacion entre "donde apunte" y "donde cayo". El HUD del
+mod ya es honesto con el cuerpo a cuerpo (cono, alcance y cadencia reales); el disparo es el unico
+sitio donde todavia se confia en la cruz.
+
+**Lo que se quiere no es una mira mas grande, es una promesa que el servidor pueda cumplir.**
+
+### 8.2 Que se va a dibujar (propuesta)
+
+Tres capas, todas client-only, todas con el mismo ciclo de vida que la crosshair reactiva:
+
+1. **Trayectoria corta** desde la boca del arma hasta el primer punto interesante: una linea
+   punteada, no un rayo solido. Se calcula con la misma velocidad inicial y gravedad que el
+   servidor usara; si el balance del server es distinto, el numero viene del payload de balance,
+   no de una constante del cliente.
+2. **Marcador de impacto en bloques**: un arito pequeno donde la trayectoria toca una superficie.
+   Es el unico punto que se puede prometer con certeza, porque un bloque no se mueve.
+3. **Estado del blanco vivo**: si en el cono hay una entidad, el marcador NO se pone sobre ella.
+   Se pinta el bracket de aim (que ya existe) y punto. Poner un circulo sobre un mob en movimiento
+   seria una promesa que el servidor puede refutar, y este modulo ya pago demasiadas veces por
+   un HUD que prometia un golpe que no iba a pasar.
+
+**Colores (propuesta):** neutro cuando no hay nada, calido cuando el impacto esta en un bloque,
+y el color de aim del mod cuando hay un objetivo vivo. Nunca "verde de golpe seguro".
+
+### 8.3 Por armas
+
+| Arma | Lo que se ve |
+|---|---|
+| Arco | Linea con caida visible y arito en el suelo o en la pared. Con carga parcial, el arito se mueve: ese movimiento ensena la relacion carga/distancia mejor que cualquier tooltip. |
+| Ballesta | Linea mas corta y recta (menos caida) y arito mas grande: es un arma de punto, no de arco. Si se descartan las ballestas precargadas, el marcador aparece **solo cuando el arma tiene un perno listo**. |
+| Colimador (amatista) | **No hay trayectoria**: el haz es instantaneo. El marcador es el punto final del rayo, y cambia con la cara: Foco = un punto, Prisma = el segmento reflejado, Diafragma = un abanico de tres puntos. Es la forma de explicar las tres caras sin texto. |
+
+### 8.4 Reglas que no se pueden romper
+
+- **No es un tercer indicador permanente.** El preview comparte el ciclo de vida de la crosshair
+  reactiva: aparece al mirar/atacar, se queda al golpear y se desvanece con ella. Un marcador
+  siempre en pantalla competiria con la mira y con las barras.
+- **El servidor sigue resolviendo.** Esto es prediccion para dibujar -- permitida y ya usada por
+  el viewmodel --, nunca autoridad. El "arito" no dania, no selecciona objetivo y no entra en
+  `ConeTargeting`.
+- **Nada de escaneo por frame.** `CombatAim` ya escanea con cadencia; el preview se calcula a la
+  misma frecuencia y se guarda. La leccion del reactor (247 sonidos por un escaneo sin liberar)
+  aplica igual a un raycast largo por frame.
+- **Un toggle por widget**, como todos los del HUD, en las dos patas: `hud.projectilePreview`.
+  Apagado, el juego queda como hoy. Y con guard de paridad de config, porque las dos patas tienen
+  `ClientConfig` escrito a mano.
+- **Dos capas gemelas**: `LayeredDraw.Layer` en 1.21.1, `IGuiOverlay` en 1.20.1, con el mismo
+  cuerpo y un guard que lea el codigo sin comentarios.
+- **El arco y la ballesta siguen fuera del cono** (DESIGN 6bis) salvo que se elija el camino A.
+  El preview es un dibujo del proyectil, no una razon para meterlo adentro.
+
+### 8.5 Lo que queda por decidir
+
+1. **¿Linea completa o solo el ultimo tramo?** La completa ensena la caida; la corta ensena el
+   impacto sin llenar la pantalla. Recomendacion: completa mientras se carga, corta cuando no.
+2. **¿El arito aparece siempre que miras o solo al cargar?** Siempre ensena; solo al cargar es mas
+   limpio. Recomendacion: siempre que la crosshair reactiva este viva, con alpha bajo.
+3. **¿Mostrar caida sobre entidades?** Recomendacion: no, por la razon de honestidad del 8.2.
+4. **¿El preview del Colimador rompe bloques?** No. El arito se detiene en la primera superficie
+   y punto; si el Prisma rebota, el rebote se dibuja sobre superficies, nunca a traves.
+5. **¿Se muestra el punto donde cayo el ultimo tiro?** Es la mejor herramienta de aprendizaje
+   ("dispare aqui, cayo alla"), pero es un widget mas. Recomendacion: un fantasma muy tenue que
+   dure lo mismo que la crosshair reactiva, y solo si el toggle de preview esta encendido.
+
+### 8.6 Criterio de cierre
+
+El plan se da por terminado cuando el General elija las cinco respuestas de arriba **y** la ruta
+A/B/C del apartado 2. Recien ahi se escribe el diseno de implementacion (datos, payloads y capas),
+y despues el codigo. No antes.

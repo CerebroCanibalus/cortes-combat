@@ -89,4 +89,15 @@ class WhizzGeometryTest {
         // Y por el medio -> cero, que el llamador manda a la derecha por el `>= 0`.
         assertEquals(0.0D, WhizzGeometry.side(0.0D, 0.0D, rightX, rightZ), 1.0e-9D);
     }
-}
+
+    /** La velocidad se MIDE: clavada = cero, volando = tres bloques por tick. (^o^) */
+    @Test
+    void measuredMotionSeparatesStuckFromFlying() {
+        double[] stuck = WhizzGeometry.motion(1.0, 2.0, 3.0, 1.0, 2.0, 3.0, 3);
+        assertFalse(WhizzGeometry.whizzes(0.1, 0.0, 0.0, stuck[0], stuck[1], stuck[2]),
+                "una flecha que no se movio no puede zumbar, diga lo que diga el paquete");
+        double[] flying = WhizzGeometry.motion(0.0, 0.0, 0.0, 0.0, 0.0, -9.0, 3);
+        assertEquals(-3.0, flying[2], 1.0e-9);
+        assertTrue(WhizzGeometry.whizzes(1.0, 0.0, 5.0, flying[0], flying[1], flying[2]),
+                "una flecha que si pasa al lado sigue zumbando");
+    }}
