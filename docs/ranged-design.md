@@ -1,221 +1,255 @@
-# Ranged: el reparto y el disparo (2026-11-30) -- DISENO PROPUESTO
+# Ranged: el reparto y el disparo (2026-11-30) -- DISENO PROPUESTO (v2)
 
-> **Estado: propuesta, sin aprobar y sin codigo.** Los numeros de aca son proporciones, no
-> valores: los valores van al balance YAML (`config/cortescombat/weapons/*.yaml`), como todos los
-> demas. Lo que se verifica en este documento es **el reparto** (que ninguna arma haga el trabajo de
-> otra) y **la forma de disparar**.
+> **Estado: propuesta, sin aprobar y sin codigo.** Los numeros son proporciones; los valores van al
+> balance YAML, como todos los demas.
 >
-> Viene de `docs/ranged-brainstorm.md` (§1-8) y de las respuestas del General del 2026-11-23.
+> **v2 (misma fecha):** el General redefinio el triangulo. El arco pasa a ser **el rapido y
+> fragil**, la ballesta **el martillo modular de corta distancia** y el Colimador queda abierto
+> con la amatista como tema. El tridente se deja igual, con un poco mas de dano y un poco mas
+> lento.
 
 ---
 
-## 1. La regla que evita el solapamiento: **un verbo por arma**
+## 1. La regla: **un verbo por arma**
 
-Cinco armas a distancia con cinco sistemas distintos son cinco tutoriales. La regla del proyecto
-("intuitivo para cualquiera, con profundidad que aparece al aprenderlo") se traduce en una sola
-frase:
-
-> **Cada arma a distancia tiene UN verbo propio, y ese verbo es todo lo que hay que aprender de
-> ella.** Si dos armas comparten verbo, una sobra.
-
-El verbo no es el dano: es **la decision que el arma te obliga a tomar**.
+Cinco sistemas distintos son cinco tutoriales. Cada arma tiene **un** verbo, y ese verbo es todo lo
+que hay que aprender de ella.
 
 | Arma | Su verbo | La decision que toma el jugador |
 |---|---|---|
-| Arco | **La tension** | Suelto rapido y flojo, o aguanto y pego fuerte (y me quedo quieto) |
-| Ballesta | **La recarga** | Me expongo dos etapas para tener un tiro que mata |
-| Arcabuz | **La mecha** | Preparo el tiro con tiempo y municion, o no disparo |
-| Colimador | **El enfoque** | Aguanto el pulso para tener el haz, y pago el sobrecalentamiento |
-| Tridente | **El retorno** | Lo tiro (y me quedo sin arma hasta que vuelve) o lo guardo |
+| Arco | **La presion** | Disparo rapido y barato y me quedo expuesto: cualquier golpe me corta el tiro |
+| Ballesta | **El modulo** | Que le instalo antes de salir; adentro del combate es el arma honesta |
+| Arcabuz | **La mecha** | Preparo con tiempo y municion, o no disparo |
+| Colimador | **La luz** (propuesta) | Peleo donde hay luz, o no peleo |
+| Tridente | **El retorno** | Lo tiro (y me quedo sin arma) o lo guardo |
 
-Todo lo demas (dano, alcance, cadencia) son **consecuencias** del verbo, no sistemas aparte.
+Dos de esos verbos son **de combate** (la presion, la mecha), dos son **de preparacion** (el modulo,
+la luz) y uno es **de compromiso** (el retorno). Eso es lo que hace que no se pisen: no compiten por
+el mismo momento del juego.
 
 ---
 
 ## 2. La prueba de solapamiento: una frase que solo uno puede decir
 
-Antes de la tabla, la prueba. Cada arma tiene que poder decir algo que **ninguna otra** puede decir.
-Si dos dicen lo mismo, una de las dos no tiene identidad.
-
 | Arma | Lo que solo ella puede decir |
 |---|---|
-| **Arco** | "Puedo seguir disparando para siempre: sin municion, sin recargar, sin enfriarme." |
-| **Ballesta** | "Puedo matar de un solo golpe a cuarenta bloques." |
+| **Arco** | "Puedo presionar a media distancia sin parar: disparo rapido y no me quedo sin nada." |
+| **Ballesta** | "Puedo pegar el golpe mas fuerte de corta distancia y soy el unico que se configura." |
 | **Arcabuz** | "Puedo romper la pared y pegarle a tres a la vez." |
-| **Colimador** | "Puedo pegarle a alguien que corre, porque mi disparo no viaja." |
+| **Colimador** | "Puedo pegarle a alguien que corre, desde lejos, si hay luz donde estoy parado." |
 | **Tridente** | "Puedo pegar en el cuerpo a cuerpo y a distancia con la misma arma." |
 | **Bola de nieve** | "Puedo interrumpir a alguien sin hacerle dano." |
 | **Pocion arrojadiza** | "Puedo negar una zona sin estar parado en ella." |
 
-**Resultado de la prueba:** con las siete no hay dos frases iguales. **La honda sobra** (diria
-"puedo molestar barato", que ya dice la bola de nieve) y **la cerbatana es opcional** (diria "puedo
-matar sin que sepa de donde", que hoy no dice ninguna: es el unico hueco real del reparto).
+**Resultado:** siguen siendo siete frases distintas. **La honda sobra** (la dice la bola de nieve) y
+**la cerbatana sigue siendo el unico hueco** ("matar sin que se sepa de donde"), opcional y fuera
+de esta ronda.
 
 ---
 
 ## 3. La matriz del reparto
 
-Escalas de 1 a 5, **relativas entre si** (no son numeros de gameplay; los numeros van al YAML).
-"Compromiso" = cuanto tiempo estas expuesto por un disparo. "Contra-juego" = que hace el otro.
+Escalas 1-5, **relativas entre si**. "Compromiso" = cuanto tiempo/riesgo pagas por un disparo.
 
 | Arma | Compromiso | Alcance | Precision | Cadencia | Payload | Coste | Contra-juego |
 |---|---|---|---|---|---|---|---|
-| **Arco** | 2 (tensar frena) | 4 | 5 al tensar / 2 al soltar | 3 | 1 flecha | ninguno | acercarse: tiene rango minimo |
-| **Ballesta** | 5 (recarga de dos etapas) | 5 | 3 (dispersa) | 1 | 1 perno que atraviesa | tiempo | forzar el fallo; mientras recarga esta vendida |
+| **Arco** | 2 (pero se rompe al ser danado) | 3 | 4 | 4 | 1 flecha | tiempo + exposicion | **pegarle**: le cortas el tiro |
+| **Ballesta** | 2 (carga rapida y comoda) | 2 | 3 | 3 | 1 perno | **durabilidad** (no se puede encantar) | **mantener distancia** |
 | **Arcabuz** | 4 (mecha) | 3 | 2 | 1 | area + estructuras | Firestone | acercarse mientras ceba |
-| **Colimador** | 3 (enfoque) | 5 | 5 | 2 (cooldown + sobrecalentamiento) | haz puntual | ninguno | romper la linea de vision |
-| **Tridente** | 2 | 2 | 3 | 3 | 1, y vuelve | durabilidad | el retorno lo deja sin arma |
+| **Colimador** | 3 (foco) | 5 | 5 | 2 (sobrecalentamiento) | haz puntual que quema | **necesita luz** | apagar la luz: noche, techo, cueva |
+| **Tridente** | 2 | 2 | 3 | 2 | 1, y vuelve | durabilidad | el retorno lo deja sin arma |
 | **Bola de nieve** | 1 | 2 | 2 | 3 | empujon, sin dano | 16 por stack | ignorarla: no mata |
 | **Pocion** | 1 | 2 | 1 | 2 | area + estado | ingredientes | no estar en el charco |
-| *(Cerbatana)* | 1 | 3 | 2 | 4 | estado + silencio | dardos | el veneno tarda |
 
-**Lectura de la matriz:** no hay dos filas iguales, y las tres armas "grandes" (arco, ballesta,
-colimador) se separan por los tres ejes que importan: **compromiso** (2 vs 5 vs 3), **precision**
-(5 vs 3 vs 5, pero el arco depende de la carga y el colimador no) y **cadencia** (3 vs 1 vs 2). El
-arco y el colimador empatan en precision a proposito: se separan por el **tiempo de vuelo** (la
-flecha viaja, el haz no), que es el eje que la tabla no puede mostrar y el que define al Colimador.
+**Lo que la matriz dice:** el arco y la ballesta ya **no compiten por el mismo eje**. El arco es
+**media distancia y cadencia**; la ballesta es **corta distancia y golpe**. La precision no los
+separa (4 vs 3), el **alcance** si.
 
 ---
 
-## 4. El arco: como se dispara (rediseno)
+## 4. El triangulo (lo que hace que elegir importe)
 
-**El diagnostico:** el disparo de vanilla tiene **un solo verbo** -- mantener y soltar. No hay
-decision en ningun momento: la carga solo espera, el piso es el mismo, el movimiento no cuesta y el
-rango no importa.
+| | Le gana a | Por que |
+|---|---|---|
+| **Arco** | Ballesta | Manteniendo la distancia: el perno no llega y el arco sigue disparando |
+| **Ballesta** | Arco | Acercandose: cada golpe le corta el tensado, y de cerca el perno duele |
+| **Colimador** | Los dos | A distancia y con luz: el haz no viaja, no se puede esquivar |
+| **Arco + Ballesta** | Colimador | Apagando la luz (pelear de noche, bajo techo, en una cueva) |
 
-### 4.1 La maquina de estados
+Es un triangulo real, no una tabla de "mas dano": cada uno tiene un **lugar donde gana** y un
+**lugar donde no sirve**. El contra-juego es de posicion, no de numeros, que es la unica clase de
+contra-juego que este mod puede prometer.
 
-1. **Apretar**: empieza el tensado. El jugador **frena** (sin sprint, velocidad reducida) mientras
-   el arco esta tensado. Es el coste visible del verbo.
-2. **Tension**: dos zonas, no un continuum.
-   - **Suelto** (por debajo del umbral): **tiro rapido**. Sale enseguida, con dano bajo y
-     dispersion grande. Es el boton de panico: castiga una retirada, no mata.
-   - **Tenso** (umbral o mas): **tiro pleno**. Dano completo, dispersion casi nula.
-3. **Fatiga**: aguantar tenso **no es gratis**. Pasado un tiempo, la mano tiembla (la dispersion
-   crece, y se ve en la nube de puntos del §8) y pasado un poco mas el arco **se suelta solo**, con
-   el tiro flojo. El vanilla deja aguantar para siempre; esto convierte "esperar" en una decision.
-4. **Soltar**: dispara. Y suelta el jugador: durante unos ticks despues del disparo no puede
-   esprintar (**seguimiento del disparo**).
-5. **Apoyar** (click derecho): mientras el arco esta tensado, el especial lo **afirma**: se planta,
-   no se mueve, y la dispersion baja mucho. Es la eleccion "precision o movilidad" en un boton, y
-   se ve en tercera persona (pose nueva, `BodyPoses`).
+---
 
-### 4.2 Lo que esto arregla (mapeado al reporte del General)
+## 5. El arco: **el rapido y fragil**
 
-| Lo que hoy pasa | Lo que cambia |
+**La fantasia:** el arquero que mantiene al otro a raya a fuerza de flechas. No mata de un golpe;
+obliga a moverse. Y vive con miedo de un solo golpe bien puesto.
+
+| Numero (proporcion) | Valor propuesto | Por que |
+|---|---|---|
+| Tensado | **~12 ticks** (vanilla 20) | "Rapidamente tensable": se siente dinamico |
+| Velocidad de la flecha | **~1.25x la vanilla** | Menos caida y menos tiempo de vuelo: media distancia comoda |
+| Dano a tension plena | **~70% del vanilla** | El nerfeo que paga la cadencia |
+| Movimiento al tensar | **x0.45** (vanilla x0.2) | "Alenta un poco menos que vanilla, pero suficiente para no dar ventaja" |
+| Al ser danado | **se rompe el tensado** | La desventaja grande: un golpe cancela el disparo |
+| Municion / recarga | **ninguna** | Sigue siendo el unico sostenido |
+
+**El tensado se rompe con dano de COMBATE, no con cualquier dano.** La clasificacion ya existe:
+`CombatDamage.isCombat(source)` (la misma que usa el HUD reactivo). Caerse por un barranco no te
+cancela el tiro; una flecha enemiga si.
+
+**Lo que el arco NO tiene:** rango minimo. Con el dano bajo y la velocidad alta, el arco ya pierde
+de cerca por numeros; un minimo artificial seria un castigo de mas. (Decision a confirmar.)
+
+**Su contra-juego, en una frase:** *pegarle al arquero*. Es el unico del triangulo que se derrota
+atacandolo, y eso lo vuelve el arma mas "de pelea" de las tres.
+
+---
+
+## 6. La ballesta: **el martillo modular**
+
+**La fantasia:** el arma comoda. Carga rapida, pega fuerte, y la configuras antes de salir. Su
+debilidad no es un tiempo de espera: es que **no llega lejos**.
+
+| Numero (proporcion) | Valor propuesto | Por que |
+|---|---|---|
+| Carga | **~15 ticks** (vanilla 25) | "Mas rapida de cargar que vanilla" |
+| Movimiento al cargar | **sin penalidad** | "Cargarla no supone lentitud" |
+| Dano del perno | **~1.4x la flecha del arco a tension plena** | El golpe mas fuerte del reparto a corta |
+| Alcance | **mucho menos que el arco** (velocidad baja + caida rapida) | Realista: las ballestas alcanzaban menos |
+| Encantamientos | **ninguno** | Maldicion Illager: la ballesta no se encanta |
+| Coste | **durabilidad** | Sin Unbreaking ni Mending: la ballesta se gasta |
+| Modulos | **uno por ballesta**, por mesa de herreria | Su profundidad vive fuera del combate |
+
+### 6.1 Que significa "la ballesta no se encanta"
+
+No es un detalle de sabor: es **la moneda del sistema de modulos**. La ballesta pierde `Quick
+Charge`, `Multishot`, `Piercing`, `Unbreaking` y `Mending`, y a cambio puede llevar **un modulo**.
+La mesa de encantamientos la rechaza y el yunque no le aplica libros. En el tooltip se dice una
+linea ("Maldita por los Illager: no acepta encantamientos") y no se explica mas.
+
+**Efecto secundario buscado:** sin `Mending`, la durabilidad es un coste real. La ballesta es el
+unico arma a distancia **que se gasta**, y los modulos son la inversion.
+
+### 6.2 Los modulos (v1, tres)
+
+Cada modulo es un item, se instala en la **mesa de herreria** (plantilla + ballesta + modulo) y
+**reemplaza** al que hubiera. Son **excluyentes**: una ballesta, un modulo.
+
+| Modulo | Que hace | Que cambia el juego |
+|---|---|---|
+| **Repeticion** | Tres pernos en rafaga antes de recargar, cada uno mas lento | Volumen a corta; el arma de "entrar a una habitacion" |
+| **Perno pesado** | El perno atraviesa y empuja | La respuesta a la fila y al que corre |
+| **Arpon** | El perno se clava y **trae** al blanco (o te lleva a vos si da en un bloque) | La unica arma a distancia que **mueve** a alguien |
+
+**Por que estos tres:** cada uno cambia **como se usa** el arma (volumen / linea / movimiento), no
+cuanto pega. Un modulo que solo da `+2 de dano` es un encantamiento con otro nombre.
+
+**De donde salen (propuesta):** los sueltan los Illager (el origen del arma hace juego con la
+maldicion). Decision abierta.
+
+---
+
+## 7. El Colimador: la amatista como **luz**, no como laser
+
+**El problema a resolver:** "arma de luz pero no futurista". La respuesta esta en vanilla: el
+catalejo ya es **cobre + vidrio + amatista**. El Colimador es la version belica de ese objeto.
+
+### 7.1 La propuesta recomendada: **el espejo ustorio**
+
+**El objeto:** una lente de amatista montada en cobre, con el vidrio por delante. Una lupa, un
+espejo ustorio, el vidrio de Arquimedes. **Cero ciencia ficcion**: es el mismo lenguaje visual que
+el catalejo y la geoda.
+
+**El verbo: la luz.** El haz no se genera: se **concentra**. Y por eso el arma **depende del mundo**:
+
+| Situacion | Que pasa |
 |---|---|
-| El arco no arriesga nada | Tensar frena y el aliento se agota: **aguantar es una decision** |
-| El arco es bueno a cualquier distancia | **Rango minimo**: dentro de N bloques la flecha sale debil (y el disco del §8 lo pinta en rojo apagado) |
-| El disparo no tiene momentos | **Dos salidas**: suelto (rapido, flojo) y tenso (lento, pleno) |
-| El arco no tiene identidad | **El unico sostenido**: no tiene municion, ni recarga, ni enfriamiento. Su coste es *tiempo y quietud* |
+| Cielo despejado, de dia | Alcance y dano plenos |
+| Noche, lluvia, tormenta | El haz baja a ~40% |
+| Bajo techo / cueva, con antorchas | Funciona, mas corto |
+| Cueva oscura (sin luz) | **No dispara** |
 
-### 4.3 Por que el §8 puede ser exacto con esto
+Se mide con la **luz del mundo en el ojo del jugador** (la misma que el juego ya calcula). No hay
+municion, no hay combustible: el coste es **donde estas parado**, y ese coste se ve.
 
-La flecha de vanilla sale a `power x 3.0` con gravedad 0.05 y arrastre 0.99, y el cliente ya conoce
-la carga. **Si el rework cambia el dano y el alcance pero NO la velocidad de salida, el preview del
-§8 calcula la misma parabola que el servidor** y no miente. Si se tocara la velocidad, el preview
-necesitaria un numero nuevo del balance y dejaria de ser exacto.
+**La mecanica:**
+- **Enfocar** (mantener): el punto de luz crece y se concentra. Es la carga, con la barra de siempre.
+- **Soltar**: sale el haz, **instantaneo** (no hay tiempo de vuelo: por eso le pega a quien corre).
+- **Quema**: prende fuego al blanco. Nada de neon: luz de sol.
+- **Ignora parte de la armadura**: la luz no ve el hierro. Es su unica ventaja "gratis" y la razon
+  de existir contra el melee del mod.
+- **Se nubla**: tras tres disparos la lente pierde foco ~3 s (sobrecalentamiento), visible en la
+  barra de carga.
 
-> **Regla de diseno que sale de esto: el arco se rebalancea en dano y en alcance, nunca en
-> velocidad.**
+**El contra-juego:** pelear en la oscuridad. Una cueva, una noche, una casa: el Colimador se apaga
+y el arco no. Es el unico del triangulo que se derrota **cambiando el escenario**, y eso lo hace el
+arma mas "de mundo" de las tres.
 
----
+### 7.2 Las otras dos ideas (por si el espejo no convence)
 
-## 5. La ballesta: como se dispara (rediseno)
-
-**El diagnostico:** la ballesta tiene **un verbo a medias**: cargar (mantener) y disparar. La
-recarga es una espera opaca -- no se ve, no se puede interrumpir, y el castigo de esperar se puede
-esquivar con nueve ballestas en la hotbar.
-
-### 5.1 La maquina de estados
-
-1. **Tensionar** (etapa 1, mantener): la cuerda va atras. Se ve en el modelo (item property, como la
-   mecha del arcabuz).
-2. **Montar** (etapa 2, mantener): el perno entra en la guia. Recien aca el arma esta **cargada**.
-   Si se suelta a mitad, queda **a medio montar**: mas rapido de terminar, pero no dispara.
-3. **Disparar** (click): instantaneo. No hay tensado: por eso la ballesta es de un golpe.
-4. **Recargar** (despues del disparo): vuelve a etapa 1. **Se puede interrumpir y retomar** --
-   igual que la mecha del arcabuz -- asi que llevar una ballesta cargada es una decision de
-   inventario **visible**, no un truco.
-5. **Perno pesado** (especial, click derecho estando cargada): un unico disparo mas lento, que
-   **atraviesa** y empuja. Es el especial del arma, y su coste es el mismo cooldown del tiro normal
-   mas el tiempo de apuntar.
-
-### 5.2 Lo que esto arregla
-
-| Lo que hoy pasa | Lo que cambia |
-|---|---|
-| La recarga es una espera opaca | **Dos etapas visibles**, interrumpibles y retomables |
-| El exploit de la hotbar decide la cadencia | La recarga es del **jugador** (el cooldown duro del mod), no del stack: nueve ballestas cargadas no disparan mas rapido |
-| La ballesta no tiene retorno por su coste | **Un tiro que mata**: el perno pega mas que la flecha plena y atraviesa |
-| La ballesta es "el arco pero peor" | **Es el unico de un golpe**: nadie mas puede matar a cuarenta bloques de una |
+- **El prisma**: el haz rebota una vez en una superficie y gira la esquina. Muy lindo, muy
+  sincronizable mal; sirve como **una cara del espejo** o como modulo, no como arma propia.
+- **El resonador** (amatista = vibracion): un pulso que atraviesa. **Descartado**: el Warden ya
+  tiene el sonic boom y el mod ya tiene su tier; seria el mismo chiste dos veces.
 
 ---
 
-## 6. El resto del reparto (lo que NO se toca de fondo)
+## 8. El arcabuz y el tridente (cambios minimos)
 
-- **Arcabuz**: ya tiene su verbo (la mecha) y su contra-juego (acercarse mientras ceba). Lo unico
-  que cambia es que su disparo **entra en el mismo sistema de cooldown duro** que el resto, si no
-  lo hace ya.
-- **Colimador**: su verbo es el enfoque; su identidad es **no tener tiempo de vuelo**. Las tres
-  caras (Foco, Prisma, Diafragma) no son tres verbos: son tres **alcances del mismo verbo**
-  (punto, rebote, abanico). Su castigo es el sobrecalentamiento, visible en la barra de carga.
-- **Tridente**: su verbo es el **retorno**. Es el unico puente cuerpo a cuerpo / distancia, y por
-  eso su `WeaponProfile` tiene cono *y* lanzamiento. Lo que hay que decidir es si el lanzamiento
-  entra en el cooldown duro del mod (recomiendo que si) y si su dano de lanzamiento sale del cono
-  o de la tabla.
-- **Bola de nieve, huevo, pocion**: no son armas, son **utilidad**. Su unico ajuste es que su
-  cadencia entre en el cooldown duro (hoy se pueden spamear). No se les agrega dano: su frase es
-  "interrumpir", no "matar".
-- **Cerbatana (opcional)**: el unico hueco real del reparto es "matar sin que se sepa de donde". Es
-  un arma de **estado + silencio**: dardo que aplica veneno o lentitud, sin sonido de disparo y sin
-  tracer visible. Si entra, entra **sin dano directo** (el dano lo hace el estado), para no pisar
-  al arco.
+- **Arcabuz**: ya tiene verbo (la mecha) y contra-juego (acercarse mientras ceba). Lo unico que
+  cambia es que su disparo entre al mismo cooldown duro que el resto, si no lo hace ya.
+- **Tridente**: se deja igual, **con un poco mas de dano a cambio de ser un poco mas lento**
+  (pedido del General). Mismo cono, mismo retorno, mismo especial. Su unico ajuste de sistema: el
+  **lanzamiento** entra al cooldown duro (hoy es el unico proyectil spameable).
 
 ---
 
-## 7. Lo que hace falta en el codigo (mapa, no compromiso)
+## 9. Lo que hace falta en el codigo (mapa, no compromiso)
 
 | Pieza | Donde | Nota |
 |---|---|---|
-| Daño y rango del arco/ballesta por carga | Handler nuevo al estilo `SwordRebalance` (el mod ya rebalancea vanilla por **delta**, no por tabla) | **No hay `ProjectileShootEvent` en NeoForge 21.1.250** (verificado); el evento de proyectil que existe en **las dos patas** es `ProjectileImpactEvent` (el renombrador de paquetes lo vuelve portable) |
-| Freno al tensar, fatiga, seguimiento | Server: velocidad del jugador mientras `isUsingItem`; cliente: la nube de puntos | Son estado del jugador, no del item |
-| Dos etapas de la ballesta | Item property + estado en el jugador | El arcabuz ya tiene mecha y `ArcabuzModelProperties` como precedente |
-| Datos por arma | Balance YAML (packs) | Ya acepta ids ajenos: `minecraft:bow`, `minecraft:crossbow` entran como entradas |
-| Cono de tiro / dispersion | El §8 (`hud.projectilePreview`) | El ancho de la nube ES la dispersion |
-| Pose de 3ª persona del arco tensado y del apoyar | `BodyPoses` | Ya existe para el astil |
-| Especial del arco (apoyar) y de la ballesta (perno pesado) | `SpecialInputHandler` + `SpecialType` | Mouse **o tecla**: el reparto ya funciona con los dos |
+| Dano, velocidad y caida por arma | Balance YAML (packs) | Los packs ya aceptan ids ajenos: `minecraft:bow`, `minecraft:crossbow` |
+| Aplicar esos numeros al proyectil | Handler al estilo `SwordRebalance` | **NeoForge 21.1.250 no tiene `ProjectileShootEvent`** (verificado). El evento de proyectil que existe en **las dos patas** es `ProjectileImpactEvent` |
+| Romper el tensado al recibir dano | Server, `CombatDamage.isCombat` | Reusa la clasificacion del HUD (2026-11-22) |
+| Sin penalidad de movimiento al cargar la ballesta | Server: velocidad del jugador | Vanilla frena x0.2 con cualquier item en uso; la ballesta lo exceptua y el arco usa x0.45 |
+| La ballesta no se encanta | Server: mesa de encantamientos + yunque | Un `Item` que responde que no, mas el tooltip |
+| Modulos por mesa de herreria | Data component (`MODULE`) + receta de smithing | Reemplaza al modulo anterior; los modulos son items |
+| El Colimador necesita luz | Server: `getMaxLocalRawBrightness` en el ojo | El cliente dibuja el estado (apagado = gris) |
+| Haz instantaneo | `ClipContext` en el server | Raycast, no proyectil; el cliente solo lo dibuja |
+| Preview y dispersion | El §8 de `ranged-brainstorm.md` | **La velocidad ya no es fija de vanilla**: el preview tiene que usar el numero del balance, el mismo que el server |
 
-**Riesgo tecnico unico:** el freno al tensar y la fatiga son **server-side** (el cliente nunca
-decide), y el freno se aplica sobre la velocidad del jugador: hay que no pisar `TrabazonSprintMixin`
-ni el sistema de sprint del mod.
+**La regla del §8 se actualiza:** antes era "el arco no cambia la velocidad para que el preview sea
+exacto". Ahora las dos armas la cambian, asi que la regla correcta es **"el cliente dibuja con el
+mismo numero que el server usa, y ese numero viaja en el balance"**. Sigue sin mentir, pero el
+numero deja de ser la constante de vanilla.
 
 ---
 
-## 8. Descartes (con el motivo)
+## 10. Descartes (con el motivo)
 
 - **Honda**: su frase la dice la bola de nieve. Sobra.
 - **Zoom / FOV propio**: el mod ya tiene `ChargeFovEffect`; un segundo sistema compite con las
   opciones de accesibilidad.
-- **Municion consumible como sistema**: convierte la cadencia en gestion de inventario, que es
-  exactamente el problema de la ballesta vanilla.
-- **Escopeta / corto alcance**: el mod ya tiene el cuerpo a cuerpo; un arma de distancia que premia
-  estar pegado borronea las dos cosas.
-- **Recarga "en el cinturon" o automatica**: es la hotbar otra vez con otro nombre.
+- **Municion consumible como sistema**: convierte la cadencia en gestion de inventario, que es el
+  problema de la ballesta vanilla. (La ballesta paga **durabilidad**, no balas.)
+- **Escopeta / corto alcance**: la ballesta de corta ya ocupa ese lugar.
+- **Resonador sonico**: el Warden ya lo tiene.
 
 ---
 
-## 9. Decisiones abiertas
+## 11. Decisiones abiertas
 
-1. **El freno al tensar (A1): cuanto frena?** Recomiendo velocidad x0.6 y sin sprint. Es lo que hace
-   que acercarse al arquero sea una amenaza real.
-2. **La fatiga: entra en la v1?** Recomiendo si, con auto-soltar a los ~3 s. Sin ella, "aguantar
-   para siempre" sigue siendo gratis y el verbo no existe.
-3. **El rango minimo del arco: cuantos bloques?** Recomiendo 6-8. Menos, no se siente; mas, el arco
-   deja de servir en interiores.
-4. **La cerbatana: entra al reparto?** Es el unico hueco de identidad real, pero es un arma nueva
-   entera (item, receta, textura, efecto). Recomiendo **no** en esta ronda.
-5. **El tridente: el lanzamiento entra al cooldown duro?** Recomiendo si: hoy es el unico
-   "proyectil" que se puede spamear.
-6. **El "apoyar" del arco es el especial, o es un modificador de la mira?** Recomiendo especial:
-   ocupa el click derecho que el resto de las armas ya usa, y se ve en tercera persona.
+1. **El Colimador: el espejo ustorio (recomendado) o el prisma?** Si es el espejo, la luz es el
+   coste y el contra-juego es el escenario.
+2. **Los tres modulos de la v1**: repeticion / perno pesado / arpon. Entra alguno mas o alguno
+   sobra?
+3. **Los modulos se pierden al reemplazarlos, o vuelven?** (recomiendo que vuelvan: perder un item
+   por probar se siente como castigo).
+4. **El arco mantiene rango minimo?** (recomiendo no: con el dano bajo ya pierde de cerca).
+5. **Numeros de partida**: tensado 12, velocidad x1.25, dano x0.7, movimiento x0.45; ballesta
+   carga 15, dano x1.4, alcance corto. Se ajustan en el YAML, pero conviene fijar el punto de
+   partida.
+6. **El tridente**: cuanto mas de dano y cuanto mas lento.
