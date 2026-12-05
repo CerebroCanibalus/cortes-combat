@@ -155,3 +155,99 @@ se dibuja **antes** que la armadura, y eso es justo lo que el General pidio que 
 - Tests puros del estado de la combo y del ciclo de manos (JVM pelada, sin Minecraft).
 - Guards de cableado que miran el **código sin comentarios** y afirman la llamada **al ras**.
 - Build de las dos patas, server 1.20.1 real, y verificación **sobre el jar**.
+
+---
+
+## El render: el guante reemplaza la mano (decidido 2026-12-04)
+
+> **Lo que pidió el General:** "cuando se llevan en la mano (u offhand) deben de reemplazar a la
+> mano del jugador, ya que se supone que están SOBRE sus brazos, POR TANTO estos guanteletes deben
+> hacer las mismas animaciones que la mano también."
+
+### 1ª persona: se oculta la mano y se dibuja el guante en SU marco
+
+El error obvio es dibujar el guante **como un ítem**: un ítem en la mano no hace las animaciones de
+la mano, las hace *encima* de la mano. Lo que pide el General es lo contrario: el guante **es** la
+mano.
+
+- **Se cancela el brazo de vanilla** cuando esa mano tiene guante (`renderPlayerArm` / el brazo de
+  `renderArmWithItem`, según de qué lado venga).
+- **Se dibuja el modelo del guante en el MISMO `PoseStack`**, con la misma transformada del brazo.
+  Así hereda **todas** las animaciones sin escribir ninguna: el idle, el caminar, el balanceo, el
+  golpe, y las poses del viewmodel del mod (que ya existen por perfil de arma).
+- **La animación no se escribe: se hereda.** Es la misma razón por la que la capa de 3ª persona
+  lee la transformada del brazo (`docs/guantes.md`, "El modelo"): un solo origen, dos vistas.
+
+**Consecuencia técnica:** el gancho ya existe. `ItemInHandRendererMixin` tiene un seam para el
+brazo desnudo (`cortescombat$viewmodelOnTheBareArm`) y otro para el ítem en su marco
+(`cortescombat$viewmodelInTheItemsOwnFrame`). El guante necesita **un tercero**: "si esta mano
+tiene guante, cancelá el brazo y dibujá el guante acá".
+
+### 3ª persona: la capa sobre el brazo (ya decidido)
+
+Un `RenderLayer` propio **después** de `HumanoidArmorLayer`, que lee `model.rightArm` /
+`model.leftArm` y dibuja el modelo con esa transformada. Solo en el brazo cuya mano tiene guante.
+La geometría es **la misma** que la del ítem (un solo archivo, espejado): el guante en la mano y la
+capa sobre el brazo comparten origen.
+
+### Lo que hay que animar de verdad (poco)
+
+Como el guante hereda todo, lo único propio es **lo que el mod ya anima**:
+
+| Animación | De dónde sale |
+|---|---|
+| Idle, caminar, salto | Heredada del brazo (gratis) |
+| El golpe | La máquina de swing del mod (`ViewModelMotion`), que ya aplica a la mano |
+| **El turno de las manos** | El servidor decide main/off (`Gloves.strikeHand`); el cliente **solo dibuja** qué brazo se mueve |
+| El remate (4º) | El efecto de crítico de vanilla + el empujón; visualmente, el mismo golpe con más desplazamiento |
+
+**El turno es del servidor y el dibujo del cliente.** Si el cliente adivinara el brazo, el jugador
+vería moverse la mano equivocada cuando el server rechaza un golpe (la lección del duelo).
+
+---
+
+## Compatibilidad con Punchy! (verificado sobre el jar, 2026-12-04)
+
+**Qué es:** Punchy! (`punchy-fpa`, DevPunchyMan) es un mod **client-side** de animaciones en primera
+persona: manos visibles, ítems sostenidos que se balancean, y modelos propios para las manos.
+Tiene versión **1.21.1 NeoForge** (`punchy-3.2b-neoforge-1.21.1.jar`, Modrinth). También anima al
+jugador en tercera persona (trae `player_3_p.geo.json`).
+
+> Fuentes: [Modrinth: Punchy!](https://modrinth.com/mod/punchy-fpa), [punchymod.com](https://www.punchymod.com/projects/punchy),
+> [CurseForge](https://www.curseforge.com/minecraft/mc-mods/punchy). Los datos de abajo salen del
+> **jar 3.2b** (`punchy.mixins.json` y el bytecode de sus mixins), no de la documentación.
+
+### Las tres colisiones
+
+| # | Clase | Qué hace Punchy | Qué nos rompe |
+|---|---|---|---|
+| 1 | `ItemInHandRenderer` → `renderArmWithItem` | Lo **envuelve** (`@WrapMethod`) y **cancela** el cuerpo vanilla (`CallbackInfo.cancel()` + `return`) cuando su sistema está activo | **Nuestro viewmodel de 1ª persona no corre nunca**: el `@Inject` está en un `INVOKE` *dentro* del cuerpo cancelado. Los 31 perfiles de arma quedan sin pose |
+| 2 | `LivingEntityRenderer.render(AbstractClientPlayer,...)` | Inyecta en `HEAD` | El render del jugador en 3ª persona lo maneja él; **nuestras `BodyPoses`** (el astil, el strike, el duelo) quedan fuera de su modelo |
+| 3 | `LivingEntity.getAttackAnim` (`CancelSwingMixin`, `HEAD`) | Cancela el swing vanilla | **Nosotros también** lo cancelamos (`PlayerModelMixin$cancelVanillaSwing`). Dos mods cancelando lo mismo: uno gana, y el que pierde no dibuja su golpe |
+
+**Conclusión verificada:** con Punchy! instalado, **la identidad visual del mod (viewmodel + poses
+de 3ª persona) se apaga**, y no por un bug nuestro: Punchy es dueño del render y cancela el camino
+vanilla. El *gameplay* no se toca (es client-side), y **no hay crash**.
+
+### La decisión: detectar y ceder, no pelear
+
+1. **Detección** (`ModList.get().isLoaded("punchy")`, en el cliente): si está, el mod **no aplica**
+   el viewmodel (se perdería igual) y **no dibuja el brazo del guante** en 1ª persona. Se avisa
+   **una vez** en el log. Sin doble brazo, sin offsets fantasma, sin pelear por el mismo método.
+2. **No mixinear en Punchy.** Su render depende de su máquina de estados (`HandEquipStateMachine`,
+   `PunchyArmRenderer`); colgarse de eso es exactamente el tipo de acoplamiento que el port a 1.20.1
+   no podría sostener.
+3. **El pack de compatibilidad es el camino soportado.** Punchy! Studio exporta packs con **modelos
+   de ítem en primera persona** y animaciones por ítem; se puede publicar un pack opcional para
+   nuestras armas (empezando por los guanteletes, que son los que más lo necesitan). Es un recurso
+   aparte, no código, y no puede romper el mod.
+4. **NO blocklist.** Punchy no es un mod de combate y tiene millones de descargas: bloquearlo sería
+   hostil. La regla de la blocklist es para mods que rompen las *reglas* del combate, no el estilo.
+
+### Lo que hay que probar cuando se instale
+
+- [ ] Con Punchy **apagado en su config**, nuestro viewmodel y nuestras poses vuelven (su
+      `PunchyConfig.isModEnabled()` es la puerta que él mismo usa).
+- [ ] Con Punchy **encendido**: no hay crash, no hay dos brazos, el guante se ve como ítem en su
+      mano, y el log avisa una sola vez.
+- [ ] El resto del mod (combate, HUD, red) no cambia: es client-side.
