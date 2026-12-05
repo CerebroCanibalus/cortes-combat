@@ -1,6 +1,6 @@
 {
 	"parent": "cortescombat:weapon/guantes",
 	"textures": {
-		"tex": "cortescombat:models/weapon/wooden_guantelete"
+		"tex": "cortescombat:item/wooden_guantelete"
 	}
 }

@@ -5,7 +5,7 @@
 		32
 	],
 	"textures": {
-		"tex": "cortescombat:models/weapon/sculk_guantelete"
+		"tex": "cortescombat:item/sculk_guantelete"
 	},
 	"elements": [
 		{

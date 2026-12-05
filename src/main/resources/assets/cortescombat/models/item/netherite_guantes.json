@@ -1,6 +1,6 @@
 {
 	"parent": "cortescombat:weapon/guantes",
 	"textures": {
-		"tex": "cortescombat:models/weapon/netherite_guantelete"
+		"tex": "cortescombat:item/netherite_guantelete"
 	}
 }
