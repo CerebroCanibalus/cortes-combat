@@ -37,8 +37,15 @@ DIRECTIONS = ("north", "east", "south", "west", "up", "down")
 BOX_CENTER = 8.0
 
 
-def convert_element(element, texture_ref):
-    """Un cubo de Blockbench -> un elemento de modelo de Minecraft."""
+def convert_element(element, texture_ref, uv_scale):
+    """Un cubo de Blockbench -> un elemento de modelo de Minecraft.
+
+    `uv_scale` = (16/tex_width, 16/tex_height). **Es el bug que hacia que el modelo se viera
+    rayado.** Blockbench guarda los UV en PIXELES de la textura (0..32 para una textura 32x32),
+    pero Minecraft los interpreta SIEMPRE en espacio 0..16 (`FaceBakery` divide por 16, y
+    `texture_size` no existe en 1.21.1: verificado, solo aparece en clases de render ajenas).
+    Sin escalar, cada cara muestreaba una region del doble de tamano. (o_O)
+    """
     if element.get("type") != "cube":
         return None
     if element.get("export") is False:
@@ -54,8 +61,10 @@ def convert_element(element, texture_ref):
         face = element.get("faces", {}).get(direction)
         if not face:
             continue
+        u1, v1, u2, v2 = face["uv"]
         out["faces"][direction] = {
-            "uv": [round(v, 4) for v in face["uv"]],
+            "uv": [round(u1 * uv_scale[0], 4), round(v1 * uv_scale[1], 4),
+                   round(u2 * uv_scale[0], 4), round(v2 * uv_scale[1], 4)],
             "texture": texture_ref,
         }
         # La rotacion de UV de una cara no existe en el formato de Minecraft: si aparece,
@@ -160,9 +169,11 @@ def main(argv):
     width = resolution.get("width", 16)
     height = resolution.get("height", 16)
 
+    uv_scale = (16.0 / width, 16.0 / height)
+
     elements = []
     for element in blockbench.get("elements", []):
-        converted = convert_element(element, "#tex")
+        converted = convert_element(element, "#tex", uv_scale)
         if converted:
             elements.append(converted)
 
