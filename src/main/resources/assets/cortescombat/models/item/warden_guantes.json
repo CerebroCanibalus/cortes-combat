@@ -1,0 +1,6 @@
+{
+	"parent": "cortescombat:weapon/guantes_warden",
+	"textures": {
+		"tex": "cortescombat:models/weapon/sculk_guantelete"
+	}
+}

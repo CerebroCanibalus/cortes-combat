@@ -1,0 +1,6 @@
+{
+	"parent": "cortescombat:weapon/guantes",
+	"textures": {
+		"tex": "cortescombat:models/weapon/gold_guantelete"
+	}
+}
