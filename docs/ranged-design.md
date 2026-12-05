@@ -19,12 +19,12 @@ El General lo puso en terminos de armas de fuego, y ahi esta la clave del hueco:
 | **Arco** | **Francotirador** | Largo, preciso, movil, un tiro a la vez, se rompe si lo golpean |
 | **Ballesta** | **Pistola** | Corta, comoda, pega fuerte, se configura |
 | **Arcabuz** | **Escopeta** | Corta, area, lenta, de asedio |
-| **Colimador** | **Ametralladora / arma de apoyo** | Plantado, sostenido, castiga al que se queda quieto |
+| **Colimador** | **Ametralladora** | Chorro continuo que engorda: castiga al que se queda en el haz |
 
-**El Colimador es el arma de supresion**, no el laser de fantasia: se planta, enfoca y **castiga al
-que se queda en el campo abierto**. Su coste no es el escenario (eso era lo situacional): es que
-**no puede moverse**. Es el unico del cuarteto que gana por **posicion estatica**, y el unico que un
-cuerpo a cuerpo alcanza sin que pueda huir.
+**El Colimador es el arma de supresion**, no el laser de fantasia: enciende un chorro y **castiga a
+todo lo que se quede en el haz**. Su coste no es el escenario (eso era lo situacional): son **las
+lentes**, que se gastan mucho mas rapido que el arma. Es el unico del cuarteto que hace dano **sin
+soltar el boton**, y el unico al que se le gana con **cobertura y strafe**, no acercandose.
 
 ---
 
@@ -35,7 +35,7 @@ cuerpo a cuerpo alcanza sin que pueda huir.
 | Arco | **La presion** | Disparo rapido y barato y me quedo expuesto |
 | Ballesta | **El modulo** | Que le instalo antes de salir; adentro del combate es el arma honesta |
 | Arcabuz | **La mecha** | Preparo con tiempo y municion, o no disparo |
-| Colimador | **La fidelidad** | Me planto y mantengo el foco sobre el blanco, o no pego |
+| Colimador | **El chorro** | Lo enciendo y no lo apago: cada segundo duele mas y quema mas lente |
 | Tridente | **El retorno** | Lo tiro (y me quedo sin arma) o lo guardo |
 
 ---
@@ -47,7 +47,7 @@ cuerpo a cuerpo alcanza sin que pueda huir.
 | **Arco** | "Puedo presionar a media distancia sin parar: disparo rapido y no me quedo sin nada." |
 | **Ballesta** | "Puedo pegar el golpe mas fuerte de corta distancia y soy el unico que se configura." |
 | **Arcabuz** | "Puedo romper la pared y pegarle a tres a la vez." |
-| **Colimador** | "Puedo castigar a cualquiera que se quede quieto, y mi disparo no viaja." |
+| **Colimador** | "Puedo pegar sin parar mientras aguante la lente, y duele mas cuanto mas lo sostengo." |
 | **Tridente** | "Puedo pegar en el cuerpo a cuerpo y a distancia con la misma arma." |
 | **Bola de nieve** | "Puedo interrumpir a alguien sin hacerle dano." |
 | **Pocion arrojadiza** | "Puedo negar una zona sin estar parado en ella." |
@@ -66,7 +66,7 @@ Escalas 1-5, relativas. "Compromiso" = cuanto tiempo/riesgo pagas por un disparo
 | **Arco** | 2 (se rompe al ser danado) | 3 | 4 | 4 | 1 flecha | tiempo + exposicion | pegarle: le cortas el tiro |
 | **Ballesta** | 2 (carga rapida y comoda) | 2 | 3 | 3 | 1 perno | durabilidad (no se encanta) | mantener distancia |
 | **Arcabuz** | 4 (mecha) | 3 | 2 | 1 | area + estructuras | Firestone | acercarse mientras ceba |
-| **Colimador** | 4 (**no puede moverse**) | 5 | 5 | 2 | haz que **ignora armadura** | quietud | **acercarse**: no puede huir |
+| **Colimador** | 3 (la rampa te deja expuesto) | 4 | 3 (hay que seguir el blanco) | 3 | chorro que **ignora armadura** | **lentes** | **cobertura**: salir del haz |
 | **Tridente** | 2 | 2 | 3 | 2 | 1, y vuelve | durabilidad | el retorno lo deja sin arma |
 | **Bola de nieve** | 1 | 2 | 2 | 3 | empujon, sin dano | 16 por stack | ignorarla: no mata |
 | **Pocion** | 1 | 2 | 1 | 2 | area + estado | ingredientes | no estar en el charco |
@@ -79,11 +79,11 @@ Escalas 1-5, relativas. "Compromiso" = cuanto tiempo/riesgo pagas por un disparo
 |---|---|---|
 | **Arco** | Ballesta | Manteniendo la distancia: el perno no llega |
 | **Ballesta** | Arco | Acercandose: cada golpe le corta el tensado |
-| **Colimador** | Los dos | En campo abierto: el haz no viaja y no se esquiva |
-| **Cualquiera** | **Colimador** | **Acercandose**: esta plantado y no puede huir |
+| **Colimador** | Los dos | Si el chorro te alcanza, no hay tiro que esquivar: el dano sigue |
+| **Cualquiera** | **Colimador** | **Cubriendose**: el haz no atraviesa, y sin pegar solo gasta lente |
 
-El Colimador es el mas fuerte **a distancia** y el mas fragil **de cerca**. Los otros dos se pelean
-posicion; el Colimador **te obliga a entrar**. Ese es su trato.
+El Colimador es el mas fuerte **si te alcanza** y el mas fragil cuando lo obligas a **gastar lente
+sin pegar**. Los otros dos se pelean la posicion; el Colimador te obliga a **usar el escenario**.
 
 ---
 
@@ -157,52 +157,84 @@ Illager; si el General quiere solo Illagers, se filtra en el handler.
 
 ---
 
-## 7. El Colimador: **el arma de apoyo**
+## 7. El Colimador: **la ametralladora de luz**
 
-**El verbo: la fidelidad.** No hay luz que buscar ni escenario que elegir: lo que hay es **un punto
-que hay que mantener sobre el blanco**. Es el unico del cuarteto que premia **seguir apuntando**, no
-disparar.
+**El verbo: el chorro.** No hay un disparo: hay un haz que **se enciende y no se apaga** hasta que
+soltas. Es el unico del cuarteto que hace dano **mientras lo sostenes**, y el unico cuyo dano
+**crece con el tiempo encendido**: cuanto mas quema el rayo, mas grueso se hace y mas pega.
 
-### 7.1 La mecanica
-
-1. **Enfocar** (mantener): el foco sube mientras **la mira esta sobre una entidad**. Si el blanco
-   sale del punto, el foco **decae** (no se resetea de golpe): perderlo cuesta, pero no borronea.
-2. **Plantarse**: mientras enfoca, el jugador **no se mueve** (o se mueve muy poco). Es el coste,
-   y no depende del mundo: depende de la posicion.
-3. **Soltar**: sale el haz, **instantaneo** (no hay tiempo de vuelo: por eso le pega a quien corre).
-   El dano va de ~40% (foco cero) a 100% (foco pleno).
-4. **A foco pleno, ignora ~50% de la armadura.** La luz no ve el hierro, y es la respuesta del
-   reparto al melee acorazado del mod.
-5. **Cooldown** ~25 ticks. Sin sobrecalentamiento ni luz: dos capas de castigo eran demasiado.
-
-**La fantasia visual:** una lente de amatista montada en cobre y vidrio, el mismo lenguaje del
-catalejo y de la geoda. El haz es una linea fina y caliente, no un laser de neon: **luz de sol
-concentrada**, aunque no necesite sol para funcionar.
-
-### 7.2 Sus encantamientos (propios)
-
-El Colimador no acepta los encantamientos del arco ni de la ballesta: tiene **su familia**, como el
-resto de las armas del mod tiene la suya.
-
-| Encantamiento | Que hace | Por que existe |
+| Numero (proporcion) | Valor propuesto | Por que |
 |---|---|---|
-| **Prisma** | El haz rebota una vez en una superficie solida | Girar una esquina sin exponerse; la vieja idea del prisma, ahora como encantamiento |
-| **Difraccion** | Tres haces en abanico, cada uno mas debil | Volumen a costa de precision |
-| **Foco profundo** | El foco llega mas alto y decae mas lento | Premia al que aguanta; el techo de dano sube |
-| **Lente limpia** | El cooldown se reduce a la mitad | El unico que hace al Colimador "rapido" |
+| Carga (encendido) | **~20 ticks** | Se siente como cebar, no como esperar |
+| Rampa | 0 a 100% en **~40 ticks** de chorro | El compromiso es el tiempo encendido |
+| Dano por tick | bajo al principio, **~2.5x** en el tope | El primer segundo es un aviso; el tercero es una sentencia |
+| Grosor del haz | **crece con la rampa** | El grosor ES el medidor: se ve cuanto pega sin un numero |
+| Armadura | **ignora ~50%** a rampa alta | La luz no ve el hierro |
+| Municion | **ninguna** | Pero usa lentes (abajo) |
+| Desgaste | **el arma se gasta lento; las lentes, rapidisimo** | El coste real son las lentes |
 
-**Por que no hay "sobrecalentamiento" como encantamiento:** el cooldown ya es el castigo; un
-encantamiento que lo quita se llama `Lente limpia` y es un techo, no un sistema.
+**Como se usa:** mantener para cargar, y una vez encendido **el haz sale mientras mantengas**. Si
+soltas, se apaga; para volver a disparar hay que cargar de nuevo. El jugador tiene que **seguir
+moviendo la mira sobre el blanco**, porque un chorro no se esquiva con un paso: se esquiva **saliendo
+del chorro**. Ese es su contra-juego: **cobertura y strafe**, no acercarse.
 
-### 7.3 Como se resuelve (server, no cliente)
+**Por que no tiene cooldown ni sobrecalentamiento:** el coste ya esta en la lente. Dos castigos para
+el mismo error es lo que hace que un arma se sienta castigada de mas.
 
-El foco lo avanza **el servidor**: cada dos o tres ticks hace el mismo raycast que el preview del
-§8 y sube o baja el foco segun si la mira esta sobre una entidad. El cliente **predice para
-dibujar** (el anillo de foco, el color del disco), como ya hace con la carga. Si el cliente y el
-servidor discrepan, gana el servidor, y el jugador lo ve en el anillo.
+### 7.1 Las lentes: el coste real
 
----
+El arma **no gasta municion y casi no gasta durabilidad**. Lo que se gasta es la **lente de
+amatista**, y se gasta **bastante mas rapido que el arma**:
 
+- La lente es un **item propio** con su durabilidad, montada en la lente del Colimador (un data
+  component que guarda el item).
+- El chorro consume lente **por tick**, y **mas rapido cuanto mas grueso es el haz**. La rampa se
+  paga sola: el que aguanta para pegar mas, quema mas.
+- Sin lente, el arma **no dispara** (y se ve: el cristal apagado).
+- Se repone con una lente nueva (se instala desde el inventario) y las lentes se fabrican con
+  **amatista** y vidrio: el material del arma es tambien su consumible, que es la forma mas limpia
+  de que la amatista importe sin inventar un calibre.
+
+**El bucle:** explorar geodas -> fabricar lentes -> pelear quemando lentes -> volver a las geodas.
+Es el unico arma del mod con un bucle de recursos propio, y es a proposito: es la que mas pega por
+segundo.
+
+### 7.2 Sus encantamientos (familia propia)
+
+No acepta los del arco ni los de la ballesta:
+
+| Encantamiento | Que hace |
+|---|---|
+| **Prisma** | El haz rebota una vez en una superficie solida |
+| **Difraccion** | El haz se abre en tres mas finos (volumen, menos foco) |
+| **Foco profundo** | La rampa llega mas alto y sube mas rapido |
+| **Lente limpia** | La lente se gasta a la mitad de velocidad |
+
+`Lente limpia` es el encantamiento que mas se va a querer: en un arma cuyo coste es la lente, hacer
+que la lente dure el doble es el techo de poder.
+
+### 7.3 La fantasia visual
+
+Una lente de amatista montada en cobre y vidrio, el mismo lenguaje del catalejo y de la geoda. El
+haz es una linea blanca-azulada que **engorda** mientras quema y hace temblar el aire alrededor: no
+es un laser de neon, es **luz de sol concentrada**. El grosor es la lectura: nadie necesita un
+numero para saber que el tercer segundo duele.
+
+### 7.4 La trampa tecnica (importante)
+
+**El dano continuo choca con los i-frames de vanilla**: `LivingEntity.hurt` da 10 ticks de
+inmunidad, asi que un tick de dano por tick aplicaria uno de cada diez. Hay que decidir antes de
+codificar:
+
+- **opcion A**: aplicar dano **cada N ticks** (por ejemplo cada 5) con el acumulado de esos ticks.
+  Es lo mas simple y lo mas estable, y hace que el chorro pegue "a golpes rapidos" en vez de
+  continuo.
+- **opcion B**: un tipo de dano propio que **no respeta la inmunidad**, como ya hace el mod con sus
+  especiales. Es continuo de verdad, pero hay que cuidar que no se pueda abusar contra varios
+  blancos.
+
+Recomiendo **A** para la v1: el numero de dano por "golpe" del chorro queda en el balance y no hay
+que pelear con la inmunidad del juego.
 ## 8. El arcabuz y el tridente
 
 - **Arcabuz**: ya tiene verbo (la mecha) y contra-juego (acercarse mientras ceba). Lo unico que
@@ -224,8 +256,8 @@ servidor discrepan, gana el servidor, y el jugador lo ve en el anillo.
 | La ballesta no se encanta | Server: mesa de encantamientos + yunque | Un `Item` que responde que no, mas el tooltip |
 | Modulos por mesa de herreria | Data component (`MODULE`) + receta de smithing | Reemplazar devuelve el anterior; los modulos son items |
 | Modulos como drop de Illagers | `LivingDropsEvent` sobre `EntityTypeTags.RAIDERS` | **Verificado**: `RAIDERS` existe en las dos patas (`ILLAGER`, solo en 1.21.1) |
-| El foco del Colimador | Server: raycast con cadencia (2-3 ticks) + estado en el jugador | El cliente predice para dibujar |
-| Haz instantaneo | `ClipContext` en el server | Raycast, no proyectil |
+| El chorro del Colimador | Server: raycast por cadencia (2-3 ticks) mientras el boton esta sostenido | El cliente dibuja el haz y su grosor |
+| La lente | Data component con el ItemStack de la lente; desgaste por tick de chorro | Sin lente el arma no dispara |
 | Preview y dispersion | El §8 de `ranged-brainstorm.md` | La velocidad no es la de vanilla: el preview usa el **mismo numero del balance** que el server |
 
 **La regla del §8, actualizada:** el cliente dibuja con el mismo numero que el server usa, y ese
@@ -249,13 +281,16 @@ numero viaja en el balance. Sigue sin mentir; el numero deja de ser la constante
 
 ## 11. Decisiones abiertas
 
-1. **El Colimador: el foco exige la mira sobre el blanco (recomendado), o solo exige aguantar?**
-   La primera es el verbo nuevo; la segunda es una carga mas.
-2. **A foco pleno, cuanto de armadura ignora?** (recomiendo 50%: es su identidad, no un extra).
-3. **Los seis modulos: entra Sigilo o lo dejamos para despues?** (cubre el hueco de la cerbatana)
-4. **La tirada de los modulos en los Illager**: que tan raro (recomiendo ~3% por Illager, con
+1. **El dano del chorro: cada N ticks con el acumulado (recomendado), o un tipo de dano que no
+   respeta los i-frames?** La primera no pelea con vanilla; la segunda es continua de verdad.
+2. **Cuanto dura una lente** (en segundos de chorro pleno) y **cuanto cuesta fabricarla**. Es el
+   numero que decide si el arma es divertida o molesta.
+3. **El chorro atraviesa al llegar a la rampa maxima?** (recomiendo no: el grosor sube el dano, no
+   convierte al Colimador en el arcabuz).
+4. **Los seis modulos: entra Sigilo o lo dejamos para despues?** (cubre el hueco de la cerbatana)
+5. **La tirada de los modulos en los Illager**: que tan raro (recomiendo ~3% por Illager, con
    garantia en el capitan de la incursion).
-5. **Numeros de partida**: arco 12 / x1.25 / x0.7 / x0.45; ballesta 15 / x1.4 / alcance corto;
-   tridente +25% dano y 10% mas lento; Colimador foco ~24 ticks, cooldown ~25.
-6. **El encantamiento Prisma**: rebote de verdad (raycast reflejado) o solo visual? El rebote real
-   es sincronizable pero hay que resolverlo en el server, no en el cliente.
+6. **Numeros de partida**: arco 12 ticks / x1.25 / x0.7 / x0.45; ballesta 15 / x1.4 / alcance
+   corto; tridente +25% dano y 10% mas lento; Colimador carga ~20, rampa ~40, tope ~2.5x.
+7. **El encantamiento Prisma**: rebote de verdad (raycast reflejado) o solo visual? El rebote real
+   se resuelve en el server, no en el cliente.
