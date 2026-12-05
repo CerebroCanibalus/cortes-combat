@@ -2,15 +2,28 @@
 """Convierte un .bbmodel de Blockbench en un modelo de Minecraft (Java, item/block).
 
 Uso:
-    python tools/bbmodel-to-json.py <origen.bbmodel> <destino.json> <textura> [--gui]
+    python tools/bbmodel-to-json.py <origen.bbmodel> <destino.json> <textura> [--scale=N]
 
-`<textura>` es la referencia que el modelo va a usar en `textures.tex`, sin el prefijo
-`cortescombat:` (por ejemplo `cortescombat:models/weapon/iron_guantelete`).
+`<textura>` es la referencia que el modelo va a usar en `textures.tex`, por ejemplo
+`cortescombat:item/iron_guantelete` (una textura SIEMPRE se resuelve bajo `textures/`).
 
-Por que existe: el modelo del guante se dibuja en el MARCO DEL BRAZO (asi hereda las
-animaciones de la mano sin escribir ninguna), y Blockbench ya exporta en ese espacio. El
-conversor no inventa nada: copia from/to/uv y deja el `display` en identidad para las manos,
-que es justo lo que hace que el guante caiga sobre el brazo. (^o^)
+Por que existe: el guante se lleva como un item 3D normal, y el formato de Minecraft tiene una
+convencion de espacio que hay que respetar o el modelo aparece gigante delante de la camara.
+Este conversor no inventa geometria: copia from/to/uv del bbmodel, la CENTRA en el origen y
+emite un bloque `display` que pone el guante en la mano. (^o^)
+
+La convencion, verificada contra el fuente de 1.21.1 y no de memoria:
+
+    ItemTransform.apply  ->  translate(T); rotate(R); scale(S)   =>  v' = T + R*(S*v)
+    ItemRenderer.render  ->  translate(-0.5, -0.5, -0.5)  DESPUES del display
+
+Por eso, si la geometria esta centrada en el ORIGEN (0,0,0), `translation = [8, 8, 8]` (que es
+0.5 de bloque, porque la traslacion se divide por 16) cancela ese -0.5 y deja el centro de la
+geometria justo en el origen del marco: la mano en primera/tercera persona, el centro del slot
+en el GUI. Y funciona sin importar la rotacion o la escala, porque el centro es v = 0.
+
+La mano IZQUIERDA niega `translation.x` en el fuente (`i = leftHand ? -1 : 1`), asi que ahi hay
+que emitir `[-8, 8, 8]` para que la negacion lo devuelva a +8. (⌒‿⌒)
 """
 
 import json
@@ -19,6 +32,9 @@ import sys
 
 AXES = ("x", "y", "z")
 DIRECTIONS = ("north", "east", "south", "west", "up", "down")
+
+# El centro del cubo de item, en unidades de modelo (16 unidades = 1 bloque).
+BOX_CENTER = 8.0
 
 
 def convert_element(element, texture_ref):
@@ -67,13 +83,67 @@ def convert_element(element, texture_ref):
     return out
 
 
+def bounding_center(elements):
+    """Centro del bounding box de todos los cubos, en unidades de modelo."""
+    lo = [float("inf")] * 3
+    hi = [float("-inf")] * 3
+    for element in elements:
+        for corner in (element["from"], element["to"]):
+            for axis in range(3):
+                lo[axis] = min(lo[axis], corner[axis])
+                hi[axis] = max(hi[axis], corner[axis])
+    return [(lo[axis] + hi[axis]) / 2.0 for axis in range(3)]
+
+
+def recenter(elements, center):
+    """Mueve la geometria para que su centro caiga en el origen.
+
+    Es la pieza que hace que `translation [8,8,8]` funcione en cualquier contexto: con el
+    centro en v=0, `T + R*(S*0) = T` y el -0.5 de `ItemRenderer` lo cancela. (mu_mu)
+    """
+    for element in elements:
+        for key in ("from", "to"):
+            element[key] = [round(v - center[axis], 4)
+                            for axis, v in enumerate(element[key])]
+        rotation = element.get("rotation")
+        if rotation:
+            rotation["origin"] = [round(v - center[axis], 4)
+                                  for axis, v in enumerate(rotation["origin"])]
+    return elements
+
+
+def hand_scale(argv):
+    """Multiplicador de tamano opcional (`--scale=N`), 1.0 por defecto.
+
+    La geometria del bbmodel ya viene en unidades de modelo (16 = 1 bloque), asi que 1.0 deja
+    el guante con su tamano fisico real. (￣ε￣＠)
+    """
+    for arg in argv:
+        if arg.startswith("--scale="):
+            return float(arg.split("=", 1)[1])
+    return 1.0
+
+
+def display_entry(rotation, scale, left_hand):
+    """Una entrada de `display` con el centro de la geometria en el origen del marco.
+
+    `left_hand` invierte la X de la traslacion porque `ItemTransform.apply` la vuelve a negar
+    para la mano izquierda; sin esto el guante de la izquierda queda un bloque corrido. (￣ω￣)
+    """
+    x = -BOX_CENTER if left_hand else BOX_CENTER
+    return {
+        "rotation": list(rotation),
+        "translation": [x, BOX_CENTER, BOX_CENTER],
+        "scale": [scale, scale, scale],
+    }
+
+
 def main(argv):
     if len(argv) < 4:
         print(__doc__)
         return 2
 
     source, target, texture_ref = argv[1], argv[2], argv[3]
-    gui = "--gui" in argv[4:]
 
     with open(source, "r", encoding="utf-8") as handle:
         blockbench = json.load(handle)
@@ -92,33 +162,51 @@ def main(argv):
         print("no hay cubos exportables en %s" % source)
         return 1
 
+    center = bounding_center(elements)
+    recenter(elements, center)
+
+    scale = hand_scale(argv[4:])
+    if abs(scale - 1.0) > 1e-6:
+        for element in elements:
+            for key in ("from", "to"):
+                element[key] = [round(v * scale, 4) for v in element[key]]
+            rotation = element.get("rotation")
+            if rotation:
+                rotation["origin"] = [round(v * scale, 4) for v in rotation["origin"]]
+
+    # Orientacion en la mano: el eje +Y del bbmodel es el brazo (va del codo al puno), y en
+    # primera persona el brazo apunta HACIA DENTRO de la pantalla (-Z). `Rx(-90)` manda +Y a
+    # -Z, deja la X lateral y convierte la profundidad del guante en vertical. El pulgar del
+    # modelo queda a la izquierda y cerca de la camara, que es como se ve un puno derecho.
+    # (≧∇≦)
+    hand = (-90.0, 0.0, 0.0)
     model = {
         "credit": "generado por tools/bbmodel-to-json.py desde " + os.path.basename(source),
         "texture_size": [width, height],
         "textures": {"tex": texture_ref},
         "elements": elements,
+        "display": {
+            # GUI de tres cuartos: de frente un guante es un ladrillo, y la rotacion alrededor
+            # del origen (que ahora es su centro) lo gira en el lugar sin sacarlo del slot.
+            "gui": display_entry((30.0, 225.0, 0.0), 2.2, False),
+            "ground": display_entry((0.0, 0.0, 0.0), 1.0, False),
+            "fixed": display_entry((0.0, 180.0, 0.0), 1.6, False),
+            "head": display_entry((0.0, 180.0, 0.0), 1.6, False),
+            "firstperson_righthand": display_entry(hand, 1.0, False),
+            "firstperson_lefthand": display_entry(hand, 1.0, True),
+            "thirdperson_righthand": display_entry(hand, 1.0, False),
+            "thirdperson_lefthand": display_entry(hand, 1.0, True),
+        },
     }
-
-    if gui:
-        # La geometria esta en el marco del brazo (Y alto, X angosto). Para el inventario hay
-        # que centrarla y girarla, o se ve como un ladrillo en una esquina. (⌒‿⌒)
-        model["display"] = {
-            "gui": {
-                "rotation": [22.5, 225.0, 0.0],
-                "translation": [-3.0, -2.0, 0.0],
-                "scale": [1.6, 1.6, 1.6],
-            },
-            "ground": {"translation": [-2.0, 1.0, 0.0], "scale": [0.8, 0.8, 0.8]},
-            "fixed": {"rotation": [0.0, 180.0, 0.0], "scale": [1.2, 1.2, 1.2]},
-            "head": {"rotation": [0.0, 180.0, 0.0], "scale": [1.4, 1.4, 1.4]},
-        }
 
     os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
     with open(target, "w", encoding="utf-8") as handle:
         json.dump(model, handle, indent="\t", ensure_ascii=False)
         handle.write("\n")
 
-    print("%s -> %s (%d cubos, %dx%d)" % (source, target, len(elements), width, height))
+    print("%s -> %s (%d cubos, %dx%d, centro=%s, escala=%.2f)"
+          % (source, target, len(elements), width, height,
+             [round(v, 2) for v in center], scale))
     return 0
 
 

@@ -214,24 +214,33 @@ public final class ViewModelDefaults {
      * player noticed and the last thing they would want.</p>
      */
     /**
-     * The gloves: a punch of a gauntlet, and nothing else.
+     * The gloves: a hook, not a jab.
      *
      * <p><b>No wind-up.</b> The wind-up channel is "how far back the weapon is cocked", and the
      * gloves have nothing to cock: no charge, no window, no pull-back. A half second of
      * cocking before a punch is a weapon that takes half a second to punch, and the General
      * asked for no charge at all.</p>
      *
-     * <p><b>The strike is the fist's, with weight.</b> The numbers come from the bare fist and
-     * not the other way round: a gauntlet is a fist with a shell of metal on it, so it travels
-     * a little further, a little faster, and comes back a little harder. The angles stay small
-     * on purpose -- the same rotation on a hand reads as a twitch, and on a blade as a cut.</p>
+     * <p><b>The strike is an ARC, and that is the whole point of the gauntlet.</b> The first
+     * version copied the bare fist almost exactly (pitch -72 against the fist's -68) and the
+     * General's answer was that the two had to read differently on screen: a gauntlet has to
+     * feel heavier. So the motion is no longer a straight downward drive. The <em>yaw</em>
+     * carries it: the arm starts pointing into the screen (that is what the display transform
+     * does) and the strike sweeps it across and down, so the fist travels along an arc rather
+     * than along a line. The roll twists the knuckles through the sweep, which is what the eye
+     * reads as force rather than as reach.</p>
+     *
+     * <p>The rotation order is {@code Rx*Ry*Rz} (see {@code ViewModelPose}), so on the arm axis
+     * {@code -Z}: a positive <em>yaw</em> sweeps it toward {@code -X} (across the body) and a
+     * negative <em>pitch</em> drops it. The numbers are chosen so neither dominates -- a pure
+     * yaw is a slap and a pure pitch is the old jab. (≧∇≦)</p>
      */
     private static ViewModelProfile guantes() {
         return ViewModelProfile.owningSwing(
                 Track.of(Channel.STRIKE, Curve.LINEAR,
-                        new Offset(0.01, -0.05, -0.12, -72.0, 6.0, -6.0)),
+                        new Offset(-0.10, -0.06, -0.16, -34.0, 55.0, 28.0)),
                 Track.of(Channel.RECOVER, Curve.SMOOTH,
-                        new Offset(-0.01, -0.15, 0.06, 50.0, -4.0, 4.0)));
+                        new Offset(0.02, -0.14, 0.06, 40.0, -10.0, -12.0)));
     }
 
     private static ViewModelProfile chargingFist() {        return ViewModelProfile.owningSwing(
