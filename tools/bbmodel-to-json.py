@@ -95,19 +95,24 @@ def bounding_center(elements):
     return [(lo[axis] + hi[axis]) / 2.0 for axis in range(3)]
 
 
-def recenter(elements, center):
-    """Mueve la geometria para que su centro caiga en el origen.
+def center_in_box(elements):
+    """Mueve la geometria para que su centro caiga en (8,8,8): el centro del cubo 0..16.
 
-    Es la pieza que hace que `translation [8,8,8]` funcione en cualquier contexto: con el
-    centro en v=0, `T + R*(S*0) = T` y el -0.5 de `ItemRenderer` lo cancela. (mu_mu)
+    **No en el origen.** `ItemRenderer` aplica `translate(-0.5,-0.5,-0.5)` DESPUES del
+    display, y esa traslacion va DENTRO de la rotacion del display. Con la geometria centrada
+    en el origen, el -0.5 se rota y el guante se va con la rotacion (con Rx(-90) terminaba a
+    Z=-0.15, pegado a la camara). Centrada en (8,8,8), el -0.5 la deja justo en el origen del
+    pose: las rotaciones giran EN EL LUGAR y `translation` mueve la posicion directamente,
+    sin importar la rotacion ni la escala. Es la convencion de vanilla. (mu_mu)
     """
+    center = bounding_center(elements)
     for element in elements:
         for key in ("from", "to"):
-            element[key] = [round(v - center[axis], 4)
+            element[key] = [round(v - center[axis] + BOX_CENTER, 4)
                             for axis, v in enumerate(element[key])]
         rotation = element.get("rotation")
         if rotation:
-            rotation["origin"] = [round(v - center[axis], 4)
+            rotation["origin"] = [round(v - center[axis] + BOX_CENTER, 4)
                                   for axis, v in enumerate(rotation["origin"])]
     return elements
 
@@ -124,16 +129,19 @@ def hand_scale(argv):
     return 1.0
 
 
-def display_entry(rotation, scale, left_hand):
-    """Una entrada de `display` con el centro de la geometria en el origen del marco.
+def display_entry(rotation, translation, scale):
+    """Una entrada de `display`. (￣ω￣)
 
-    `left_hand` invierte la X de la traslacion porque `ItemTransform.apply` la vuelve a negar
-    para la mano izquierda; sin esto el guante de la izquierda queda un bloque corrido. (￣ω￣)
+    La traslacion NO es la misma en todos los contextos, y esa fue la leccion de la primera
+    version: vanilla la calibra para geometria cuyo ORIGEN es el agarre (0..16), no para
+    geometria centrada. Usar [8,8,8] en la mano puso el guante en el origen del marco -- que
+    no es la mano -- y quedo fuera de camara. En la mano se usan las traslaciones de vanilla
+    (que llevan el origen a la mano), asi el CENTRO de nuestra geometria cae en la mano; en el
+    GUI, [8,8,8] cancela el -0.5 y centra en el slot.
     """
-    x = -BOX_CENTER if left_hand else BOX_CENTER
     return {
         "rotation": list(rotation),
-        "translation": [x, BOX_CENTER, BOX_CENTER],
+        "translation": list(translation),
         "scale": [scale, scale, scale],
     }
 
@@ -162,17 +170,20 @@ def main(argv):
         print("no hay cubos exportables en %s" % source)
         return 1
 
-    center = bounding_center(elements)
-    recenter(elements, center)
+    center_in_box(elements)
 
     scale = hand_scale(argv[4:])
     if abs(scale - 1.0) > 1e-6:
+        # Escalar alrededor de (8,8,8) y no de 0, o el centro se corre y el -0.5 deja de
+        # centrar. (o_O)
         for element in elements:
             for key in ("from", "to"):
-                element[key] = [round(v * scale, 4) for v in element[key]]
+                element[key] = [round(BOX_CENTER + (v - BOX_CENTER) * scale, 4)
+                                for v in element[key]]
             rotation = element.get("rotation")
             if rotation:
-                rotation["origin"] = [round(v * scale, 4) for v in rotation["origin"]]
+                rotation["origin"] = [round(BOX_CENTER + (v - BOX_CENTER) * scale, 4)
+                                      for v in rotation["origin"]]
 
     # Orientacion en la mano: el eje +Y del bbmodel es el brazo (va del codo al puno), y en
     # primera persona el brazo apunta HACIA DENTRO de la pantalla (-Z). `Rx(-90)` manda +Y a
@@ -186,16 +197,23 @@ def main(argv):
         "textures": {"tex": texture_ref},
         "elements": elements,
         "display": {
-            # GUI de tres cuartos: de frente un guante es un ladrillo, y la rotacion alrededor
-            # del origen (que ahora es su centro) lo gira en el lugar sin sacarlo del slot.
-            "gui": display_entry((30.0, 225.0, 0.0), 2.2, False),
-            "ground": display_entry((0.0, 0.0, 0.0), 1.0, False),
-            "fixed": display_entry((0.0, 180.0, 0.0), 1.6, False),
-            "head": display_entry((0.0, 180.0, 0.0), 1.6, False),
-            "firstperson_righthand": display_entry(hand, 1.0, False),
-            "firstperson_lefthand": display_entry(hand, 1.0, True),
-            "thirdperson_righthand": display_entry(hand, 1.0, False),
-            "thirdperson_lefthand": display_entry(hand, 1.0, True),
+            # Con la geometria centrada en (8,8,8), `translation` mueve la POSICION directamente
+            # (el -0.5 ya la dejo en el origen del pose) y la rotacion gira EN EL LUGAR. Por eso
+            # estos numeros son chicos: [0,0,0] es el centro del slot / el origen del marco.
+            "gui": display_entry((30.0, 225.0, 0.0), (0.0, 0.0, 0.0), 1.8),
+            "ground": display_entry((0.0, 0.0, 0.0), (0.0, 0.0, 0.0), 1.0),
+            "fixed": display_entry((0.0, 180.0, 0.0), (0.0, 0.0, 0.0), 1.0),
+            "head": display_entry((0.0, 180.0, 0.0), (0.0, 0.0, 0.0), 1.0),
+            # En la mano: con la geometria centrada en (8,8,8), el centro cae en el origen del
+            # marco (Z=-0.72, delante) y este translation lo sube y lo corre a la izquierda
+            # para que el puno quede entero abajo a la derecha (verificado por proyeccion). La
+            # mano izquierda niega la X sola: se emite el mismo numero y queda espejado. (≧∇≦)
+            "firstperson_righthand": display_entry(hand, (-3.0, 5.0, 0.0), 1.0),
+            "firstperson_lefthand": display_entry(hand, (-3.0, 5.0, 0.0), 1.0),
+            # Tercera persona: la traslacion de vanilla del generated, que lleva el centro del
+            # item a la mano; la orientacion se afina en F5. (￣ω￣)
+            "thirdperson_righthand": display_entry((0.0, 0.0, 0.0), (0.0, 3.0, 1.0), 1.0),
+            "thirdperson_lefthand": display_entry((0.0, 0.0, 0.0), (0.0, 3.0, 1.0), 1.0),
         },
     }
 
@@ -204,9 +222,8 @@ def main(argv):
         json.dump(model, handle, indent="\t", ensure_ascii=False)
         handle.write("\n")
 
-    print("%s -> %s (%d cubos, %dx%d, centro=%s, escala=%.2f)"
-          % (source, target, len(elements), width, height,
-             [round(v, 2) for v in center], scale))
+    print("%s -> %s (%d cubos, %dx%d, escala=%.2f)"
+          % (source, target, len(elements), width, height, scale))
     return 0
 
 

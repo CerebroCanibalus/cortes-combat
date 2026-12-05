@@ -125,7 +125,7 @@ public enum WeaponFamily {
      * right button: both buttons are the swing, because the whole point of a pair of gauntlets
      * is that both hands are busy.</p>
      */
-    GUANTES("guantes", "Guantes", "Gloves", WeaponProfile.GUANTES, WeaponShape.GUANTES,
+    GUANTES("guantes", "Guanteletes", "Gauntlets", WeaponProfile.GUANTES, WeaponShape.GUANTES,
             1.5F, 4.0F);
     /**
      * Every player starts with this much ATTACK_SPEED, and a weapon's attribute is an offset from
