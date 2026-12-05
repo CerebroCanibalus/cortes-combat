@@ -145,11 +145,15 @@ ballesta + modulo). **Reemplazar devuelve el anterior** (perder un item por prob
 precision / area / informacion), y cada uno trae su precio. Ninguno es "el bueno": el de Sigilo es
 el peor en dano y el mejor en PvP; el de Arpon es el unico que **mueve** a alguien.
 
+**Los seis entran en la v1** (decidido): Sigilo se queda, y con el la cerbatana no hace falta.
+
 ### 6.3 De donde salen
 
-**Todos los Illager** los sueltan, como rareza (mismo pool, tirada baja). El origen del arma hace
-juego con la maldicion: los Illager maldicen la ballesta para que no se encante, y son los que
-guardan los modulos.
+**Todos los Illager** los sueltan, como rareza: **~3% por Illager**, mismo pool para los seis
+modulos. **Sin garantia en ningun lado.** El **capitan de la incursion** (el Illager con el
+estandarte ominoso) suma **+3%**, o sea ~6% en el: no es un premio por matarlo, es que el que lleva
+el estandarte tiene mas encima. El origen del arma hace juego con la maldicion: los Illager
+maldicen la ballesta para que no se encante, y son los que guardan los modulos.
 
 **El grupo, en el codigo:** el tag `EntityTypeTags.RAIDERS` -- **verificado que existe en las dos
 patas** (`ILLAGER` solo esta en 1.21.1). Ojo: `RAIDERS` incluye al Ravager y a la Bruja, que no son
@@ -191,9 +195,14 @@ amatista**, y se gasta **bastante mas rapido que el arma**:
 - El chorro consume lente **por tick**, y **mas rapido cuanto mas grueso es el haz**. La rampa se
   paga sola: el que aguanta para pegar mas, quema mas.
 - Sin lente, el arma **no dispara** (y se ve: el cristal apagado).
-- Se repone con una lente nueva (se instala desde el inventario) y las lentes se fabrican con
-  **amatista** y vidrio: el material del arma es tambien su consumible, que es la forma mas limpia
-  de que la amatista importe sin inventar un calibre.
+- Se repone con una lente nueva (se instala desde el inventario).
+- **La receta (decidida):** 1 amatista + 2 lingotes de hierro rinden **2 lentes**. El hierro es el
+  marco de la lente; la amatista es lo que concentra. El material cuesta poco y la amatista es
+  comun en las geodas, asi que el coste real es **el tiempo de minar**, no la rareza.
+- **La duracion (decidida):** una lente aguanta **40 s de chorro a rampa maxima**. Con el consumo
+  escalando con el grosor, a rampa baja llega a ~80 s. En numeros de durabilidad: **800**, y a
+  rampa maxima se gasta 1 por tick. Ese numero es el presupuesto del arma: 40 segundos de haz
+  pleno por lente, 80 por receta.
 
 **El bucle:** explorar geodas -> fabricar lentes -> pelear quemando lentes -> volver a las geodas.
 Es el unico arma del mod con un bucle de recursos propio, y es a proposito: es la que mas pega por
@@ -233,8 +242,9 @@ codificar:
   especiales. Es continuo de verdad, pero hay que cuidar que no se pueda abusar contra varios
   blancos.
 
-Recomiendo **A** para la v1: el numero de dano por "golpe" del chorro queda en el balance y no hay
-que pelear con la inmunidad del juego.
+**Decision: A.** Se aplica dano cada 5 ticks con el acumulado de esos ticks. El numero de dano por
+"golpe" del chorro queda en el balance y no hay que pelear con la inmunidad del juego. (Si mas
+adelante el chorro se siente a golpes, se evalua B, pero no ahora.)
 ## 8. El arcabuz y el tridente
 
 - **Arcabuz**: ya tiene verbo (la mecha) y contra-juego (acercarse mientras ceba). Lo unico que
@@ -279,18 +289,58 @@ numero viaja en el balance. Sigue sin mentir; el numero deja de ser la constante
 
 ---
 
-## 11. Decisiones abiertas
+## 11. Lo que quedo cerrado (2026-12-04)
 
-1. **El dano del chorro: cada N ticks con el acumulado (recomendado), o un tipo de dano que no
-   respeta los i-frames?** La primera no pelea con vanilla; la segunda es continua de verdad.
-2. **Cuanto dura una lente** (en segundos de chorro pleno) y **cuanto cuesta fabricarla**. Es el
-   numero que decide si el arma es divertida o molesta.
-3. **El chorro atraviesa al llegar a la rampa maxima?** (recomiendo no: el grosor sube el dano, no
-   convierte al Colimador en el arcabuz).
-4. **Los seis modulos: entra Sigilo o lo dejamos para despues?** (cubre el hueco de la cerbatana)
-5. **La tirada de los modulos en los Illager**: que tan raro (recomiendo ~3% por Illager, con
-   garantia en el capitan de la incursion).
-6. **Numeros de partida**: arco 12 ticks / x1.25 / x0.7 / x0.45; ballesta 15 / x1.4 / alcance
-   corto; tridente +25% dano y 10% mas lento; Colimador carga ~20, rampa ~40, tope ~2.5x.
-7. **El encantamiento Prisma**: rebote de verdad (raycast reflejado) o solo visual? El rebote real
-   se resuelve en el server, no en el cliente.
+| Decision | Resultado |
+|---|---|
+| Dano del chorro | **A**: cada 5 ticks con el acumulado (no se pelea con los i-frames) |
+| Duracion de la lente | **40 s de chorro a rampa maxima** (~80 s a rampa baja) = 800 de durabilidad |
+| Receta de la lente | **1 amatista + 2 lingotes de hierro = 2 lentes** |
+| El chorro atraviesa a rampa maxima | **No** |
+| Modulo de Sigilo | **Si**, entra en la v1 (y con el, la cerbatana muere) |
+| Drop de los modulos | **~3% por Illager**, sin garantia; el capitan suma **+3%** (~6%) |
+| Numeros de partida | Aceptados (§12) |
+
+## 12. Los numeros de partida, para el YAML
+
+Todo esto vive en el balance, no en el codigo. Es el punto de partida, no la palabra final.
+
+| Arma | Numero | Valor |
+|---|---|---|
+| Arco | Tensado | 12 ticks (vanilla 20) |
+| Arco | Velocidad de la flecha | x1.25 de la vanilla |
+| Arco | Dano a tension plena | x0.70 del vanilla |
+| Arco | Movimiento al tensar | x0.45 |
+| Arco | Interrupcion | cualquier dano de combate corta el tensado |
+| Ballesta | Carga | 15 ticks, sin penalidad de movimiento |
+| Ballesta | Dano del perno | x1.40 de la flecha plena |
+| Ballesta | Alcance | corto (velocidad baja + caida rapida) |
+| Ballesta | Encantamientos | ninguno |
+| Colimador | Carga | 20 ticks |
+| Colimador | Rampa | 0 a 100% en 40 ticks |
+| Colimador | Dano en el tope | x2.5 del dano por tick inicial |
+| Colimador | Armadura | ignora 50% a rampa alta |
+| Colimador | Lente | 800 de durabilidad = 40 s a rampa maxima |
+| Colimador | Golpe del chorro | cada 5 ticks, con el acumulado |
+| Tridente | Dano | +25% |
+| Tridente | Velocidad | -10% (10% mas lento) |
+
+## 13. Orden de implementacion propuesto
+
+| Ronda | Que | Por que primero |
+|---|---|---|
+| **A** | Arco: tension nueva, interrupcion por dano, numeros | Es el que el General reporto como problema; el hook es el mas barato |
+| **B** | Ballesta: carga rapida sin freno, dano, alcance corto, maldicion | Cierra el contrato de la pistola |
+| **C** | Modulos: seis items, mesa de herreria, drop de Illagers | Necesita la ballesta ya cerrada |
+| **D** | Colimador: arma, lente, receta, chorro, encantamientos | El mas caro: raycast por tick, rampa, desgaste, render del haz |
+| **E** | Preview del §8 | Con A-D hechos, el preview ya tiene que dibujar |
+
+**Nada de esto se empieza sin el visto bueno del General sobre el orden.**
+
+## 14. Lo que sigue abierto
+
+1. **Como se identifica al capitan** de la incursion en cada pata (el estandarte ominoso): hay que
+   verificarlo en las fuentes antes de escribir el drop, no adivinarlo.
+2. **Los valores exactos** de dano por tick del chorro y de dano del perno: son los dos numeros que
+   solo se afinan jugando.
+3. **Cuanto gasta el arma** (no la lente): si el Colimador se gasta, a que ritmo.
