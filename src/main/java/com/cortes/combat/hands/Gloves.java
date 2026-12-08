@@ -72,8 +72,12 @@ public final class Gloves {
             return pressed;
         }
         GloveCombo combo = CombatState.gloveCombo(player);
-        Hand strike = combo.isOffhandNext() ? Hand.OFF : Hand.MAIN;
-        CombatState.setGloveCombo(player, combo.onSwing());
+        // **La mano sale del ciclo DEL BOTON que golpeo.** El izquierdo empieza con la main y el
+        // derecho con la offhand; despues cada uno alterna (ver `GloveCombo#handFor`). El turno
+        // del cliente predice lo mismo con el mismo numero, asi que el brazo que se dibuja y la
+        // mano que cobra son la misma. (^_^)
+        Hand strike = combo.handFor(pressed);
+        CombatState.setGloveCombo(player, combo.onSwing(pressed));
         return strike;
     }
 
@@ -91,6 +95,19 @@ public final class Gloves {
     }
 
     /**
+     * La mano cuya CARGA abre este boton.
+     *
+     * <p><b>El par tiene UNA carga, la de la main</b>, igual que tiene un solo cooldown: es un
+     * arma en dos manos. El boton decide que brazo golpea (el turno), no que carga se abre. Si el
+     * derecho abriera la carga de la offhand, el par dejaria una carga viva en la mano que no
+     * paga y el `consume` del cooldown de la main no la cerraria nunca: la barra mostraria una
+     * carga fantasma. (^_^)</p>
+     */
+    public static Hand chargeHand(Player player, Hand pressed) {
+        return isPair(player) ? Hand.MAIN : pressed;
+    }
+
+    /**
      * Whether the next hit of this player is the remate: the fourth of the chain.
      *
      * <p>Asked before the hit, because the remate <em>is</em> the fourth hit: asking after would
@@ -99,6 +116,21 @@ public final class Gloves {
      */
     public static boolean isFinisher(Player player) {
         return isPair(player) && CombatState.gloveCombo(player).isFinisher();
+    }
+
+    /**
+     * Que mano golpearia este boton AHORA, sin gastar el turno.
+     *
+     * <p><b>Para el anuncio en tercera persona.</b> El server tiene que decirle a los que miran
+     * <em>que brazo</em> se movio, y eso es lo mismo que decide {@link #strikeHand} -- pero
+     * preguntarlo con {@code strikeHand} avanzaria el turno dos veces. Esta es la misma pregunta
+     * sin el efecto. (^_^)</p>
+     */
+    public static Hand nextHand(Player player, Hand pressed) {
+        if (!isPair(player)) {
+            return pressed;
+        }
+        return CombatState.gloveCombo(player).handFor(pressed);
     }
 
     /** The chain as it stands. */

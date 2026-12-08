@@ -247,6 +247,27 @@ class CombatEnchantmentFilesTest {
     }
 
     @Test
+    @DisplayName("**los dos disparos del arcabuz se excluyen en los dos sentidos**")
+    void theArcabuzShotsAreExclusive() throws IOException {
+        // **El pedido del dueno: Rey de las Moscas y Mungus no comparten arma.** En 1.21.1 lo dice
+        // el campo `exclusive_set` del JSON, y tiene que estar en los DOS archivos: el juego
+        // pregunta en las dos direcciones (`isCompatibleWith` mira el set de cada uno), y una sola
+        // direccion deja el yunque aceptando el par segun el orden en que se ponen. (o_o)
+        String[][] pairs = {
+                {CombatEnchantRules.MUNGUS_ID, CombatEnchantRules.REY_DE_LAS_MOSCAS_ID},
+                {CombatEnchantRules.REY_DE_LAS_MOSCAS_ID, CombatEnchantRules.MUNGUS_ID},
+        };
+        for (String[] pair : pairs) {
+            String json = Files.readString(ENCHANTMENT_DIR.resolve(pair[0] + ".json"),
+                    StandardCharsets.UTF_8);
+            assertTrue(json.contains("\"exclusive_set\": \"cortescombat:" + pair[1] + "\""),
+                    pair[0] + " no declara `exclusive_set` hacia " + pair[1] + ": los dos disparos "
+                            + "del arcabuz se pueden poner en la misma arma y la recamara elige uno "
+                            + "en silencio");
+        }
+    }
+
+    @Test
     @DisplayName("**y se lee en TODOS los idiomas que el mod escribe**, no solo en dos")
     void theNameIsInBothLanguages() throws IOException {
         // La lista sale de ModLocales, que es pura: el test camina la MISMA lista que el datagen,

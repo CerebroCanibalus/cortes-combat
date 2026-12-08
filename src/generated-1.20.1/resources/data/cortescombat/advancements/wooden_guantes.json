@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "tag": "minecraft:copper_tool_materials"
+            "tag": "minecraft:wooden_tool_materials"
           }
         ]
       },
@@ -20,11 +20,11 @@
     "frame": "task",
     "hidden": true,
     "icon": {
-      "item": "cortescombat:copper_guantes"
+      "item": "cortescombat:wooden_guantes"
     },
     "show_toast": false,
     "title": {
-      "translate": "item.cortescombat.copper_guantes"
+      "translate": "item.cortescombat.wooden_guantes"
     }
   },
   "requirements": [
@@ -34,7 +34,7 @@
   ],
   "rewards": {
     "recipes": [
-      "cortescombat:copper_guantes"
+      "cortescombat:wooden_guantes"
     ]
   }
 }

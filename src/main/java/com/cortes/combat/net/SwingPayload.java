@@ -32,7 +32,7 @@ import net.minecraft.resources.ResourceLocation;
  * own ticker: a client that claims a longer hold than it took has to actually hold for it, and
  * one that lies about a short hold only ever hurts itself.</p>
  */
-public record SwingPayload(int entityId, boolean pressed) implements CustomPacketPayload {
+public record SwingPayload(int entityId, boolean pressed, boolean offhand) implements CustomPacketPayload {
 
     /** The id sent when the swing found nothing. Zero is never a valid entity id. */
     public static final int NO_TARGET = 0;
@@ -44,10 +44,21 @@ public record SwingPayload(int entityId, boolean pressed) implements CustomPacke
             StreamCodec.composite(
                     ByteBufCodecs.VAR_INT, SwingPayload::entityId,
                     ByteBufCodecs.BOOL, SwingPayload::pressed,
+                    // **La mano viaja.** Los guanteletes reparten las manos por turno, pero el
+                    // TURNO depende del boton que lo arranca: el izquierdo empieza con la main y
+                    // el derecho con la offhand. Sin este campo el server solo veia "main" y el
+                    // click derecho de un par siempre empezaba por la mano equivocada. (^_^)
+                    ByteBufCodecs.BOOL, SwingPayload::offhand,
                     SwingPayload::new);
 
     public boolean hasTarget() {
         return entityId != NO_TARGET;
+    }
+
+    /** The hand of the BUTTON that swung, which is what seeds the gloves' turn. */
+    public com.cortes.combat.core.weapon.Hand hand() {
+        return offhand ? com.cortes.combat.core.weapon.Hand.OFF
+                : com.cortes.combat.core.weapon.Hand.MAIN;
     }
 
     @Override

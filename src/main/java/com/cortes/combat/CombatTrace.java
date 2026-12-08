@@ -35,6 +35,19 @@ public final class CombatTrace {
         return enabled;
     }
 
+    /**
+     * Si hay que escribir una linea: el interruptor de la sesion o el debug de la config del
+     * server.
+     *
+     * <p><b>El debug ya prendido enciende la traza.</b> Un playtest que reporta "no veo la
+     * particula" no puede depender de que alguien se acuerde de escribir {@code /cc trace} antes
+     * de golpear: el dato que falta es justo el de ese golpe, y ya paso. La config es la puerta
+     * que el que prueba ya toca cuando investiga algo. (o_o)</p>
+     */
+    public static boolean on() {
+        return enabled || com.cortes.combat.config.ServerConfig.debug();
+    }
+
     /** @return the new state, so the command can report it */
     public static boolean toggle() {
         enabled = !enabled;
@@ -55,7 +68,7 @@ public final class CombatTrace {
 
     /** From the server thread, tagged with who swung. */
     public static void server(String playerName, String message) {
-        if (enabled) {
+        if (on()) {
             LOG.info("[server] {}: {}", playerName, message);
         }
     }

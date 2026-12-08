@@ -146,6 +146,23 @@ public final class ModComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<KnockbackProfile>> KNOCKBACK_PROFILE =
             component("knockback_profile", KnockbackProfile.CODEC);
 
+    /**
+     * El kit de mejora instalado en una ballesta, o el que lleva un kit en la mano.
+     *
+     * <p><b>Uno solo para las dos cosas.</b> Un kit es "un item con un modulo adentro" y una
+     * ballesta mejorada es "una ballesta con un modulo adentro": el mismo dato, el mismo codec, y
+     * por eso el reparto (copiar el modulo del kit al arma) es una linea y no una traduccion.
+     * (o_o)</p>
+     *
+     * <p>Va por nombre y no por ordinal: un ordinal se renumera solo cuando alguien agrega un
+     * modulo en el medio, y las ballestas guardadas en un cofre quedarian con otro. (o_O)</p>
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.cortes.combat.ranged.CrossbowModule>>
+            CROSSBOW_MODULE = component("crossbow_module",
+                    com.mojang.serialization.Codec.STRING.xmap(
+                            com.cortes.combat.ranged.CrossbowModule::byId,
+                            com.cortes.combat.ranged.CrossbowModule::id));
+
     private ModComponents() {
     }
 

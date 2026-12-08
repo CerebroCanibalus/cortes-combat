@@ -215,6 +215,16 @@ public final class ModNetworking {
             debug("swing de offhand ignorado: " + offProfile.id() + " no es un arma de la offhand");
             return;
         }
+        // **La offhand tambien reporta.** Sin esta linea, un "la espada de la izquierda no pega"
+        // no se puede distinguir de "el paquete no llego", "el press se rechazo" o "el release
+        // llego sin press abierto": tres causas y ninguna huella. (o_o)
+        org.slf4j.LoggerFactory.getLogger("cortescombat").info(
+                "[server] offhand de " + player.getName().getString()
+                        + " press=" + payload.pressed()
+                        + " objetivo=" + payload.entityId()
+                        + " abierto=" + CombatState.chargeOffhand(player).holding()
+                        + " ticks=" + CombatState.chargeOffhand(player).ticks()
+                        + " cd=" + CombatState.cooldownOffhand(player).ticksRemaining());
         if (payload.pressed()) {
             if (!AttackCooldown.beginCharge(player,
                     com.cortes.combat.core.weapon.Hand.OFF)) {
@@ -505,8 +515,15 @@ public final class ModNetworking {
         if (!(context.player() instanceof ServerPlayer player)) {
             return;
         }
+        // **La mano del BOTON viene en el paquete**: el turno de los guanteletes arranca de ella.
+        // La carga que se abre y el swing que se resuelve tienen que ser los de esa mano, o el
+        // release de la izquierda de un par encontraria la carga de la derecha. (^_^)
+        com.cortes.combat.core.weapon.Hand hand = payload.hand();
+        // El par de guanteletes carga en la main: el boton solo elige el brazo que golpea. (^_^)
+        com.cortes.combat.core.weapon.Hand chargeHand =
+                com.cortes.combat.hands.Gloves.chargeHand(player, hand);
         if (payload.pressed()) {
-            boolean opened = AttackCooldown.beginCharge(player);
+            boolean opened = AttackCooldown.beginCharge(player, chargeHand);
             if (!opened) {
                 // **Press estacionado en el server.** El press del cliente no fue escuchado: el
                 // cooldown del server esta un par de ticks por detras del del cliente (su copia
@@ -520,10 +537,34 @@ public final class ModNetworking {
         org.slf4j.LoggerFactory.getLogger("cortescombat").info(
                 "[server] release de " + player.getName().getString()
                         + " objetivo=" + payload.entityId()
-                        + " abierto=" + CombatState.charge(player).holding()
-                        + " ticks=" + CombatState.charge(player).ticks());
+                        + " boton=" + hand
+                        + " abierto=" + (chargeHand == com.cortes.combat.core.weapon.Hand.OFF
+                                ? CombatState.chargeOffhand(player).holding()
+                                : CombatState.charge(player).holding())
+                        + " ticks=" + (chargeHand == com.cortes.combat.core.weapon.Hand.OFF
+                                ? CombatState.chargeOffhand(player).ticks()
+                                : CombatState.charge(player).ticks())
+                        // **Las dos manos, en la misma linea.** Los reportes de "no pega" y de
+                        // "pega con la mano equivocada" no se pueden distinguir sin saber que
+                        // perfil resolvio cada mano y si el par/dulo estaba activo: es la mitad
+                        // de la evidencia y hasta ahora habia que adivinarla. (o_o)
+                        + " main=" + com.cortes.combat.attack.WeaponStats
+                                .of(player.getMainHandItem()).profile()
+                        + " off=" + com.cortes.combat.attack.WeaponStats
+                                .of(player.getOffhandItem()).profile()
+                        + " duelo=" + com.cortes.combat.attack.WeaponStats.inDuel(player)
+                        + " par=" + com.cortes.combat.hands.Gloves.isPair(player)
+                        + " carga=" + com.cortes.combat.attack.WeaponStats
+                                .chargeFor(player, com.cortes.combat.attack.AttackCooldown
+                                        .heldItem(player)).canCharge());
 
-        float charged = CombatEngine.resolveSwing(player, payload.entityId());
+        // **El brazo que se movio, preguntado antes de gastar el turno.** Con el par de
+        // guanteletes el golpe puede ser de la offhand aunque el boton sea el izquierdo: anunciar
+        // siempre el kind de la main mueve el brazo equivocado en tercera persona, que es el bug
+        // que el duelo ya pago. (^_^)
+        com.cortes.combat.core.weapon.Hand strike =
+                com.cortes.combat.hands.Gloves.nextHand(player, hand);
+        float charged = CombatEngine.resolveSwing(player, payload.entityId(), hand);
 
         // **And then the strike is told to everybody watching.**
         //
@@ -536,9 +577,16 @@ public final class ModNetworking {
         // release with nothing open is not a strike and must not announce one, while a release
         // that hit nothing is a strike at no charge and does.
         if (charged != CombatEngine.NO_SWING) {
+            // **El brazo que golpeo, no el de la main.** Con el par de guanteletes el golpe de la
+            // izquierda es `OFFHAND_STRIKE` aunque el boton sea el izquierdo; anunciar siempre el
+            // kind de la main mueve el brazo equivocado en tercera persona. (^_^)
             PacketDistributor.sendToPlayersTrackingEntity(player,
-                    CombatEventPayload.strike(player.getId(), charged,
-                            WeaponStats.attackInterval(player)));
+                    strike == com.cortes.combat.core.weapon.Hand.OFF
+                            ? CombatEventPayload.offhandStrike(player.getId(), charged,
+                                    AttackCooldown.intervalFor(player,
+                                            com.cortes.combat.core.weapon.Hand.OFF))
+                            : CombatEventPayload.strike(player.getId(), charged,
+                                    WeaponStats.attackInterval(player)));
         } else {
             PacketDistributor.sendToPlayersTrackingEntity(player,
                     CombatEventPayload.cancel(player.getId()));
@@ -614,11 +662,15 @@ public final class ModNetworking {
                 com.cortes.combat.attack.AttackCooldown.chargingHand(player);
         float charge = 0.0F;
         if (charging != null) {
-            WeaponStats chargingStats = charging == com.cortes.combat.core.weapon.Hand.OFF
-                    ? WeaponStats.of(player.getOffhandItem())
-                    : stats;
+            net.minecraft.world.item.ItemStack chargingStack = charging == com.cortes.combat.core.weapon.Hand.OFF
+                    ? player.getOffhandItem()
+                    : player.getMainHandItem();
+            // **La carga de quien golpea, y en un duelo no hay carga.** La misma puerta que el
+            // dano (`WeaponStats#chargeFor`): la barra no puede decir que carga un golpe que va a
+            // pegar plano. (^_^)
             charge = com.cortes.combat.attack.AttackCooldown.chargeRatio(player,
-                    chargingStats.charge(), charging);
+                    com.cortes.combat.attack.WeaponStats.chargeFor(player, chargingStack),
+                    charging);
         }
         float cooldown = CombatState.cooldown(player)
                 .ratio(AttackCooldown.intervalFor(player));

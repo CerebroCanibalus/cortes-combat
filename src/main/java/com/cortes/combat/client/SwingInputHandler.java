@@ -166,6 +166,17 @@ public final class SwingInputHandler {
      */
     private static boolean attackHeld;
 
+    /**
+     * El boton que abrio la carga que esta abierta, en manos de quien.
+     *
+     * <p><b>El swing pertenece a un BOTON, y hay que preguntarle a ese.</b> Hasta ahora el unico
+     * boton que podia abrir esta maquina era el izquierdo, asi que "el boton sigue abajo" era
+     * una constante. Con el par de guanteletes el derecho tambien abre esta maquina, y preguntar
+     * por el izquierdo abortaba el swing en el tick siguiente. (^_^)</p>
+     */
+    private static com.cortes.combat.core.weapon.Hand pressedHand =
+            com.cortes.combat.core.weapon.Hand.MAIN;
+
     /** El ultimo tick en que el reintento del boton sostenido corrio, para no tantear por tick. */
     private static int lastHeldRetry;
 
@@ -216,7 +227,7 @@ public final class SwingInputHandler {
         // de los dos. Acuirlo al click del mouse seria hardcodear el control.
         if (event.getAction() == org.lwjgl.glfw.GLFW.GLFW_PRESS) {
             attackHeld = true;
-            press(Minecraft.getInstance());
+            press(Minecraft.getInstance(), com.cortes.combat.core.weapon.Hand.MAIN);
         } else {
             attackHeld = false;
             release(Minecraft.getInstance());
@@ -234,6 +245,12 @@ public final class SwingInputHandler {
      * move is the bracket bar filling up.</p>
      */
     private static void press(Minecraft mc) {
+        // Un reintento o un press estacionado son del MISMO boton que los abrio. (o_o)
+        press(mc, pressedHand);
+    }
+
+    private static void press(Minecraft mc, com.cortes.combat.core.weapon.Hand hand) {
+        pressedHand = hand;
         if (!SyncedSettings.combatRework()) {
             claim = Claim.NOT_OURS;
             return;
@@ -417,7 +434,7 @@ public final class SwingInputHandler {
         // The open, sent first so the server has a swing to resolve against. A weapon that fires
         // on the press sends its hit immediately after this, in the same tick and on the same
         // ordered connection, and the server opens on the first and resolves on the second.
-        send(new SwingPayload(SwingPayload.NO_TARGET, true));
+        send(SwingPayload.NO_TARGET, true);
 
         // **A weapon that cannot charge fires here, on the press.**
         //
@@ -444,7 +461,7 @@ public final class SwingInputHandler {
             // the first one. Announcing it from the tail of the tick, after that edge has run, is
             // what lets the first hit of a held button also animate.
             readyAtTick = tick + WeaponStats.attackInterval(player);
-            send(new SwingPayload(resolveTargetId(player), false));
+            send(resolveTargetId(player), false);
             pressStrikePending = true;
         }
     }
@@ -468,7 +485,19 @@ public final class SwingInputHandler {
     private static void strikeNow(LocalPlayer player, float charge) {
         int interval = WeaponStats.attackInterval(player);
         readyAtTick = tick + interval;
-        send(new SwingPayload(resolveTargetId(player), false));
+        send(resolveTargetId(player), false);
+        announceStrike(player, charge, interval);
+    }
+
+    /**
+     * Anuncia el tajo: que mano lo dibuja y que viewmodel lo mueve.
+     *
+     * <p><b>Una sola copia, y pregunta el turno.</b> Lo llaman el golpe repetido y el golpe que
+     * se dispara al apretar, porque son el mismo tajo con distinto origen. Antes el segundo lo
+     * dibujaba a mano en la main: con los guanteletes eso adelantaba el turno del cliente un
+     * tajo entero y el brazo que se veia no era el que el server cobraba. (⌒‿⌒)</p>
+     */
+    private static void announceStrike(LocalPlayer player, float charge, int interval) {
         // **Los guanteletes: el turno de las manos, en el cliente tambien.**
         //
         // <p>El server decide la mano, y el cliente la PREDICE para dibujar el brazo. Las dos
@@ -480,8 +509,7 @@ public final class SwingInputHandler {
         // <p>El itemViewModel y el del offhand son los dos: el guante que golpea es el que se
         // dibuja, y a los dos hay que swingear el brazo que corresponde.
         com.cortes.combat.core.weapon.Hand strike =
-                com.cortes.combat.hands.Gloves.strikeHand(player,
-                        com.cortes.combat.core.weapon.Hand.MAIN);
+                com.cortes.combat.hands.Gloves.strikeHand(player, pressedHand);
         if (strike == com.cortes.combat.core.weapon.Hand.OFF) {
             OffhandViewModel.onStrike(charge, interval);
             if (!OffhandViewModel.ownsSwing(player.getOffhandItem())) {
@@ -526,6 +554,8 @@ public final class SwingInputHandler {
     }
 
     private static void release(Minecraft mc) {
+        // La intencion sostenida es del boton que se acaba de soltar. (o_o)
+        attackHeld = false;
         // Opening a menu in the middle of a charge abandons the swing.
         //
         // The press was legitimate and the release would resolve a real, charged, server-paid
@@ -610,7 +640,7 @@ public final class SwingInputHandler {
         debug("release: objetivo=" + targetId + " carga=" + charge
                 + " ticks=" + predictedTicks + " FULLCHARGE="
                 + WeaponStats.of(player.getMainHandItem()).charge().fullChargeTicks());
-        send(new SwingPayload(targetId, false));
+        send(targetId, false);
 
         // Local prediction of the two things the player sees immediately. Neither is the damage:
         // that is the server's, and predicting it would double-apply it, because this mod
@@ -691,6 +721,12 @@ public final class SwingInputHandler {
                 || ClientCombatState.cooldownRatio() >= 1.0F;
     }
 
+    /** Un swing, con la mano del boton que lo esta dando. (o_o) */
+    private static void send(int entityId, boolean pressed) {
+        send(new SwingPayload(entityId, pressed,
+                pressedHand == com.cortes.combat.core.weapon.Hand.OFF));
+    }
+
     private static void send(SwingPayload payload) {
         CombatPackets.sendToServer(payload);
     }
@@ -718,7 +754,11 @@ public final class SwingInputHandler {
      * opinion; cambiar el boton que la maneja es un dato.</p>
      */
     static void pressWithTheRightButton(Minecraft mc) {
-        press(mc);
+        // **El derecho es la OFFHAND, y por eso abre esta maquina con esa mano.** El par de
+        // guanteletes no es el camino de la offhand (las dos manos se turnan y el turno lo lleva
+        // el par), asi que el boton derecho entra por aca y viaja como `offhand` en el paquete.
+        // (^_^)
+        press(mc, com.cortes.combat.core.weapon.Hand.OFF);
     }
 
     /** The release of the main hand's swing, in a duel. */
@@ -816,7 +856,7 @@ public final class SwingInputHandler {
                 || holding
                 || GuardInputHandler.predictedHolding()
                 || !ready()
-                || !buttonIsPhysicallyDown()) {
+                || !buttonStillDown()) {
             return false;
         }
         return com.cortes.combat.item.WeaponKinds.fights(
@@ -861,7 +901,14 @@ public final class SwingInputHandler {
         if (!SyncedSettings.combatRework()) {
             return false;
         }
-        return attackHeld && !holding && buttonIsPhysicallyDown();
+        return attackHeld && !holding && buttonStillDown();
+    }
+
+    /** Si el boton de ESTE swing sigue abajo: el izquierdo o el de usar, segun quien lo abrio. */
+    private static boolean buttonStillDown() {
+        return pressedHand == com.cortes.combat.core.weapon.Hand.OFF
+                ? UseInput.isDown()
+                : buttonIsPhysicallyDown();
     }
 
     private static boolean buttonIsPhysicallyDown() {
@@ -886,7 +933,7 @@ public final class SwingInputHandler {
      * @return whether a swing was open and had to be resolved as a lost release
      */
     public static boolean reconcileWithTheButton() {
-        if (!InputLiveness.shouldCloseSwing(holding, buttonIsPhysicallyDown())) {
+        if (!InputLiveness.shouldCloseSwing(holding, buttonStillDown())) {
             return false;
         }
         debug("release PERDIDO (el boton ya no esta apretado): lo resuelve el tick");
@@ -931,7 +978,7 @@ public final class SwingInputHandler {
     }
 
     public static boolean buttonDownForDebug() {
-        return buttonIsPhysicallyDown();
+        return buttonStillDown();
     }
 
     public static boolean holding() {
@@ -1080,11 +1127,13 @@ public final class SwingInputHandler {
         // swing -- the same rule the repeat uses.
         if (pressStrikePending) {
             pressStrikePending = false;
-            int interval = WeaponStats.attackInterval(player);
-            ItemViewModel.onStrike(0.0F, interval);
-            if (!ItemViewModel.ownsSwing(player.getMainHandItem())) {
-                player.swing(InteractionHand.MAIN_HAND);
-            }
+            // **El mismo anuncio que el golpe repetido, y no la main a mano.** Aca se anunciaba
+            // `ItemViewModel.onStrike` sin preguntar el turno de los guanteletes, asi que el
+            // primer golpe de un boton sostenido se dibujaba SIEMPRE en la derecha y sin gastar
+            // el turno: el cliente quedaba un tajo atras del server y el jugador veia
+            // "main, main, offhand, main" con la izquierda pegando en el ritmo de la derecha.
+            // (o_O)
+            announceStrike(player, 0.0F, WeaponStats.attackInterval(player));
         }
     }
 
@@ -1114,7 +1163,7 @@ public final class SwingInputHandler {
         // site that was not asking it.
         com.cortes.combat.core.weapon.WeaponProfile held =
                 com.cortes.combat.attack.WeaponStats.of(player.getMainHandItem()).profile();
-        if (!buttonIsPhysicallyDown()
+        if (!buttonStillDown()
                 || mc.screen != null
                 || player.isUsingItem()
                 || !com.cortes.combat.item.WeaponTables.canHoldDown(held)
@@ -1129,7 +1178,7 @@ public final class SwingInputHandler {
         // arrive with nothing open, `CombatEngine.resolveSwing` would return `NO_SWING`, and the
         // held button would land exactly one hit for the whole hold while the client predicted
         // many. The open packet is what makes the loop real rather than drawn.
-        send(new SwingPayload(SwingPayload.NO_TARGET, true));
+        send(SwingPayload.NO_TARGET, true);
         strikeNow(player, 0.0F);
         // Restarted, not cleared. It is what makes the next wind-up begin at zero instead of
         // arriving at the strike already halfway through a swing the player has held for a second.
@@ -1168,7 +1217,8 @@ public final class SwingInputHandler {
         if (!holding || player == null) {
             return 0.0F;
         }
-        ChargeProfile charge = WeaponStats.of(player.getMainHandItem()).charge();
+        // **En un duelo no hay carga**: la misma puerta que cobra el server. (^_^)
+        ChargeProfile charge = WeaponStats.chargeFor(player, player.getMainHandItem());
         // Prediccion con la ventana efectiva de Haste: el mismo nombre que corre el server
         // (AttackTiming#effectiveFullChargeTicks), si no la barra llena mientras el server
         // todavia esta contando. (⌒‿⌒)
@@ -1183,7 +1233,7 @@ public final class SwingInputHandler {
         if (!holding || predictedTicks <= 0) {
             return 0.0F;
         }
-        ChargeProfile charge = WeaponStats.of(player.getMainHandItem()).charge();
+        ChargeProfile charge = WeaponStats.chargeFor(player, player.getMainHandItem());
         int full = AttackTiming.effectiveFullChargeTicks(charge.fullChargeTicks(),
                 WeaponStats.hasteLevelOf(player));
         if (full <= 0) {

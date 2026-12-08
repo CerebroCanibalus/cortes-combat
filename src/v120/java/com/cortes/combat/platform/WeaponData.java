@@ -121,6 +121,19 @@ public final class WeaponData {
      * writing NBT here would stamp every fresh stack with defaults its table row already
      * provides, and a default written down is a default that can go stale.
      */
+    /** El kit de una ballesta, en el sub-tag que ya guarda el estado del arcabuz. (o_o) */
+    public static com.cortes.combat.ranged.CrossbowModule crossbowModule(ItemStack stack) {
+        CompoundTag root = stack.getOrCreateTag().getCompound("cortescombat");
+        return com.cortes.combat.ranged.CrossbowModule.byId(root.getString("module"));
+    }
+
+    public static void setCrossbowModule(ItemStack stack,
+                                         com.cortes.combat.ranged.CrossbowModule module) {
+        CompoundTag root = stack.getOrCreateTag().getCompound("cortescombat");
+        root.putString("module", module == null ? "none" : module.id());
+        stack.getOrCreateTag().put("cortescombat", root);
+    }
+
     public static Item.Properties tagArcabuz(Item.Properties properties) {
         return properties;
     }

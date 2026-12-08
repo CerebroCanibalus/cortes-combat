@@ -50,6 +50,14 @@ public class CortesCombatClient {
         // dos suman al mismo pitch y al mismo roll, asi que se componen solos.
         NeoForge.EVENT_BUS.register(CameraShake.class);
         NeoForge.EVENT_BUS.register(ConeDebugRenderer.class);
+        // **Y la linea del preview a distancia.** Lineas de un pixel, sin textura y sin luz: el
+        // trabajo de simulacion lo hace `ProjectilePreview` cada dos ticks y esto solo lo dibuja.
+        // Un solo buffer y un solo draw call, como el cono de debug. (^_^)
+        NeoForge.EVENT_BUS.register(ProjectilePreviewRenderer.class);
+        // **Y el rastro de las flechas, que ahora es una cinta con shader propio.**
+        // Ver `ProjectileTrailRenderer`: la estela, el dithering del final y el temblor del
+        // aire viven en el shader, una vez por frame. (o_o)
+        NeoForge.EVENT_BUS.register(ProjectileTrailRenderer.class);
         // **Y el estado de pantalla se tira al cerrar el mundo.** Las tres `clear()` existian y
         // nadie las llamaba: ver `ClientWorldCleanup`. (⌒‿⌒)
         NeoForge.EVENT_BUS.addListener(ClientWorldCleanup::onLevelUnload);
@@ -82,8 +90,12 @@ public class CortesCombatClient {
         // **Y la linea que dice si llego a hornearse.** Sin ella, "no se ve" y "falta el sprite" son
         // el mismo magenta en pantalla.
         modEventBus.addListener(SlashWaveRenderer::onBakingCompleted);
+        modEventBus.addListener(ProjectileTrailRenderer::onRegisterShaders);
         modEventBus.addListener(CortesCombatClient::registerParticles);
         modEventBus.addListener(CortesCombatClient::registerLayers);
+        // **El tinte de la punta y de la gema.** Sin esto el modulo no
+        // tiene color: el modelo pregunta por la capa uno y nadie contesta. (o_o)
+        modEventBus.addListener(CrossbowColors::register);
         modEventBus.addListener(CortesCombatClient::onClientSetup);
         modEventBus.addListener(CortesCombatClient::registerEntityRenderers);
         // **Las poses de los weapon packs, que son assets y no config.** Se releen con cada
@@ -187,6 +199,7 @@ public class CortesCombatClient {
                 sprites -> (options, level, x, y, z, dx, dy, dz) ->
                         new com.cortes.combat.particle.CurarParticle(
                                 level, x, y, z, dx, dy, dz, sprites));
+
     }
 
     private static void registerLayers(RegisterGuiLayersEvent event) {
@@ -200,6 +213,13 @@ public class CortesCombatClient {
         // viva debajo. (⌒‿⌒)
         CombatCrosshairLayer crosshair = new CombatCrosshairLayer();
         event.wrapLayer(VanillaGuiLayers.CROSSHAIR, vanilla -> (graphics, delta) -> {
+            // **Apuntar con un arma a distancia apaga la mira entera**, la nuestra y la de
+            // vanilla: el preview ya dice donde va el tiro y dos marcadores en el mismo tiro
+            // ensucian el centro de la camara, que es donde el jugador mira. Va aca y no en la
+            // capa para que el toggle de `combatCrosshair` no deje la vanilla encendida. (o_o)
+            if (RangedAim.hidesCrosshair()) {
+                return;
+            }
             if (ClientConfig.HUD_CROSSHAIR.get()) {
                 crosshair.render(graphics, delta);
             } else {
@@ -296,6 +316,9 @@ public class CortesCombatClient {
     }
 
     public static void onClientSetup(FMLClientSetupEvent event) {
+        // **El arco: la cuerda al ritmo de su ventana.** Despues del bloque estatico de
+        // `ItemProperties` (que registra la de vanilla), asi que este reemplaza. Ver `BowPull`.
+        BowPull.install();
         // **The arcabuz's fuse frame, first, and on this event rather than in the constructor.**
         //
         // The first version called it from the constructor and the client died before the world

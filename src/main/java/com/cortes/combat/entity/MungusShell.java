@@ -72,10 +72,15 @@ public class MungusShell extends LargeFireball implements net.minecraft.world.en
      *
      * <p>Es el numero que la bola de fuego <b>no tiene</b>: vanilla la lanza a {@code 0,1} y confia
      * en la auto-aceleracion para que llegue. Con la auto-aceleracion apagada, esta es la unica que
-     * hay, y {@code 0,85} es una flecha de arco a media carga -- cruza unos cuarenta bloques con el
-     * arrastre de abajo.</p>
+     * hay.</p>
+     *
+     * <p><b>Uno coma uno cero cinco, y eran cero coma ochenta y cinco.</b> El playtest pidio el
+     * proyectil un <b>treinta por ciento mas rapido</b> porque con el arrastre de flecha se sentia
+     * una bola lenta que el enemigo esquivaba caminando: ahora cruza el mismo tramo en dos tercios
+     * del tiempo. {@code ProjectilePreview.MUNGUS_SPEED} tiene que decir lo mismo o la linea
+     * mentiria sobre el arco. (o_o)</p>
      */
-    private static final double LAUNCH_SPEED = 0.85D;
+    private static final double LAUNCH_SPEED = 1.105D;
 
     /**
      * Cuanto se le resta a la velocidad vertical por tick.

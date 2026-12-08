@@ -281,17 +281,17 @@ class ArcabuzBalanceTest {
      * every hit.</p>
      */
     @Test
-    @DisplayName("the attribute reads six, which is one more than the code writes")
+    @DisplayName("the attribute reads seven, which is one more than the code writes")
     void theDamageArithmetic() {
-        assertEquals(5.0F, ArcabuzStats.DAMAGE, 1.0E-6);
+        assertEquals(6.0F, ArcabuzStats.DAMAGE, 1.0E-6);
         assertEquals(0.0F, ArcabuzStats.ArcabuzTierBonus.ZERO, 1.0E-6,
                 "the tier contributes nothing to the damage. That zero is the reason ArcabuzTier "
                         + "exists as a separate class rather than borrowing a CortesTier material");
-        assertEquals(6.0F, ArcabuzStats.ATTACK_DAMAGE, 1.0E-6,
-                "1.0 of attribute base plus 5.0 of ADD_VALUE plus zero of tier bonus");
-        assertEquals(18.0F, ArcabuzStats.shotDamage(), 1.0E-4,
+        assertEquals(7.0F, ArcabuzStats.ATTACK_DAMAGE, 1.0E-6,
+                "1.0 of attribute base plus 6.0 of ADD_VALUE plus zero of tier bonus");
+        assertEquals(21.0F, ArcabuzStats.shotDamage(), 1.0E-4,
                 "and the blast is that times the coefficient");
-        assertEquals(180.0F, ArcabuzStats.maximumShotDamage(), 1.0E-3);
+        assertEquals(210.0F, ArcabuzStats.maximumShotDamage(), 1.0E-3);
     }
 
     @Test

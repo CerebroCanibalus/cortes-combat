@@ -81,7 +81,7 @@ class BodyPoseTest {
                 BodyPoses.guarding(GuardProfile.SWORD, 1.0F),
                 BodyPoses.guarding(GuardProfile.SHIELD, 1.0F),
                 BodyPoses.charging(WeaponProfile.WARHAMMER, WARHAMMER_CHARGE, 1.0F),
-                BodyPoses.charging(WeaponProfile.AXE, new ChargeProfile(true, 2.0F, 60), 1.0F),
+                BodyPoses.charging(WeaponProfile.AXE, new ChargeProfile(true, 2.0F, 66), 1.0F),
                 // **The chop was missing from this list for three rounds**, which is the same failure
                 // as the sabre's dead BREAK wearing a different hat: a guard that does not walk the
                 // poses cannot guard them. It is the deepest pitch in the file at -140 and nothing
@@ -370,7 +370,7 @@ class BodyPoseTest {
                 BodyPoses.striking(1.0F),
                 BodyPoses.parrying(1.0F),
                 BodyPoses.charging(WeaponProfile.WARHAMMER, WARHAMMER_CHARGE, 1.0F),
-                BodyPoses.charging(WeaponProfile.AXE, new ChargeProfile(true, 2.0F, 60), 1.0F),
+                BodyPoses.charging(WeaponProfile.AXE, new ChargeProfile(true, 2.0F, 66), 1.0F),
         };
         for (BodyPose pose : square) {
             assertEquals(0.0, pose.bodyYaw(), 1.0E-9,

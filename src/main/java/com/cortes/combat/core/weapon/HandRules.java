@@ -48,8 +48,10 @@ public final class HandRules {
      * <p>The three lists are the General's, and they are not the obvious ones:</p>
      *
      * <ul>
-     *   <li><b>Two handed:</b> the halberd, the arcabuz and the mace. The halberd is a
-     *       polearm and the arcabuz is a firearm: both are handled with two hands.</li>
+     *   <li><b>Two handed:</b> the halberd and the arcabuz. The halberd is a polearm and the
+     *       arcabuz is a firearm: both are handled with two hands. <b>The mace is not here</b>
+     *       and it used to be: see its row in {@link #policies()} for why it went back to one
+     *       hand.</li>
      *   <li><b>Dual:</b> the sword, the sabre, the warhammer and the axe. These are the ones
      *       that can be fought with in either hand.</li>
      *   <li><b>Everything else is single:</b> the bare fist, the dagger, the pickaxe, the
@@ -58,13 +60,32 @@ public final class HandRules {
      *       it is "one weapon in each hand".</li>
      * </ul>
      */
+    /**
+     * El arco: <b>dos manos</b>, y no esta en la tabla de perfiles porque no es un perfil.
+     *
+     * <p>Un arco no pelea: no tiene cono, ni alcance de mele, ni carga de golpe, asi que no puede
+     * ser un {@code WeaponProfile} sin mentir sobre lo que es. Pero si ocupa las dos manos -- la
+     * derecha tensa y la izquierda sostiene -- y eso es una pregunta de manos, no de perfil. La
+     * respuesta vive aca, con la tabla, y {@code Hands} la consulta por clase de item. (o_o)</p>
+     *
+     * <p><b>La ballesta NO.</b> Una ballesta se carga con una mano y se dispara con una: el
+     * diseno pide poder llevar dos, y por eso su politica es la de todo lo que no es un arma. (^_^)</p>
+     */
+    public static final HandPolicy BOW = HandPolicy.TWO_HANDED;
+
     private static final Map<WeaponProfile, HandPolicy> POLICIES = policies();
 
     private static Map<WeaponProfile, HandPolicy> policies() {
         Map<WeaponProfile, HandPolicy> map = new EnumMap<>(WeaponProfile.class);
         map.put(WeaponProfile.HALBERD, HandPolicy.TWO_HANDED);
         map.put(WeaponProfile.ARCABUZ, HandPolicy.TWO_HANDED);
-        map.put(WeaponProfile.MACE, HandPolicy.TWO_HANDED);
+        // **La maza volvio a ser de una mano, y el motivo es una sinergia que no es de este mod.**
+        // Con las dos manos ocupadas la offhand no puede llevar una carga de viento, y la maza es
+        // el arma que el juego base diseno alrededor de saltar y de la carga de viento: una maza
+        // que ocupa las dos manos le apaga el combo entero a quien la usa como Mojang la penso.
+        // Deja de ser "la maza es pesada" y pasa a ser "la maza se pelea con una mano y la otra
+        // lleva el impulso". (o_o)
+        map.put(WeaponProfile.MACE, HandPolicy.SINGLE);
 
         map.put(WeaponProfile.SWORD, HandPolicy.DUAL);
         map.put(WeaponProfile.SABRE, HandPolicy.DUAL);
@@ -247,6 +268,25 @@ public final class HandRules {
      */
     public static boolean glovePair(WeaponProfile mainProfile, WeaponProfile offProfile) {
         return mainProfile == WeaponProfile.GUANTES && offProfile == WeaponProfile.GUANTES;
+    }
+
+    /**
+     * Whether these hands may charge a swing.
+     *
+     * <p><b>Un duelo no carga.</b> Cargar es un compromiso: el jugador sostiene el golpe y paga
+     * con tiempo. Con las dos manos peleando no queda mano con la que sostener nada, asi que las
+     * dos armas pegan plano. El precio que el duelo ya cobraba era el tempo (0.75); esto es el
+     * otro lado de la misma moneda.</p>
+     *
+     * <p><b>La pregunta es de la tabla y no de un llamador.</b> El dano del server, la barra del
+     * cliente, el viento del viewmodel y el FOV preguntan lo mismo; una respuesta escrita cuatro
+     * veces es la forma exacta en que la barra y el dano terminan contando cosas distintas.</p>
+     *
+     * @param mainProfile the hands of the main hand's weapon
+     * @param offProfile  the hands of the off hand's weapon
+     */
+    public static boolean chargeAllowed(WeaponProfile mainProfile, WeaponProfile offProfile) {
+        return !isDuel(mainProfile, offProfile);
     }
 
     /**

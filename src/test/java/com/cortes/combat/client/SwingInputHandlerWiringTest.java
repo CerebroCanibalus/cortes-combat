@@ -121,7 +121,7 @@ class SwingInputHandlerWiringTest {
                         + "also attacking; a return that handed the click back would run the "
                         + "ropera and the dagger on vanilla's whole attack path, which is a bug "
                         + "this project already paid for once");
-        assertTrue(body.contains("new SwingPayload("),
+        assertTrue(body.contains("send(SwingPayload.NO_TARGET, true)"),
                 "and the open swing is still sent, so the server has something to resolve the "
                         + "immediate fire against");
     }
@@ -197,7 +197,7 @@ class SwingInputHandlerWiringTest {
         // <p>The thing is simpler than either: <b>a release sends exactly one swing</b>. The
         // double hit is not "the guard is in the wrong place", it is two packets, and counting
         // them cannot be talked around by moving a line.</p>
-        assertEquals(1, countOccurrences(body, "new SwingPayload("),
+        assertEquals(1, countOccurrences(body, "send(targetId, false)"),
                 "**a release sends exactly one swing.** The double hit this exists to prevent is "
                         + "not a guard in the wrong place, it is two packets leaving: one from the "
                         + "automatic strike and one from the button coming up. Count them, and the "

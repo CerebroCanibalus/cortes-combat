@@ -103,7 +103,10 @@ public final class CombatEngine {
      * {@code getMainHandItem()} por su cuenta.</p>
      */
     public static float resolveSwing(Player player, int targetId, Hand hand) {
-        ChargeState charge = hand == Hand.OFF
+        // **La carga es la de la mano que la paga**, no la del boton: para el par de guanteletes
+        // las dos son la main. Ver `Gloves#chargeHand`. (o_o)
+        Hand chargeHand = com.cortes.combat.hands.Gloves.chargeHand(player, hand);
+        ChargeState charge = chargeHand == Hand.OFF
                 ? CombatState.chargeOffhand(player)
                 : CombatState.charge(player);
         if (!charge.holding()) {
@@ -124,7 +127,12 @@ public final class CombatEngine {
 
         ItemStack held = AttackCooldown.heldItem(player, strike);
         WeaponStats stats = WeaponStats.of(held);
-        int interval = AttackCooldown.intervalFor(player, strike);
+        // **El tempo es el de la mano que PAGA.** Para el par de guanteletes esa es siempre la
+        // main (un cooldown para el par), asi que un par desparejo -- cobre con netherite -- no
+        // puede cobrar el intervalo de la otra mano. (^_^)
+        com.cortes.combat.core.weapon.Hand paying =
+                com.cortes.combat.hands.Gloves.cooldownHand(player, strike);
+        int interval = AttackCooldown.intervalFor(player, paying);
 
         // Paid first, hit or miss, and it closes the swing. A second release for the same press
         // finds nothing open and stops here.
@@ -132,8 +140,7 @@ public final class CombatEngine {
         // **Y los guanteletes pagan UN cooldown, el de la main.** Con un cooldown por mano, el
         // turno daria al jugador un golpe cada tres ticks en vez de cada seis, y el arma mas
         // rapida del juego seria el doble de rapida de lo escrito.
-        AttackCooldown.consume(player, interval,
-                com.cortes.combat.hands.Gloves.cooldownHand(player, strike));
+        AttackCooldown.consume(player, interval, paying);
 
         // **A new swing supersedes any confirmation the previous one still awaited.** The pending
         // window is five ticks and the fastest weapon in the game can legally fire again inside
@@ -143,7 +150,8 @@ public final class CombatEngine {
         CombatState.setPendingHit(player,
                 com.cortes.combat.state.PendingHit.NONE);
 
-        float ratio = chargedRatio(player, charge, stats.charge());
+        float ratio = chargedRatio(player, charge,
+                com.cortes.combat.attack.WeaponStats.chargeFor(player, held));
         resolveTarget(player, targetId, stats, ratio, held, strike);
 
         // **La onda de filo sale con el tajo, acierte o no.** Ver fireSweepingWave: vive acá porque
@@ -208,6 +216,21 @@ public final class CombatEngine {
                     + (found == null ? "no existe" : found.getClass().getSimpleName()
                     + " vivo=" + (found instanceof LivingEntity le ? le.isAlive() : "n/a")
                     + " spectator=" + (found instanceof LivingEntity le2 ? le2.isSpectator() : "n/a")));
+            swingArm(player, hand);
+            playMiss(player, stats);
+            return;
+        }
+        // **Detras de una pared no hay golpe.**
+        //
+        // <p>El cono es un cono desde el ojo, pero no mira a traves de los muros: la caja de un
+        // cuerpo tapado por un bloque sigue estando adelante y adentro del angulo. La pregunta que
+        // falta es la de la camara -- "lo veo?" --, y va ANTES del cono a proposito: una pared no
+        // es un problema de tiempo, asi que no abre la ventana de coyote. Vallas, rejas, trampillas
+        // y vegetacion no cuentan como pared; el cliente pregunta lo mismo para que la mira no
+        // prometa un golpe que este lado va a rechazar. (o_o)
+        if (!com.cortes.combat.reach.LineOfSight.reaches(player.level(), player, target)) {
+            debug(player, "objetivo " + targetId + " (" + target.getName().getString()
+                    + ") TAPADO: sin linea de vista, el tajo no llega");
             swingArm(player, hand);
             playMiss(player, stats);
             return;
@@ -616,7 +639,7 @@ public final class CombatEngine {
                         com.cortes.combat.guard.GuardHandler.breakGuard(defender);
                     }
                 }
-                spawnSlash(player, target, stats, chargeRatio, i == 0);
+                spawnSlash(player, target, stats, chargeRatio, i == 0, finisher);
                 // **The second cut's sound is DELAYED, and that is the fix.**
                 //
                 // It used to be sent from inside this loop, so both sounds played on the same tick
@@ -758,7 +781,7 @@ public final class CombatEngine {
     }
 
     private static void spawnSlash(Player player, Entity target, WeaponStats stats,
-                                   float chargeRatio, boolean firstCut) {
+                                   float chargeRatio, boolean firstCut, boolean finisher) {
         if (!firstCut) {
             // The sabre's second cut is drawn by the first call, which sends both at once -- one
             // now and one a beat later. Drawing it here instead would put three cuts on screen
@@ -769,19 +792,24 @@ public final class CombatEngine {
             return;
         }
         boolean charged = chargeRatio > 0.0F;
+        // **El remate del par tiene su propio arte, y gana sobre el del perfil.**
+        //
+        // El cuarto golpe de los guanteletes pega el doble y derriba; dibujarlo con la misma tira
+        // del punetazo comun seria decir que fue un golpe mas. Es un arte de EVENTO, como el
+        // barrido de la alabarda y el fogonazo del arcabuz, asi que no pasa por el pack: el pack
+        // tiene UN slash por arma y no hay donde declarar el segundo. (^_^)
+        String sprite = finisher && stats.profile() == WeaponProfile.GUANTES
+                ? com.cortes.combat.particle.SlashSprite.spriteId(
+                        com.cortes.combat.particle.SlashSprite.GLOVE_COMBO)
+                : com.cortes.combat.particle.SlashParticles.spriteFor(player, stats.profile());
         // A charge that lands TWICE is drawn as two cuts a beat apart, and a charge that is merely
         // bigger keeps the crit burst. Asked of the charge profile rather than decided here, so the
         // number that says "twice" about the damage and the one that says it about the picture are
         // the same number.
         if (charged && com.cortes.combat.particle.SlashParticles.chargesToDouble(stats.profile(), stats.charge())) {
-            com.cortes.combat.particle.SlashParticles.doubledHit(level,
-                    com.cortes.combat.particle.SlashParticles.spriteFor(player, stats.profile()),
-                    target);
+            com.cortes.combat.particle.SlashParticles.doubledHit(level, sprite, player, target);
         } else {
-            com.cortes.combat.particle.SlashParticles.hit(
-                    level,
-                    com.cortes.combat.particle.SlashParticles.spriteFor(player, stats.profile()),
-                    target, charged);
+            com.cortes.combat.particle.SlashParticles.hit(level, sprite, player, target, charged);
         }
         // Same place, same branch: a charged hit is a different slash AND a different sound, and
         // the two must never disagree about which happened.
@@ -1064,7 +1092,7 @@ public final class CombatEngine {
                     com.cortes.combat.particle.SlashParticles.hit(level,
                             com.cortes.combat.particle.SlashParticles.spriteFor(player,
                                     stats.profile()),
-                            other, false);
+                            player, other, false);
                 }
             }
             // Uno y no todos: la estocada atraviesa a UNO, que es lo que la palabra dice.
@@ -1202,7 +1230,7 @@ public final class CombatEngine {
             com.cortes.combat.particle.SlashParticles.hit(server,
                     com.cortes.combat.particle.SlashParticles.spriteFor(player,
                             WeaponProfile.WARHAMMER),
-                    body, true);
+                    player, body, true);
         }
 
         AABB box = body.getBoundingBox().inflate(CombatEnchantRules.SENTENCIA_RADIUS);

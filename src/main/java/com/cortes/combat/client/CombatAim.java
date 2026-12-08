@@ -126,6 +126,24 @@ public final class CombatAim {
     }
 
     /**
+     * Si el apuntado de AHORA puede encender el reloj de la mira.
+     *
+     * <p><b>Un arma a distancia apuntada NO cuenta, y ese es el bug.</b> {@code aiming} dice "el
+     * arma en la mano tiene algo que pegar"; para una ballesta cargada eso es cierto para siempre,
+     * asi que el reloj de la mira nunca expiraba y el preview de la ballesta se dibujaba fuera de
+     * combate. Los golpes, los disparos y mirar un blanco de mele siguen encendiendo el reloj; lo
+     * que se saca es "sostener un arma cargada". La mira visual no cambia: mientras apunta, el HUD
+     * la esconde igual. (o_o)</p>
+     */
+    public static boolean combatAiming() {
+        if (!ClientCombatState.aiming()) {
+            return false;
+        }
+        LocalPlayer player = Minecraft.getInstance().player;
+        return player == null || !isRanged(player.getMainHandItem());
+    }
+
+    /**
      * The melee answer, from the cache when the cache is allowed to speak.
      *
      * @return whether there is a target in the cone right now

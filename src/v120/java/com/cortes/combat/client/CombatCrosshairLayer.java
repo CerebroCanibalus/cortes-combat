@@ -44,6 +44,11 @@ public class CombatCrosshairLayer implements IGuiOverlay {
         if (mc.player == null || mc.options.hideGui || !ClientDebugFlags.hudVisible()) {
             return;
         }
+        // **Apuntar con un arma a distancia apaga la mira entera.** Misma regla que la otra pata:
+        // el preview dice donde va el tiro y dos marcadores del mismo tiro sobran. (o_o)
+        if (RangedAim.hidesCrosshair()) {
+            return;
+        }
 
         int centreX = HudAnchor.centreX(graphics);
         int centreY = HudAnchor.centreY(graphics);

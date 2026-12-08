@@ -88,6 +88,14 @@ public final class CombatTooltipHandler {
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
+        // **La ballesta no es un arma de mele, y su tooltip tambien lo sabe.** Va antes de la
+        // pregunta del perfil porque una ballesta contesta NONE y el perfil no tiene nada
+        // que decir de ella; lo que hay que decir es el modulo y la maldicion. (o_o)
+        if (com.cortes.combat.item.tooltip.CrossbowTooltip.handles(stack)) {
+            event.getToolTip().addAll(
+                    com.cortes.combat.item.tooltip.CrossbowTooltip.lines(stack));
+            return;
+        }
         if (!showsTooltip(stack)) {
             return;
         }

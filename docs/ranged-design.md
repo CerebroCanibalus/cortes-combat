@@ -1,7 +1,8 @@
 # Ranged: el reparto y el disparo (2026-11-30, rev 2026-12-04) -- DISENO PROPUESTO (v3)
 
-> **Estado: propuesta, sin aprobar y sin codigo.** Los numeros son proporciones; los valores van al
-> balance YAML, como todos los demas.
+> **Estado: la ronda A (el arco) esta IMPLEMENTADA (2026-12-05).** Los numeros son proporciones; en
+> el arco viven en `cortescombat-server.toml` (`[bow]`) y el esquema del balance a distancia sigue
+> pendiente (ver §15).
 >
 > **v3:** el General cerro el reparto de las tres armas del mod. El Colimador deja de depender de la
 > luz (era demasiado situacional), gana **encantamientos propios** y una identidad clara en el
@@ -91,9 +92,9 @@ sin pegar**. Los otros dos se pelean la posicion; el Colimador te obliga a **usa
 
 | Numero (proporcion) | Valor propuesto | Por que |
 |---|---|---|
-| Tensado | **~12 ticks** (vanilla 20) | "Rapidamente tensable": se siente dinamico |
+| Tensado | **~16 ticks** (vanilla 20) | Arranco en 12; el playtest lo pidio un 30% mas lento |
 | Velocidad de la flecha | **~1.25x la vanilla** | Menos caida y menos tiempo de vuelo: media distancia comoda |
-| Dano a tension plena | **~70% del vanilla** | El nerfeo que paga la cadencia |
+| Dano a tension plena | **~80% del vanilla** | El nerfeo que paga la cadencia |
 | Movimiento al tensar | **x0.45** (vanilla x0.2) | "Alenta menos, pero suficiente para no dar ventaja" |
 | Al ser danado | **se rompe el tensado** | La desventaja grande |
 | Municion / recarga | **ninguna** | Sigue siendo el unico sostenido |
@@ -307,9 +308,9 @@ Todo esto vive en el balance, no en el codigo. Es el punto de partida, no la pal
 
 | Arma | Numero | Valor |
 |---|---|---|
-| Arco | Tensado | 12 ticks (vanilla 20) |
+| Arco | Tensado | 16 ticks (vanilla 20; 12 x 1.30) |
 | Arco | Velocidad de la flecha | x1.25 de la vanilla |
-| Arco | Dano a tension plena | x0.70 del vanilla |
+| Arco | Dano a tension plena | x1.04 del vanilla (0.70 -> 0.80 -> +30% del pedido del 2026-12-07) |
 | Arco | Movimiento al tensar | x0.45 |
 | Arco | Interrupcion | cualquier dano de combate corta el tensado |
 | Ballesta | Carga | 15 ticks, sin penalidad de movimiento |
@@ -344,3 +345,92 @@ Todo esto vive en el balance, no en el codigo. Es el punto de partida, no la pal
 2. **Los valores exactos** de dano por tick del chorro y de dano del perno: son los dos numeros que
    solo se afinan jugando.
 3. **Cuanto gasta el arma** (no la lente): si el Colimador se gasta, a que ritmo.
+
+---
+
+## 15. Estado de la implementacion (2026-12-05)
+
+| Ronda | Que | Estado |
+|---|---|---|
+| **A** | Arco: ventana de 16, flecha x1.25, dano x1.248 (+20% del 2026-12-07), freno x0.45, corte por dano | **HECHO**, ⊥ playtest |
+| B | Ballesta: carga 15 sin freno, perno 2.7/8.7, maldicion, dos manos | **HECHO** (2026-12-07), ⊥ playtest |
+| C | Los seis modulos: item unico, mesa de herreria, tinte, stats | **HECHO** (2026-12-07), ⊥ playtest |
+| D | Colimador | pendiente |
+| **E** | **Preview del arco** (trayectoria + disco, solos y ajenos) | **HECHO**, ⊥ playtest |
+| E' | Preview de la ballesta y del Colimador | con sus rondas (B y D) |
+
+**Donde viven los numeros del arco.** En `config/cortescombat-server.toml`, seccion `[bow]`, con
+su propio interruptor (`bowRework`, que ademas cae con `combatRework`). `WarhammerTuning` es el
+precedente: los numeros de sistema van a `ModConfigSpec`, y el YAML queda para los datos de cada
+arma cuando exista el esquema a distancia.
+
+**Deuda escrita, y es una sola.** El bloque `[bow]` **no se sincroniza** al cliente: el cliente
+lee su propia copia del archivo, como hace vanila con todo lo que es de cliente. En singleplayer
+es literalmente el mismo archivo; en un server con numeros propios, el tiron de la cuerda y el
+freno se calculan con los del cliente. La fisica (ventana, velocidad, dano, corte) es del server y
+no miente. Se cierra con un mensaje propio cuando exista el esquema a distancia.
+
+**Dos diferencias de 1.20.1, documentadas en el gemelo del mixin:** ahi la flecha se lanza dentro
+de `releaseUsing` y sobre `AbstractArrow` (otro objetivo de injection, leido del bytecode), y el
+encantamiento Power suma al dano base *despues* del hook, asi que el 80% es exacto sin encantar y
+un poco mas alto con Power.
+
+**Y una trampa que costo un arranque:** un `@Redirect` dentro de un metodo de instancia exige
+handler de instancia aunque la llamada redirigida sea estatica. El build compila; el arranque no.
+
+**El preview (ronda E) del arco, adelantado a pedido (2026-12-06).** `ProjectilePreview` simula la
+caida con los numeros de vanila (drag 0.99, gravedad 0.05, `potencia * 3.0 * factor`), corta en el
+primer bloque y **dibuja una linea fina de un pixel** hasta el impacto, mas **un anillo** en el
+punto donde cae. Los numeros puros viven en `TrajectoryRules` (con tests); el dibujo es
+`ProjectilePreviewRenderer`, una pasada de `RenderType.lines()` en una sola llamada. Lineas y no
+particulas: el dueno lo pidio explicito ("una linea fina pixelart") y ademas es lo unico que da una
+linea continua. Las llaves son las del §8.7 del brainstorm mas tres de color, en `hud.*` del
+`ClientConfig` (once en total: maestro, ajenos, linea, anillo, dos alphas, alcance, separacion y
+los tres colores).
+
+**La linea sale del arco, no del ojo.** Un tiro dibujado desde el ojo se proyecta sobre la mira y en
+primera persona solo se lee cuando ya cayo. El renderer arranca la linea en el **ancla del item en
+la mainhand** (la traslacion del brazo de `ItemInHandRenderer`, espejada si la main es la izquierda)
+y **corrige la curva para terminar en el impacto real**: los vertices del medio reciben una
+fraccion de la misma traslacion y el punto final queda en el sitio de la flecha.
+
+**Y se rehace por frame.** La version cada dos ticks se veia a saltos mientras la camara seguia; el
+tick queda para el estado (potencia, si hay blanco, colores) y la geometria se reconstruye con la
+direccion interpolada del frame. El alcance simulado sube a **96 bloques** y el anillo se dibuja
+**siempre**, tambien cuando no hay bloque: marca hasta donde llega el tiro, que era el otro
+reclamo ("se corta y no me marca si puedo dar").
+
+**El tiro es determinista a carga plena (pedido).** Vanila dispara con `inaccuracy = 1.0` siempre, y
+eso es el temblor que el jugador no puede aprender. Ahora el `inaccuracy` sale de la potencia:
+**0 a plena** y `6 * (1 - potencia)^2` cuando baja. El anillo del impacto usa la misma cuenta:
+`distancia * 0.0075 * inaccuracy * 2` (dos sigmas), con un minimo visible.
+
+**Lo que el preview dice y lo que no.** El radio del anillo es la **incertidumbre**, no la
+distancia; la distancia es el largo de la linea. El color dice si hay un cuerpo vivo **en el
+camino** (verde fluorescente) o no (anaranjado suave), y el anillo se queda en el suelo: nunca se
+pega al cuerpo. Debajo de la potencia minima del arco, o sin flechas, **no se dibuja nada**.
+
+**La linea ajena es solo direccion.** La carga de otro jugador es privada, asi que su trayectoria no
+se puede predecir: un tramo gris y tenue desde su ojo dice "va para alla". El anillo gris del **tiro
+ajeno** sale cuando la flecha se clava, que es el hecho y no una prediccion, y solo si antes la
+vimos volar.
+
+**La ballesta y los seis kits (2026-12-07).** Los numeros de la ballesta viven en
+`config/cortescombat-server.toml` (`[crossbow]`: `crossbowRework`, `crossbowChargeTicks` 15,
+`crossbowBoltSpeed` 2.7, `crossbowBoltDamage` 8.7, `crossbowMoveFactor` 100) y su tabla pura es
+`CrossbowRules`, con la identidad `velocidad x dano base == dano` en un test sobre las siete
+filas. **La maldicion no usa `isBookEnchantable`**: esa no existe en 1.21.1 y en 1.20.1 es un
+metodo de `ItemStack`, asi que las dos patas cierran la mesa con `Item#isEnchantable` y el yunque
+con `Enchantment#canEnchant`. **Los seis kits son un item** (`cortescombat:crossbow_module`) con
+el componente `CROSSBOW_MODULE`; la punta de la ballesta y la gema del kit son una segunda capa en
+escala de grises tintada por `CrossbowColors`, que devuelve **alfa cero** cuando no hay modulo
+(el tinte multiplica RGB y no habia otra forma de apagar la capa). **Se instalan en la mesa de
+herreria sin plantilla** (`CrossbowKitRecipe`, tipo `cortescombat:crossbow_kit`): base ballesta +
+kit, plantilla vacia, y el resultado es la ballesta que entro con el modulo -- durabilidad y nombre
+viajan. Reemplazar devuelve el kit anterior. **Dos ballestas, una en cada mano:** `CrossbowDuel`
+reparte el `useItem` de `startUseItem` -- dispara la main si esta cargada, si no la off, y el turno
+alterna la carga al sostener el boton. La ballesta cargada de la main se dibuja **en la esquina**
+(`CrossbowHoldMixin` contesta que no a `isCharged` en la llamada que la centra). Falta el playtest
+de: el tinte de los seis, la mesa, el reemplazo, el ritmo de las dos y el alcance de 2.7.
+**Falta:** el playtest (los 16 ticks, la linea, el anillo y la desviacion), y el preview de
+la **ballesta** y del **Colimador**, que necesitan sus armas (rondas B y D).

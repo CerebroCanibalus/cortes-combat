@@ -127,7 +127,7 @@ class PressBufferWiringTest {
     void theServerParksTheRefusedPress() {
         for (Path hand : List.of(TICKER_1, TICKER_120)) {
             String source = read(hand);
-            assertTrue(source.contains("boolean opened = AttackCooldown.beginCharge(player);"),
+            assertTrue(source.contains("boolean opened = AttackCooldown.beginCharge(player,"),
                     hand + " ignored the answer: without it there is no way to park a refused press");
             int park = source.indexOf("if (!opened) {");
             assertTrue(park >= 0, hand + " parks nothing");

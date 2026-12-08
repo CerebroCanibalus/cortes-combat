@@ -1,7 +1,13 @@
 package com.cortes.combat.client;
 
+import com.cortes.combat.item.GloveItem;
+import com.cortes.combat.item.WeaponFamily;
 import com.cortes.combat.platform.ResourceIds;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
@@ -64,5 +70,23 @@ public final class FlatInventoryIcon {
     @SubscribeEvent
     public static void onRegisterAdditional(ModelEvent.RegisterAdditional event) {
         event.register(ICON);
+        // **Los seis iconos de los guanteletes, con la llave pelada de esta pata.** Ver el
+        // gemelo de 1.21.1 para el porque de los dos dibujos. (o_o)
+        for (var material : WeaponFamily.GUANTES.materialsInOrder()) {
+            event.register(ResourceIds.rl(
+                    WeaponFamily.GUANTES.itemName(material) + "_icon"));
+        }
+    }
+
+    /** El icono plano de un guantelete, o {@code null} si el stack no es uno. (o_o) */
+    public static BakedModel iconFor(ItemStack stack) {
+        if (stack == null || !(stack.getItem() instanceof GloveItem)) {
+            return null;
+        }
+        ResourceLocation id = ResourceIds.rl(
+                BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath() + "_icon");
+        BakedModel model = Minecraft.getInstance().getModelManager().getModel(id);
+        return model == Minecraft.getInstance().getModelManager().getMissingModel()
+                ? null : model;
     }
 }

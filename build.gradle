@@ -154,6 +154,12 @@ neoForge {
 
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // **`-Pquickplay` abre el mundo directo, sin titulo ni clicks.** Es el mismo
+            // instrumento que la pata 1.20.1 ya tenia: Quick Play existe desde 1.20 y es la unica
+            // forma de probar algo visual sin depender de que alguien haga click. (^_^)
+            if (project.hasProperty('quickplay')) {
+                programArguments.addAll '--quickPlaySingleplayer', 'New World'
+            }
         }
 
         server {
@@ -593,14 +599,19 @@ if (!mc121) {
         // sourceSet, porque un exclude del sourceSet pega en TODOS los srcDirs -- incluido
         // src/v120, que es justo el que trae el reemplazo -- y la pata compila sin el paquete
         // entero, con un error que apunta a los importadores y no a la causa. (￣ω￣)
-        def v120Replaces = ['com/cortes/combat/platform/CombatState.java',
-                'com/cortes/combat/platform/EnchantView.java',
+        def v120Replaces = ['com/cortes/combat/platform/CombatState.java',                'com/cortes/combat/platform/EnchantView.java',
                 'com/cortes/combat/platform/ShieldSeams.java',
                 'com/cortes/combat/platform/WeaponAttr.java',
                 'com/cortes/combat/platform/ResourceIds.java',
                 'com/cortes/combat/platform/CombatPackets.java',
                 'com/cortes/combat/platform/WeaponData.java',
                 'com/cortes/combat/platform/ModPlatform.java',
+                // El renderer del preview usa `vertex/color/normal/endVertex` en 1.20.1 y
+                // `addVertex/setColor/setNormal` en 1.21.1: mismo dibujo, API distinta. (o_o)
+                'com/cortes/combat/client/ProjectilePreviewRenderer.java',
+                // La cinta del rastro: mismo shader y misma textura, distinta API de vertice y
+                // de cierre del mesh. Ver `ArrowTrailRenderer` de la pata. (o_o)
+                'com/cortes/combat/client/ProjectileTrailRenderer.java',
                 'com/cortes/combat/config/ClientConfig.java',
                 'com/cortes/combat/config/ServerConfig.java',
                 'com/cortes/combat/registry/ModCreativeTabs.java',
@@ -622,6 +633,8 @@ if (!mc121) {
                 'com/cortes/combat/item/GloveItem.java',
                 'com/cortes/combat/particle/SlashParticleOptions.java',
                 'com/cortes/combat/particle/HurtParticleOptions.java',
+                // El color de pocion de una flecha: componente en 1.21.1, TippedArrow en 1.20.1.
+                'com/cortes/combat/platform/ArrowTrailView.java',
                 'com/cortes/combat/enchant/ModEnchantments.java',
                 'com/cortes/combat/effect/MocoEffect.java',
                 'com/cortes/combat/effect/BleedingEffect.java',
@@ -648,8 +661,12 @@ if (!mc121) {
                 'com/cortes/combat/attack/SwordRebalance.java',
                 'com/cortes/combat/attack/HoeRebalance.java',
                 'com/cortes/combat/attack/MaceRebalance.java',
+                'com/cortes/combat/attack/AxeRebalance.java',
                 'com/cortes/combat/attack/MaceSmash.java',
                 'com/cortes/combat/core/crafting/ShiftableShapedRecipe.java',
+                // La receta de herreria del kit: `SmithingRecipeInput` y los codecs de receta son
+                // de 1.21.1; la pata vieja usa un `Container` de tres slots y JSON a mano. (o_o)
+                'com/cortes/combat/core/crafting/CrossbowKitRecipe.java',
                 'com/cortes/combat/data/RecipeJson.java',
                 'com/cortes/combat/data/CortesRecipeProvider.java',
                 'com/cortes/combat/data/NuggetRecipes.java',
@@ -674,6 +691,7 @@ if (!mc121) {
                 'com/cortes/combat/client/FlatInventoryIcon.java',
                 'com/cortes/combat/client/SlashWaveRenderer.java',
                 'com/cortes/combat/client/ArcabuzModelProperties.java',
+                'com/cortes/combat/client/CrossbowColors.java',
                 'com/cortes/combat/command/CortesCommand.java',
                 'com/cortes/combat/client/CombatTooltipHandler.java',
                 'com/cortes/combat/weaponpack/WeaponPackItems.java',
@@ -693,6 +711,17 @@ if (!mc121) {
                 'com/cortes/combat/client/ConeDebugRenderer.java',
                 'com/cortes/combat/client/CortesCombatClient.java',
                 'com/cortes/combat/mixin/ItemStackDrinkDurationMixin.java',
+                'com/cortes/combat/mixin/BowArrowMixin.java',
+                // La ballesta cambia de reparto entre patas: el disparo de 1.21.1 esta partido en
+                // `createProjectile` + `shootProjectile`, y el de 1.20.1 vive entero en el segundo.
+                // Los gemelos de `src/v120` hacen las mismas cuentas en las puertas de su version.
+                // (o_o)
+                'com/cortes/combat/mixin/CrossbowItemMixin.java',
+                'com/cortes/combat/mixin/ProjectileWeaponShotMixin.java',
+                'com/cortes/combat/ranged/BowInterrupt.java',
+                // Los dos modulos de impacto: `ProjectileImpactEvent` cambia de paquete y el enum
+                // de explosion cambia de nombre entre patas. (o_o)
+                'com/cortes/combat/ranged/CrossbowImpacts.java',
                 'com/cortes/combat/client/ArcabuzModelProperties.java',
                 'com/cortes/combat/client/HealthFlashBuffer.java',
                 'com/cortes/combat/client/VertexBounds.java',

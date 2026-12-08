@@ -5,6 +5,9 @@ import com.cortes.combat.core.weapon.WeaponProfile;
 import com.cortes.combat.registry.CortesTier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -99,6 +102,23 @@ public final class GloveItem extends Item {
     public WeaponProfile profile() {
         return family.profile();
     }
+
+    /**
+     * El nombre del guantelete del Guardian, <b>en su color</b>.
+     *
+     * <p>Es el unico par del sexto tier y el unico que se consigue con un Warden: el color
+     * en el nombre es la senal de que no es un guantelete mas. El resto de los tiers se
+     * queda en el color de su rareza. (o_o)</p>
+     */
+    @Override
+    public Component getName(ItemStack stack) {
+        Component name = super.getName(stack);
+        return material == WeaponMaterial.WARDEN ? name.copy().withStyle(WARDEN_NAME) : name;
+    }
+
+    /** El verde-teal del Warden: el color de la escultura, no el de una rareza. (o_o) */
+    private static final Style WARDEN_NAME =
+            Style.EMPTY.withColor(TextColor.fromRgb(0xFF3DD6C4));
 
     /**
      * The enchantability of the tier.

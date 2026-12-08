@@ -30,6 +30,8 @@ public final class ModPlatform {
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(
                 net.minecraftforge.fml.config.ModConfig.Type.SERVER,
                 com.cortes.combat.config.ServerConfig.SPEC);
+        // Force the gamerule class to load so its static registration runs.
+        com.cortes.combat.config.ModGameRules.RULE_SURVIVAL_REWORK.toString();
         com.cortes.combat.registry.ModItems.ITEMS.register(bus);
         com.cortes.combat.registry.ModArmor.register(bus);
         com.cortes.combat.registry.ModTools.register(bus);
@@ -50,6 +52,11 @@ public final class ModPlatform {
         com.cortes.combat.enchant.CombatEnchantRegistry.ENCHANTMENTS.register(bus);
         com.cortes.combat.enchant.GoldEnchantmentHandler.EFFECTS.register(bus);
         com.cortes.combat.core.crafting.ShiftableShapedRecipe.ModRecipes.register(bus);
+        // La herreria del kit, version vieja: mismo contrato, otro lector. (o_o)
+        com.cortes.combat.core.crafting.CrossbowKitRecipe.Serializer.register(bus);
+        // Los kits de la ballesta: el evento cambia de paquete entre patas y la clase no. (o_o)
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                com.cortes.combat.ranged.CrossbowDrops::onDrops);
         bus.addListener(com.cortes.combat.net.ModNetworking::register);
         // The client entry lives behind a dist gate: loading it on a dedicated server would
         // fail on the client-only references, which is why the shared twin splits the class.
@@ -124,7 +131,9 @@ public final class ModPlatform {
         Class<?> target = net.minecraft.world.food.FoodData.class;
         if (com.cortes.combat.survival.FoodDataSeam.class.isAssignableFrom(target)) {
             CortesCombat.LOGGER.info("[supervivencia] FoodDataMixin aplicado: este server corre con la comida "
-                    + "reescrita (ciclo cerrado, sin exhaustion).");
+                    + "reescrita (ciclo cerrado, sin exhaustion). survivalRework={} (leido de "
+                    + "config/cortescombat-server.toml; si es true y querias vanilla, edita el archivo "
+                    + "con el juego cerrado).", com.cortes.combat.config.ServerConfig.survivalRework());
         } else {
             CortesCombat.LOGGER.error("[supervivencia] FoodDataMixin NO se aplico a {}. Revisa que "
                     + "mods.toml tenga [[mixins]] config=\"{}.mixins.json\" y que FoodDataMixin "

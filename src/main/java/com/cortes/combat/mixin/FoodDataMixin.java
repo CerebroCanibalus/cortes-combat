@@ -1,5 +1,6 @@
 package com.cortes.combat.mixin;
 
+import com.cortes.combat.config.ModGameRules;
 import com.cortes.combat.config.ServerConfig;
 import com.cortes.combat.survival.FoodDataSeam;
 import com.cortes.combat.survival.SurvivalTicker;
@@ -64,7 +65,7 @@ public abstract class FoodDataMixin implements FoodDataSeam {
     @Inject(method = "tick(Lnet/minecraft/world/entity/player/Player;)V",
             at = @At("HEAD"), cancellable = true)
     private void cortescombat$survivalTick(Player player, CallbackInfo ci) {
-        if (!ServerConfig.survivalRework()) {
+        if (!ModGameRules.survivalRework(player.level())) {
             return;
         }
         ci.cancel();

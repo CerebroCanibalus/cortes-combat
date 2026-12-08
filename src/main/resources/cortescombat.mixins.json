@@ -10,7 +10,16 @@
     "GoldDurabilityMixin",
     "ItemStackDrinkDurationMixin",
     "MobEffectInstanceAccessor",
-    "RedStoneWireBlockMixin"
+    "RedStoneWireBlockMixin",
+    "BowItemMixin",
+    "BowArrowMixin",
+    "ArrowCritTrailMixin",
+    "CrossbowItemMixin",
+    "ProjectileWeaponShotMixin",
+    "CrossbowCurseMixin",
+    "CrossbowEnchantMixin",
+    "SmithingKitMixin",
+    "AbstractArrowAccessor"
   ],
   "client": [
     "MinecraftAttackMixin",
@@ -22,7 +31,11 @@
     "OverlayTextureMixin",
     "LivingEntityOverlayMixin",
     "LivingEntityRenderMixin",
-    "DuelUseMixin"
+    "DuelUseMixin",
+    "LocalPlayerBowMixin",
+    "CrossbowDuelMixin",
+    "CrossbowHoldMixin",
+    "GloveInHandLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

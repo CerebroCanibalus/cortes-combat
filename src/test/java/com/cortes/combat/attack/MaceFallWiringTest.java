@@ -52,18 +52,18 @@ class MaceFallWiringTest {
     /**
      * The maza's attribute is this game's number and not vanilla's.
      *
-     * <p>Six in vanilla, ten here. The whole weapon's argument is the gap between the two,
-     * and a {@code removeModifier} that silently stops matching leaves the item at six with no
+     * <p>Five in vanilla, seventeen here. The whole weapon's argument is the gap between the two,
+     * and a {@code removeModifier} that silently stops matching leaves the item at five with no
      * error anywhere &mdash; the damage would simply be wrong, on one item, forever.</p>
      */
     @Test
     @DisplayName("the maza's damage comes from our number, not vanilla's five")
     void theOffsetIsOurs() {
-        assertTrue(MaceRebalance.OFFSET == 14.0F,
-                "**the offset has to be fourteen.** Vanilla is five, which with the player's own "
-                        + "one is six damage; this game gives it fifteen. A modifier that fails to "
-                        + "apply is not an error: it is one item quietly doing a third of what the "
-                        + "tooltip says");
+        assertTrue(MaceRebalance.OFFSET == 16.0F,
+                "**the offset has to be sixteen.** Vanilla is five, which with the player's own "
+                        + "one is six damage; this game gives it seventeen. A modifier that fails "
+                        + "to apply is not an error: it is one item quietly doing a third of what "
+                        + "the tooltip says");
     }
 
     /**

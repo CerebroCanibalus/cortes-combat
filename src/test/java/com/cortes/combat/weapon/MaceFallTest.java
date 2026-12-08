@@ -26,12 +26,12 @@ class MaceFallTest {
     @Test
     @DisplayName("the ceiling is fifty, and it is the base plus the bonus")
     void theCeiling() {
-        assertEquals(15.0F, MaceFall.BASE_DAMAGE,
-                "base damage. **It was ten and the playtest moved it up five**, together with the "
-                        + "ceiling: the maza is the one weapon whose whole argument is height, and "
-                        + "a base that low made it a worse club on the ground");
+        assertEquals(17.0F, MaceFall.BASE_DAMAGE,
+                "base damage. **It was ten, the playtest moved it up five, y la ronda de la "
+                        + "sinergia le sumo dos mas** al devolverle la mano libre: la maza paga el "
+                        + "aire con un golpe mas alto");
         assertEquals(35.0F, MaceFall.BONUS_CEILING, "what the fall is worth");
-        assertEquals(50.0F, MaceFall.MAX_DAMAGE, "**the cap is the base plus the bonus, 50**");
+        assertEquals(52.0F, MaceFall.MAX_DAMAGE, "**the cap is the base plus the bonus, 52**");
     }
 
     /**

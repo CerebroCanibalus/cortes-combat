@@ -5,13 +5,17 @@ import com.cortes.combat.platform.ResourceIds;
 
 import java.util.Map;
 
+import com.cortes.combat.item.GloveItem;
+import com.cortes.combat.item.WeaponFamily;
 import com.cortes.combat.registry.ModItems;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -119,6 +123,33 @@ public final class FlatInventoryIcon {
     @SubscribeEvent
     public static void onRegisterAdditional(ModelEvent.RegisterAdditional event) {
         event.register(ICON);
+        // **Los seis iconos de los guanteletes.** Los sprites planos se llaman `*_guantes` y el
+        // modelo de la mano, `*_guantelete`: son dos dibujos distintos y el icono tiene que ser
+        // el plano. Sin registrarlos, el juego no los hornea y la ranura sigue dibujando el
+        // guante en tres dimensiones. (o_o)
+        for (var material : WeaponFamily.GUANTES.materialsInOrder()) {
+            event.register(ModelResourceLocation.standalone(
+                    ResourceIds.rl(WeaponFamily.GUANTES.itemName(material) + "_icon")));
+        }
+    }
+
+    /**
+     * El icono plano de un guantelete, o {@code null} si el stack no es uno.
+     *
+     * <p><b>La llave sale del id del item</b> (`iron_guantes` -> `iron_guantes_icon`), que es la
+     * misma que registra {@link #onRegisterAdditional}. Un guante que no tenga icono devuelve el
+     * missing model y se filtra aca para que la ranura no muestre el checkerboard. (o_o)</p>
+     */
+    public static BakedModel iconFor(ItemStack stack) {
+        if (stack == null || !(stack.getItem() instanceof GloveItem)) {
+            return null;
+        }
+        ResourceLocation id = ResourceIds.rl(
+                BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath() + "_icon");
+        BakedModel model = Minecraft.getInstance().getModelManager()
+                .getModel(ModelResourceLocation.standalone(id));
+        return model == Minecraft.getInstance().getModelManager().getMissingModel()
+                ? null : model;
     }
 
     @SubscribeEvent

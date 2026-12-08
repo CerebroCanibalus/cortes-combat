@@ -48,7 +48,7 @@ public enum WeaponFamily {
      * purpose -- four material pieces and three sticks for the weapon that covers a crowd.</p>
      */
     ALABARDA("alabarda", "Alabarda", "Alabarda", WeaponProfile.HALBERD, WeaponShape.ALABARDA,
-            4.0F, 0.88F),
+            5.0F, 0.616F),
 
     /**
      * The warhammer: still the second slowest thing in the game and the lowest base damage, and
@@ -66,7 +66,7 @@ public enum WeaponFamily {
      * another system rather than by feel.</p>
      */
     MARTILLO("martillo", "Martillo de Guerra", "War Hammer", WeaponProfile.WARHAMMER, WeaponShape.MARTILLO,
-            3.0F, 1.05F),
+            3.25F, 1.05F),
 
     /**
      * The dagger: the fastest thing in the game and the widest cone on a short weapon.
@@ -92,7 +92,7 @@ public enum WeaponFamily {
      * two tick margin, and {@code IframesTest} fails if anything in the catalogue goes below that.</p>
      */
     DAGA("daga", "Daga", "Dagger", WeaponProfile.DAGGER, WeaponShape.DAGA,
-            0.4F, 3.2F),
+            1.0F, 2.8F),
 
     /**
      * The shotel: the widest cone in the game, the shortest reach that is not the warhammer's,
@@ -100,9 +100,14 @@ public enum WeaponFamily {
      *
      * <p>The only weapon whose full charge doubles rather than adds, which is why its charge
      * window is the shortest in the set: a bigger number needs less time to be a decision.</p>
+     *
+     * <p><b>Uno coma cinco, y eran uno coma ocho.</b> El playtest pidio el ataque un <b>veinte por
+     * ciento mas lento</b>: el shotel pegaba dos cortes cargados y volvia tan rapido que el parry
+     * se pagaba solo. Trece ticks por golpe en vez de once es el veinte por ciento, y el doble
+     * cargado sigue siendo la identidad -- ahora cuesta esperarlo. (o_o)</p>
      */
     SHOTEL("shotel", "Shotel", "Shotel", WeaponProfile.SABRE, WeaponShape.SHOTEL,
-            2.7F, 2.0F),
+            2.0F, 1.5F),
 
     /**
      * The gloves: the only weapon in the mod that is worn in two places at once.
@@ -114,7 +119,7 @@ public enum WeaponFamily {
      * buttons swing them.</p>
      *
      * <p><b>The damage is low and the speed is the fastest in the mod</b>, and that is the whole
-     * design in two numbers: 1.5 of damage and 3.2 of attack speed, a swing every six ticks --
+     * design in two numbers: 0.5 of damage and 4.25 of attack speed, a swing every five ticks --
      * the same tempo as the dagger, and <b>not faster</b>: the attack i-frames are four ticks
      * long, so a weapon that swings every five ticks would lose every second hit to them
      * silently. The gloves are as fast as the fastest blade in the game, and not a tick more.
@@ -126,7 +131,7 @@ public enum WeaponFamily {
      * is that both hands are busy.</p>
      */
     GUANTES("guantes", "Guanteletes", "Gauntlets", WeaponProfile.GUANTES, WeaponShape.GUANTES,
-            1.5F, 4.0F);
+            0.5F, 4.25F);
     /**
      * Every player starts with this much ATTACK_SPEED, and a weapon's attribute is an offset from
      * it rather than a total.

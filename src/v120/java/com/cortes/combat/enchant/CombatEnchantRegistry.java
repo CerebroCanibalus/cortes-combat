@@ -198,6 +198,11 @@ public final class CombatEnchantRegistry {
                 return entry.maxBase() + entry.maxStep() * (level - 1);
             }
 
+            // **La exclusion de los dos disparos del arcabuz no vive aca.** `isCompatibleWith` es
+            // `final` en 1.20.1 (verificado con javap), asi que la pata vieja la inyecta
+            // `EnchantmentCompatibilityMixin` y la regla es `CombatEnchantRules#shareTheArcabuz`.
+            // (o_o)
+
             @Override
             public boolean canEnchant(ItemStack stack) {
                 return stack.is(supported);

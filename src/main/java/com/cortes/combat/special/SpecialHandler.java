@@ -240,7 +240,7 @@ public final class SpecialHandler {
             if (landed) {
                 target.invulnerableTime = com.cortes.combat.attack.AttackTiming.IFRAME_TICKS;
                 SlashParticles.hit(level, SlashParticles.spriteFor(player, stats.profile()),
-                        target, false);
+                        player, target, false);
                 CombatSounds.play(level, target, WeaponProfile.ROPERA, ModSounds.Kind.HIT,
                         1.0F - index * 0.06F);
             }
@@ -354,7 +354,7 @@ public final class SpecialHandler {
             if (target.hurt(player.damageSources().playerAttack(player), result.damage())) {
                 target.invulnerableTime = IFRAME_TICKS;
                 SlashParticles.hit(level, SlashParticles.spriteFor(player, stats.profile()),
-                        target, false);
+                        player, target, false);
                 ModNetworking.sendFeedback(player,
                         com.cortes.combat.core.CombatFeedback.HIT);
                 // **Se pregunta despues del `hurt`, y no por el valor de retorno.** `hurt` contesta
@@ -469,7 +469,13 @@ public final class SpecialHandler {
                     || candidate.isSpectator() || candidate.isRemoved()) {
                 continue;
             }
-            if (Reach.inCone(eye, look, candidate.getBoundingBox(), limits)) {
+            // **Lo que un muro tapa no esta en el arco.** El barrido y el area se miden con el
+            // mismo cono desde el ojo, asi que tienen la misma ceguera: una caja detras de una
+            // pared sigue estando adelante. La pregunta de la linea de vista es la misma que usa
+            // el golpe dirigido (ver `LineOfSight`), para que la espada y la alabarda no
+            // contesten distinto sobre el mismo cuerpo. (o_o)
+            if (Reach.inCone(eye, look, candidate.getBoundingBox(), limits)
+                    && com.cortes.combat.reach.LineOfSight.reaches(player.level(), player, (LivingEntity) candidate)) {
                 found.add((LivingEntity) candidate);
             }
         }

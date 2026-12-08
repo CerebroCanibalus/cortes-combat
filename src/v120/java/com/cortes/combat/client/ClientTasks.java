@@ -24,6 +24,14 @@ public final class ClientTasks {
         // one tick old and decays on schedule rather than sitting at full strength for an extra
         // frame.
         CombatAim.update();
+        // **El preview de las armas a distancia**, con su propio reloj de dos ticks. Misma regla
+        // que la otra pata: simula y lanza particulas cada dos ticks, nunca por frame. (^_^)
+        ProjectilePreview.tick(Minecraft.getInstance());
+        // **Y el estado que apaga la mira**, con la misma tabla que la otra pata. (o_o)
+        RangedAim.tick(Minecraft.getInstance());
+        // **Y el rastro de las flechas.** Una marca por tick sobre el segmento recorrido, con el
+        // color que dice de quien es y que lleva. Ver `ProjectileTrail`. (o_o)
+        ProjectileTrail.tick(Minecraft.getInstance());
         // **Every other player's clock, once per game tick.**
         //
         // Before the local body's pose, and for the same reason that one is last: the pose is read
@@ -52,7 +60,10 @@ public final class ClientTasks {
         CrosshairPresence.configure(com.cortes.combat.config.ClientConfig.crosshairLookTicks(),
                 com.cortes.combat.config.ClientConfig.crosshairImpactTicks());
         boolean mining = SwingInputHandler.onBlock() && SwingInputHandler.buttonDownForDebug();
-        CrosshairPresence.onTick(ClientCombatState.aiming(), mining);
+        // **`combatAiming` y no `aiming`.** Apuntar con una ballesta cargada reporta "aiming" para
+        // siempre, y con eso el reloj de la mira no expiraba nunca: el preview de la ballesta se
+        // dibujaba fuera de combate. Los golpes y mirar un blanco de mele siguen contando. (o_o)
+        CrosshairPresence.onTick(CombatAim.combatAiming(), mining);
         // **El reloj de inactividad de las BARRAS, con la misma definicion en las dos patas.**
         // Cuenta lo mismo que la mira (mirar, atacar, golpear, recibir un golpe de combate)
         // MENOS minar, y con un timeout mucho mas corto. No cuenta caminar ni girar. (o_O)

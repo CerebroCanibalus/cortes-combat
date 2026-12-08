@@ -142,5 +142,16 @@ stonecutter.gradle
 
 # Mods downloaded for compat investigation (not part of the mod)
 mods-download/
+
+# Carpetas de extraccion de fuentes/recursos de vanilla (`jar xf` para leer un metodo). Se
+# quedan en el disco a mano, pero no son del mod: tmp_src solo ya pesa 34 MB.
+tmp_src/
+patches/
+/assets/minecraft/
+/com/mojang/
+/net/minecraft/
+
+# Capturas y visuales del harness de open-suite.
+.open-suite/visuals/
 out
 compressO-*.png

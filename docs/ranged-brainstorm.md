@@ -165,7 +165,14 @@ en vez de una explosion. Si los dos se parecen, sobra uno.
 
 ---
 
-## 8. Plan de visuales y predicción de impacto (2026-11-22) -- SOLO PLAN
+## 8. Plan de visuales y prediccion de impacto (2026-11-22) -- IMPLEMENTADO PARA EL ARCO
+
+> **Estado (2026-12-06): la mitad del arco esta hecha, con otro lenguaje visual.** `ProjectilePreview`
+> + `TrajectoryRules` + `ProjectilePreviewRenderer` y las llaves del §8.7 estan en el mod, pero
+> el dueno **rechazo los puntos y el disco**: lo que se dibuja es **una linea fina de un pixel que
+> sale del arco en la mainhand** y un **anillo** en el impacto (ver `docs/ranged-design.md` §15). El
+> §8.2 de abajo queda como la idea que fue; la decision vigente es la linea. La ballesta y el
+> Colimador esperan sus armas (rondas B y D).
 
 > **No hay codigo todavia.** Esto es lo que hay que decidir antes de escribir la primera clase.
 > El pedido del General: "mejorar los visuales y mostrar donde caera tu proyectil".
@@ -300,12 +307,19 @@ de 1.20.1), con el guard de paridad que ya existe:
 |---|---|---|
 | `hud.projectilePreview` | true | Maestro: apaga todo el preview |
 | `hud.projectilePreviewOthers` | true | Ver el preview de los demas |
-| `hud.projectilePreviewDots` | true | Los puntos de la trayectoria |
-| `hud.projectilePreviewDisc` | true | El disco de impacto |
-| `hud.projectilePreviewAlpha` | 0.35 | Alpha base de mis puntos |
-| `hud.projectilePreviewOthersAlpha` | 0.12 | Alpha de los puntos ajenos (gris y mas tenue) |
-| `hud.projectilePreviewMaxBlocks` | 48 | Distancia maxima de la nube |
-| `hud.projectilePreviewDotSpacing` | 0.6 | Separacion entre puntos, en bloques |
+| `hud.projectilePreviewDots` | true | La linea de la trayectoria |
+| `hud.projectilePreviewDisc` | true | El anillo de impacto |
+| `hud.projectilePreviewAlpha` | 0.6 | Alpha de mi linea y mi anillo |
+| `hud.projectilePreviewOthersAlpha` | 0.3 | Alpha de la linea ajena y su anillo fantasma |
+| `hud.projectilePreviewMaxBlocks` | 96 | Distancia maxima simulada (el anillo marca el final) |
+| `hud.projectilePreviewDotSpacing` | 0.5 | Separacion entre vertices de la linea |
+| `hud.projectilePreviewColor` | `#7DFF7D` | Color sin blanco (verde fluorescente) |
+| `hud.projectilePreviewTargetColor` | `#FF8A1E` | Color con un cuerpo vivo en el camino |
+| `hud.projectilePreviewOthersColor` | `#C9CBD6` | Color de la linea ajena y su fantasma |
+| `hud.hideCrosshairWhenAiming` | true | Apagar la mira entera mientras se apunta: arco tensandose, ballesta cargada, arcabuz listo |
+
+> **El fade y el degradado no son claves.** Entran fijos (3 ticks de entrada, 4 de salida; 8 bloques
+> de degradado, con el origen totalmente transparente): son la forma de la linea, no un ajuste.
 
 ### 8.8 Rendimiento (la parte que hay que designing bien)
 

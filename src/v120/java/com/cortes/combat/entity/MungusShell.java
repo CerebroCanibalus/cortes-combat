@@ -19,15 +19,19 @@ import net.minecraft.world.phys.Vec3;
  * fix the shared twin documents: the client builds from the spawn packet with the
  * {@code (EntityType, Level)} constructor, and a number set only on the server side
  * leaves the client simulating another trajectory. See the shared twin for the full
- * story -- why a fireball base, why 0.85, why the type override, why gravity first.
+ * story -- why a fireball base, why 1.105, why the type override, why gravity first.
  * (⌒‿⌒)</p>
  */
 public class MungusShell extends LargeFireball implements net.minecraft.world.entity.projectile.ItemSupplier {
 
     /**
      * La velocidad con la que sale, en bloques por tick.
+     *
+     * <p>Uno coma uno cero cinco: el playtest pidio el proyectil un treinta por ciento mas rapido
+     * que los cero coma ochenta y cinco de la primera version. La linea del preview dice el mismo
+     * numero. (o_o)</p>
      */
-    private static final double LAUNCH_SPEED = 0.85D;
+    private static final double LAUNCH_SPEED = 1.105D;
 
     /**
      * Cuanto se le resta a la velocidad vertical por tick.

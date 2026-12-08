@@ -1,7 +1,7 @@
 package com.cortes.combat.mixin;
 
 import com.cortes.combat.client.SwingInputHandler;
-import com.cortes.combat.config.ServerConfig;
+import com.cortes.combat.config.ModGameRules;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -36,7 +36,7 @@ public abstract class MinecraftAttackMixin {
 
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     private void cortescombat$claimThePress(CallbackInfoReturnable<Boolean> cir) {
-        if (!ServerConfig.combatRework()) {
+        if (!ModGameRules.combatRework(Minecraft.getInstance().level)) {
             return;
         }
         if (SwingInputHandler.claim() != SwingInputHandler.Claim.NOT_OURS) {
@@ -65,7 +65,7 @@ public abstract class MinecraftAttackMixin {
      */
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     private void cortescombat$noMiningWhileCharging(boolean pSwingStart, CallbackInfo ci) {
-        if (!ServerConfig.combatRework()) {
+        if (!ModGameRules.combatRework(Minecraft.getInstance().level)) {
             return;
         }
         if (SwingInputHandler.holding()) {

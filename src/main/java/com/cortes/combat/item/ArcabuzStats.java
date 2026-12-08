@@ -36,19 +36,19 @@ public final class ArcabuzStats {
      * <p><b>Not a total, and the difference is one point.</b> Vanilla's
      * {@code SwordItem#createAttributes} adds {@code damage + tier.getAttackDamageBonus()} to the
      * attribute with {@code ADD_VALUE}, and the attribute's own base is <b>1.0</b>. So this
-     * five is a six on the attribute, and {@link #ATTACK_DAMAGE} is that six written once.</p>
+     * six is a seven on the attribute, and {@link #ATTACK_DAMAGE} is that seven written once.</p>
      *
      * <p>The same trap {@code CortesWeaponItem#attributesFor} documents from the other side of
      * the same call, for ATTACK_SPEED instead of damage: hand {@code createAttributes} a total and
      * every weapon comes out one point too strong, which is exactly what once made all thirty
      * swing at double tempo with a green build.</p>
      *
-     * <p><b>Six is a deliberate answer and not "as high as possible".</b> It is a stone halberd's
-     * poke and a copper ropera's is seven, which keeps the fastest thing in the game the best
-     * thing in the game at hitting one target. The arcabuz's damage claim is about the blast, and
-     * the blast is {@link com.cortes.combat.special.ArcabuzShot#SHOT_MULTIPLIER} times this.</p>
+     * <p><b>Seven is a deliberate answer and not "as high as possible".</b> Subio de cinco en la
+     * rebalanceada del 2026-12-07, y la afirmacion del arcabuz sigue estando en la explosion: el
+     * golpe es el recurso, y {@link com.cortes.combat.special.ArcabuzShot#SHOT_MULTIPLIER} veces
+     * este numero es lo que hace que un disparo se sienta como un disparo.</p>
      */
-    public static final float DAMAGE = 5.0F;
+    public static final float DAMAGE = 6.0F;
 
     /**
      * The ATTACK_SPEED argument: an <b>offset</b> from {@link #PLAYER_BASE_ATTACK_SPEED}, not a

@@ -14,7 +14,7 @@ y una offhand, y los guantes se deciden con las dos.
 
 ## Lo que el General pidió (2026-11-19)
 
-- **5 metales** (cobre, hierro, oro, diamante, netherite) **+ un tier del Warden**: el Warden
+- **4 metales + madera** (madera, hierro, oro, diamante, netherite) **+ un tier del Warden**: el Warden
   suelta un material nuevo con el que se craftean los guanteletes del tier especial.
 - **Apilan en 2** (no en 1) y **la receta rinde 2 guanteletes**.
 - **Autogolpe en ambas manos**, **sin carga**.
@@ -25,11 +25,17 @@ y una offhand, y los guantes se deciden con las dos.
   General eligió explícitamente la opción barata: la del aturdimiento con estado propio quedó
   descartada.)
 
+> **Sin cobre, y con madera en su lugar (2026-12-06).** El cobre de este mod no es el de vanilla: dura
+> **320 usos**, mas que el hierro, y a cambio pega poco. Sobre un arma que golpea cada cinco ticks eso
+> deja de ser un material y pasa a ser un arma que no se gasta, asi que los guanteletes no lo tienen.
+> El primer tier es **madera**: barato, tres tablones, y el que se rompe primero -- que es exactamente
+> lo que un arma de velocidad pura tiene que hacer.
+
 ## Las reglas, en una tabla
 
 | Cosa | Valor | Por qué |
 |---|---|---|
-| Tiers | cobre, hierro, oro, diamante, netherite, **warden** | 5 metales + el material nuevo del Warden |
+| Tiers | madera, hierro, oro, diamante, netherite, **warden** | 4 metales + madera; **sin cobre** (ver abajo) |
 | Manos | **DUAL** | se llevan en las dos; la offhand también es un guante |
 | Stack | **2** | un par de guanteletes, no uno suelto |
 | Receta | rinde **2** | el stack de 2 se llena de una |

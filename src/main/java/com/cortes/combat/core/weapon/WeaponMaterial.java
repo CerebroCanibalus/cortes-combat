@@ -181,13 +181,17 @@ public enum WeaponMaterial {
     /**
      * Whether the gloves exist in this material.
      *
-     * <p><b>The five metals and the Warden, and nothing else.</b> No wooden gloves and no stone
-     * ones: a glove of wood is a mitten with a stick inside it, and the gloves are the one
-     * weapon in the game whose first version already has to be a real fight (they are fast, and
-     * a fast weapon that cannot hit is the bare fist with a texture).</p>
+     * <p><b>Wood and the four metals that matter, and the Warden; and NOT copper.</b> The first
+     * version was the five metals plus the Warden, with copper as the entry tier. Copper is the
+     * <em>durable</em> one -- three hundred and twenty uses, above iron -- and on the fastest
+     * weapon in the game that is not a material, it is a permanent weapon: the gloves swing every
+     * five ticks, so the thing that is supposed to wear out fast never wears out. The owner's call
+     * is that copper is the one material the gloves do not get, and wood takes its place as the
+     * cheap first version. Stone stays out for the same reason it stays out of the warhammer: it
+     * is not a tier any glove needs twice.</p>
      */
     public boolean isGloveMaterial() {
-        return this == COPPER || this == IRON || this == GOLDEN
+        return this == WOODEN || this == IRON || this == GOLDEN
                 || this == DIAMOND || this == NETHERITE || this == WARDEN;
     }
 

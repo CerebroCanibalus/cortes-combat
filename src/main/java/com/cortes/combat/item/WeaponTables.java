@@ -190,7 +190,7 @@ REACH.put(WeaponProfile.TRIDENT, new ReachProfile(5.3F, 15.0F, 25.0F));
         // sabre's problem was never the reach on its own, it is that seventy five degrees of cone
         // at arm's length is a bet, and this makes the bet smaller without touching the payoff.
         // The parry is what pays for the weapon and it is untouched.
-        REACH.put(WeaponProfile.SABRE, new ReachProfile(2.25F, 75.0F, 25.0F));
+        REACH.put(WeaponProfile.SABRE, new ReachProfile(2.3625F, 75.0F, 25.0F));
         // Arcabuz: the **bayonet**, and it is the melee cone, not the gun's.
         //
         // **Two point six and forty six by thirty five, and it is short on purpose.** The bayonet is
@@ -298,7 +298,7 @@ REACH.put(WeaponProfile.TRIDENT, new ReachProfile(5.3F, 15.0F, 25.0F));
 // comes apart twice as fast, and a hit that ends a fight.
 //
 // The bar is honest the whole time the player is standing there waiting.
-CHARGE.put(WeaponProfile.AXE, new ChargeProfile(true, 2.0F, 60));
+CHARGE.put(WeaponProfile.AXE, new ChargeProfile(true, 2.0F, 66));
         // The pickaxe and the maza cannot be charged, and the two reasons are different.
         //
         // **The pickaxe is not a weapon.** It was removed from combat at `WeaponKinds`, and this

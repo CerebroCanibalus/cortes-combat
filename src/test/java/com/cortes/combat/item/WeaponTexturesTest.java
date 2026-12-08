@@ -177,6 +177,12 @@ class WeaponTexturesTest {
             files.filter(Files::isRegularFile)
                     .map(p -> p.getFileName().toString().replace(".png", ""))
                     .filter(name -> !drawn.contains("cortescombat:item/" + name))
+                    // **Y el icono propio del item tambien cuenta.** Los guanteletes son el caso:
+                    // su modelo de mano es 3D y usa las texturas `*_guantelete`, pero el catalogo
+                    // exige que cada arma tenga icono (`item/<id>.png`) y esas seis son ese
+                    // contrato. Sin esta linea quedaban denunciadas como huerfanas aunque son la
+                    // respuesta a "esta arma se puede dibujar". (^_^)
+                    .filter(name -> !expected.contains(name))
                     .forEach(orphans::add);
 
             assertTrue(orphans.isEmpty(),

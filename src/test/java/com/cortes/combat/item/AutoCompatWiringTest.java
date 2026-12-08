@@ -87,16 +87,16 @@ class AutoCompatWiringTest {
     }
 
     @Test
-    @DisplayName("the dagger nerf is one number, -1.2 on every tier at once")
+    @DisplayName("the dagger's family damage is one number, and it applies to every tier")
     void theDaggerNerfIsOneNumber() {
         // El dano por familia es el unico numero que TODOS los tiers comparten (el bono del
         // material, en CortesTier, se suma encima), asi que el -1.2 pedido por el dueno es
         // exactamente este. CortesTier NO se nombra aca: implementa Tier, que es de Minecraft,
         // y un test de JVM pelada no puede cargarlo -- la familia sola alcanza para afirmar
         // el nerfeo.
-        assertEquals(0.4F, WeaponFamily.DAGA.attackDamage(), 1.0E-4F,
-                "la daga volvio a 1.6: el pedido del playtest era -1.2 en todos los tiers, y "
-                        + "el numero que lo aplica de una vez es el de la familia");
+        assertEquals(1.0F, WeaponFamily.DAGA.attackDamage(), 1.0E-4F,
+                "la daga se movio otra vez: el -1.2 historico la dejo en 0.4 y la rebalanceada del "
+                        + "2026-12-07 la subio a 1.0, y el unico lugar donde puede moverse es este");
     }
 
     @Test

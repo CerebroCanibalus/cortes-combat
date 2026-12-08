@@ -3,7 +3,7 @@
   "category": "equipment",
   "key": {
     "X": {
-      "tag": "minecraft:copper_tool_materials"
+      "tag": "minecraft:wooden_tool_materials"
     }
   },
   "pattern": [
@@ -12,6 +12,6 @@
   ],
   "result": {
     "count": 2,
-    "id": "cortescombat:copper_guantes"
+    "id": "cortescombat:wooden_guantes"
   }
 }

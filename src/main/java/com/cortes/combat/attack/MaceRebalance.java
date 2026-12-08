@@ -43,9 +43,10 @@ import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
  *
  * <h2>The number</h2>
  *
- * <p>{@link MaceFall#BASE_DAMAGE} minus the player's own one, which is now fifteen minus one. The
+ * <p>{@link MaceFall#BASE_DAMAGE} minus the player's own one, which is now seventeen minus one. The
  * highest in the catalogue used to be the netherite ropera's ten; the maza is the weapon that pays
- * for height, and the playtest moved its base up five and its ceiling to fifty.</p>
+ * for height, and the playtest moved its base up five and then two more, with its ceiling at fifty
+ * two.</p>
  *
  * <p><b>The bus argument is written out for the reason the rest of the project writes them
  * out:</b> a class with no {@code @SubscribeEvent} method throws when it is registered, and taking

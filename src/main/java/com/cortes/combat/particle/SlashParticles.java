@@ -18,9 +18,12 @@ import net.minecraft.world.entity.Entity;
  * right trade for a flourish attached to your own arm and the wrong one for an event other people
  * are watching.</p>
  *
- * <p><b>Charged hits use vanilla's crit.</b> It is already a big animated slash, it needs no
- * second set of art, and reusing it means a charged hit is unmistakable: different shape, not
- * just the same one brighter. Our own slashes are for the ordinary hit and the miss.</p>
+ * <p><b>A charged hit ADDS vanilla's crit; it does not replace the weapon's strip.</b> The crit is
+ * already a big animated slash, needs no second set of art, and makes a charged hit unmistakable:
+ * a different shape, not the same one brighter. But it says <em>how hard</em>, never <em>which
+ * weapon</em>, so drawing only the crit on a full charge left the strongest hit of every weapon
+ * looking identical -- and the owner read that as the attack particle being cut off. The strip is
+ * the weapon's identity and the crit is the weight; both fit in one frame. (^_^)</p>
  */
 public final class SlashParticles {
 
@@ -71,13 +74,44 @@ public static final int DOUBLE_GAP_TICKS = SlashTiming.DOUBLE_GAP_TICKS;
         return custom != null ? custom : SlashSprite.spriteId(SlashSprite.of(profile));
     }
 
-public static void hit(ServerLevel level, String sprite, Entity target, boolean charged) {
+public static void hit(ServerLevel level, String sprite, Entity attacker, Entity target,
+                           boolean charged) {
         if (!ServerConfig.particles()) return;
+        // **El golpe cargado NO reemplaza la tira del arma: la suma.** Antes se dibujaba SOLO el
+        // critico de vanilla y el tajo del arma desaparecia, asi que "pegar fuerte" se leia como
+        // "se corto la particula" -- el reporte textual del dueno -- y el arma perdia su identidad
+        // justo en el golpe que mas se mira. El critico dice "fue cargado"; la tira dice "fue esta
+        // arma". Son dos frases distintas y caben las dos. (^_^)
+        double[] point = contactPoint(attacker, target);
+        trace(attacker, sprite, point, target);
+        slash(level, sprite, point);
         if (charged) {
             burst(level, target);
+        }
+    }
+
+    /**
+     * Una linea por tajo: el sprite y a que distancia del ojo salio.
+     *
+     * <p><b>El reporte que esto separa.</b> "No veo la particula" tiene dos causas que desde
+     * afuera se ven identicas: el tajo no se dibujo, o se dibujo donde no se puede leer. El
+     * sprite y la distancia al ojo son los dos numeros que las distinguen, y van con la traza
+     * encendida -- que el debug de la config ya enciende, para que el dato exista sin que nadie
+     * tenga que acordarse de un comando antes de golpear. (o_o)</p>
+     */
+    private static void trace(Entity attacker, String sprite, double[] point, Entity target) {
+        if (!com.cortes.combat.CombatTrace.on()) {
             return;
         }
-        slash(level, sprite, contactPoint(level, target));
+        var eye = attacker.getEyePosition();
+        double dx = point[0] - eye.x;
+        double dy = point[1] - eye.y;
+        double dz = point[2] - eye.z;
+        com.cortes.combat.CombatTrace.server(attacker.getName().getString(),
+                "slash " + sprite + " a "
+                        + String.format(java.util.Locale.ROOT, "%.2f",
+                                Math.sqrt(dx * dx + dy * dy + dz * dz))
+                        + " bloques del ojo, objetivo=" + target.getId());
     }
 
     /**
@@ -130,9 +164,10 @@ public static void hit(ServerLevel level, String sprite, Entity target, boolean 
      * gap is the shape of "twice"; a slash and a burst is the shape of "twice, differently", and
      * the player has to already know the rule to read it.</p>
      */
-    public static void doubledHit(ServerLevel level, String sprite, Entity target) {
+    public static void doubledHit(ServerLevel level, String sprite, Entity attacker, Entity target) {
         if (!ServerConfig.particles()) return;
-        double[] point = contactPoint(level, target);
+        double[] point = contactPoint(attacker, target);
+        trace(attacker, sprite, point, target);
         slash(level, sprite, point);
 
         // **The second cut goes to the side, not on top of the first.** Two of the same sprite at
@@ -140,7 +175,7 @@ public static void hit(ServerLevel level, String sprite, Entity target, boolean 
         // silhouette and the silhouette is identical. Half a block across puts the pair over the
         // body of the thing that was cut, which is a difference the player sees even if they were
         // looking somewhere else when the second one fired.
-        var eye = target.getEyePosition();
+        var eye = attacker.getEyePosition();
         var look = new double[]{eye.x - point[0], eye.z - point[2]};
         double[] offset = SlashTiming.secondCutOffset(look);
 
@@ -244,14 +279,19 @@ public static void hit(ServerLevel level, String sprite, Entity target, boolean 
     /**
      * Where the slash appears: the point of the target's box the swing actually reached.
      *
-     * <p>The nearest point of the bounding box to the attacker, which is the same point the cone
-     * test measured, rather than the box's centre or the entity's feet. It is the one place on the
-     * model the player was actually aiming at, so the slash lands where they expect instead of
-     * somewhere near it.</p>
+     * <p><b>The nearest point of the box to the ATTACKER, not to the target.</b> This used to
+     * measure from the target's own eye, which is <em>inside</em> its head: the slash was spawned
+     * at the centre of the skull, half a head behind the face, and a camera-facing quad there is
+     * hidden by the head itself. A wide arc (the sword's) still peeked out at the sides, which is
+     * why nobody noticed; the gloves' centred spark and its combo were completely covered, and the
+     * playtest reported "I do not see them at all". (o_o)</p>
+     *
+     * <p>Measuring from the attacker's eye puts the point on the face of the box that is looking
+     * at the player, so the whole slash is in front of the body.</p>
      */
-    private static double[] contactPoint(ServerLevel level, Entity target) {
+    private static double[] contactPoint(Entity attacker, Entity target) {
         var box = target.getBoundingBox();
-        var eye = target.getEyePosition();
+        var eye = attacker.getEyePosition();
         return new double[]{
                 com.cortes.combat.reach.ConeMath.closestOnAxis(eye.x, box.minX, box.maxX),
                 com.cortes.combat.reach.ConeMath.closestOnAxis(eye.y, box.minY, box.maxY),

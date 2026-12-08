@@ -82,6 +82,48 @@ public class CortesLanguageProvider extends LanguageProvider {
         // version of it to choose.
         addItem(ModItems.ARCABUZ, "Arcabuz");
         addItem(ModItems.FIRESTONE, "Firestone");
+        // **El kit de mejora, y sus seis variantes.** El item es uno: la clave del nombre es una
+        // sola y el modulo se lee en el tooltip, con su color. (o_o)
+        addItem(ModItems.CROSSBOW_MODULE,
+                spanish ? "Kit de Mejora de Ballesta" : "Crossbow Upgrade Kit");
+        add("tooltip.cortescombat.module.empty", spanish ? "Kit vacio" : "Empty kit");
+        add("tooltip.cortescombat.module_line", spanish ? "Mejora: %s" : "Upgrade: %s");
+        add("tooltip.cortescombat.crossbow_cursed",
+                spanish ? "\u2298 No acepta encantamientos" : "\u2298 Takes no enchantments");
+        add("tooltip.cortescombat.module.repeticion",
+                spanish ? "Repetici\u00F3n" : "Repetition");
+        add("tooltip.cortescombat.module.repeticion.desc",
+                spanish ? "Tres pernos en r\u00E1faga antes de recargar. +15% cadencia, "
+                        + "-15% da\u00F1o por perno."
+                        : "Three bolts per charge. +15% fire rate, -15% damage per bolt.");
+        add("tooltip.cortescombat.module.perno_pesado",
+                spanish ? "Perno Pesado" : "Heavy Bolt");
+        add("tooltip.cortescombat.module.perno_pesado.desc",
+                spanish ? "Atraviesa dos cuerpos y empuja. +25% da\u00F1o, -20% alcance."
+                        : "Pierces two bodies and shoves. +25% damage, -20% range.");
+        add("tooltip.cortescombat.module.arpon", spanish ? "Arp\u00F3n" : "Harpoon");
+        add("tooltip.cortescombat.module.arpon.desc",
+                spanish ? "El perno se clava y trae al blanco; contra un bloque te lleva a vos. "
+                        + "-30% da\u00F1o, +50% durabilidad."
+                        : "The bolt sticks and reels the target in; on a block it pulls you. "
+                        + "-30% damage, +50% durability.");
+        add("tooltip.cortescombat.module.mira", spanish ? "Mira" : "Scope");
+        add("tooltip.cortescombat.module.mira.desc",
+                spanish ? "Sin dispersi\u00F3n y con mucha menos ca\u00EDda. "
+                        + "+30% alcance, -15% cadencia."
+                        : "No spread and far less drop. +30% range, -15% fire rate.");
+        add("tooltip.cortescombat.module.detonante", spanish ? "Detonante" : "Detonator");
+        add("tooltip.cortescombat.module.detonante.desc",
+                spanish ? "El perno estalla al impactar sin romper bloques. +\u00E1rea, "
+                        + "-25% alcance, -20% durabilidad."
+                        : "The bolt bursts on impact without breaking blocks. +area, "
+                        + "-25% range, -20% durability.");
+        add("tooltip.cortescombat.module.sigilo", spanish ? "Sigilo" : "Stealth");
+        add("tooltip.cortescombat.module.sigilo.desc",
+                spanish ? "Sin sonido de disparo y sin cr\u00EDtico: no delata de d\u00F3nde "
+                        + "sali\u00F3. -10% da\u00F1o, +15% cadencia."
+                        : "No shot sound and no crit: it does not give away where it came from. "
+                        + "-10% damage, +15% fire rate.");
 
         // **The block, and `block.<ns>.<path>` rather than `item.`.** That is what a BlockItem's
         // description id is built from, so a line under `item.cortescombat.firestone_block` would

@@ -196,12 +196,14 @@ def main(argv):
                 rotation["origin"] = [round(BOX_CENTER + (v - BOX_CENTER) * scale, 4)
                                       for v in rotation["origin"]]
 
-    # Orientacion en la mano: el eje +Y del bbmodel es el brazo (va del codo al puno), y en
-    # primera persona el brazo apunta HACIA DENTRO de la pantalla (-Z). `Rx(-90)` manda +Y a
-    # -Z, deja la X lateral y convierte la profundidad del guante en vertical. El pulgar del
-    # modelo queda a la izquierda y cerca de la camara, que es como se ve un puno derecho.
-    # (≧∇≦)
-    hand = (-90.0, 0.0, 0.0)
+    # Orientacion en la mano: el eje +Y del bbmodel es el brazo, pero el PUNO esta en el extremo
+    # -Y (eso explica las dos vueltas que costo esto). El "frente" del jugador NO es -Z puro:
+    # la mano vive en (0.56, -0.52) y la mira esta arriba a la izquierda, asi que el puno tiene
+    # que ir hacia ALLA o la camara mira el brazo de punta y se ve la boca del guantelete.
+    # Con `Rx(120)` + `Rz(-25)` el puno queda en (-0.42, +0.45, -0.79): 79% al frente, 27
+    # grados arriba, 42% a la izquierda. `Rx(-90)` lo tenia al reves (el puno al jugador).
+    # Lo verifica tools/gauntlet-preview.py, que reproduce este marco. (^_^)
+    hand = (120.0, 0.0, -25.0)
     model = {
         "credit": "generado por tools/bbmodel-to-json.py desde " + os.path.basename(source),
         "texture_size": [width, height],
@@ -219,12 +221,13 @@ def main(argv):
             # marco (Z=-0.72, delante) y este translation lo sube y lo corre a la izquierda
             # para que el puno quede entero abajo a la derecha (verificado por proyeccion). La
             # mano izquierda niega la X sola: se emite el mismo numero y queda espejado. (≧∇≦)
-            "firstperson_righthand": display_entry(hand, (-3.0, 5.0, 0.0), 1.0),
-            "firstperson_lefthand": display_entry(hand, (-3.0, 5.0, 0.0), 1.0),
-            # Tercera persona: la traslacion de vanilla del generated, que lleva el centro del
-            # item a la mano; la orientacion se afina en F5. (￣ω￣)
-            "thirdperson_righthand": display_entry((0.0, 0.0, 0.0), (0.0, 3.0, 1.0), 1.0),
-            "thirdperson_lefthand": display_entry((0.0, 0.0, 0.0), (0.0, 3.0, 1.0), 1.0),
+            "firstperson_righthand": display_entry(hand, (-3.0, 2.0, 0.0), 1.0),
+            "firstperson_lefthand": display_entry(hand, (-3.0, 2.0, 0.0), 1.0),
+            # **Tercera persona en IDENTIDAD.** El marco no lo pone el display sino
+            # `GloveInHandLayerMixin`, que dibuja sobre el BRAZO (`translateToHand`): cualquier
+            # traslacion aca volveria a separar el guante de la mano. (o_o)
+            "thirdperson_righthand": display_entry((0.0, 0.0, 0.0), (0.0, 0.0, 0.0), 1.0),
+            "thirdperson_lefthand": display_entry((0.0, 0.0, 0.0), (0.0, 0.0, 0.0), 1.0),
         },
     }
 

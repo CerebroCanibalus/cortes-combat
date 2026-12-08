@@ -216,6 +216,11 @@ public final class AttackCooldown {
         CombatState.setCooldown(player, CooldownState.READY);
     }
 
+    /** Lo mismo para una mano: la sesion nueva abre con las dos listas. (^_^) */
+    public static void resetCooldown(Player player, Hand hand) {
+        setCooldownOf(player, hand, CooldownState.READY);
+    }
+
     /**
      * How charged the held weapon is, as a 0..1 ratio, classified.
      *

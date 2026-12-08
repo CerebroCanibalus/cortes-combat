@@ -139,6 +139,21 @@ public final class CombatEnchantRules {
     public static final String MUNGUS_ID = "mungus";
 
     /**
+     * Si dos encantamientos no pueden compartir un arcabuz.
+     *
+     * <p><b>El pedido del dueno: Rey de las Moscas y Mungus se bloquean entre si.</b> Los dos
+     * cambian el MISMO disparo -- uno escupe una nube de moscas con carne podrida y el otro un
+     * Firestone enorme -- asi que tenerlos juntos no suma: la recamara tendria que elegir uno y el
+     * jugador leeria un arma que hace dos cosas y hace una. La regla vive aca, pura y simetrica,
+     * porque la pata 1.21.1 la declara en los JSON ({@code exclusive_set}) y la 1.20.1 la inyecta
+     * en {@code Enchantment#isCompatibleWith}, que es final y no se puede heredar. (o_o)</p>
+     */
+    public static boolean shareTheArcabuz(String a, String b) {
+        return (MUNGUS_ID.equals(a) && REY_DE_LAS_MOSCAS_ID.equals(b))
+                || (REY_DE_LAS_MOSCAS_ID.equals(a) && MUNGUS_ID.equals(b));
+    }
+
+    /**
      * Todos, para que un test pueda recorrerlos en vez de nombrarlos.
      *
      * <p><b>Y los tres que faltan no estan aca a proposito.</b> Pala Antimaterial, Rey de las Moscas y

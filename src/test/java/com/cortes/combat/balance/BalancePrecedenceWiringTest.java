@@ -65,7 +65,7 @@ class BalancePrecedenceWiringTest {
     @DisplayName("the rebalances of vanilla run before the YAML, not with it")
     void theRebalancesRunBefore() {
         for (String leg : new String[]{"main", "v120"}) {
-            for (String rebalance : new String[]{"SwordRebalance", "HoeRebalance", "MaceRebalance"}) {
+            for (String rebalance : new String[]{"SwordRebalance", "HoeRebalance", "MaceRebalance", "AxeRebalance"}) {
                 Path file = Path.of("src", leg, "java", "com", "cortes", "combat", "attack",
                         rebalance + ".java");
                 if (!Files.exists(file)) {

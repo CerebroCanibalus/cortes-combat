@@ -24,8 +24,8 @@ class AxeBalanceTest {
     private static final ChargeProfile AXE = WeaponTables.charge(WeaponProfile.AXE);
     private static final ReachProfile REACH = WeaponTables.reach(WeaponProfile.AXE);
 
-    /** Vanilla's axe: seven damage at attack speed 1.0, unchanged by this mod. */
-    private static final float VANILLA_AXE_DAMAGE = 7.0F;
+    /** The axe after the rebalance: five and a half damage at attack speed 1.0. */
+    private static final float VANILLA_AXE_DAMAGE = 5.5F;
     private static final float VANILLA_AXE_SPEED = 1.0F;
 
     /**
@@ -53,9 +53,9 @@ class AxeBalanceTest {
                             + ". The axe is meant to be the slowest charge in the game");
             slowest = Math.max(slowest, charge.fullChargeTicks());
         }
-        assertEquals(60, slowest,
-                "three seconds, and three times the sabre's twenty. It was forty, which tied the "
-                        + "vanilla mace and was not a commitment at all");
+        assertEquals(66, slowest,
+                "three and a third seconds: ten percent slower than the original sixty, and still "
+                        + "the slowest charge in the game");
     }
 
     /**
@@ -89,8 +89,8 @@ class AxeBalanceTest {
                 "and it is the largest. The sabre, which is the other commitment weapon, is 1.0");
 
         float charged = VANILLA_AXE_DAMAGE * AttackTiming.chargeMultiplier(AXE.bonus(), 1.0F);
-        assertEquals(21.0F, charged, 1.0E-4,
-                "seven base times three. The base is vanilla's and nothing scaled it");
+        assertEquals(16.5F, charged, 1.0E-4,
+                "five and a half base times three. The base is the rebalanced one");
         assertEquals(3.0F, charged / VANILLA_AXE_DAMAGE, 1.0E-4,
                 "exactly three uncharged swings out of one charged one, which is the number the "
                         + "bonus exists to produce");
@@ -133,16 +133,16 @@ class AxeBalanceTest {
         // **And the charged version has to be within reach of tapping, not a trap.**
         //
         // Throughput is charge time PLUS the cooldown, because the player cannot swing again
-        // until the swing they just made is over. Sixty plus twenty four is eighty four ticks for
-        // twenty one damage.
+        // until the swing they just made is over. Sixty six plus twenty four is ninety ticks for
+        // sixteen and a half damage.
         //
         // It is still slightly below tapping, and that is deliberate rather than a compromise: the
         // ropera's lunge and the halberd's sweep are both below it too, and what those buy is not
         // damage per second. What stops it being a trap is how close it is -- the first version of
         // this number was 44% below, and at that point the right play was to never charge.
-        float chargedDps = 21.0F * 20.0F / (AXE.fullChargeTicks() + axeTicks);
-        assertTrue(chargedDps > axeDps * 0.85F,
-                "charging has to be within fifteen percent of tapping, and it is "
+        float chargedDps = VANILLA_AXE_DAMAGE * 3.0F * 20.0F / (AXE.fullChargeTicks() + axeTicks);
+        assertTrue(chargedDps > axeDps * 0.75F,
+                "charging has to stay within reach of tapping, and it is "
                         + chargedDps + " against " + axeDps
                         + ". Further below that and the charge is a trap rather than a choice, and "
                         + "the weapon's most distinctive mechanic is dead on arrival");

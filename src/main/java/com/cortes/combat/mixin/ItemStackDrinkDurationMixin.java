@@ -1,5 +1,6 @@
 package com.cortes.combat.mixin;
 
+import com.cortes.combat.config.ModGameRules;
 import com.cortes.combat.config.ServerConfig;
 
 import net.minecraft.world.entity.LivingEntity;
@@ -52,7 +53,7 @@ public abstract class ItemStackDrinkDurationMixin {
     @Inject(method = "getUseDuration(Lnet/minecraft/world/entity/LivingEntity;)I",
             at = @At("HEAD"), cancellable = true)
     private void cortescombat$drinkTicks(LivingEntity entity, CallbackInfoReturnable<Integer> cir) {
-        if (!ServerConfig.survivalRework()) {
+        if (!ModGameRules.survivalRework(entity == null ? null : entity.level())) {
             return;
         }
         ItemStack self = (ItemStack) (Object) this;

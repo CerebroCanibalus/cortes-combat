@@ -32,6 +32,11 @@ public final class Hands {
      * tabla de manos vive en el molde, no en la forma del objeto.</p>
      */
     public static HandPolicy policyOf(ItemStack stack) {
+        // **El arco, primero y por clase de item.** No tiene perfil porque no pelea, pero si ocupa
+        // las dos manos, y la politica es la misma tabla: ver `HandRules.BOW`. (o_o)
+        if (stack != null && stack.getItem() instanceof net.minecraft.world.item.BowItem) {
+            return HandRules.BOW;
+        }
         if (stack == null || stack.isEmpty()) {
             // **Una mano vacia no es "un arma de una mano": es una mano.** La respuesta la da la
             // tabla, que a un perfil que no existe le responde lo que no le quita una mano a

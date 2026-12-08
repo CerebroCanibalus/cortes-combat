@@ -57,6 +57,16 @@ public final class ClientWorldCleanup {
         // este: sin esto, entrar a un mundo con el boton apretado en el otro dejaria una carga
         // de la offhand contando desde el mundo viejo.
         com.cortes.combat.client.OffhandSwing.reset();
+        // **Y el preview a distancia.** Las flechas del mundo anterior no son las de este, y el
+        // reloj de refresco y el mapa de posiciones arrastrarian un fantasma de otro mundo. (o_o)
+        ProjectilePreview.reset();
+        // **Y el estado que apaga la mira.** Un cambio de mundo con la ballesta cargada en la mano
+        // no puede dejar la mira escondida en el mundo nuevo. (o_o)
+        RangedAim.reset();
+        // **Las dos ballestas no llevan estado que limpiar.** La tabla del boton derecho es
+        // pura: se resuelve en cada apretada con las dos manos del momento. (o_o)
+        // **Y el rastro.** Las posiciones del mundo anterior no son las de este. (o_o)
+        ProjectileTrail.reset();
         // **Y la config que el server nos mando.** Sin esto la puerta sigue respondiendo con los
         // numeros del ultimo server en el que estuvimos, y el inventario creativo -- que no
         // tiene server -- mostraria el dano de una partida que ya termino.

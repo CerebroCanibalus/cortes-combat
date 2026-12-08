@@ -70,7 +70,23 @@ public final class SlashSprite {
               // pala's to the sword's as well; these say what each of them actually left on the
               // body.
               "maza_hit",
-              "shovel");
+              "shovel",
+              // **Los guanteletes, al final como todo lo que se agrega.** El arte ya estaba
+              // dibujado (`textures/particle/gauntlet_hit.png`, tira de cinco cuadros como las
+              // demas) y faltaba la fila: sin ella el golpe del par caia en `sword_hit` y el
+              // jugador veia una espada en una mano que no la tiene. (o_o)
+              "gauntlet_hit",
+              // **Y el remate del par, su propio arte.** El cuarto golpe pega el doble, tira el
+              // critico de vanilla y derriba: dibujarlo con la misma tira del punetazo comun es
+              // decir que fue un golpe mas. Va al final para que ningun indice de arriba se mueva.
+              // (^_^)
+              "gauntlet_combo_hit",
+              // **El golpe a mano limpia, que hasta hoy dibujaba el arco de una espada.** Sin nada
+              // en la mano no hay perfil de arma, asi que caia en el fallback -- y una mano vacia
+              // dibujando una espada es la mentira mas grande del catalogo, porque es el primer
+              // golpe que ve cualquiera que empiece a jugar. Al final, como todo lo que se agrega,
+              // para que ningun indice de arriba se mueva. (o_o)
+              "punch_hit");
 
     private static final Map<WeaponProfile, String> BY_PROFILE = new EnumMap<>(WeaponProfile.class);
 
@@ -102,6 +118,14 @@ public final class SlashSprite {
         // here and two names appended to `SPRITES`.
         BY_PROFILE.put(WeaponProfile.MACE, "maza_hit");
         BY_PROFILE.put(WeaponProfile.SHOVEL, "shovel");
+        // **Y los guanteletes**, que tambien caian en el fallback. Un punetazo dibujaba el arco de
+        // una espada, y el remate -- el golpe que mas se mira del par -- era el que mas mentia. La
+        // tira es propia y del mismo formato que las otras diez. (^_^)
+        BY_PROFILE.put(WeaponProfile.GUANTES, "gauntlet_hit");
+        // **Y la mano limpia**, que era el ultimo golpe dibujando una espada. El perfil de un
+        // puetazo no tiene item detras, asi que no habia donde colgarlo: la fila es la misma tabla
+        // y el perfil `UNARMED` es el que resuelve `WeaponStats.of(ItemStack.EMPTY)`. (o_o)
+        BY_PROFILE.put(WeaponProfile.UNARMED, "punch_hit");
     }
 
     private SlashSprite() {
@@ -124,8 +148,39 @@ public final class SlashSprite {
         return profile != null && BY_PROFILE.containsKey(profile);
     }
 
+    /**
+     * Which entry of {@link #SPRITES} a <b>full sprite id</b> is, and zero for anything unknown.
+     *
+     * <p><b>El bug que esto cierra, y costo tres rondas.</b> {@code SlashParticles#spriteFor}
+     * devuelve el id <em>completo</em> ({@code cortescombat:gauntlet_hit}) y la puerta de indice
+     * preguntaba {@link #indexOf} contra los nombres <em>pelados</em> de esta lista. No encontraba
+     * nada, devolvia <b>cero</b>, y cero es {@code sword_hit}: el guantelete, su remate, el punetazo
+     * a mano limpia, la maza y la pala se dibujaban todos con el arco de la espada mientras el
+     * server logueaba el id correcto. La puerta del atlas falla en silencio y esta no avisa, asi que
+     * la unica pista en pantalla era "el arte no cambia" -- que es exactamente lo que el dueno
+     * reporto dos veces. (o_o)</p>
+     *
+     * <p>Un id con namespace y un nombre pelado son la misma tira.</p>
+     */
+    public static int indexOfId(String spriteId) {
+        if (spriteId == null) {
+            return 0;
+        }
+        int colon = spriteId.indexOf(':');
+        return indexOf(colon < 0 ? spriteId : spriteId.substring(colon + 1));
+    }
+
     /** The sweep the halberd throws on its right button, hit or no hit. */
     public static final String SWEEP = "barrido_alabarda";
+
+    /**
+     * El remate de los guanteletes: el cuarto golpe de la cadena.
+     *
+     * <p><b>Un arte de EVENTO y no de perfil</b>, como {@link #SWEEP} y {@link #MUZZLE}. El perfil
+     * {@code GUANTES} ya tiene su punetazo comun; este dice "fue el cuarto", que es la unica cosa
+     * que el jugador necesita distinguir de los otros tres. (^_^)</p>
+     */
+    public static final String GLOVE_COMBO = "gauntlet_combo_hit";
 
     /**
      * The arcabuz's muzzle flash.

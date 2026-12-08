@@ -10,6 +10,9 @@
     "cortescombat:barrido_alabarda",
     "cortescombat:arcabuz_shot",
     "cortescombat:maza_hit",
-    "cortescombat:shovel"
+    "cortescombat:shovel",
+    "cortescombat:gauntlet_hit",
+    "cortescombat:gauntlet_combo_hit",
+    "cortescombat:punch_hit"
   ]
 }

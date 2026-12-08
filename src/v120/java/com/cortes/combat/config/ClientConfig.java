@@ -59,9 +59,36 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.BooleanValue HUD_HIDE_WHEN_IDLE;
     public static final ForgeConfigSpec.IntValue HUD_HIDE_IDLE_TICKS;
     public static final ForgeConfigSpec.BooleanValue HUD_HIDE_CROSSHAIR_WHEN_IDLE;
+    /** Si apuntar con un arma a distancia esconde la mira entera. */
+    public static final ForgeConfigSpec.BooleanValue HUD_HIDE_CROSSHAIR_WHEN_AIMING;
     public static final ForgeConfigSpec.BooleanValue HUD_REACTIVE_CROSSHAIR;
     public static final ForgeConfigSpec.IntValue HUD_CROSSHAIR_LOOK_TICKS;
     public static final ForgeConfigSpec.IntValue HUD_CROSSHAIR_IMPACT_TICKS;
+    public static final ForgeConfigSpec.BooleanValue PROJECTILE_PREVIEW;
+    public static final ForgeConfigSpec.BooleanValue PROJECTILE_PREVIEW_OTHERS;
+    public static final ForgeConfigSpec.BooleanValue PROJECTILE_PREVIEW_DOTS;
+    public static final ForgeConfigSpec.BooleanValue PROJECTILE_PREVIEW_DISC;
+    public static final ForgeConfigSpec.DoubleValue PROJECTILE_PREVIEW_ALPHA;
+    public static final ForgeConfigSpec.DoubleValue PROJECTILE_PREVIEW_OTHERS_ALPHA;
+    public static final ForgeConfigSpec.IntValue PROJECTILE_PREVIEW_MAX_BLOCKS;
+    public static final ForgeConfigSpec.DoubleValue PROJECTILE_PREVIEW_DOT_SPACING;
+    public static final ForgeConfigSpec.ConfigValue<String> PROJECTILE_PREVIEW_COLOR;
+    public static final ForgeConfigSpec.ConfigValue<String> PROJECTILE_PREVIEW_TARGET_COLOR;
+    public static final ForgeConfigSpec.ConfigValue<String> PROJECTILE_PREVIEW_OTHERS_COLOR;
+    /** El rastro pixelado de las flechas. Apagado tambien saca el de vanilla. */
+    public static final ForgeConfigSpec.BooleanValue ARROW_TRAIL;
+    /** Alpha del rastro, 0..1. */
+    public static final ForgeConfigSpec.DoubleValue ARROW_TRAIL_ALPHA;
+    /** Chispas de enchanting table en el rastro de un arma encantada. */
+    public static final ForgeConfigSpec.BooleanValue ARROW_TRAIL_ENCHANTED;
+    /** El preview de la ballesta cargada, solo en combate. */
+    public static final ForgeConfigSpec.BooleanValue CROSSBOW_PREVIEW;
+    /** El preview del arcabuz: cuadrados sobre los blancos del disparo. */
+    public static final ForgeConfigSpec.BooleanValue ARCABUZ_PREVIEW;
+    /** Alpha de esos cuadrados, mucho mas bajo que el de la linea. */
+    public static final ForgeConfigSpec.DoubleValue ARCABUZ_PREVIEW_ALPHA;
+    /** Bloques a la redonda que despiertan el preview de la ballesta. */
+    public static final ForgeConfigSpec.IntValue CROSSBOW_NEAR_BLOCKS;
 
     static {
         STARTING_FOV = BUILDER
@@ -160,6 +187,12 @@ public final class ClientConfig {
         HUD_HIDE_CROSSHAIR_WHEN_IDLE = BUILDER
                 .comment("Whether the idle fade takes the crosshair too. Off by default.")
                 .define("hideCrosshairWhenIdle", false);
+        HUD_HIDE_CROSSHAIR_WHEN_AIMING = BUILDER
+                .comment("Hide the crosshair while you aim a ranged weapon: a bow while it draws,",
+                        "a charged crossbow and a loaded arcabuz. The trajectory preview is the",
+                        "aiming aid there, and two markers for the same shot clutter the centre.",
+                        "Vanilla's crosshair is hidden too, not just ours.")
+                .define("hideCrosshairWhenAiming", true);
         HUD_REACTIVE_CROSSHAIR = BUILDER
                 .comment("Give the crosshair its own timer: two seconds after looking at a",
                         "target or attacking, ten seconds after a hit dealt or taken. Off keeps",
@@ -173,6 +206,80 @@ public final class ClientConfig {
                 .comment("Ticks the crosshair stays after a COMBAT hit dealt or taken.",
                         "600 is thirty seconds. Fall damage and drowning do not count.")
                 .defineInRange("crosshairImpactTicks", 600, 20, 2400);
+        PROJECTILE_PREVIEW = BUILDER
+                .comment("Draw a preview while you draw a ranged weapon: a thin line along the",
+                        "whole trajectory and a ring where it will land.",
+                        "Nothing is drawn when the shot cannot happen.")
+                .define("projectilePreview", true);
+        PROJECTILE_PREVIEW_OTHERS = BUILDER
+                .comment("Show the preview of OTHER players drawing a ranged weapon: a grey,",
+                        "dimmer cloud that says which way they are aiming.")
+                .define("projectilePreviewOthers", true);
+        PROJECTILE_PREVIEW_DOTS = BUILDER
+                .comment("The trajectory line. Its length IS the distance.")
+                .define("projectilePreviewDots", true);
+        PROJECTILE_PREVIEW_DISC = BUILDER
+                .comment("The ring at the impact point: its radius is the shot's uncertainty.")
+                .define("projectilePreviewDisc", true);
+        PROJECTILE_PREVIEW_ALPHA = BUILDER
+                .comment("Alpha of your own line and ring, 0..1. The line is one pixel wide.")
+                .defineInRange("projectilePreviewAlpha", 0.6D, 0.0D, 1.0D);
+        PROJECTILE_PREVIEW_OTHERS_ALPHA = BUILDER
+                .comment("Alpha of the other players' line and ghost ring, 0..1.")
+                .defineInRange("projectilePreviewOthersAlpha", 0.3D, 0.0D, 1.0D);
+        PROJECTILE_PREVIEW_MAX_BLOCKS = BUILDER
+                .comment("How far the preview is simulated, in blocks. 256 covers the reworked",
+                        "bow's whole flight; a shorter range cut the line in mid air. It stops",
+                        "at the first block in the way, and the ring marks the end of the line.")
+                .defineInRange("projectilePreviewMaxBlocks", 256, 16, 512);
+        PROJECTILE_PREVIEW_DOT_SPACING = BUILDER
+                .comment("Distance between the line's vertices, in blocks. The line is capped",
+                        "at 256 vertices either way.")
+                .defineInRange("projectilePreviewDotSpacing", 0.5D, 0.1D, 3.0D);
+        PROJECTILE_PREVIEW_COLOR = BUILDER
+                .comment("Colour of the line when it does NOT cross a living body, as #RRGGBB.")
+                .define("projectilePreviewColor", "#7DFF7D");
+        PROJECTILE_PREVIEW_TARGET_COLOR = BUILDER
+                .comment("Colour of the line when it crosses a living body, as #RRGGBB.")
+                .define("projectilePreviewTargetColor", "#FF8A1E");
+        PROJECTILE_PREVIEW_OTHERS_COLOR = BUILDER
+                .comment("Colour of another player's line and of the ghost ring, as #RRGGBB.")
+                .define("projectilePreviewOthersColor", "#C9CBD6");
+        ARROW_TRAIL = BUILDER
+                .comment("Draw a pixel trail behind every arrow, coloured by whose it is and what",
+                        "it carries: white for yours, deep crimson for an enemy's, yellow for a",
+                        "spectral arrow, and the potion's colour for a tipped one. Off removes",
+                        "the vanilla critical trail too -- this setting IS the trail.")
+                .define("arrowTrail", true);
+        ARROW_TRAIL_ALPHA = BUILDER
+                .comment("Alpha of the arrow trail, 0..1. The trail is a pixel, so more alpha",
+                        "reads as a wall of colour.")
+                .defineInRange("arrowTrailAlpha", 0.85D, 0.0D, 1.0D);
+        ARROW_TRAIL_ENCHANTED = BUILDER
+                .comment("Subtle enchanting-table sparks on the trail of an arrow shot from an",
+                        "enchanted weapon.")
+                .define("arrowTrailEnchanted", true);
+        CROSSBOW_PREVIEW = BUILDER
+                .comment("Show the trajectory of a charged crossbow -- but only while you are in",
+                        "combat: a target in reach, a swing, a hit or a recent shot. Same clock",
+                        "as the reactive crosshair. Two exceptions unhide it: a living enemy",
+                        "within crossbowNearBlocks, or a trajectory that passes near a body.")
+                .define("crossbowPreview", true);
+        CROSSBOW_NEAR_BLOCKS = BUILDER
+                .comment("How close a living enemy has to be, in blocks, for a charged crossbow's",
+                        "line to show outside combat. 0 turns the proximity rule off.")
+                .defineInRange("crossbowNearBlocks", 5, 0, 32);
+        ARCABUZ_PREVIEW = BUILDER
+                .comment("Show a dim ring on every body the arcabuz shot would reach, and nothing",
+                        "when there is none: the gun sweeps a cone, so the targets ARE the shot.",
+                        "With Mungus the shot is a projectile instead, and this draws its arc.")
+                .define("arcabuzPreview", true);
+        ARCABUZ_PREVIEW_ALPHA = BUILDER
+                .comment("Alpha of those squares, 0..1. It stays put: the blink is a colour",
+                        "pulse now, not a fade. Raised from 0.32 because the squares read as too",
+                        "dim next to the line.")
+                .defineInRange("arcabuzPreviewAlpha", 0.65D, 0.0D, 1.0D);
+
         BUILDER.pop();
 
         SPEC = BUILDER.build();
@@ -219,6 +326,76 @@ public final class ClientConfig {
     /** Ticks the crosshair stays after a combat hit. */
     public static int crosshairImpactTicks() {
         return HUD_CROSSHAIR_IMPACT_TICKS == null ? 600 : HUD_CROSSHAIR_IMPACT_TICKS.get();
+    }
+
+    public static boolean projectilePreview() {
+        return PROJECTILE_PREVIEW == null || PROJECTILE_PREVIEW.get();
+    }
+
+    public static boolean projectilePreviewOthers() {
+        return PROJECTILE_PREVIEW_OTHERS == null || PROJECTILE_PREVIEW_OTHERS.get();
+    }
+
+    public static boolean projectilePreviewDots() {
+        return PROJECTILE_PREVIEW_DOTS == null || PROJECTILE_PREVIEW_DOTS.get();
+    }
+
+    public static boolean projectilePreviewDisc() {
+        return PROJECTILE_PREVIEW_DISC == null || PROJECTILE_PREVIEW_DISC.get();
+    }
+
+    public static float projectilePreviewAlpha() {
+        return PROJECTILE_PREVIEW_ALPHA == null ? 0.6F
+                : PROJECTILE_PREVIEW_ALPHA.get().floatValue();
+    }
+
+    public static float projectilePreviewOthersAlpha() {
+        return PROJECTILE_PREVIEW_OTHERS_ALPHA == null ? 0.3F
+                : PROJECTILE_PREVIEW_OTHERS_ALPHA.get().floatValue();
+    }
+
+    public static int projectilePreviewMaxBlocks() {
+        return PROJECTILE_PREVIEW_MAX_BLOCKS == null ? 256 : PROJECTILE_PREVIEW_MAX_BLOCKS.get();
+    }
+
+    public static float projectilePreviewDotSpacing() {
+        return PROJECTILE_PREVIEW_DOT_SPACING == null ? 0.5F
+                : PROJECTILE_PREVIEW_DOT_SPACING.get().floatValue();
+    }
+
+    /** El rastro de las flechas. */
+    public static boolean arrowTrail() {
+        return ARROW_TRAIL.get();
+    }
+
+    /** Alpha del rastro. */
+    public static float arrowTrailAlpha() {
+        return ARROW_TRAIL_ALPHA.get().floatValue();
+    }
+
+    /** Chispas de encantamiento en el rastro. */
+    public static boolean arrowTrailEnchanted() {
+        return ARROW_TRAIL_ENCHANTED.get();
+    }
+
+    /** El preview de la ballesta. */
+    public static boolean crossbowPreview() {
+        return CROSSBOW_PREVIEW.get();
+    }
+
+    /** Bloques a la redonda que encienden el preview de la ballesta. */
+    public static int crossbowNearBlocks() {
+        return CROSSBOW_NEAR_BLOCKS == null ? 5 : CROSSBOW_NEAR_BLOCKS.get();
+    }
+
+    /** El preview del arcabuz. */
+    public static boolean arcabuzPreview() {
+        return ARCABUZ_PREVIEW.get();
+    }
+
+    /** Alpha de los aros del arcabuz. */
+    public static float arcabuzPreviewAlpha() {
+        return ARCABUZ_PREVIEW_ALPHA.get().floatValue();
     }
 
     private ClientConfig() {

@@ -33,7 +33,17 @@ class HudConfigWiringTest {
             "crosshairColor", "crosshairAimColor", "bracketColor", "chargeBarColor",
             "arcaneBarColor", "crosshairShake", "hideWhenIdle", "hideIdleTicks",
             "hideCrosshairWhenIdle", "reactiveCrosshair", "crosshairLookTicks",
-            "crosshairImpactTicks",
+            "crosshairImpactTicks", "hideCrosshairWhenAiming",
+            // **El preview a distancia**, las ocho llaves del plan: maestro, ajenos, puntos,
+            // disco, dos alphas, alcance y separacion. (^_^)
+            "projectilePreview", "projectilePreviewOthers", "projectilePreviewDots",
+            "projectilePreviewDisc", "projectilePreviewAlpha", "projectilePreviewOthersAlpha",
+            "projectilePreviewMaxBlocks", "projectilePreviewDotSpacing",
+            "projectilePreviewColor", "projectilePreviewTargetColor",
+            "projectilePreviewOthersColor",
+            // **El rastro de las flechas y los previews por arma** (17septies). (o_o)
+            "arrowTrail", "arrowTrailAlpha", "arrowTrailEnchanted",
+            "crossbowPreview", "crossbowNearBlocks", "arcabuzPreview", "arcabuzPreviewAlpha",
     };
 
     private static final Path MAIN_CONFIG = Path.of("src", "main", "java", "com", "cortes",

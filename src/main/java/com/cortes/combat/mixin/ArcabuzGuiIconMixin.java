@@ -1,6 +1,9 @@
 package com.cortes.combat.mixin;
 
 import com.cortes.combat.client.ArcabuzModelProperties;
+import com.mojang.blaze3d.platform.Lighting;
+import com.cortes.combat.client.FlatInventoryIcon;
+import com.cortes.combat.item.GloveItem;
 import com.cortes.combat.registry.ModItems;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.BakedModel;
@@ -87,9 +90,6 @@ public class ArcabuzGuiIconMixin {
                                            MultiBufferSource bufferSource, int combinedLight,
                                            int combinedOverlay, BakedModel p_model,
                                            CallbackInfo ci) {
-        if (!itemStack.is(ModItems.ARCABUZ.get())) {
-            return;
-        }
         // **Los tres contextos de vanilla, y ninguno mas.** Ver la nota de la clase: es el conjunto
         // exacto del tridente -- `GUI` (ranura y hotbar), `GROUND` (tirado) y `FIXED` (marco de
         // item). La mano no esta en la lista, asi que ahi el arma sigue siendo el modelo de tres
@@ -100,7 +100,17 @@ public class ArcabuzGuiIconMixin {
         if (!flat) {
             return;
         }
-        BakedModel icon = ArcabuzModelProperties.iconModel();
+        BakedModel icon;
+        if (itemStack.is(ModItems.ARCABUZ.get())) {
+            icon = ArcabuzModelProperties.iconModel();
+        } else if (itemStack.getItem() instanceof GloveItem) {
+            // **Los guanteletes, con la misma regla y otro dibujo.** El sprite plano se llama
+            // `*_guantes` y el modelo de la mano `*_guantelete`; en una ranura se dibuja el
+            // sprite y en la mano el guante en tres dimensiones. (o_o)
+            icon = FlatInventoryIcon.iconFor(itemStack);
+        } else {
+            return;
+        }
         // Guard: sin icono (o ya re-renderizando el icono = segunda visita) no toca nada.
         if (icon == null || icon == p_model) {
             return;
@@ -110,8 +120,31 @@ public class ArcabuzGuiIconMixin {
         // compiled as its own class -- so the call has to go through the target type. The
         // `(Object)` step is what stops javac rejecting an impossible cast between two unrelated
         // classes, which is exactly what a mixin and its target are before they are woven.
+        // **La luz la elige el modelo del ITEM, y el del guantelete es de bloque.** `GuiGraphics`
+        // hace `if (!bakedmodel.usesBlockLight()) Lighting.setupForFlatItems()`, y ese
+        // `bakedmodel` es el modelo de la MANO (`weapon/guantes.json`), que no declara `gui_light`
+        // ni padre -- y sin eso `BlockModel#getGuiLight` contesta SIDE, que es luz de bloque (leido
+        // en el fuente de 21.1.250). El sprite plano entraba entonces con la luz de tres
+        // dimensiones y se dibujaba a ~56% de su brillo: eso era "los sprites son mas oscuros de lo
+        // que realmente son". Se enciende la plana solo donde vanilla la garantiza (la ranura) y se
+        // devuelve la de siempre al salir. (o_o)
+        boolean slot = displayContext == ItemDisplayContext.GUI;
+        if (slot) {
+            Lighting.setupForFlatItems();
+        }
         ((ItemRenderer) (Object) this).render(itemStack, displayContext, leftHand, poseStack,
                 bufferSource, combinedLight, combinedOverlay, icon);
+        if (slot) {
+            // **La luz es una UNIFORME: se aplica al DIBUJAR, no al escribir vertices.** El sprite
+            // queda en el buffer y sale en el `flush` de `GuiGraphics`, que corre DESPUES de este
+            // metodo; devolver la luz de 3D sin vaciar el buffer dejaria el icono oscuro igual.
+            // Se vacia a mano -- es literalmente el `GuiGraphics#flush` -- y recien ahi se
+            // restaura. (o_o)
+            if (bufferSource instanceof MultiBufferSource.BufferSource buffer) {
+                buffer.endBatch();
+            }
+            Lighting.setupFor3DItems();
+        }
         ci.cancel();
     }
 }

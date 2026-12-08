@@ -55,15 +55,21 @@ public final class MaceFall {
     /**
      * What the fall is worth here, and it is also what makes the weapon's top damage.
      *
-     * <p><b>Thirty five, which with {@link #BASE_DAMAGE} makes {@link #MAX_DAMAGE} fifty.</b> It was
+     * <p><b>Thirty five, which with {@link #BASE_DAMAGE} makes {@link #MAX_DAMAGE} fifty two.</b> It was
      * twelve, and the playtest asked for the top of the weapon to move: the maza is the only thing
      * in the game that pays for height, and a bonus that stops at twelve stops feeling like one
      * past the first cliff.</p>
      */
     public static final float BONUS_CEILING = 35.0F;
 
-    /** The maza's damage with no fall at all. It was ten; the playtest moved it up five. */
-    public static final float BASE_DAMAGE = 15.0F;
+    /**
+     * The maza's damage with no fall at all. It was ten; the playtest moved it up five.
+     *
+     * <p><b>Y dos mas, en la ronda de la sinergia.</b> El pedido fue "sube dos puntos de dano" al
+     * mismo tiempo que la maza volvia a ser de una mano: el arma paga la mano libre con un numero
+     * mas alto, y diecisiete es el golpe que hace que valga la pena bajarse de la torre. (o_o)</p>
+     */
+    public static final float BASE_DAMAGE = 17.0F;
 
     /** The most a maza hit can ever do. */
     public static final float MAX_DAMAGE = BASE_DAMAGE + BONUS_CEILING;
@@ -90,7 +96,7 @@ public final class MaceFall {
     /**
      * The fall that earns the whole bonus: <b>31 blocks</b>, derived and not chosen.
      *
-     * <p>{@code 8 + (35 - 12) / 1}. The playtest asked for the top of the weapon to reach fifty
+     * <p>{@code 8 + (35 - 12) / 1}. The playtest asked for the top of the weapon to reach fifty two
      * damage <em>and</em> for the height to move with it, and this is the height that falls out of
      * the curve rather than a round number somebody liked: the tail starts at the knee with twelve
      * and climbs a point a block, so it needs thirteen more blocks to reach thirty five.</p>

@@ -72,7 +72,13 @@ public final class ConeTargets {
                     || candidate.isSpectator() || candidate.isRemoved()) {
                 continue;
             }
-            if (Reach.inCone(eye, look, candidate.getBoundingBox(), limits)) {
+            // **Lo que un muro tapa no esta en el arco.** El barrido y el area se miden con el
+            // mismo cono desde el ojo, asi que tienen la misma ceguera: una caja detras de una
+            // pared sigue estando adelante. La pregunta de la linea de vista es la misma que usa
+            // el golpe dirigido (ver `LineOfSight`), para que la espada y la alabarda no
+            // contesten distinto sobre el mismo cuerpo. (o_o)
+            if (Reach.inCone(eye, look, candidate.getBoundingBox(), limits)
+                    && com.cortes.combat.reach.LineOfSight.reaches(level, source, (LivingEntity) candidate)) {
                 found.add((LivingEntity) candidate);
             }
         }

@@ -1,0 +1,7 @@
+{
+    "parent": "item/generated",
+    "textures": {
+        "layer0": "cortescombat:item/crossbow_module",
+        "layer1": "cortescombat:item/crossbow_module_gem"
+    }
+}

@@ -88,7 +88,8 @@ public final class OffhandSwing {
         if (player == null || !holding) {
             return 0.0F;
         }
-        ChargeProfile charge = WeaponStats.of(player.getOffhandItem()).charge();
+        // **En un duelo no hay carga**, igual que en la main: la misma puerta del server. (^_^)
+        ChargeProfile charge = WeaponStats.chargeFor(player, player.getOffhandItem());
         return AttackTiming.chargeRatioFor(predictedTicks,
                 AttackTiming.effectiveFullChargeTicks(charge.fullChargeTicks(),
                         WeaponStats.hasteLevelOf(player)),
@@ -108,7 +109,7 @@ public final class OffhandSwing {
         if (player == null || !holding) {
             return 0.0F;
         }
-        ChargeProfile charge = WeaponStats.of(player.getOffhandItem()).charge();
+        ChargeProfile charge = WeaponStats.chargeFor(player, player.getOffhandItem());
         int full = AttackTiming.effectiveFullChargeTicks(charge.fullChargeTicks(),
                 WeaponStats.hasteLevelOf(player));
         if (full <= 0) {
@@ -161,12 +162,12 @@ public final class OffhandSwing {
         if (!ready()) {
             return;
         }
+        // **Aqui NO hay escape de minado.** El boton derecho de un duelo no mina: es el ataque de
+        // la offhand, y la regla del reparto es "atacar antes que interactuar". Copiar el
+        // `isOnBlock` de la maquina de la main dejaba el golpe de la izquierda sin abrir cada vez
+        // que la mira tocaba un bloque -- o sea, casi siempre -- y el reporte fue exacto: "la
+        // espada de la offhand solo pega si tengo un objetivo golpeable". (o_o)
         Optional<LivingEntity> target = findTarget(player);
-        if (target.isEmpty() && isOnBlock(mc)) {
-            // Mining, and only mining when there is nothing to hit: the same trade the main
-            // hand's swing makes, and the playtest asked for it in that order.
-            return;
-        }
         holding = true;
         predictedTicks = 0;
         swingTargetId = target.map(net.minecraft.world.entity.Entity::getId)
@@ -297,10 +298,5 @@ public final class OffhandSwing {
             return swingTargetId;
         }
         return OffhandSwingPayload.NO_TARGET;
-    }
-
-    /** Whether the cursor is on a block. */
-    private static boolean isOnBlock(Minecraft mc) {
-        return mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult;
     }
 }

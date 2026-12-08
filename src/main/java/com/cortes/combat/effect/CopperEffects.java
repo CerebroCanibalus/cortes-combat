@@ -157,14 +157,22 @@ public final class CopperEffects {
     /**
      * Whether the held item is copper, checked against the two registries rather than a tag.
      *
-     * <p>Ten items: the five catalogue weapons' copper versions and the five copper tools. A tag
-     * would have been tidier and wrong -- it would be a third list to keep beside the two that
-     * already know. And <b>no set is built here</b>: this runs on every incoming hit, and a
+     * <p>Every catalogue weapon's copper version -- every family that has one; the gauntlets do
+     * not, see {@code WeaponMaterial#isGloveMaterial} -- plus the five copper tools. A tag would
+     * have been tidier and wrong -- it would be a third list to keep beside the two that already
+     * know. And <b>no set is built here</b>: this runs on every incoming hit, and a
      * {@code HashSet} allocated per hit is exactly the kind of thing that reads as server lag.</p>
      */
     private static boolean isCopperWeapon(ItemStack stack) {
         Item held = stack.getItem();
         for (WeaponFamily family : WeaponFamily.values()) {
+            // **La familia que no existe en cobre se salta, y no es defensivo: `itemName` TIRA
+            // cuando el material no esta en la familia.** Los guanteletes perdieron el cobre
+            // (ver `WeaponMaterial#isGloveMaterial`), asi que sin esta guarda cada golpe con
+            // cualquier arma del catalogo explotaba en esta linea. (o_o)
+            if (!family.existsIn(WeaponMaterial.COPPER)) {
+                continue;
+            }
             if (held == ModItems.weapon(family.itemName(WeaponMaterial.COPPER)).get()) {
                 return true;
             }

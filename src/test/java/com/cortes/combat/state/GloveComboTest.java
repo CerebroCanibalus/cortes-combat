@@ -11,29 +11,64 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The gloves' two rules, in pure Java: the turn of the hands and the chain of four.
+ * The gloves' rules, in pure Java: one turn per BUTTON and the chain of four.
  *
  * <p><b>Why these are pure.</b> The whole point of the state living in its own record is that
- * the two clocks it keeps -- the hits that landed and the swings that were thrown -- can be
- * checked without a game. A bare JVM test can walk every combination; a playtest finds out
- * once per fight.</p>
+ * the clocks it keeps -- the hits that landed and the swings that were thrown -- can be checked
+ * without a game. A bare JVM test can walk every combination; a playtest finds out once per
+ * fight.</p>
+ *
+ * <p><b>Y por que hay un ciclo POR BOTON.</b> El izquierdo empieza con la main y el derecho con
+ * la offhand (pedido del General). Con un solo contador, el derecho caia en la mano equivocada la
+ * mitad de las veces y "el click derecho pega con la main" era el reporte.</p>
  */
 class GloveComboTest {
 
     @Test
-    @DisplayName("the first swing is with the main hand, and then they take turns")
-    void theHandsTakeTurns() {
+    @DisplayName("the left button starts with the main hand, the right with the off hand")
+    void eachButtonStartsWithItsOwnHand() {
+        assertEquals(Hand.MAIN, GloveCombo.fresh().handFor(Hand.MAIN),
+                "el click izquierdo empieza con la main");
+        assertEquals(Hand.OFF, GloveCombo.fresh().handFor(Hand.OFF),
+                "y el derecho con la offhand: el mismo ciclo mirado desde el otro lado");
+    }
+
+    @Test
+    @DisplayName("holding the left button alternates main, off, main, off")
+    void theLeftHoldAlternates() {
         GloveCombo combo = GloveCombo.fresh();
-        assertFalse(combo.isOffhandNext(), "the first swing is with the main hand");
+        assertEquals(Hand.MAIN, combo.handFor(Hand.MAIN), "primero la main");
+        combo = combo.onSwing(Hand.MAIN);
+        assertEquals(Hand.OFF, combo.handFor(Hand.MAIN), "despues la offhand");
+        combo = combo.onSwing(Hand.MAIN);
+        assertEquals(Hand.MAIN, combo.handFor(Hand.MAIN), "y la main otra vez");
+        combo = combo.onSwing(Hand.MAIN);
+        assertEquals(Hand.OFF, combo.handFor(Hand.MAIN), "y la offhand");
+    }
 
-        combo = combo.onSwing();
-        assertTrue(combo.isOffhandNext(), "and the second one is with the off hand");
+    @Test
+    @DisplayName("holding the right button alternates off, main, off, main")
+    void theRightHoldAlternates() {
+        GloveCombo combo = GloveCombo.fresh();
+        assertEquals(Hand.OFF, combo.handFor(Hand.OFF), "primero la offhand");
+        combo = combo.onSwing(Hand.OFF);
+        assertEquals(Hand.MAIN, combo.handFor(Hand.OFF), "despues la main");
+        combo = combo.onSwing(Hand.OFF);
+        assertEquals(Hand.OFF, combo.handFor(Hand.OFF), "y la offhand otra vez");
+        combo = combo.onSwing(Hand.OFF);
+        assertEquals(Hand.MAIN, combo.handFor(Hand.OFF), "y la main");
+    }
 
-        combo = combo.onSwing();
-        assertFalse(combo.isOffhandNext(), "and the third is with the main hand again");
-
-        combo = combo.onSwing();
-        assertTrue(combo.isOffhandNext(), "and the fourth with the off hand");
+    @Test
+    @DisplayName("the two buttons do not share their cycle")
+    void theButtonsDoNotShareTheCycle() {
+        // Dos ciclos y no uno: compartiendo contador, alternar botones daba dos veces la misma
+        // mano (izquierda M, derecha O, izquierda O...). (^_^)
+        GloveCombo combo = GloveCombo.fresh()
+                .onSwing(Hand.MAIN)
+                .onSwing(Hand.OFF);
+        assertEquals(Hand.OFF, combo.handFor(Hand.MAIN), "la izquierda sigue por la offhand");
+        assertEquals(Hand.MAIN, combo.handFor(Hand.OFF), "y la derecha por la main");
     }
 
     @Test
@@ -42,9 +77,9 @@ class GloveComboTest {
         // The chain counts hits that LANDED; the turn counts swings that were THROWN. They are
         // two different clocks and they cannot be fused: a whiff in the middle would otherwise
         // make the player hit twice with the same hand without having missed anything.
-        GloveCombo combo = GloveCombo.fresh().onSwing();
+        GloveCombo combo = GloveCombo.fresh().onSwing(Hand.MAIN);
         assertEquals(0, combo.hits(), "a swing that hit nobody does not count as a hit");
-        assertTrue(combo.isOffhandNext(), "but it does take the turn");
+        assertEquals(Hand.OFF, combo.handFor(Hand.MAIN), "but it does take the turn");
     }
 
     @Test
@@ -70,16 +105,17 @@ class GloveComboTest {
         for (int i = 0; i < 3; i++) {
             combo = combo.onHit();
         }
-        combo = combo.onSwing();
+        combo = combo.onSwing(Hand.MAIN);
         assertTrue(combo.isFinisher(), "the fourth hit is the remate");
 
         combo = combo.afterFinisher();
         assertEquals(0, combo.hits(), "the chain starts again");
         assertFalse(combo.isFinisher(), "and the next hit is not a remate");
-        assertTrue(combo.isOffhandNext(),
-                "**but the turn does not restart**: the fifth hit is the first of the next chain "
-                        + "and it is with the other hand. A turn that restarted with the chain "
-                        + "would make the remate always land with the same hand");
+        assertEquals(1, combo.swings(),
+                "**but the turn does not restart**: el ciclo del boton sobrevive al remate, o el "
+                        + "quinto golpe volveria a caer con la misma mano");
+        assertEquals(Hand.OFF, combo.handFor(Hand.MAIN),
+                "y el quinto golpe es con la otra mano");
     }
 
     @Test
@@ -92,6 +128,23 @@ class GloveComboTest {
         }
         combo = combo.tick();
         assertEquals(0, combo.hits(), "and it is gone on the last tick of the window");
+    }
+
+    @Test
+    @DisplayName("an old save still opens: the off hand's counter has a default")
+    void theCodecHasADefaultForTheNewCounter() {
+        // Un guardado de antes del ciclo por boton no puede tirar el attachment entero: el
+        // campo nuevo es opcional y arranca en cero, que es "el derecho empieza con la offhand".
+        var ops = com.mojang.serialization.JsonOps.INSTANCE;
+        var json = new com.google.gson.JsonObject();
+        json.addProperty("hits", 2);
+        json.addProperty("ticks_since_last_hit", 5);
+        json.addProperty("swings", 3);
+        GloveCombo read = GloveCombo.CODEC.parse(ops, json).getOrThrow();
+        assertEquals(2, read.hits());
+        assertEquals(5, read.ticksSinceLastHit());
+        assertEquals(3, read.swings());
+        assertEquals(0, read.offSwings(), "el contador de la derecha arranca en cero");
     }
 
     @Test

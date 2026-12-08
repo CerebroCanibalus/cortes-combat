@@ -41,6 +41,8 @@ public final class ModPlatform {
         // mismo. NeoForge lo sincroniza a quien entra al mundo. `ClientConfig` vive del otro lado,
         // en `CortesCombatClient`, porque sólo dibuja.
         modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC);
+        // Force the gamerule class to load so its static registration runs.
+        com.cortes.combat.config.ModGameRules.RULE_SURVIVAL_REWORK.toString();
         ModComponents.DATA_COMPONENT_TYPES.register(modEventBus);
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
@@ -77,6 +79,9 @@ public final class ModPlatform {
         // loop, not a bug that throws: the symptom would be thirty weapons whose recipes silently
         // do not exist.
         com.cortes.combat.core.crafting.ShiftableShapedRecipe.ModRecipes.register(modEventBus);
+        // La herreria del kit: la receta es propia porque el resultado copia la ballesta que
+        // entro, y una receta de vanilla escribe un resultado fijo. (o_o)
+        com.cortes.combat.core.crafting.CrossbowKitRecipe.Serializer.register(modEventBus);
         modEventBus.addListener(ModNetworking::register);
     }
 
@@ -88,6 +93,11 @@ public final class ModPlatform {
      */
     public static void registerDiagnostics() {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(ModPlatform::autoPackGenerate);
+        // **Los kits de la ballesta y quien los suelta.** Es una clase compartida con un
+        // `@SubscribeEvent` comun, asi que el registro vive en cada pata y no en la clase: el
+        // `@EventBusSubscriber` cambia de paquete entre versiones y esto no. (o_o)
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                com.cortes.combat.ranged.CrossbowDrops::onDrops);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(ModPlatform::reportVanillaProfiles);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(ModPlatform::reportOurRecipes);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(ModPlatform::reportSurvivalSeam);
@@ -211,7 +221,9 @@ private static void reportSurvivalSeam(
     Class<?> target = net.minecraft.world.food.FoodData.class;
     if (com.cortes.combat.survival.FoodDataSeam.class.isAssignableFrom(target)) {
         CortesCombat.LOGGER.info("[supervivencia] FoodDataMixin aplicado: este server corre con la comida "
-                + "reescrita (ciclo cerrado, sin exhaustion).");
+                + "reescrita (ciclo cerrado, sin exhaustion). survivalRework={} (leido de "
+                + "config/cortescombat-server.toml; si es true y querias vanilla, edita el archivo "
+                + "con el juego cerrado).", com.cortes.combat.config.ServerConfig.survivalRework());
     } else {
         CortesCombat.LOGGER.error("[supervivencia] FoodDataMixin NO se aplico a {}. La comida corre en vanilla "
                 + "y el exhaustion sigue activo, y el arranque no mostro ningun error. Revisa que "

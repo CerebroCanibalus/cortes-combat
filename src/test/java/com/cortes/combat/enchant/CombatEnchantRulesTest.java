@@ -555,6 +555,25 @@ class CombatEnchantRulesTest {
     }
 
     @Test
+    @DisplayName("**los dos disparos del arcabuz se excluyen, y la regla es simetrica**")
+    void theTwoArcabuzShotsExcludeEachOther() {
+        // **El pedido del dueno.** Uno u otro: los dos cambian el MISMO disparo. La pata 1.21.1 lo
+        // declara en los JSON y la 1.20.1 lo inyecta en `isCompatibleWith`, que es final; las dos
+        // preguntan esta regla, y por eso se puede fijar aca. (o_o)
+        assertTrue(CombatEnchantRules.shareTheArcabuz(
+                CombatEnchantRules.MUNGUS_ID, CombatEnchantRules.REY_DE_LAS_MOSCAS_ID));
+        assertTrue(CombatEnchantRules.shareTheArcabuz(
+                CombatEnchantRules.REY_DE_LAS_MOSCAS_ID, CombatEnchantRules.MUNGUS_ID),
+                "el orden no puede cambiar la respuesta: el yunque pregunta en las dos direcciones");
+        assertFalse(CombatEnchantRules.shareTheArcabuz(
+                CombatEnchantRules.MUNGUS_ID, CombatEnchantRules.MUNGUS_ID),
+                "un encantamiento consigo mismo no se excluye");
+        assertFalse(CombatEnchantRules.shareTheArcabuz(
+                CombatEnchantRules.MUNGUS_ID, CombatEnchantRules.CULATA_ID),
+                "Mungus no se excluye con el resto del arcabuz");
+    }
+
+    @Test
     @DisplayName("los niveles fuera de rango se clampean")    void levelsAreClamped() {
         assertEquals(CombatEnchantRules.parryCooldown(100, 2),
                 CombatEnchantRules.parryCooldown(100, 9),

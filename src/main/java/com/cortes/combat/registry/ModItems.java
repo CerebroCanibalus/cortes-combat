@@ -3,6 +3,7 @@ package com.cortes.combat.registry;
 import com.cortes.combat.CortesCombat;
 import com.cortes.combat.core.weapon.WeaponMaterial;
 import com.cortes.combat.item.ArcabuzItem;
+import com.cortes.combat.item.CrossbowModuleItem;
 import com.cortes.combat.item.CortesWeaponItem;
 import com.cortes.combat.item.WeaponFamily;
 import net.minecraft.world.item.Item;
@@ -124,6 +125,15 @@ public final class ModItems {
      */
     public static final DeferredItem<Item> WARDEN_CORE =
             ITEMS.registerSimpleItem("warden_core", new Item.Properties());
+
+    /**
+     * El Kit de Mejora de Ballesta: un item y seis mejoras, separadas por su componente. (o_o)
+     *
+     * <p>Sin durabilidad y sin nada mas: es una pieza de herreria, como la Firestone es una pieza
+     * de arcabuz. Lo que hace vive en la tabla de {@code CrossbowModule}, no en el item.</p>
+     */
+    public static final DeferredItem<CrossbowModuleItem> CROSSBOW_MODULE =
+            ITEMS.registerItem("crossbow_module", CrossbowModuleItem::new);
 
     private static final Map<String, DeferredItem<? extends Item>> WEAPONS = new LinkedHashMap<>();
 

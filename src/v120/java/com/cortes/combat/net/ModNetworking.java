@@ -248,8 +248,11 @@ public final class ModNetworking {
             if (player == null) {
                 return;
             }
+            com.cortes.combat.core.weapon.Hand hand = payload.hand();
+            com.cortes.combat.core.weapon.Hand chargeHand =
+                    com.cortes.combat.hands.Gloves.chargeHand(player, hand);
             if (payload.pressed()) {
-                boolean opened = AttackCooldown.beginCharge(player);
+                boolean opened = AttackCooldown.beginCharge(player, chargeHand);
                 if (!opened) {
                     // Press estacionado: mismo arreglo que la pata 1.21.1 (ver el comentario
                     // alla). El cooldown de aca esta un par de ticks por detras del del cliente;
@@ -258,11 +261,17 @@ public final class ModNetworking {
                 }
                 return;
             }
-            float charged = CombatEngine.resolveSwing(player, payload.entityId());
+            com.cortes.combat.core.weapon.Hand strike =
+                    com.cortes.combat.hands.Gloves.nextHand(player, hand);
+            float charged = CombatEngine.resolveSwing(player, payload.entityId(), hand);
             if (charged != CombatEngine.NO_SWING) {
                 CombatPackets.sendToPlayersTrackingEntity(player,
-                        CombatEventPayload.strike(player.getId(), charged,
-                                WeaponStats.attackInterval(player)));
+                        strike == com.cortes.combat.core.weapon.Hand.OFF
+                                ? CombatEventPayload.offhandStrike(player.getId(), charged,
+                                        AttackCooldown.intervalFor(player,
+                                                com.cortes.combat.core.weapon.Hand.OFF))
+                                : CombatEventPayload.strike(player.getId(), charged,
+                                        AttackCooldown.intervalFor(player, hand)));
             } else {
                 CombatPackets.sendToPlayersTrackingEntity(player,
                         CombatEventPayload.cancel(player.getId()));

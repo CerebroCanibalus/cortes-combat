@@ -125,6 +125,16 @@ public final class ModItems {
     public static final RegistryObject<Item> WARDEN_CORE =
             ITEMS.register("warden_core", () -> new Item(new Item.Properties()));
 
+    /**
+     * El Kit de Mejora de Ballesta: un item y seis mejoras, separadas por su dato.
+     *
+     * <p>La pata de 1.20.1 no tiene componentes, asi que el modulo vive en el NBT del stack y lo
+     * lee {@code WeaponData}. El item es el mismo y el resto del mod no distingue. (o_o)</p>
+     */
+    public static final RegistryObject<Item> CROSSBOW_MODULE =
+            ITEMS.register("crossbow_module",
+                    () -> new com.cortes.combat.item.CrossbowModuleItem(new Item.Properties()));
+
     private static final Map<String, RegistryObject<? extends Item>> WEAPONS = new LinkedHashMap<>();
 
     static {

@@ -79,6 +79,21 @@ public final class WeaponData {
         stack.set(ModComponents.ARCABUZ, state);
     }
 
+    /**
+     * El kit instalado en una ballesta, o {@code null} si no lleva ninguno.
+     *
+     * <p>Va por la fachada y no directo al componente: la pata de 1.20.1 no tiene componentes y
+     * guarda el mismo dato en NBT. El llamador no tiene por que saber cual es cual. (o_o)</p>
+     */
+    public static com.cortes.combat.ranged.CrossbowModule crossbowModule(ItemStack stack) {
+        return stack.get(ModComponents.CROSSBOW_MODULE);
+    }
+
+    public static void setCrossbowModule(ItemStack stack,
+                                         com.cortes.combat.ranged.CrossbowModule module) {
+        stack.set(ModComponents.CROSSBOW_MODULE, module);
+    }
+
     public static Item.Properties tagArcabuz(Item.Properties properties) {
         return properties
                 .component(ModComponents.WEAPON_PROFILE.get(),

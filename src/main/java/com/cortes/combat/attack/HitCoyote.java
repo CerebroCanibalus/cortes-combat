@@ -99,7 +99,12 @@ public final class HitCoyote {
         Entity found = player.level().getEntity(pending.targetId());
         if (found instanceof LivingEntity target && target != player && target.isAlive()
                 && !target.isSpectator() && !target.isRemoved()) {
-            if (Reach.inCone(player, target, MaceAir.reachFor(stats, player))) {
+            // **Y la pared tampoco se perdona.** La ventana perdona el tiempo, nunca la
+            // punteria: un cuerpo que se metio detras de un bloque en estos cinco ticks deja de
+            // estar para el tajo, igual que el que se dio vuelta. (o_o)
+            if (Reach.inCone(player, target, MaceAir.reachFor(stats, player))
+                    && com.cortes.combat.reach.LineOfSight.reaches(
+                            player.level(), player, target)) {
                 // Cleared before the hit and not after: landing runs arbitrary code (other mods'
                 // attack hooks, death drops, explosions), and a window that outlives its own hit
                 // by a re-entrant tick would be a double hit -- the one bug this must not have.

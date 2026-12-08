@@ -614,14 +614,26 @@ class ModelDeclarationTest {
                         + "resource pack list has found our working notes");
     }
 
+    /**
+     * Las familias cuya forma se dibuja a mano, y el motivo de cada una.
+     *
+     * <p><b>La alabarda</b>: ocho elementos, cinco grupos y transformaciones por mano, que el
+     * generico de dos lineas no puede dar. <b>Los guanteletes</b>: salen de un bbmodel de
+     * Blockbench por `tools/bbmodel-to-json.py` (ver docs/guantes-render.md) y ademas tienen una
+     * variante propia, la del Guardian, que no es una familia. (^_^)</p>
+     */
+    private static final java.util.Set<WeaponFamily> DRAWN = java.util.EnumSet.of(
+            WeaponFamily.ALABARDA, WeaponFamily.GUANTES);
+
     /** Nothing derived from the catalogue may quietly lose its model to a stale skip. */
     @Test
     @DisplayName("the halberd is the only family with a drawn shape")
     void onlyTheHalberdHasADrawnShape() throws IOException {
         for (WeaponFamily family : WeaponFamily.values()) {
             Path base = ASSETS.resolve(Path.of("models", "weapon", family.id() + ".json"));
-            if (family == WeaponFamily.ALABARDA) {
-                assertTrue(Files.isRegularFile(base), "the halberd's shared shape is missing");
+            if (DRAWN.contains(family)) {
+                assertTrue(Files.isRegularFile(base), family.id() + " is drawn by hand and "
+                        + "models/weapon/" + family.id() + ".json is missing");
             } else {
                 assertTrue(!Files.isRegularFile(base), family.id() + " has a models/weapon/"
                         + family.id() + ".json but CortesModelProvider does not name it, so no "
@@ -631,5 +643,6 @@ class ModelDeclarationTest {
         // And the provider's own rule still lines up with WeaponProfile, which is the thing that
         // would drift if a family were added and forgotten.
         assertEquals(WeaponProfile.HALBERD, WeaponFamily.ALABARDA.profile());
+        assertEquals(WeaponProfile.GUANTES, WeaponFamily.GUANTES.profile());
     }
 }

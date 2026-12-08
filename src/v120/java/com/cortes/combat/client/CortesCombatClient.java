@@ -61,6 +61,13 @@ public final class CortesCombatClient {
         // dos suman al mismo pitch y al mismo roll, asi que se componen solos.
         MinecraftForge.EVENT_BUS.register(CameraShake.class);
         MinecraftForge.EVENT_BUS.register(ConeDebugRenderer.class);
+        // **Y la linea del preview a distancia.** Misma pasada de lineas que la otra pata; la
+        // simulacion vive en `ProjectilePreview`, que corre cada dos ticks. (^_^)
+        MinecraftForge.EVENT_BUS.register(ProjectilePreviewRenderer.class);
+        // **Y el rastro de las flechas, que ahora es una cinta con shader propio.**
+        // Ver `ProjectileTrailRenderer`: la estela, el dithering del final y el temblor del
+        // aire viven en el shader, una vez por frame. (o_o)
+        MinecraftForge.EVENT_BUS.register(ProjectileTrailRenderer.class);
         // The weapon tooltips. Registered here rather than through @EventBusSubscriber because
         // this class already is the client's subscription list, and a second list is a second
         // place to forget one.
@@ -88,8 +95,12 @@ public final class CortesCombatClient {
         // **Y la linea que dice si llego a hornearse.** Sin ella, "no se ve" y "falta el sprite" son
         // el mismo magenta en pantalla.
         modEventBus.addListener(SlashWaveRenderer::onBakingCompleted);
+        modEventBus.addListener(ProjectileTrailRenderer::onRegisterShaders);
         modEventBus.addListener(CortesCombatClient::registerParticles);
         modEventBus.addListener(CortesCombatClient::registerLayers);
+        // **El tinte de la punta y de la gema.** Sin esto el modulo no
+        // tiene color: el modelo pregunta por la capa uno y nadie contesta. (o_o)
+        modEventBus.addListener(CrossbowColors::register);
         modEventBus.addListener(CortesCombatClient::onClientSetup);
         modEventBus.addListener(CortesCombatClient::registerEntityRenderers);
         // **Las poses de los weapon packs, que son assets y no config.** Mismo evento y
@@ -197,6 +208,7 @@ public final class CortesCombatClient {
                 sprites -> (options, level, x, y, z, dx, dy, dz) ->
                         new com.cortes.combat.particle.CurarParticle(
                                 level, x, y, z, dx, dy, dz, sprites));
+
     }
 
     private static void registerLayers(RegisterGuiOverlaysEvent event) {
@@ -227,10 +239,12 @@ public final class CortesCombatClient {
     static void hideVanillaCrosshair(
             net.minecraftforge.client.event.RenderGuiOverlayEvent.Pre event) {
         if (event.getOverlay().id().equals(VanillaGuiOverlay.CROSSHAIR.id())
-                && com.cortes.combat.config.ClientConfig.HUD_CROSSHAIR.get()) {
+                && (com.cortes.combat.config.ClientConfig.HUD_CROSSHAIR.get()
+                        || RangedAim.hidesCrosshair())) {
             // **El toggle apagado deja la vanilla viva.** Antes se cancelaba siempre, asi que
             // `hud.combatCrosshair=false` dejaba la pantalla SIN mira -- lo contrario de lo que
-            // promete el comentario de la config. (⌒‿⌒)
+            // promete el comentario de la config. Y apuntar con un arma a distancia la apaga
+            // aunque el toggle este apagado: ahi la que manda es la regla, no el widget. (o_o)
             event.setCanceled(true);
         }
     }
@@ -318,6 +332,9 @@ public final class CortesCombatClient {
     }
 
     public static void onClientSetup(FMLClientSetupEvent event) {
+        // **El arco: la cuerda al ritmo de su ventana.** Despues del bloque estatico de
+        // `ItemProperties` (que registra la de vanilla), asi que este reemplaza. Ver `BowPull`.
+        BowPull.install();
         // **The arcabuz's fuse frame, first, and on this event rather than in the constructor.**
         //
         // The first version called it from the constructor and the client died before the world

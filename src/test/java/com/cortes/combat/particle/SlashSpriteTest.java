@@ -52,11 +52,20 @@ class SlashSpriteTest {
         // art was drawn later, as five frame strips like everything else.
         assertEquals("maza_hit", SlashSprite.of(WeaponProfile.MACE));
         assertEquals("shovel", SlashSprite.of(WeaponProfile.SHOVEL));
+        // **Los guanteletes entraron ultimos y se quedaron sin fila.** El par dibujaba el arco de
+        // una espada en cada punetazo, y el remate -- el cuarto golpe, el que se mira -- era el
+        // que mas mentia. (^_^)
+        assertEquals("gauntlet_hit", SlashSprite.of(WeaponProfile.GUANTES));
+        // **La mano limpia.** Era el ultimo golpe dibujando el arco de una espada: sin item no hay
+        // perfil de arma y caia al fallback, que es justo el error que este catalogo existe para
+        // no tener. El arte ya estaba dibujado (`punch_hit.png`). (o_o)
+        assertEquals("punch_hit", SlashSprite.of(WeaponProfile.UNARMED));
 
         for (WeaponProfile profile : new WeaponProfile[]{
                 WeaponProfile.SWORD, WeaponProfile.AXE, WeaponProfile.DAGGER,
                 WeaponProfile.SABRE, WeaponProfile.HALBERD, WeaponProfile.WARHAMMER,
-                WeaponProfile.ROPERA, WeaponProfile.MACE, WeaponProfile.SHOVEL}) {
+                WeaponProfile.ROPERA, WeaponProfile.MACE, WeaponProfile.SHOVEL,
+                WeaponProfile.GUANTES, WeaponProfile.UNARMED}) {
             assertTrue(SlashSprite.hasOwn(profile), profile + " claims art and has none");
         }
     }
@@ -65,12 +74,11 @@ class SlashSpriteTest {
     @DisplayName("everything else borrows the sword's slash")
     void theRestFallsBack() {
         // A decision, not a shrug. Nothing rendering reads as the game being broken; one asset
-        // reused reads as one asset reused. The bare hands, the pickaxe and the trident are the
-        // ones that land here today -- the maza and the pala used to and now have their own art,
+        // reused reads as one asset reused. The pickaxe and the trident are the ones that land
+        // here today -- the maza, the pala and the bare hand used to and now have their own art,
         // so they moved out of this list and into `ownArtIsItsOwn`.
         for (WeaponProfile profile : new WeaponProfile[]{
-                WeaponProfile.NONE, WeaponProfile.UNARMED, WeaponProfile.PICKAXE,
-                WeaponProfile.TRIDENT}) {
+                WeaponProfile.NONE, WeaponProfile.PICKAXE, WeaponProfile.TRIDENT}) {
             assertEquals(SlashSprite.FALLBACK, SlashSprite.of(profile),
                     profile + " should be borrowing the sword's slash");
             assertFalse(SlashSprite.hasOwn(profile),
@@ -187,6 +195,61 @@ class SlashSpriteTest {
     }
 
     @Test
+    @DisplayName("a full sprite id and a bare name reach the same strip")
+    void theNamespaceIsNotPartOfTheName() {
+        // **El bug que costo tres rondas.** `spriteFor` devuelve el id COMPLETO
+        // (`cortescombat:gauntlet_hit`) y la puerta del indice preguntaba por el nombre PELADO:
+        // no encontraba nada, devolvia cero, y cero es `sword_hit`. El guantelete, su remate, el
+        // punetazo a mano limpia, la maza y la pala se dibujaban con el arco de la espada mientras
+        // el server logueaba la tira correcta -- y el dueno lo reporto tres veces. (o_o)
+        for (String sprite : SlashSprite.SPRITES) {
+            int bare = SlashSprite.indexOf(sprite);
+            assertEquals(bare, SlashSprite.indexOfId("cortescombat:" + sprite),
+                    sprite + ": el id con namespace tiene que caer en la misma tira");
+            assertEquals(bare, SlashSprite.indexOfId(sprite),
+                    sprite + ": el nombre pelado sigue valiendo");
+        }
+        // Los dos que el reporte nombra, por nombre y no por indice.
+        assertTrue(SlashSprite.indexOfId("cortescombat:gauntlet_hit") > 0,
+                "el guantelete cayo en el indice cero, que es la espada: ES el bug");
+        assertTrue(SlashSprite.indexOfId("cortescombat:punch_hit") > 0,
+                "el punetazo a mano limpia cayo en la espada");
+        assertTrue(SlashSprite.indexOfId(SlashSprite.spriteId(SlashSprite.GLOVE_COMBO)) > 0,
+                "el remate del par cayo en la espada");
+        // Y lo desconocido sigue cayendo en cero en vez de tirar.
+        assertEquals(0, SlashSprite.indexOfId(null));
+        assertEquals(0, SlashSprite.indexOfId("cortescombat:no_such_sprite"));
+    }
+
+    private static String code(String path) {
+        return com.cortes.combat.support.SourceCode.strip(java.nio.file.Path.of(path))
+                .replaceAll("\\s+", "");
+    }
+
+    @Test
+    @DisplayName("a charged hit draws the weapon's strip as well as the crit")
+    void theChargedHitDoesNotCutTheStrip() {
+        // **El reporte: "los golpes fuertes cortan la particula de ataque".** `hit` devolvia antes
+        // de dibujar la tira cuando el golpe venia cargado: solo salia el critico de vanilla, y el
+        // golpe mas fuerte de cada arma se veia igual que el de cualquier otra -- que en pantalla es
+        // "se corto la particula". El guard mira la FORMA: la tira se dibuja SIEMPRE y el critico se
+        // suma en la rama del cargado, sin `return` en el medio. (o_o)
+        String particles = code("src/main/java/com/cortes/combat/particle/SlashParticles.java");
+        assertTrue(particles.contains("trace(attacker,sprite,point,target);slash(level,sprite,point);"),
+                "la tira y su traza tienen que salir antes de preguntar por la carga");
+        assertFalse(particles.contains("if(charged){burst(level,target);return;}"),
+                "**la rama del cargado volvio a cortar la tira con un `return`**");
+        assertTrue(particles.contains("if(charged){burst(level,target);}"),
+                "el critico tiene que SUMARSE en la rama del cargado, despues de la tira");
+        String hitBody = particles.substring(particles.indexOf("publicstaticvoidhit("),
+                particles.indexOf("publicstaticvoiddamageIndicator("));
+        int slashAt = hitBody.indexOf("slash(level,sprite,point)");
+        int burstAt = hitBody.indexOf("burst(level,target)");
+        assertTrue(slashAt >= 0 && burstAt > slashAt,
+                "la tira va primero y el critico despues: el orden es la mitad de la lectura");
+    }
+
+    @Test
     @DisplayName("the halberd's sweep is listed, because it is not a hit")
     void theSweepIsItsOwnSprite() {
         assertEquals("barrido_alabarda", SlashSprite.SWEEP);
@@ -196,6 +259,19 @@ class SlashSpriteTest {
                 "and it is not the same sprite as the halberd's hit slash: one throws on a "
                         + "right click whether or not anything was hit, the other says that "
                         + "something was hit");
+    }
+
+    @Test
+    @DisplayName("the gloves' remate is its own sprite, and it is listed")
+    void theGlovesRemateIsItsOwnSprite() {
+        // El cuarto golpe del par pega el doble y derriba: la misma tira del punetazo comun diria
+        // "un golpe mas". El arte existe y tiene que estar en la lista y en el JSON, o la particula
+        // cae en el fallback y el remate se dibuja como una espada. (^_^)
+        assertEquals("gauntlet_combo_hit", SlashSprite.GLOVE_COMBO);
+        assertTrue(SlashSprite.SPRITES.contains(SlashSprite.GLOVE_COMBO),
+                "el remate no esta en SPRITES: cae al indice cero y dibuja el slash de la espada");
+        assertFalse(SlashSprite.GLOVE_COMBO.equals(SlashSprite.of(WeaponProfile.GUANTES)),
+                "y no es el mismo arte que el punetazo comun: es el evento el que cambia");
     }
 
     @Test

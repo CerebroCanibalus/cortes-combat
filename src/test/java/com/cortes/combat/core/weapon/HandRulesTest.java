@@ -39,10 +39,16 @@ class HandRulesTest {
     @Test
     @DisplayName("the three lists are the General's, and they are the ones written")
     void theListsAreTheOnesWritten() {
-        // Two handed: the halberd, the arcabuz and the mace.
+        // **El arco tambien, y por clase de item.** No tiene perfil porque no pelea, asi que su
+        // politica vive al lado de la tabla y no adentro. (o_o)
+        assertEquals(HandPolicy.TWO_HANDED, HandRules.BOW,
+                "el arco ocupa las dos manos: la derecha tensa y la izquierda sostiene");
+        // Two handed: the halberd and the arcabuz.
         assertEquals(HandPolicy.TWO_HANDED, HandRules.policyOf(WeaponProfile.HALBERD));
         assertEquals(HandPolicy.TWO_HANDED, HandRules.policyOf(WeaponProfile.ARCABUZ));
-        assertEquals(HandPolicy.TWO_HANDED, HandRules.policyOf(WeaponProfile.MACE));
+        // **La maza volvio a una mano**: ocupa la offhand y le apaga la carga de viento, que es
+        // la sinergia con la que el juego base la diseno. (o_o)
+        assertEquals(HandPolicy.SINGLE, HandRules.policyOf(WeaponProfile.MACE));
 
         // Dual: the sword, the sabre, the warhammer and the axe.
         assertEquals(HandPolicy.DUAL, HandRules.policyOf(WeaponProfile.SWORD));
@@ -245,7 +251,8 @@ class HandRulesTest {
     void twoHandedIsAskedThroughTheRules() {
         assertTrue(HandRules.isTwoHanded(WeaponProfile.HALBERD));
         assertTrue(HandRules.isTwoHanded(WeaponProfile.ARCABUZ));
-        assertTrue(HandRules.isTwoHanded(WeaponProfile.MACE));
+        assertFalse(HandRules.isTwoHanded(WeaponProfile.MACE),
+                "la maza de dos manos le saca la carga de viento de la offhand");
         assertFalse(HandRules.isTwoHanded(WeaponProfile.SWORD));
         assertFalse(HandRules.isTwoHanded(WeaponProfile.ROPERA));
         assertFalse(HandRules.isTwoHanded((WeaponProfile) null));

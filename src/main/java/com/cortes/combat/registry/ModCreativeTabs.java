@@ -61,6 +61,12 @@ public final class ModCreativeTabs {
                         output.accept(ModBlocks.NETHER_REACTOR_ITEM.get());
                         output.accept(ModItems.DEAD_STAR.get());
                         output.accept(ModItems.COPPER_NUGGET.get());
+                        // **Los seis kits de mejora, uno por variante.** El item es uno, pero la
+                        // pestana muestra los seis para que un jugador vea de una que existen:
+                        // un item con componente que solo aparece "vacio" es un item que nadie
+                        // sabe como llenar. (o_o)
+                        com.cortes.combat.ranged.CrossbowModule.DROPS.forEach(module ->
+                                output.accept(com.cortes.combat.item.CrossbowModuleItem.of(module)));
                         // **The copper gear, last, because it is the one thing here that is not a
                         // weapon.** The tab's order is the progression: thirty weapons, the gun,
                         // what to put in it, and then the set a player makes out of the metal they

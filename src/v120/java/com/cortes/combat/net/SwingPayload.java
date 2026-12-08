@@ -8,17 +8,24 @@ import net.minecraft.network.FriendlyByteBuf;
  * because 1.20.1 has no payload system. See the shared twin for why press and release are one
  * packet. (⌒‿⌒)
  */
-public record SwingPayload(int entityId, boolean pressed) {
+public record SwingPayload(int entityId, boolean pressed, boolean offhand) {
 
     public static final int NO_TARGET = 0;
 
     public void encode(FriendlyByteBuf buf) {
         buf.writeVarInt(entityId);
         buf.writeBoolean(pressed);
+        buf.writeBoolean(offhand);
     }
 
     public static SwingPayload decode(FriendlyByteBuf buf) {
-        return new SwingPayload(buf.readVarInt(), buf.readBoolean());
+        return new SwingPayload(buf.readVarInt(), buf.readBoolean(), buf.readBoolean());
+    }
+
+    /** The hand of the BUTTON that swung: el turno de los guanteletes arranca de aca. (^_^) */
+    public com.cortes.combat.core.weapon.Hand hand() {
+        return offhand ? com.cortes.combat.core.weapon.Hand.OFF
+                : com.cortes.combat.core.weapon.Hand.MAIN;
     }
 
     public boolean hasTarget() {

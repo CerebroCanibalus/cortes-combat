@@ -44,8 +44,39 @@ public final class ConeTargeting {
     }
 
     public static Optional<LivingEntity> findTarget(LocalPlayer player, ReachProfile reach) {
+        List<LivingEntity> reached = allInCone(player, reach);
+        return Optional.ofNullable(com.cortes.combat.reach.ConeTargets.nearest(
+                reached, candidate -> candidate.distanceToSqr(player)));
+    }
+
+    /**
+     * Todos los cuerpos vivos del cono, <b>sin elegir uno</b>.
+     *
+     * <p>Es el mismo barrido que {@link #findTarget}, expuesto para el preview del arcabuz: la
+     * escopeta pega a todo lo que entra en el cono hasta diez cuerpos, asi que la pregunta que el
+     * HUD necesita contestar no es "a quien le pego" sino "a quienes les pego". Comparte
+     * {@link #isCandidate}, {@link #inCone} y la linea de vista con el camino estricto por la misma
+     * razon que {@link #stillHittable}: dos barridos con reglas distintas pintan aros sobre cuerpos
+     * que el disparo no toca. (o_o)</p>
+     */
+    public static List<LivingEntity> allInCone(LocalPlayer player, ReachProfile reach) {
+        return allInCone(player, reach, true);
+    }
+
+    /**
+     * El mismo barrido, con la linea de vista opcional.
+     *
+     * <p><b>El preview del arcabuz la apaga, y no por comodidad: el DISPARO no la pide.</b>
+     * {@code Arcabuz#targetsInCone} (la fuente del servidor) solo mide el cono, sin rayo, asi que
+     * el disparo alcanza cuerpos que una pared tapa. Con la linea de vista encendida el preview
+     * pintaba menos blancos de los que el tiro golpeaba -- el reporte exacto del playtest: "le
+     * puedo dar a varios y el visualizador no lo muestra". Para mele se sigue exigiendo ver, que
+     * es la regla del cono de golpe. (o_o)</p>
+     */
+    public static List<LivingEntity> allInCone(LocalPlayer player, ReachProfile reach,
+                                               boolean requireLineOfSight) {
         if (player == null || player.level() == null || reach == null) {
-            return Optional.empty();
+            return List.of();
         }
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
@@ -78,12 +109,18 @@ public final class ConeTargeting {
             if (!isCandidate(player, candidate)) {
                 continue;
             }
-            if (inCone(eye, look, candidate.getBoundingBox(), limits)) {
+            // **Y ademas tiene que VERSE.** El cono se mide desde el ojo contra la caja, y una
+            // caja detras de una pared sigue estando en el cono: sin esto la mira prometia un
+            // golpe que el server cobraba a traves del muro. La pregunta es la de la camara, no la
+            // del escondite: vallas, rejas, trampillas y la hierba no son pared (ver
+            // `LineOfSight`). (o_o)
+            if (inCone(eye, look, candidate.getBoundingBox(), limits)
+                    && (!requireLineOfSight || com.cortes.combat.reach.LineOfSight.reaches(
+                            player.level(), player, candidate))) {
                 reached.add(candidate);
             }
         }
-        return Optional.ofNullable(com.cortes.combat.reach.ConeTargets.nearest(
-                reached, candidate -> candidate.distanceToSqr(player)));
+        return reached;
     }
 
     /**
@@ -107,7 +144,8 @@ public final class ConeTargeting {
         if (!isCandidate(player, target) || target.level() != player.level()) {
             return false;
         }
-        return inCone(player.getEyePosition(), player.getLookAngle(), target.getBoundingBox(), reach);
+        return inCone(player.getEyePosition(), player.getLookAngle(), target.getBoundingBox(), reach)
+                && com.cortes.combat.reach.LineOfSight.reaches(player.level(), player, target);
     }
 
     /**
@@ -184,24 +222,24 @@ public final class ConeTargeting {
         return !hasLineOfSight(mc.player, target);
     }
 
-    /** A ray from the eye to the nearest point of the target's box, against colliders only. */
+    /**
+     * A ray from the eye to the nearest point of the target's box, against colliders only.
+     *
+     * <p><b>Una sola implementacion, la de {@code LineOfSight}.</b> Esta version se cortaba en el
+     * primer bloque y daba por tapado lo que una valla dejaba ver: la del server salta lo que deja
+     * pasar, y tener dos rayos distintos es la clase de par de respuestas que el cliente y el
+     * server terminan cobrando diferente. (^_^)</p>
+     */
     public static boolean hasLineOfSight(LocalPlayer player, LivingEntity target) {
         if (player == null || player.level() == null || target == null) {
             return false;
         }
-        Vec3 eye = player.getEyePosition();
-        Vec3 point = nearestPoint(eye, target.getBoundingBox());
-        return player.level()
-                .clip(new ClipContext(eye, point, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player))
-                .getType() == HitResult.Type.MISS;
+        return com.cortes.combat.reach.LineOfSight.reaches(player.level(), player, target);
     }
 
     /** Closest point of a box to a position, per axis. The same point the cone test measures. */
     public static Vec3 nearestPoint(Vec3 from, AABB box) {
-        return new Vec3(
-                ConeMath.closestOnAxis(from.x, box.minX, box.maxX),
-                ConeMath.closestOnAxis(from.y, box.minY, box.maxY),
-                ConeMath.closestOnAxis(from.z, box.minZ, box.maxZ));
+        return com.cortes.combat.reach.LineOfSight.nearestPoint(from, box);
     }
 
     /**

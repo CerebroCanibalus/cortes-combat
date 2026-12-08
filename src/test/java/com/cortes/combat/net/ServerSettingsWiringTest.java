@@ -59,7 +59,7 @@ class ServerSettingsWiringTest {
             assertTrue(ticker.contains("ServerSettingsPayload"),
                     "**el server tiene que mandar la config al entrar.** Sin esto el cliente usa "
                             + "su propia copia del archivo y los dos lados cuentan cosas distintas");
-            assertTrue(ticker.contains("ServerConfig.settings()"),
+            assertTrue(ticker.contains("ServerConfig.settings("),
                     "y lo que manda es la config DEL SERVER, no una reimplementacion");
         }
     }

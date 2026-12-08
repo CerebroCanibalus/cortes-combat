@@ -107,8 +107,8 @@ class BalanceCatalogTest {
     void theArcabuzDoesNotAddTheBaseTwice() {
         // ArcabuzStats already writes the attribute the player reads -- base included. The
         // catalog must not add 1.0 on top of it, or the arcabuz would be a point too strong.
-        assertEquals(6.0F, ArcabuzStats.ATTACK_DAMAGE, 1e-4F);
-        assertEquals(5.0F, ArcabuzStats.DAMAGE, 1e-4F);
+        assertEquals(7.0F, ArcabuzStats.ATTACK_DAMAGE, 1e-4F);
+        assertEquals(6.0F, ArcabuzStats.DAMAGE, 1e-4F);
     }
 
     private static BalanceEntry entryOf(String itemName) {

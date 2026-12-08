@@ -2155,3 +2155,117 @@ con cero `Caused by`, y verificado **sobre el jar**: `GloveItem`, `GloveCombo`, 
 guanteletes y la del nucleo.
 
 **Falta:** el playtest del par en las dos manos y el render propio del guante.
+## Ronda del espejo, del boton derecho y de la linea de vista (2026-12-05)
+
+**Tres reportes del playtest, tres causas.**
+
+- **La espada de la offhand solo pegaba con un objetivo.** El `press` copiaba el escape de minado
+  de la maquina de la main: con un bloque bajo la mira, el swing no abria. Un duelo no mina con el
+  boton derecho. Se borro la puerta, y un guard nuevo prohibe que el nombre vuelva al archivo.
+- **La animacion de la offhand se iba para atras.** `Offset#mirrored()` negaba el pitch, y
+  reflejar NO lo niega: `M Rx(t) M = Rx(t)`. El tajo de la espada (140 grados de pitch) salia
+  invertido. Es la misma regla que vanilla usa en `applyItemArmAttackTransform` (el signo de la
+  mano multiplica solo Y y Z) y la que el `BodyPose` en tercera persona ya usaba. El test ahora
+  calcula la matriz `M R M` en vez de tres signos escritos a mano.
+- **Se golpeaba a traves de los bloques.** El cono desde el ojo no pregunta si el cuerpo se ve.
+  Ahora hay linea de vista en las seis puertas (cliente, server, coyote de las dos patas, el area
+  y el barrido del halberd), y el rayo **salta** vallas, rejas, puertas de valla, trampillas y
+  vegetacion en vez de cortarse en ellas. Un muro de piedra (tambien `WallBlock`) si corta, y las
+  hojas tambien: tapan la vista.
+
+**Estado:** 1494 tests verdes (+12), las dos patas compilan, server 1.20.1 real `Done (3.756s)`
+con cero `Caused by`, y `LineOfSight` / `SightPath` verificados dentro de los dos jars de 1.7.0.
+## Ronda del arco rapido y la particula de los guanteletes (2026-12-05)
+
+**La particula.** El arte `gauntlet_hit` existia desde la ronda del modelo y no estaba en ninguna
+lista: cada punetazo dibujaba el arco de una espada. Faltaban la fila en `SlashSprite` y la entrada
+en `slash.json`; el test del catalogo ahora lo exige.
+
+**El arco (ronda A del diseno a distancia).** Ventana de tension 12 ticks (vanilla 20), flecha
+x1.25 de velocidad, x0.70 de dano final y el freno de tensar de x0.45 en vez del x0.2 de vanilla.
+Y la desventaja que paga la cadencia: **un golpe de combate rompe el tensado**, asi que te cortan
+el tiro pegandote.
+
+- **El dano es un factor del dano FINAL.** La flecha pega `velocidad * danoBase`; escalar los dos
+  por el numero del diseno lo aplicaria dos veces. El codigo divide el factor de velocidad, y la
+  identidad esta en un test.
+- **La curva es la de vanilla con otra ventana**, no una curva nueva: lo que el jugador aprendio a
+  leer no cambia, solo cuanto tarda en llegar al tope. La cuerda del modelo se tesa al mismo ritmo,
+  o el arco miente sobre cuando esta cargado.
+- **No hay evento de disparo** en 21.1.250: los dos numeros entran con mixins, y la ventana se
+  redirige **solo en la llamada del arco** (la ballesta y los esqueletos usan el mismo metodo).
+- **1.20.1**: ahi la flecha se lanza dentro de `releaseUsing` y sobre `AbstractArrow`, asi que el
+  mixin tiene su gemelo con el objetivo leido del bytecode.
+
+**Estado:** 1507 tests verdes (+13), las dos patas compilan, server 1.20.1 real `Done (3.460s)` sin
+`Caused by`. Los numeros viven en `[bow]` de `cortescombat-server.toml`, con interruptor propio.
+
+**Falta:** el playtest (12 ticks, el vuelo, el dano, el freno y el tiro que se corta).
+## Ronda del preview a distancia, mas dano en el arco y el arte del remate (2026-12-06)
+
+**El preview de las armas a distancia, en el arco.** Tensando el arco se dibuja la **trayectoria
+entera** como una nube de puntos suaves y **un disco difuminado** donde va a caer. La simulacion usa
+los numeros de vanila (el mismo arrastre, la misma gravedad y la misma potencia por 3.0), asi que
+la nube es la caida real y no una estimacion. El largo de la nube es la distancia; el **radio del
+disco es la incertidumbre** del tiro: chico a carga plena, grande cuando se suelta flojo.
+
+- **El color dice si hay un cuerpo vivo en el camino**: verde apagado cuando no, anaranjado suave
+  cuando si. El disco **nunca se pega al cuerpo**: se queda en el suelo, porque un circulo sobre un
+  mob en movimiento es una promesa que el servidor puede romper.
+- **Debajo de la potencia minima del arco, o sin flechas, no se dibuja nada**: ese tiro no existe.
+- **El de otro jugador es solo direccion**: su carga es privada, asi que su nube son unos puntos
+  grises y tenues desde su ojo. El disco gris sale cuando **su flecha se clava**, que es el hecho y
+  no una prediccion.
+- **Ocho ajustes** en `hud.*` del `cortescombat-client.toml`: maestro, ajenos, puntos, disco, dos
+  alphas, alcance y separacion.
+
+**El arco pega un poco mas.** El dano a tension plena sube de **70% a 80%** de lo de vanila
+(`bowArrowDamage = 80` en `[bow]`). La ventana de 12 ticks, la flecha rapida y el freno no cambian.
+Se puede ajustar sin recompilar: el archivo es `config/cortescombat-server.toml`.
+
+**El remate de los guanteletes tiene su arte.** El cuarto golpe pegaba el doble y se dibujaba con
+la misma particula que los otros tres. Ahora tiene `gauntlet_combo_hit`, su propia tira de cinco
+cuadros: el golpe que mas se mira de la cadena ya dice que fue el cuarto.
+
+**Estado:** 1524 tests verdes (+17), las dos patas compilan, server 1.20.1 real `Done (3.616s)` sin
+`Caused by`. **Falta:** el playtest del preview, del remate y del dano nuevo; y el preview de la
+ballesta y del Colimador, que necesitan sus armas.
+## El preview, fluorescente y mas visible (2026-12-06)
+
+El primer playtest del preview lo dejo claro: **demasiado tenue y sin fluorescencia**. La
+particula se dibujaba con la luz del mundo, asi que en una cueva se apagaba hasta desaparecer; y
+con alpha 0.35 y puntos de 0.15 bloques tampoco se veia a plena luz.
+
+- **Ahora es fluorescente**: la particula ignora la luz del mundo (`getLightColor` devuelve brillo
+  pleno, el mismo recurso que la particula del End Rod). Una marca que promete donde cae un tiro
+  no puede depender de que haya una antorcha cerca.
+- **Mas presencia**: el alpha por defecto sube a 0.6 (0.22 el de otros jugadores), el punto a 0.22
+  bloques y la textura pasa a blanco puro con el gradiente mas ancho. El disco del impacto crece
+  un poco (0.16 de radio a carga plena).
+- Los dos valores siguen en `hud.projectilePreviewAlpha` y `hud.projectilePreviewOthersAlpha` si
+  preferis otra intensidad.
+## La particula del guantelete, la linea del arco y el tiro determinista (2026-12-06)
+
+**Las particulas del guantelete ahora se ven, y el motivo era un bug.** La particula del golpe
+aparecia en el punto de la caja del objetivo mas cercano a **su propio ojo**, que esta dentro de la
+cabeza: el efecto nacia en el centro del craneo y la cara lo tapaba entero. Los arcos anchos de la
+espada asomaban por los costados y por eso nadie lo habia notado; el punetazo, centrado, y su
+remate, eran los dos unicos que quedaban detras de la cara. Ahora el punto se mide desde el ojo del
+**atacante**, sobre la cara que mira al jugador.
+
+**El preview del arco es una linea fina de un pixel.** Se fue la visualizacion de particulas y
+entro una pasada de lineas, sin textura y sin luz, que **sale del arco en la mainhand** y termina
+exactamente donde va a caer la flecha. Un tiro dibujado desde el ojo se proyecta sobre la mira y en
+primera persona no se lee; por eso el origen es el ancla del item y la curva se corrige hasta el
+impacto real. El **anillo** del final marca la incertidumbre del tiro.
+
+**El tiro dejo de temblar a carga plena.** El arco de vanila dispara siempre con `inaccuracy = 1.0`,
+asi que hasta el tiro perfecto se desvia al azar. Ahora la desviacion sale de la potencia: **cero a
+carga plena**, muy poca a media y mucha casi sin tensar. El anillo del preview usa la misma cuenta,
+asi que lo que se dibuja es lo que el server cobra.
+
+**El arco tarda un 30% mas en cargar: 16 ticks** (antes 12, vanila 20). La cuerda del modelo y la
+curva de potencia siguen el mismo numero.
+
+**Estado:** 1525 tests verdes, las dos patas compilan, server 1.20.1 real sin `Caused by`. **Falta:**
+el playtest.

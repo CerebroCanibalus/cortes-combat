@@ -82,42 +82,6 @@ public class SlashParticle extends TextureSheetParticle {
         this.zd *= 0.1F;
     }
 
-    /**
- * Holds the sprite back for the delay, then lets the strip run.
- *
- * <p><b>The sprite is restored, and that is the whole bug this method had.</b> It used to set the
- * sprite to {@code null} for the delay and nothing ever put it back: {@link #bindSprite} runs once,
- * at spawn, before the first tick. So a delayed slash was invisible for the whole of its life, and
- * the sabre's second cut was never drawn at all. The playtest could not hear or see it, and the log
- * said both hits landed -- which is exactly the shape of a visual that is not being drawn rather
- * than one that is being drawn too quietly.</p>
- *
-     * <p>So the bound sprite is kept and handed back the moment the delay is over. Nulling it was
- * never the right tool: it is the same null that a genuinely missing description produces, and the
- * class already carries a warning for that case, which means a particle holding a null sprite is
- * ambiguous between "not yet" and "never".</p>
-     *
-     * <p>The position is still integrated throughout, because the engine removes a particle when the
-     * age passes the lifetime whether or not it is drawing, and freezing it would leave the second
-     * cut hanging in the air next to where the first one landed.</p>
-     */
-    @Override
-    public void tick() {
-        super.tick();
-        if (this.age <= options.delayTicks()) {
-            if (this.sprite != null) {
-                this.held = this.sprite;
-                this.setSprite(null);
-            }
-        } else if (this.sprite == null && this.held != null) {
-            // The delay is over. Handing the strip back is all it takes; the animation is measured
-            // against the ticks that remain, so it starts at its first frame rather than wherever
-            // the elapsed time happens to land.
-            this.setSprite(this.held);
-            this.held = null;
-        }
-    }
-
     /** The sprite while the delay hides it, so the delay does not destroy it. */
     private net.minecraft.client.renderer.texture.TextureAtlasSprite held;
 
@@ -202,16 +166,19 @@ public class SlashParticle extends TextureSheetParticle {
         String raw = SlashTextureId.resolve(options.sprite());
         ResourceLocation id = raw != null ? ResourceLocation.tryParse(raw) : null;
         try {
-            if (id != null && !isMissing(atlas.apply(id), id)) {
-                return atlas.apply(id);
-            }
             if (id != null) {
+                TextureAtlasSprite stitched = atlas.apply(id);
+                if (!isMissing(stitched, id)) {
+                    reportOnce(options.sprite(), stitched.contents().name().toString(), "atlas");
+                    return stitched;
+                }
                 warnMissingSprite(id.toString());
             }
             ResourceLocation fallbackId =
                     com.cortes.combat.platform.ResourceIds.rl(SlashSprite.FALLBACK);
             TextureAtlasSprite fallback = atlas.apply(fallbackId);
             if (!isMissing(fallback, fallbackId)) {
+                reportOnce(options.sprite(), fallbackId.toString(), "generico");
                 return fallback;
             }
         } catch (Exception ignored) {
@@ -233,16 +200,28 @@ public class SlashParticle extends TextureSheetParticle {
         return sprite == null || !sprite.contents().name().equals(asked);
     }
 
-    /** The pre-atlas door, kept as the floor: an unbound set draws nothing, never crashes. */
+    /**
+     * The pre-atlas door, kept as the floor: an unbound set draws nothing, never crashes.
+     *
+     * <p><b>Y es la puerta que de verdad corre hoy</b>, porque la del atlas falla en silencio en
+     * las dos patas. Por eso el indice se pregunta con {@link SlashSprite#indexOfId}: el id que
+     * llega es el completo ({@code cortescombat:punch_hit}) y un indice cero dibuja la espada. Ver
+     * el javadoc de {@code indexOfId} para el reporte que eso costo. (o_o)</p>
+     */
     private TextureAtlasSprite setSpriteByIndex(SpriteSet sprites) {
         if (sprites == null) {
             return null;
         }
         int lastIndex = SlashSprite.SPRITES.size() - 1;
-        int index = SlashSprite.indexOf(options.sprite());
+        int index = SlashSprite.indexOfId(options.sprite());
         warnIfUnbound(sprites, index, lastIndex);
         try {
-            return sprites.get(Math.min(index, lastIndex), Math.max(1, lastIndex));
+            TextureAtlasSprite bound = sprites.get(Math.min(index, lastIndex),
+                    Math.max(1, lastIndex));
+            if (bound != null) {
+                reportOnce(options.sprite(), bound.contents().name().toString(), "indice");
+            }
+            return bound;
         } catch (RuntimeException unbound) {
             // An unbound set means the description JSON did not load. A slash that draws nothing is
             // a cosmetic bug; a NullPointerException on the render thread twenty frames later is
@@ -315,6 +294,25 @@ public class SlashParticle extends TextureSheetParticle {
      * and a missing PNG as an art problem, which is the whole diagnosis in one line. (¬‿¬)</p>
      */
     private static final java.util.Set<String> warnedSprites = new java.util.HashSet<>();
+
+    /**
+     * Una linea por tira y sesion: pedido, dibujado y por que puerta.
+     *
+     * <p><b>El instrumento que faltaba.</b> "El server manda el id correcto y en pantalla sale otra
+     * cosa" es un bug que se puede mirar dos horas sin ver: el log decia
+     * {@code slash cortescombat:gauntlet_hit} y la pantalla dibujaba {@code sword_hit}, porque la
+     * puerta del atlas fallaba en silencio y la del indice buscaba el nombre con namespace. Una
+     * linea por tira, con las dos puntas y la puerta, lo dice en la primera corrida. (o_o)</p>
+     */
+    private static final java.util.Set<String> reportedDoors = new java.util.HashSet<>();
+
+    private static void reportOnce(String asked, String drawn, String door) {
+        if (!reportedDoors.add(asked)) {
+            return;
+        }
+        org.slf4j.LoggerFactory.getLogger("cortescombat")
+                .info("[slash] '{}' -> '{}' por la puerta {}", asked, drawn, door);
+    }
 
     private static void warnMissingSprite(String spriteId) {
         if (!warnedSprites.add(spriteId)) {

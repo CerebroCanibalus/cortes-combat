@@ -277,9 +277,18 @@ public final class ArcabuzFuseState {
         return Math.max(0.0F, Math.min(1.0F, elapsed));
     }
 
-    /** Whether the client believes a firestone is in the chamber. */
+    /**
+     * Whether the held gun should be drawn in its loaded pose.
+     *
+     * <p><b>Reads the latch, not the last packet, and that is the re-equip fix.</b> The packet
+     * counter is cleared when the gun leaves the hand ({@link #clear()}), so a player who loaded
+     * the arcabuz, swapped to a sword and came back found {@code loaded == false} with no packet
+     * coming to correct it: the weapon stayed in the unloaded pose until the next reload. The
+     * latch is recomputed from the stack every tick the gun is held, so the pose and the model
+     * predicate (which already reads {@link #chamberVisible()}) cannot disagree. (o_o)</p>
+     */
     public static boolean isLoaded() {
-        return loaded;
+        return chamberLatched;
     }
 
     /** Everything back to nothing, for a world change or a fresh session. */

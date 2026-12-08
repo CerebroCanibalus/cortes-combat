@@ -532,6 +532,41 @@ public final class WeaponStats {
         return HandRules.speedFactor(HandRules.policyOf(mainProfile), HandRules.policyOf(off));
     }
 
+    /**
+     * La carga de un item tal como ESTE portador puede usarla: en un duelo no hay carga.
+     *
+     * <p><b>El duelo son dos armas a la vez, y cargar es un compromiso.</b> Con las dos manos
+     * peleando no queda mano con la que sostener el golpe, asi que las dos armas pegan plano: el
+     * jugador no puede cargar con una mientras la otra espera. El precio del duelo ya estaba (las
+     * dos armas al 0.75 de tempo); esto es el otro lado de la misma regla.</p>
+     *
+     * <p><b>La respuesta vive aca y no en cada llamador.</b> "Puede cargar?" la preguntan el dano
+     * del server, la barra del cliente, el viento del viewmodel y el FOV, y cuatro respuestas
+     * distintas a esa pregunta es exactamente la forma en que la barra y el dano se separan. Un
+     * perfil con {@code canCharge = false} ya es la forma que tiene el proyecto de decir "esto no
+     * carga": no hace falta un caso especial en ningun lado. (^_^)</p>
+     */
+    public static ChargeProfile chargeFor(LivingEntity holder, ItemStack stack) {
+        ChargeProfile charge = of(stack).charge();
+        if (charge == null || !charge.canCharge() || holder == null) {
+            return charge;
+        }
+        if (!HandRules.chargeAllowed(of(holder.getMainHandItem()).profile(),
+                of(holder.getOffhandItem()).profile())) {
+            return new ChargeProfile(false, 0.0F, 0);
+        }
+        return charge;
+    }
+
+    /** Si este portador esta peleando con las dos manos. */
+    public static boolean inDuel(LivingEntity holder) {
+        if (holder == null) {
+            return false;
+        }
+        return HandRules.isDuel(of(holder.getMainHandItem()).profile(),
+                of(holder.getOffhandItem()).profile());
+    }
+
     /** Nivel de Haste del holder (0 si no tiene el efecto). Publico: el balance de la carga
      * lo lee el cliente (prediccion) y el server (dano) por la misma puerta. */
     public static int hasteLevelOf(LivingEntity holder) {

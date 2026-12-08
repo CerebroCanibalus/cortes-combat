@@ -1,6 +1,7 @@
 {
   "anvil_cost": 4,
   "description": { "translate": "enchantment.cortescombat.mungus" },
+  "exclusive_set": "cortescombat:rey_de_las_moscas",
   "max_cost": { "base": 50, "per_level_above_first": 20 },
   "max_level": 1,
   "min_cost": { "base": 25, "per_level_above_first": 20 },

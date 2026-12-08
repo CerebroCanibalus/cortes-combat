@@ -87,6 +87,10 @@ public final class CombatTicker {
         if (event.getEntity() instanceof ServerPlayer player) {
             AttackCooldown.endCharge(player);
             AttackCooldown.resetCooldown(player);
+            // **Y la offhand**, que tiene sus propios dos estados desde el duelo. Una sesion que
+            // abre con la izquierda a medio enfriar es la misma confusion que con la derecha. (^_^)
+            AttackCooldown.endCharge(player, com.cortes.combat.core.weapon.Hand.OFF);
+            AttackCooldown.resetCooldown(player, com.cortes.combat.core.weapon.Hand.OFF);
             GuardHandler.setGuard(player, false);
             CombatState.setSwingBuffer(player, PressBuffer.EMPTY);
             com.cortes.combat.special.Lunge.clear(player);
@@ -96,16 +100,37 @@ public final class CombatTicker {
             // dos lados cuentan cosas distintas: el tooltip promete un dano que el golpe no hace y
             // los gates de input mandan swings a un server que los ignora.
             CombatPackets.sendToPlayer(player, new ServerSettingsPayload(
-                    com.cortes.combat.config.ServerConfig.settings()));
+                    com.cortes.combat.config.ServerConfig.settings(player.level())));
         }
     }
 
+    /**
+     * El cooldown de las DOS manos.
+     *
+     * <p><b>El duelo tiene un cooldown por mano, y el de la offhand no se recuperaba nunca.</b>
+     * Despues del primer golpe de la izquierda, su cooldown quedaba clavado y el server
+     * rechazaba todos los siguientes en silencio: el reporte "la espada de la offhand no pega"
+     * era un reloj que nadie tickeaba. Un reloj por mano se tickea por mano. (^_^)</p>
+     */
     private static void tickCooldown(ServerPlayer player) {
-        CooldownState cooldown = CombatState.cooldown(player);
+        tickCooldown(player, com.cortes.combat.core.weapon.Hand.MAIN);
+        tickCooldown(player, com.cortes.combat.core.weapon.Hand.OFF);
+    }
+
+    private static void tickCooldown(ServerPlayer player,
+                                     com.cortes.combat.core.weapon.Hand hand) {
+        boolean off = hand == com.cortes.combat.core.weapon.Hand.OFF;
+        CooldownState cooldown = off
+                ? CombatState.cooldownOffhand(player)
+                : CombatState.cooldown(player);
         if (cooldown.isReady()) {
             return;
         }
-        CombatState.setCooldown(player, cooldown.tick());
+        if (off) {
+            CombatState.setCooldownOffhand(player, cooldown.tick());
+        } else {
+            CombatState.setCooldown(player, cooldown.tick());
+        }
     }
 
     /**
@@ -137,12 +162,31 @@ public final class CombatTicker {
      * Charge only accumulates while the attack button is held. Releasing resets it to zero:
      * the next swing is an uncharged one.
      */
+    /**
+     * La carga de las DOS manos, por la misma razon que el cooldown.
+     *
+     * <p>Una carga que no avanza es una carga de cero ticks: el golpe de la offhand pegaba
+     * siempre como un tap, aunque el jugador sostuviera. (^_^)</p>
+     */
     private static void tickCharge(ServerPlayer player) {
-        ChargeState charge = CombatState.charge(player);
+        tickCharge(player, com.cortes.combat.core.weapon.Hand.MAIN);
+        tickCharge(player, com.cortes.combat.core.weapon.Hand.OFF);
+    }
+
+    private static void tickCharge(ServerPlayer player,
+                                   com.cortes.combat.core.weapon.Hand hand) {
+        boolean off = hand == com.cortes.combat.core.weapon.Hand.OFF;
+        ChargeState charge = off
+                ? CombatState.chargeOffhand(player)
+                : CombatState.charge(player);
         if (!charge.holding()) {
             return;
         }
-        CombatState.setCharge(player, charge.advance());
+        if (off) {
+            CombatState.setChargeOffhand(player, charge.advance());
+        } else {
+            CombatState.setCharge(player, charge.advance());
+        }
     }
 
     /** Guard recovers on its own and never touches food. */
