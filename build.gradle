@@ -797,6 +797,8 @@ if (!mc121) {
                 'com/cortes/combat/net/OffhandSwingPayload.java',
                 'com/cortes/combat/net/OffhandStatePayload.java',
                 'com/cortes/combat/net/OffhandCombatStatePayload.java',
+                'com/cortes/combat/net/WardenSonicPayload.java',
+                'com/cortes/combat/net/WardenSonicStatePayload.java',
                 'com/cortes/combat/client/OffhandCooldownLayer.java']
         into('java') {
             from(rootProject.file('src/main/java')) {

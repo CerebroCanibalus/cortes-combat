@@ -134,6 +134,20 @@ public final class ServerConfig {
     public static final ModConfigSpec.DoubleValue CROSSBOW_MOVE_FACTOR;
 
     /**
+     * Dano por pulso del haz sonico de los guanteletes del Guardian.
+     *
+     * <p><b>El haz pega veinte veces (cada cinco ticks, cinco segundos), asi que este numero es un
+     * veinteavo del total.</b> Cinco por pulso son cien de dano por habilidad de punta a punta, y
+     * ese es el sentido de "muchisimo dano continuo": con la armadura ignorada, lo que este
+     * adelante del pecho se muere. Cero apaga el dano sin apagar la habilidad, para probar la pose
+     * sin matar a nadie. (o_o)</p>
+     */
+    public static final ModConfigSpec.DoubleValue WARDEN_SONIC_DAMAGE;
+
+    /** Alcance del haz sonico en bloques; el diseno pide bastante. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_SONIC_RANGE;
+
+    /**
      * Las trazas de gameplay (`[guardia]`, `[curar]`, `[pala]`, `[carga]`, `[frenzy]`).
      *
      * <p><b>Apagadas por defecto, y la auditoria de rendimiento es la razon.</b> Eran
@@ -288,6 +302,18 @@ public final class ServerConfig {
                         "is that charging it costs time and nothing else.")
                 .defineInRange("crossbowMoveFactor", 100.0D, 20.0D, 100.0D);
 
+        WARDEN_SONIC_DAMAGE = BUILDER
+                .comment("Damage per pulse of the Warden gauntlets' sonic beam. The beam pulses",
+                        "every 5 ticks for 5 seconds (20 pulses), so this is one twentieth of",
+                        "the total: 5 here is 100 damage per activation, with armour ignored.",
+                        "0 disables the damage without disabling the ability.")
+                .defineInRange("wardenSonicDamage", 5.0D, 0.0D, 100.0D);
+
+        WARDEN_SONIC_RANGE = BUILDER
+                .comment("Range of the sonic beam in blocks. It stops at the first solid block,",
+                        "so cover is the counter and this number is the open-field reach.")
+                .defineInRange("wardenSonicRange", 20.0D, 2.0D, 64.0D);
+
         DEBUG = BUILDER
                 .comment("Gameplay trace lines: [guardia] per blocked hit, [curar] per heal,",
                         "[pala] per orb, [carga] per cancelled charge, [frenzy] per stack milestone.",
@@ -413,6 +439,16 @@ public final class ServerConfig {
      * Whether the gameplay traces are on. <b>Off before the config loads</b>, which is the safe
      * answer: a trace that prints during the loading window is a trace nobody asked for.
      */
+    /** Dano por pulso del haz sonico. El default antes de que la config cargue. */
+    public static float wardenSonicDamage() {
+        return SPEC.isLoaded() ? WARDEN_SONIC_DAMAGE.get().floatValue() : 5.0F;
+    }
+
+    /** Alcance del haz sonico, en bloques. El default antes de que la config cargue. */
+    public static double wardenSonicRange() {
+        return SPEC.isLoaded() ? WARDEN_SONIC_RANGE.get() : 20.0D;
+    }
+
     public static boolean debug() {
         return SPEC.isLoaded() && DEBUG.get();
     }

@@ -72,6 +72,32 @@ public record Offset(double x, double y, double z, double pitch, double yaw, dou
         return new Offset(-x, y, z, pitch, -yaw, -roll);
     }
 
+    /**
+     * A displacement part way to another, for a pose that has to open or close smoothly.
+     *
+     * <p><b>Existe para el golpe sonico, y es la razon de que sea un metodo y no una cuenta en el
+     * llamador.</b> El paso de "los punos contra el pecho" a "los brazos abiertos" es un salto de
+     * fase: el estado cambia en un tick y la pose cambiaria en un frame. Interpolar el offset es
+     * lo mismo que interpolar la pose del cuerpo, y vive aca para que la mano y el brazo usen la
+     * misma aritmetica. (o_o)</p>
+     *
+     * <p>Clampeado y a prueba de NaN: estos numeros salen de un reloj que tambien se dibuja, y un
+     * NaN en un {@code translate} no es una mano torcida, es el render entero cayendose.</p>
+     */
+    public Offset lerp(Offset other, float t) {
+        if (other == null) {
+            return this;
+        }
+        float k = Float.isNaN(t) ? 0.0F : Math.max(0.0F, Math.min(1.0F, t));
+        return new Offset(
+                x + (other.x - x) * k,
+                y + (other.y - y) * k,
+                z + (other.z - z) * k,
+                pitch + (other.pitch - pitch) * k,
+                yaw + (other.yaw - yaw) * k,
+                roll + (other.roll - roll) * k);
+    }
+
     /** Whether this offset would move nothing at all, so the pose can be skipped entirely. */
     public boolean isZero() {
         return x == 0.0 && y == 0.0 && z == 0.0

@@ -48,6 +48,12 @@ public final class CombatTicker {
         tickGuard(player);
         tickStreak(player);
         tickGloveCombo(player);
+        // **Y el golpe sonico del par del Guardian.** Carga, haz y castigo en el mismo reloj que
+        // todo lo demas: es estado del jugador, y el servidor es el unico que lo cobra. (o_o)
+        com.cortes.combat.special.WardenSonicHandler.tick(player);
+        // **Y el chorro del Colimador**, que es el mismo tipo de cosa: un boton sostenido que el
+        // servidor convierte en dano por tick. (o_o)
+        com.cortes.combat.special.Colimador.tick(player);
         tickParry(player);
         com.cortes.combat.special.Lunge.tick(player);
         com.cortes.combat.special.Arcabuz.tick(player);
@@ -95,6 +101,10 @@ public final class CombatTicker {
             CombatState.setSwingBuffer(player, PressBuffer.EMPTY);
             com.cortes.combat.special.Lunge.clear(player);
             com.cortes.combat.special.Arcabuz.clear(player);
+            // El golpe sonico por la misma razon que el arcabuz: una carga de una conexion que
+            // ya no existe no es un estado que una sesion nueva herede. (o_o)
+            com.cortes.combat.special.WardenSonicHandler.clear(player);
+            com.cortes.combat.special.Colimador.clear(player);
             // **Y la config del server, que es lo unico que el cliente no puede leer del server.**
             // En 1.20.1 el cliente tiene su propia copia de este archivo, y sin este mensaje los
             // dos lados cuentan cosas distintas: el tooltip promete un dano que el golpe no hace y

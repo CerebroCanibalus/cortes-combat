@@ -175,6 +175,14 @@ public final class BodyPoseDispatcher {
                 // perfil del molde. Misma puerta que la primera persona, para que la mano
                 // y el brazo no cuenten dos historias distintas. (⌒‿⌒)
                 com.cortes.combat.client.PackPose.profileFor(stack, stats.profile())));
+        // **El golpe sonico REEMPLAZA la pose del cuerpo.** Los dos punos al pecho y los brazos
+        // abiertos usan las dos manos y el torso: sumarlos a la pose del arma (que en los guantes
+        // es un puno normal) daria un cuerpo con dos intenciones a la vez. Misma regla que el
+        // duelo aplica con `withLeftArm`. (o_o)
+        BodyPose sonic = com.cortes.combat.client.WardenSonicClient.bodyPose();
+        if (!sonic.isZero()) {
+            return sonic;
+        }
         // **Y el brazo izquierdo, que es del arma de la izquierda.** El duelo: la otra mano
         // tiene su propio reloj y su propia carga, y su pose se escribe en el brazo que la
         // sostiene. Se REEMPLAZA y no se suma, porque la contribucion de "el otro brazo" de

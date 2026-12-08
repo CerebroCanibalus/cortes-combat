@@ -256,6 +256,14 @@ public final class SwingInputHandler {
             return;
         }
         claim = Claim.NOT_OURS;
+        // **Con el par del Guardian y los dos botones abajo, el izquierdo es la HABILIDAD.**
+        // REFUSED y no NOT_OURS: un rechazo no deja que vanilla golpee, que es un punetazo que el
+        // jugador no pidio. La carga la cobra el servidor; aca solo se le dice que no al golpe.
+        // (o_o)
+        if (WardenSonicClient.blocksSwings(mc)) {
+            claim = Claim.REFUSED;
+            return;
+        }
         // A real press under the gates supersedes whatever a previous refusal parked.
         parkedPress = PressBuffer.EMPTY;
         firedOnPress = false;

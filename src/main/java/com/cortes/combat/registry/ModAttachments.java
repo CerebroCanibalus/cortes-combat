@@ -4,6 +4,7 @@ import com.cortes.combat.CortesCombat;
 import com.cortes.combat.attack.PressBuffer;
 import com.cortes.combat.state.ArcabuzState;
 import com.cortes.combat.state.ChargeState;
+import com.cortes.combat.state.ColimadorState;
 import com.cortes.combat.state.CooldownState;
 import com.cortes.combat.state.ContragolpeWindow;
 import com.cortes.combat.state.GuardFree;
@@ -18,6 +19,7 @@ import com.cortes.combat.survival.SurvivalState;
 import com.cortes.combat.state.PendingHit;
 import com.cortes.combat.state.StreakState;
 import com.cortes.combat.state.SyncState;
+import com.cortes.combat.state.WardenSonic;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.attachment.AttachmentType;
 
@@ -126,6 +128,30 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<GloveCombo>> GLOVE_COMBO =
             ATTACHMENT_TYPES.register("glove_combo", () -> AttachmentType.builder(() -> GloveCombo.EMPTY)
                     .serialize(GloveCombo.CODEC)
+                    .build());
+
+    /**
+     * El golpe sonico de los guanteletes del Guardian: carga, haz y castigo.
+     *
+     * <p><b>Serializable y sin {@code copyOnDeath}.</b> El codec esta porque el estado es un
+     * record con codec y el attachment lo pide; morir a mitad de una carga no deja una carga
+     * armada, que es la misma regla que la guardia y el combo. Un haz a medio salir tampoco
+     * viaja al respawn: lo que mata el jugador es un haz que ya no tiene dueno. (o_o)</p>
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<WardenSonic>> WARDEN_SONIC =
+            ATTACHMENT_TYPES.register("warden_sonic", () -> AttachmentType.builder(() -> WardenSonic.IDLE)
+                    .serialize(WardenSonic.CODEC)
+                    .build());
+
+    /**
+     * El Colimador: el boton derecho abajo y cuanto lleva encendido.
+     *
+     * <p><b>Serializable y sin copia al morir.</b> Un chorro que sobrevive al respawn es un ataque
+     * que nadie esta pagando; el codec esta porque el state es un record con codec. (o_o)</p>
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<ColimadorState>> COLIMADOR =
+            ATTACHMENT_TYPES.register("colimador", () -> AttachmentType.builder(() -> ColimadorState.OFF)
+                    .serialize(ColimadorState.CODEC)
                     .build());
 
     /** Sabre parry window and its 5s cooldown. */

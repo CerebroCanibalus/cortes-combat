@@ -47,6 +47,9 @@ public final class ModNetworking {
                         // abajo tiene que enterarse: la pala carga el orbe asi. Que esto viva en el
                         // handler del arcabuz es historia, no diseño.
                         com.cortes.combat.special.SpecialCharges.setHeld(sp, payload.held());
+                        // **Y el tercero: el Colimador.** Un solo boton derecho, tres armas que lo
+                        // escuchan, y ninguna de ellas pregunta por la otra. (o_o)
+                        com.cortes.combat.special.Colimador.setHeld(sp, payload.held());
                     }
                 });
         registrar.playToClient(CombatStatePayload.TYPE, CombatStatePayload.STREAM_CODEC,
@@ -187,6 +190,35 @@ public final class ModNetworking {
         offhandCombatState.playToClient(OffhandCombatStatePayload.TYPE,
                 OffhandCombatStatePayload.STREAM_CODEC,
                 ModNetworking::handleOffhandCombatState);
+
+        // **El golpe sonico del par del Guardian: dos mensajes, como el resto.**
+        //
+        // La intencion va del cliente al server (los dos botones abajo) y el estado vuelve a los
+        // que miran y al dueno. Opcionales los dos, por la misma razon que todos los mensajes
+        // nuevos: un jar viejo de un lado no puede tumbar la conexion. (o_o)
+        PayloadRegistrar wardenSonic = registrar.optional();
+        wardenSonic.playToServer(WardenSonicPayload.TYPE, WardenSonicPayload.STREAM_CODEC,
+                (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        com.cortes.combat.special.WardenSonicHandler.setBothHeld(
+                                player, payload.bothHeld());
+                    }
+                });
+        PayloadRegistrar wardenSonicState = registrar.optional();
+        wardenSonicState.playToClient(WardenSonicStatePayload.TYPE,
+                WardenSonicStatePayload.STREAM_CODEC,
+                ModNetworking::handleWardenSonicState);
+    }
+
+    /**
+     * El estado del golpe sonico de un jugador: la pose y el haz.
+     *
+     * <p>En {@code enqueueWork} por la leccion de siempre: un handler {@code playToClient} corre en
+     * el hilo de red, y tocar el estado del cliente ahi escribe desde el hilo equivocado. (o_o)</p>
+     */
+    private static void handleWardenSonicState(WardenSonicStatePayload payload,
+            IPayloadContext context) {
+        context.enqueueWork(() -> com.cortes.combat.client.WardenSonicClient.accept(payload));
     }
 
     /** El estado de la offhand: la barrita chica del HUD. */

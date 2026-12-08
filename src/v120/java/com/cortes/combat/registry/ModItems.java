@@ -116,6 +116,10 @@ public final class ModItems {
     public static final RegistryObject<Item> DEAD_STAR =
             ITEMS.register("dead_star", () -> new Item(new Item.Properties()));
 
+    /** El Colimador: el mismo item simple, con el modelo placeholder de la amatista. (o_o) */
+    public static final RegistryObject<Item> COLIMADOR =
+            ITEMS.register("colimador", () -> new Item(new Item.Properties()));
+
     /**
      * The core of the Warden: the material of the gloves' best tier.
      *

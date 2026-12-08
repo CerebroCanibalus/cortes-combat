@@ -81,6 +81,7 @@ public class CortesLanguageProvider extends LanguageProvider {
         // an English word already, and DESIGN.md calls the item that way, so there is no Spanish
         // version of it to choose.
         addItem(ModItems.ARCABUZ, "Arcabuz");
+        addItem(ModItems.COLIMADOR, "Colimador");
         addItem(ModItems.FIRESTONE, "Firestone");
         // **El kit de mejora, y sus seis variantes.** El item es uno: la clave del nombre es una
         // sola y el modulo se lee en el tooltip, con su color. (o_o)

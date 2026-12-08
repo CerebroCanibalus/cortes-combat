@@ -152,6 +152,12 @@ public final class SpecialInputHandler {
         if (player == null || mc.screen != null || player.isSpectator() || player.isUsingItem()) {
             return;
         }
+        // **Los dos botones juntos son la habilidad del par del Guardian.** El derecho no golpea
+        // ni dispara una especial: la intencion la manda el reloj del cliente, que ve las dos
+        // teclas, y el servidor es el que la cobra. (o_o)
+        if (WardenSonicClient.claimsTheButtons(mc)) {
+            return;
+        }
 
         // **En un duelo el boton derecho es el ATAQUE de la MAIN.**
         //

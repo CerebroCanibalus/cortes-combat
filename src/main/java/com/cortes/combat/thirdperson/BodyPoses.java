@@ -498,4 +498,69 @@ public final class BodyPoses {
                 0.0F, 0.0F, 0.0F,
                 0.0F, 0.0F);
     }
+
+    // **El golpe sonico del Guardian.** El mismo lenguaje de signos que el resto del archivo: el
+    // pitch negativo es adelante, y el yaw de la IZQUIERDA es positivo cuando cruza el cuerpo (la
+    // leccion del astil y del arcabuz), asi que el de la derecha que cruza es negativo.
+    //
+    // Los numeros son una primera pasada y estan para el playtest, como los del astil. Lo que no
+    // es una adivinanza es la direccion: los punos cruzan hacia el centro y los brazos abiertos
+    // salen hacia afuera. (o_o)
+
+    /** Los punos a la altura del pecho, que es un poco por debajo de los hombros. */
+    private static final float WARDEN_FIST_PITCH = -88.0F;
+
+    /** Cuanto cruza cada brazo para llegar al pecho: 32 grados hacia adentro. */
+    private static final float WARDEN_FIST_ARM_YAW = 32.0F;
+
+    /** Los brazos abiertos del disparo, mas bajos que el pecho y hacia afuera. */
+    private static final float WARDEN_OPEN_PITCH = -62.0F;
+
+    /** 52 grados hacia afuera cada brazo, que es lo que separa un puno de un ala. */
+    private static final float WARDEN_OPEN_ARM_YAW = 52.0F;
+
+    /** El roll que abre la palma hacia arriba, espejado. */
+    private static final float WARDEN_OPEN_ARM_ROLL = 24.0F;
+
+    /** Cuanto de la pose de carga se ve en el primer tick de la carga. */
+    private static final float WARDEN_CHARGE_FLOOR = 0.35F;
+
+    /**
+     * El golpe sonico, en tercera persona: los punos al pecho mientras carga y los brazos
+     * abiertos mientras el haz sale. (^_^)
+     *
+     * <p><b>Reemplaza y no suma.</b> Las dos poses usan los dos brazos y el torso, asi que sumarlas
+     * a la pose del arma (que en los guantes es un puno normal) daria un cuerpo con cuatro
+     * intenciones. Es la misma regla que el duelo aplica con {@code withLeftArm}.</p>
+     *
+     * <p>La apertura es un {@code lerp} y no un corte: el estado cambia de fase en un tick y el
+     * brazo tiene que llegar a la pose nueva en unos frames.</p>
+     */
+    public static BodyPose wardenSonic(com.cortes.combat.state.WardenSonic state) {
+        if (state == null || state.isIdle()) {
+            return BodyPose.NONE;
+        }
+        if (state.charging()) {
+            return wardenFists(WARDEN_CHARGE_FLOOR
+                    + (1.0F - WARDEN_CHARGE_FLOOR) * state.chargeRatio());
+        }
+        if (state.firing()) {
+            float open = clamp01(state.beamRatio() * 4.0F);
+            BodyPose wings = new BodyPose(
+                    WARDEN_OPEN_PITCH, WARDEN_OPEN_ARM_YAW, WARDEN_OPEN_ARM_ROLL,
+                    WARDEN_OPEN_PITCH, -WARDEN_OPEN_ARM_YAW, -WARDEN_OPEN_ARM_ROLL,
+                    0.0F, 0.0F);
+            return wardenFists(1.0F).lerp(wings, open);
+        }
+        return BodyPose.NONE;
+    }
+
+    /** Los dos punos al centro, escalados por cuanto se aprieta. */
+    private static BodyPose wardenFists(float how) {
+        float k = clamp01(how);
+        return new BodyPose(
+                WARDEN_FIST_PITCH * k, -WARDEN_FIST_ARM_YAW * k, 0.0F,
+                WARDEN_FIST_PITCH * k, WARDEN_FIST_ARM_YAW * k, 0.0F,
+                0.0F, 0.0F);
+    }
 }

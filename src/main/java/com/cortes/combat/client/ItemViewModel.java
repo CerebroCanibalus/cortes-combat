@@ -387,6 +387,17 @@ public final class ItemViewModel {
         if (player == null) {
             return;
         }
+        // **El golpe sonico manda sobre el perfil del arma.** Los punos contra el pecho no son la
+        // pose del guante mas un desplazamiento, asi que la pose de la habilidad se aplica sola y
+        // el perfil no se compone encima. La mano que se dibuja manda el signo: la principal puede
+        // ser la izquierda si el jugador lo configuro asi. (o_o)
+        net.minecraft.world.entity.HumanoidArm drawnArm =
+                hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                        ? player.getMainArm()
+                        : player.getMainArm().getOpposite();
+        if (WardenSonicClient.poseTheHands(pose, drawnArm)) {
+            return;
+        }
         if (hand == net.minecraft.world.InteractionHand.OFF_HAND) {
             // **La offhand tiene su propio perfil, su propia maquina y el offset ESPEJADO.**
             // Ver `OffhandViewModel`: las mismas animaciones, invertidas.
@@ -406,6 +417,12 @@ public final class ItemViewModel {
      */
     public static void applyToArm(com.mojang.blaze3d.vertex.PoseStack pose,
                                   net.minecraft.world.entity.HumanoidArm arm) {
+        // **Y el brazo desnudo, que es otro camino y tiene el mismo derecho.** Un guantelete es un
+        // item, pero la mano sin item tambien puede estar cargando la habilidad si el par se fue a
+        // medio camino: la pose no puede depender de como se dibuja la mano. (o_o)
+        if (WardenSonicClient.poseTheHands(pose, arm)) {
+            return;
+        }
         applyProfile(pose, arm, true);
     }
 

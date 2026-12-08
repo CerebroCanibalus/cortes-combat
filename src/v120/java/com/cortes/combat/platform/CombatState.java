@@ -5,6 +5,7 @@ import com.cortes.combat.enchant.FrenzyState;
 import com.cortes.combat.guard.GuardStamp;
 import com.cortes.combat.state.Adrenalina;
 import com.cortes.combat.state.ChargeState;
+import com.cortes.combat.state.ColimadorState;
 import com.cortes.combat.state.ContragolpeWindow;
 import com.cortes.combat.state.CooldownState;
 import com.cortes.combat.state.CorteGemelo;
@@ -19,6 +20,7 @@ import com.cortes.combat.state.PendingHit;
 import com.cortes.combat.state.SecondWindWindow;
 import com.cortes.combat.state.StreakState;
 import com.cortes.combat.state.SyncState;
+import com.cortes.combat.state.WardenSonic;
 import com.cortes.combat.survival.SurvivalState;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -285,6 +287,29 @@ public final class CombatState {
         bag(entity).gloveCombo = combo;
     }
 
+    /**
+     * El golpe sonico del par del Guardian, en su bolsa de capacidades. (o_o)
+     *
+     * <p>Misma forma que el resto: el record es compartido y lo unico que cambia entre patas es
+     * donde vive. Sin copia al morir, igual que la guardia y el combo.</p>
+     */
+    public static WardenSonic wardenSonic(Entity entity) {
+        return bag(entity).wardenSonic;
+    }
+
+    public static void setWardenSonic(Entity entity, WardenSonic state) {
+        bag(entity).wardenSonic = state;
+    }
+
+    /** El Colimador: el boton y el reloj del chorro, en la bolsa de capacidades. (^_^) */
+    public static ColimadorState colimador(Entity entity) {
+        return bag(entity).colimador;
+    }
+
+    public static void setColimador(Entity entity, ColimadorState state) {
+        bag(entity).colimador = state;
+    }
+
     public static StreakState palizaStreak(Entity entity) {
         return bag(entity).palizaStreak;
     }
@@ -420,6 +445,8 @@ public final class CombatState {
         SurvivalState survival = SurvivalState.NEW;
         StreakState palizaStreak = StreakState.EMPTY;
         GloveCombo gloveCombo = GloveCombo.EMPTY;
+        WardenSonic wardenSonic = WardenSonic.IDLE;
+        ColimadorState colimador = ColimadorState.OFF;
 
         @Override
         public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
@@ -443,6 +470,8 @@ public final class CombatState {
             tag.put("fall_deferral", encode(FallDeferral.CODEC, fallDeferral));
             tag.put("paliza_streak", encode(StreakState.CODEC, palizaStreak));
             tag.put("glove_combo", encode(GloveCombo.CODEC, gloveCombo));
+            tag.put("warden_sonic", encode(WardenSonic.CODEC, wardenSonic));
+            tag.put("colimador", encode(ColimadorState.CODEC, colimador));
             return tag;
         }
 
@@ -459,6 +488,8 @@ public final class CombatState {
             fallDeferral = decode(FallDeferral.CODEC, tag, "fall_deferral", FallDeferral.NONE);
             palizaStreak = decode(StreakState.CODEC, tag, "paliza_streak", StreakState.EMPTY);
             gloveCombo = decode(GloveCombo.CODEC, tag, "glove_combo", GloveCombo.EMPTY);
+            wardenSonic = decode(WardenSonic.CODEC, tag, "warden_sonic", WardenSonic.IDLE);
+            colimador = decode(ColimadorState.CODEC, tag, "colimador", ColimadorState.OFF);
         }
 
         private static <T> net.minecraft.nbt.Tag encode(com.mojang.serialization.Codec<T> codec, T value) {

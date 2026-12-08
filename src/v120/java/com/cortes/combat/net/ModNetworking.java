@@ -118,6 +118,38 @@ public final class ModNetworking {
                 .encoder(OffhandCombatStatePayload::encode)
                 .decoder(OffhandCombatStatePayload::decode)
                 .consumerMainThread(ModNetworking::handleOffhandCombatState).add();
+        // **El golpe sonico del par del Guardian: los dos mensajes, al final.** Los ids se asignan
+        // por posicion, asi que uno nuevo al final no mueve los de atras, y un id desconocido en un
+        // canal de Forge se loguea y se tira (verificado en el fuente de 47.4.28). (o_o)
+        CHANNEL.messageBuilder(WardenSonicPayload.class, id++)
+                .encoder(WardenSonicPayload::encode).decoder(WardenSonicPayload::decode)
+                .consumerMainThread(ModNetworking::handleWardenSonic).add();
+        CHANNEL.messageBuilder(WardenSonicStatePayload.class, id++)
+                .encoder(WardenSonicStatePayload::encode)
+                .decoder(WardenSonicStatePayload::decode)
+                .consumerMainThread(ModNetworking::handleWardenSonicState).add();
+    }
+
+    /** Los dos botones del par del Guardian: el server reconcilia el borde. */
+    private static void handleWardenSonic(WardenSonicPayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> {
+            if (context.getSender() != null) {
+                com.cortes.combat.special.WardenSonicHandler.setBothHeld(
+                        context.getSender(), payload.bothHeld());
+            }
+        });
+        context.setPacketHandled(true);
+    }
+
+    /** El estado del golpe sonico de un jugador: la pose y el haz. */
+    private static void handleWardenSonicState(WardenSonicStatePayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> com.cortes.combat.client.WardenSonicClient.accept(
+                payload.entityId(), payload.phase(), payload.ticks()));
+        context.setPacketHandled(true);
     }
 
     /** El estado de la offhand de otro jugador: el duelo, en tercera persona. */
@@ -312,6 +344,7 @@ public final class ModNetworking {
             if (player != null) {
                 com.cortes.combat.special.Arcabuz.setHeld(player, payload.held());
                 com.cortes.combat.special.SpecialCharges.setHeld(player, payload.held());
+                com.cortes.combat.special.Colimador.setHeld(player, payload.held());
             }
         });
         context.setPacketHandled(true);

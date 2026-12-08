@@ -140,6 +140,13 @@ public final class RemotePoseStates {
      * @param partialTick 0 at the start of the tick, approaching 1 at the end
      */
     public static BodyPose snapshot(int entityId, float partialTick) {
+        // **El golpe sonico va primero, y su estado es aparte.** Un jugador que carga la habilidad
+        // puede no haber mandado nunca un estado de combate (el paquete del sonico es propio), asi
+        // que preguntar despues del `hadAny` de abajo lo dejaria con los brazos quietos. (o_o)
+        BodyPose sonic = com.cortes.combat.client.WardenSonicClient.remoteBodyPose(entityId);
+        if (!sonic.isZero()) {
+            return sonic;
+        }
         RemoteMotion remote = CLOCKS.get(entityId);
         if (remote == null || !remote.hadAny) {
             return BodyPose.NONE;

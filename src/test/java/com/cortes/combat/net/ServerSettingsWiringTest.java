@@ -132,6 +132,8 @@ class ServerSettingsWiringTest {
         int offhand = networking.indexOf("messageBuilder(OffhandSwingPayload.class");
         int offhandState = networking.indexOf("messageBuilder(OffhandStatePayload.class");
         int offhandDuel = networking.indexOf("messageBuilder(OffhandCombatStatePayload.class");
+        int warden = networking.indexOf("messageBuilder(WardenSonicPayload.class");
+        int wardenState = networking.indexOf("messageBuilder(WardenSonicStatePayload.class");
         assertTrue(settings > 0, "el mensaje tiene que estar registrado en el canal");
         assertTrue(request > settings,
                 "**el mensaje de la config no se puede mover.** Los ids se asignan por posicion, "
@@ -141,12 +143,14 @@ class ServerSettingsWiringTest {
         assertTrue(offhand > balance, "y el del swing de la offhand, al final de todos");
         assertTrue(offhandState > offhand, "y el del estado de la offhand, despues");
         assertTrue(offhandDuel > offhandState,
-                "y el del estado de la offhand de otro jugador (el duelo en tercera persona), "
-                        + "el ultimo de todos");
+                "y el del estado de la offhand de otro jugador (el duelo en tercera persona)");
+        assertTrue(warden > offhandDuel,
+                "y el de la intencion del golpe sonico, despues del duelo");
+        assertTrue(wardenState > warden, "y el del estado del golpe sonico, el ultimo de todos");
 
-        assertEquals(-1, networking.substring(offhandDuel).replace(
-                        "messageBuilder(OffhandCombatStatePayload.class", "").indexOf("messageBuilder("),
-                "**y el ULTIMO tiene que ser el del duelo en tercera persona.** Un id desconocido en un "
+        assertEquals(-1, networking.substring(wardenState).replace(
+                        "messageBuilder(WardenSonicStatePayload.class", "").indexOf("messageBuilder("),
+                "**y el ULTIMO tiene que ser el del estado del golpe sonico.** Un id desconocido en un "
                         + "canal de Forge se loguea y se tira (verificado en el fuente de 47.4.28, "
                         + "IndexedMessageCodec#consume), asi que un cliente con un jar anterior no "
                         + "se desconecta -- pero solo si el id que le llega es el nuevo y no uno "

@@ -45,6 +45,12 @@ public final class CombatTicker {
         tickGuard(player);
         tickStreak(player);
         tickGloveCombo(player);
+        // **Y el golpe sonico del par del Guardian.** Carga, haz y castigo en el mismo reloj que
+        // todo lo demas: es estado del jugador, y el servidor es el unico que lo cobra. (o_o)
+        com.cortes.combat.special.WardenSonicHandler.tick(player);
+        // **Y el chorro del Colimador**, que es el mismo tipo de cosa: un boton sostenido que el
+        // servidor convierte en dano por tick. (o_o)
+        com.cortes.combat.special.Colimador.tick(player);
         tickParry(player);
         // The lunge's window. It moves nobody: it measures how far the player got against the
         // material that opened it, and sweeps whatever ground was actually crossed. See Lunge for
@@ -149,6 +155,10 @@ public final class CombatTicker {
             // gun is a free shot nobody paid a firestone for, and it is the guard's `held` bug in
             // a different item.
             com.cortes.combat.special.Arcabuz.clear(player);
+            // El golpe sonico por la misma razon que el arcabuz: una carga de una conexion que
+            // ya no existe no es un estado que una sesion nueva herede. (o_o)
+            com.cortes.combat.special.WardenSonicHandler.clear(player);
+            com.cortes.combat.special.Colimador.clear(player);
             // **Y la config del server, que es lo unico que el cliente no puede leer del server.**
             // Sin este mensaje el cliente usa su propia copia del archivo, y los dos lados
             // cuentan cosas distintas: el tooltip promete un dano que el golpe no hace, y los

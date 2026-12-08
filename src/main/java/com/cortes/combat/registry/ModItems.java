@@ -115,6 +115,18 @@ public final class ModItems {
             ITEMS.registerSimpleItem("dead_star", new Item.Properties());
 
     /**
+     * El Colimador: la ametralladora de luz de amatista, con modelo placeholder. (o_o)
+     *
+     * <p><b>Un item simple y sin perfil, a proposito.</b> Su verbo no es un golpe: es el boton
+     * derecho sostenido, que ya viaja en {@code SpecialHeldPayload} como el de cualquier arma.
+     * El perfil {@code NONE} dice la verdad (no pelea con el izquierdo) y la puerta del boton
+     * derecho no la necesita porque el paquete sale igual. El modelo es la amatista prestada
+     * hasta que exista el arte.</p>
+     */
+    public static final DeferredItem<Item> COLIMADOR =
+            ITEMS.registerSimpleItem("colimador", new Item.Properties());
+
+    /**
      * The core of the Warden: the material of the gloves' best tier, and the only thing in the
      * game that is not made of metal somebody mines.
      *

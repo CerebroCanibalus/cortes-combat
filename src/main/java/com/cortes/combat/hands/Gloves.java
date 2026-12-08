@@ -3,7 +3,9 @@ package com.cortes.combat.hands;
 import com.cortes.combat.attack.WeaponStats;
 import com.cortes.combat.core.weapon.Hand;
 import com.cortes.combat.core.weapon.HandRules;
+import com.cortes.combat.core.weapon.WeaponMaterial;
 import com.cortes.combat.core.weapon.WeaponProfile;
+import com.cortes.combat.item.GloveItem;
 import com.cortes.combat.platform.CombatState;
 import com.cortes.combat.state.GloveCombo;
 import net.minecraft.world.entity.player.Player;
@@ -59,6 +61,26 @@ public final class Gloves {
         return HandRules.glovePair(
                 profile(player.getMainHandItem()),
                 profile(player.getOffhandItem()));
+    }
+
+    /**
+     * Si el par es del Guardian, que es el unico que tiene el golpe sonico. (o_o)
+     *
+     * <p><b>Se pregunta por el MATERIAL y no por el item</b>: el tier del Guardian comparte clase
+     * con los otros cinco, y una lista de ids seria una segunda verdad que hay que mantener al dia
+     * cada vez que se agregue un tier. El material ya es esa verdad.</p>
+     */
+    public static boolean isWardenPair(Player player) {
+        if (player == null) {
+            return false;
+        }
+        return isWarden(player.getMainHandItem()) && isWarden(player.getOffhandItem());
+    }
+
+    private static boolean isWarden(ItemStack stack) {
+        return stack != null
+                && stack.getItem() instanceof GloveItem glove
+                && glove.material() == WeaponMaterial.WARDEN;
     }
 
     /**

@@ -6,6 +6,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -41,6 +42,11 @@ public final class ModDamageTypes {
 
     public static DamageSource warhammerIgnoredArmour(Player player) {
         return new DamageSource(holderFor(player, WARHAMMER_IGNORED_ARMOUR), player, player);
+    }
+
+    /** El haz sonico del par del Guardian: el tipo del Warden, con el jugador como causante. */
+    public static DamageSource sonicBoom(Player player) {
+        return new DamageSource(holderFor(player, DamageTypes.SONIC_BOOM), player, player);
     }
 
     public static DamageSource axeCharged(Player player) {

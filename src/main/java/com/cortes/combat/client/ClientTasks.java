@@ -95,6 +95,11 @@ public final class ClientTasks {
         // counting down and not still holding the number the last packet gave it.
         ClientCombatState.tickParry();
         ClientCombatState.tickLunge();
+        // **El golpe sonico, ANTES del tick del swing.** El boton izquierdo se rinde mientras la
+        // habilidad carga, y esa puerta la lee el propio `SwingInputHandler` en su reintento: si
+        // este reloj avanzara despues, el reintento veria el estado del tick anterior y el jugador
+        // se pegaria un punetazo cada dos ticks con los dos botones apretados. (o_o)
+        WardenSonicClient.tick(net.minecraft.client.Minecraft.getInstance());
         SwingInputHandler.tick();
         // **Y el de la offhand.** El duelo tiene su propia maquina y su propio reloj de carga:
         // el ataque de la segunda arma cuenta sus propios ticks, como los de la main.

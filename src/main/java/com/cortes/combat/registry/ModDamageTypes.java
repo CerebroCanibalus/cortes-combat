@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -80,6 +81,19 @@ public final class ModDamageTypes {
      */
     public static DamageSource warhammerIgnoredArmour(Player player) {
         return player.damageSources().source(WARHAMMER_IGNORED_ARMOUR, player);
+    }
+
+    /**
+     * El haz sonico del par de guanteletes del Guardian.
+     *
+     * <p><b>El tipo del Warden y no uno propio, y eso ES el diseno.</b>
+     * {@code minecraft:sonic_boom} esta en {@code bypasses_armor} y en {@code bypasses_enchantments}
+     * y por lo tanto en {@code bypasses_shield}: la armadura no lo ve, las protecciones no lo ven y
+     * la guardia del mod tampoco lo puede parar. Es el ataque que no se bloquea, y el credito sigue
+     * siendo del jugador porque va como causante y como directo. (o_o)</p>
+     */
+    public static DamageSource sonicBoom(Player player) {
+        return player.damageSources().source(DamageTypes.SONIC_BOOM, player);
     }
 
     /** The same source for the axe's charged swing, which keeps its armour and loses it twice over. */

@@ -6,6 +6,7 @@ import com.cortes.combat.registry.ModAttachments;
 import com.cortes.combat.state.Adrenalina;
 import com.cortes.combat.state.ChargeState;
 import com.cortes.combat.state.ContragolpeWindow;
+import com.cortes.combat.state.ColimadorState;
 import com.cortes.combat.state.CooldownState;
 import com.cortes.combat.state.CorteGemelo;
 import com.cortes.combat.state.FallDeferral;
@@ -18,6 +19,7 @@ import com.cortes.combat.state.PendingHit;
 import com.cortes.combat.state.SecondWindWindow;
 import com.cortes.combat.state.StreakState;
 import com.cortes.combat.state.SyncState;
+import com.cortes.combat.state.WardenSonic;
 import com.cortes.combat.survival.SurvivalState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -245,6 +247,29 @@ public final class CombatState {
 
     public static void setGloveCombo(Entity entity, GloveCombo combo) {
         entity.setData(ModAttachments.GLOVE_COMBO.get(), combo);
+    }
+
+    /**
+     * El golpe sonico del par de guanteletes del Guardian: carga, haz y castigo. (o_o)
+     *
+     * <p>Va por la fachada como todo lo demas para que la pata de 1.20.1 lo guarde en su bolsa
+     * de capacidades con el mismo nombre de metodo y el mismo record.</p>
+     */
+    public static WardenSonic wardenSonic(Entity entity) {
+        return entity.getData(ModAttachments.WARDEN_SONIC.get());
+    }
+
+    public static void setWardenSonic(Entity entity, WardenSonic state) {
+        entity.setData(ModAttachments.WARDEN_SONIC.get(), state);
+    }
+
+    /** El Colimador: el boton y el reloj del chorro. (^_^) */
+    public static ColimadorState colimador(Entity entity) {
+        return entity.getData(ModAttachments.COLIMADOR.get());
+    }
+
+    public static void setColimador(Entity entity, ColimadorState state) {
+        entity.setData(ModAttachments.COLIMADOR.get(), state);
     }
 
     /** La serie de la pala. The same record as the hammer's, on its own clock. */
