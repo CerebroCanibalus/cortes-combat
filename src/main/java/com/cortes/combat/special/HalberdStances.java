@@ -10,11 +10,12 @@ import com.cortes.combat.stance.StanceVerb;
 import java.util.List;
 
 /**
- * La alabarda como primer consumidor del sistema de stances. (o_o)
+ * La tabla horneada de la alabarda, que ahora es <b>la red de seguridad</b>. (o_o)
  *
- * <p><b>Una sola fuente para los dos lados</b>: los numeros salen de {@link HalberdModes}, no se
- * copian aca. Si el diseno mueve el alcance del corte, la stance del corte se mueve sola, y no
- * hay dos tablas que puedan decir cosas distintas.</p>
+ * <p><b>La fuente en juego es el YAML</b>: {@code builtin.yaml} declara los modos de la alabarda
+ * por id y {@code ItemStances} los prefiere. Esto queda para el caso en que el pack no este
+ * cargado -- tests que no leen packs, o un fallo de carga -- y por eso los numeros tienen que
+ * seguir coincidiendo con el YAML. Si se cambia uno, se cambia el otro.</p>
  */
 public final class HalberdStances {
 

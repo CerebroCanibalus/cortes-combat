@@ -40,9 +40,26 @@ class WeaponPackBuiltInTest {
         List<WeaponPackSpec.Entry> entries = builtIn.packs().get(0).weapons();
 
         Set<String> types = new HashSet<>(ArchetypeSpec.builtins().keySet());
-        assertEquals(types.size(), entries.size(),
-                "nueve arquetipos y nueve entradas: una lista sin su otra mitad es un "
+        long translators = entries.stream().filter(e -> e.tag() != null).count();
+        assertEquals(types.size(), (int) translators,
+                "nueve traductores de categoria: una lista sin su otra mitad es un "
                         + "traductor que nadie invoca");
+
+        // **La alabarda declara sus stances en el built-in**, por id para no pintar a todos los
+        // polearms. (o_o)
+        WeaponPackSpec.Entry halberd = entries.stream()
+                .filter(e -> "cortescombat:alabarda".equals(e.id()))
+                .findFirst().orElse(null);
+        assertNotNull(halberd, "falta la entrada por id de la alabarda en el built-in");
+        assertNotNull(halberd.modes(), "la alabarda tiene que declarar sus modos en YAML");
+        assertEquals(2, halberd.modes().modes().size(), "corte y lanza");
+
+        // Y el resolvedor real elige esa entrada (id) por encima del traductor de tag.
+        ResolvedWeapon resolvedHalberd = PackResolver.resolve("cortescombat:alabarda",
+                Set.of("cortescombat:category/polearm")::contains, builtIn.packs());
+        assertNotNull(resolvedHalberd);
+        assertNotNull(resolvedHalberd.modes(),
+                "el id gana sobre el tag polearm y trae los modos");
 
         for (String type : types) {
             WeaponPackSpec.Entry found = entries.stream()
