@@ -42,7 +42,7 @@ public final class WeaponPackLoader {
     private static final Set<String> ROOT_KEYS = Set.of("version", "strict", "archetypes", "weapons");
     private static final Set<String> ENTRY_KEYS = Set.of("creates", "match", "archetype",
             "archetypes", "profile", "stats", "special", "cone", "reach", "shot", "texture",
-            "sounds", "animation", "display", "guard");
+            "sounds", "animation", "display", "guard", "modes", "default_mode", "switch");
     private static final Set<String> MATCH_KEYS = Set.of("tag", "id");
     private static final Set<String> STATS_KEYS = Set.of("damage", "damage_points", "attack_speed",
             "durability", "charge", "max_targets", "knockback");
@@ -59,6 +59,10 @@ public final class WeaponPackLoader {
     private static final Set<String> DISPLAY_KEYS = Set.of("name", "tab");
     private static final Set<String> ARCHETYPE_KEYS = Set.of("profile", "special", "charge",
             "slash", "pose");
+    private static final Set<String> MODE_KEYS = Set.of("verb", "default_stance", "pose", "slash",
+            "stances");
+    private static final Set<String> STANCE_KEYS = Set.of("reach", "cone", "charge_ticks",
+            "interval", "damage_points", "knockback");
 
     private WeaponPackLoader() {
     }
@@ -412,13 +416,14 @@ public final class WeaponPackLoader {
                     + " sin identidad (creates, match.tag o match.id) -- nunca va a matchear");
         }
 
+        WeaponPackSpec.Modes modes = parseModes(origin, where, map, warnings);
         return new WeaponPackSpec.Entry(creates, id, tag,
                 text(origin, where, map, "archetype", warnings),
                 text(origin, where, map, "profile", warnings),
                 stats,
                 text(origin, where, map, "special", warnings),
                 cone, reach, shot, slash, sounds, pose, display, guard,
-                textList(origin, where, map, "archetypes", warnings));
+                textList(origin, where, map, "archetypes", warnings), modes);
     }
 
     /**
@@ -477,6 +482,98 @@ public final class WeaponPackLoader {
     @SuppressWarnings("unchecked")
     private static Map<?, ?> cast(Object value) {
         return (Map<?, ?>) value;
+    }
+
+    /**
+     * El bloque {@code modes} de una entrada, o {@code null} si no lo declara. (o_o)
+     *
+     * <p>{@code modes} es un mapa ordenado {@code id -> modo}; cada modo lleva su verbo, su pose
+     * y un mapa {@code id -> stance} con los numeros. Todo opcional: una stance que solo declara
+     * el alcance cae al perfil del arma para el resto. {@code default_mode} puede ir en la entrada
+     * o dentro de {@code modes}; en la entrada gana.</p>
+     */
+    private static WeaponPackSpec.Modes parseModes(String origin, String where, Map<?, ?> map,
+                                                   List<String> warnings) {
+        String switchMode = text(origin, where, map, "switch", warnings);
+        if (switchMode != null && !"right_click".equalsIgnoreCase(switchMode)) {
+            warnings.add(origin + " :: " + where + ".switch '" + switchMode
+                    + "' no esta soportado -- se usa right_click");
+        }
+        if (!(map.get("modes") instanceof Map<?, ?> modesMap)) {
+            if (map.get("modes") != null) {
+                warnings.add(origin + " :: " + where + ".modes no es un mapa -- se ignora");
+            }
+            return null;
+        }
+        String at = where + ".modes";
+        String defaultMode = text(origin, where, map, "default_mode", warnings);
+        List<WeaponPackSpec.Mode> modes = new java.util.ArrayList<>();
+        for (Map.Entry<?, ?> entry : modesMap.entrySet()) {
+            String id = String.valueOf(entry.getKey());
+            if ("default_mode".equals(id) && entry.getValue() != null) {
+                if (defaultMode == null) {
+                    defaultMode = String.valueOf(entry.getValue());
+                }
+                continue;
+            }
+            if (!(entry.getValue() instanceof Map<?, ?> modeMap)) {
+                warnings.add(origin + " :: " + at + "." + id + " no es un mapa -- se ignora");
+                continue;
+            }
+            String modeAt = at + "." + id;
+            unknownKeys(origin, modeAt, modeMap, MODE_KEYS, warnings);
+            modes.add(new WeaponPackSpec.Mode(id,
+                    text(origin, modeAt, modeMap, "verb", warnings),
+                    text(origin, modeAt, modeMap, "default_stance", warnings),
+                    text(origin, modeAt, modeMap, "pose", warnings),
+                    text(origin, modeAt, modeMap, "slash", warnings),
+                    parseStances(origin, modeAt, modeMap, warnings)));
+        }
+        return modes.isEmpty() ? null : new WeaponPackSpec.Modes(defaultMode, modes);
+    }
+
+    /** Las stances de un modo, en orden de archivo. (o_o) */
+    private static List<WeaponPackSpec.Stance> parseStances(String origin, String where,
+                                                            Map<?, ?> modeMap,
+                                                            List<String> warnings) {
+        if (!(modeMap.get("stances") instanceof Map<?, ?> stanceMap)) {
+            if (modeMap.get("stances") != null) {
+                warnings.add(origin + " :: " + where + ".stances no es un mapa -- se ignora");
+            }
+            return List.of();
+        }
+        List<WeaponPackSpec.Stance> stances = new java.util.ArrayList<>();
+        for (Map.Entry<?, ?> entry : stanceMap.entrySet()) {
+            String id = String.valueOf(entry.getKey());
+            String at = where + ".stances." + id;
+            if (!(entry.getValue() instanceof Map<?, ?> spec)) {
+                warnings.add(origin + " :: " + at + " no es un mapa -- se ignora");
+                continue;
+            }
+            unknownKeys(origin, at, spec, STANCE_KEYS, warnings);
+            WeaponPackSpec.Cone cone = null;
+            if (spec.get("cone") instanceof Map<?, ?> coneMap) {
+                unknownKeys(origin, at + ".cone", coneMap, CONE_KEYS, warnings);
+                cone = new WeaponPackSpec.Cone(
+                        number(origin, at + ".cone", coneMap, "horizontal", warnings),
+                        number(origin, at + ".cone", coneMap, "vertical", warnings));
+            }
+            WeaponPackSpec.Knockback knockback = null;
+            if (spec.get("knockback") instanceof Map<?, ?> kbMap) {
+                unknownKeys(origin, at + ".knockback", kbMap, KNOCKBACK_KEYS, warnings);
+                knockback = new WeaponPackSpec.Knockback(
+                        number(origin, at + ".knockback", kbMap, "horizontal", warnings),
+                        number(origin, at + ".knockback", kbMap, "vertical", warnings));
+            }
+            stances.add(new WeaponPackSpec.Stance(id,
+                    number(origin, at, spec, "reach", warnings),
+                    cone,
+                    whole(origin, at, spec, "charge_ticks", warnings),
+                    whole(origin, at, spec, "interval", warnings),
+                    number(origin, at, spec, "damage_points", warnings),
+                    knockback));
+        }
+        return stances;
     }
 
     private static void unknownKeys(String origin, String where, Map<?, ?> map, Set<String> known,

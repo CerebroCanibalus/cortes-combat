@@ -24,6 +24,14 @@ public final class ItemStances {
         if (stack == null || stack.isEmpty()) {
             return StanceSet.none();
         }
+        // **El pack manda.** Si el arma declara `modes` en su YAML, esos son sus stances, sea
+        // nuestra, vanilla, de otro mod o creada por el pack. La alabarda cae a su tabla horneada
+        // mientras su YAML no declare modos. (o_o)
+        com.cortes.combat.weaponpack.ResolvedWeapon pack =
+                com.cortes.combat.weaponpack.WeaponPackStore.resolve(stack);
+        if (pack != null && pack.modes() != null && !pack.modes().isEmpty()) {
+            return com.cortes.combat.stance.StanceSets.from(pack.modes());
+        }
         WeaponProfile profile = WeaponData.weaponProfile(stack);
         if (profile == WeaponProfile.HALBERD) {
             return HalberdStances.set();

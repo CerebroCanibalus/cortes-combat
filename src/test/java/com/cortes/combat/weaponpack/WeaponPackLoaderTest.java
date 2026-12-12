@@ -290,4 +290,33 @@ class WeaponPackLoaderTest {
                             stats: { damage: alto }
                         """));
     }
+
+    @Test
+    void modesParseIntoStances() {
+        WeaponPackLoader.Result result = WeaponPackLoader.fromYaml("halberd.yaml", """
+                version: 1
+                weapons:
+                  - match: { id: cortescombat:alabarda }
+                    default_mode: corte
+                    modes:
+                      corte:
+                        verb: sweep_on_charge
+                        pose: halberd_cut
+                        stances:
+                          estandar: { reach: 4.2, cone: { horizontal: 58, vertical: 35 }, charge_ticks: 44, interval: 16 }
+                      lanza:
+                        verb: thrust
+                        stances:
+                          estandar: { reach: 6.0, cone: { horizontal: 30, vertical: 35 }, charge_ticks: 22, interval: 22 }
+                """);
+        assertTrue(result.warnings().isEmpty(), "modes limpio no avisa: " + result.warnings());
+        WeaponPackSpec.Modes modes = result.packs().get(0).weapons().get(0).modes();
+        assertNotNull(modes);
+        assertEquals("corte", modes.defaultMode());
+        assertEquals(2, modes.modes().size());
+        assertEquals("sweep_on_charge", modes.modes().get(0).verb());
+        assertEquals(4.2F, modes.modes().get(0).stances().get(0).reach(), 1.0E-4);
+        assertEquals(16, modes.modes().get(0).stances().get(0).interval());
+        assertEquals(58.0F, modes.modes().get(0).stances().get(0).cone().horizontal(), 1.0E-4);
+    }
 }

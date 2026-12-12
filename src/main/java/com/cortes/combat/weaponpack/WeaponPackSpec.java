@@ -34,7 +34,7 @@ public record WeaponPackSpec(String origin, List<Entry> weapons, Map<String, Arc
     public record Entry(String creates, String id, String tag, String archetype, String profile,
                         Stats stats, String special, Cone cone, Reach reach, ShotReach shot,
                         String slash, Sounds sounds, String pose, Display display, Guard guard,
-                        List<String> archetypes) {
+                        List<String> archetypes, Modes modes) {
 
         public Entry {
             archetypes = archetypes == null ? List.of() : List.copyOf(archetypes);
@@ -52,7 +52,7 @@ public record WeaponPackSpec(String origin, List<Entry> weapons, Map<String, Arc
                      Stats stats, String special, Cone cone, Reach reach, ShotReach shot,
                      String slash, Sounds sounds, String pose, Display display, Guard guard) {
             this(creates, id, tag, archetype, profile, stats, special, cone, reach, shot,
-                    slash, sounds, pose, display, guard, List.of());
+                    slash, sounds, pose, display, guard, List.of(), null);
         }
 
         /**
@@ -159,5 +159,36 @@ public record WeaponPackSpec(String origin, List<Entry> weapons, Map<String, Arc
 
     /** Sólo para {@code creates}: renombrar un ítem ajeno pisa su idioma. */
     public record Display(String name, String tab) {
+    }
+
+    /**
+     * Los modos (y sus stances) de un arma. Nulo o vacio = el arma no tiene stances. (o_o)
+     *
+     * <p>Mismo espiritu que el resto del spec: cada campo nulo cae a la capa de abajo. El orden
+     * de {@code modes} es el del archivo y el {@code defaultMode} nombra uno.</p>
+     */
+    public record Modes(String defaultMode, List<Mode> modes) {
+
+        public Modes {
+            modes = modes == null ? List.of() : List.copyOf(modes);
+        }
+
+        public boolean isEmpty() {
+            return modes.isEmpty();
+        }
+    }
+
+    /** Un modo: verbo de ataque, su pose/asset y las stances que ofrece. (o_o) */
+    public record Mode(String id, String verb, String defaultStance, String pose, String slash,
+                       List<Stance> stances) {
+
+        public Mode {
+            stances = stances == null ? List.of() : List.copyOf(stances);
+        }
+    }
+
+    /** Una stance: un perfil de numeros, todos opcionales. (o_o) */
+    public record Stance(String id, Float reach, Cone cone, Integer chargeTicks, Integer interval,
+                         Float damagePoints, Knockback knockback) {
     }
 }

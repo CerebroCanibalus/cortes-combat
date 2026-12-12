@@ -158,6 +158,7 @@ public final class PackResolver {
                 sounds != null ? sounds.charged() : null,
                 display != null ? display.name() : null,
                 display != null ? display.tab() : null,
+                entry.modes(),
                 warnings);
     }
 

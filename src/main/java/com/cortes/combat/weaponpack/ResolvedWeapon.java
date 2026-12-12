@@ -42,6 +42,7 @@ public record ResolvedWeapon(String source,
                              String charged,
                              String name,
                              String tab,
+                             WeaponPackSpec.Modes modes,
                              List<String> warnings) {
 
     public ResolvedWeapon {
