@@ -421,6 +421,7 @@ public final class SpecialHandler {
 
         int weaknessTicks = HalberdSweep.weaknessTicks(chargeRatio);
         int kills = 0;
+        int hitIndex = 0;
         for (LivingEntity target : targets) {
             AttackResult result = DamageResolver.resolve(
                     player.getAttributeValue(
@@ -433,6 +434,11 @@ public final class SpecialHandler {
             target.invulnerableTime = 0;
             if (target.hurt(player.damageSources().playerAttack(player), result.damage())) {
                 target.invulnerableTime = IFRAME_TICKS;
+                // **Un golpe de alabarda por cada cuerpo**, no un whoosh de area. El tono sube un
+                // poco por indice para que se lea como varios impactos y no como uno solo. (o_o)
+                CombatSounds.play(level, player, stats.profile(), ModSounds.Kind.CHARGED_HIT,
+                        1.0F + 0.05F * Math.min(hitIndex, 5));
+                hitIndex++;
                 if (weaknessTicks > 0) {
                     target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, weaknessTicks,
                             HalberdSweep.WEAKNESS_AMPLIFIER), player);

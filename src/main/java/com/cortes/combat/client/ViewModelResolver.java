@@ -29,6 +29,8 @@ final class ViewModelResolver {
     private Item cachedItem;
     private ViewModelProfile cachedComponent;
     private ViewModelProfile cachedProfile;
+    /** El modo activo de un arma con stances, en la clave de la cache. (o_o) */
+    private String cachedMode;
 
     /**
      * The profile for an item, in two layers.
@@ -68,9 +70,13 @@ final class ViewModelResolver {
             return ViewModelDefaults.of(WeaponProfile.UNARMED);
         }
         ViewModelProfile own = com.cortes.combat.platform.WeaponData.viewmodelProfile(stack);
+        // **La postura activa entra en la clave de la cache**: el mismo item con otro modo tiene
+        // otra silueta, y una cache por item devolveria la del modo anterior. (o_o)
+        String stanceMode = com.cortes.combat.platform.ItemStances.modeId(stack);
         if (cachedProfile != null
                 && cachedItem == stack.getItem()
                 && cachedComponent == own
+                && java.util.Objects.equals(cachedMode, stanceMode)
                 && (own != null || com.cortes.combat.weaponpack.WeaponPackStore.isEmpty())) {
             return cachedProfile;
         }
@@ -81,10 +87,13 @@ final class ViewModelResolver {
         WeaponProfile fallback = known != null ? known : WeaponStats.of(stack).profile();
         ViewModelProfile resolved = own != null
                 ? own
-                : PackPose.profileFor(stack, fallback);
+                : stanceMode != null
+                        ? ViewModelDefaults.halberdFor(stanceMode)
+                        : PackPose.profileFor(stack, fallback);
         if (own != null || com.cortes.combat.weaponpack.WeaponPackStore.isEmpty()) {
             cachedItem = stack.getItem();
             cachedComponent = own;
+            cachedMode = stanceMode;
             cachedProfile = resolved;
         }
         return resolved;

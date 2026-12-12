@@ -293,6 +293,30 @@ public final class BodyPoses {
                 0.0F, 0.0F);
     }
     /**
+     * La estocada de la lanza, en tercera persona: el brazo sale adelante y bajo, casi sin girar.
+     * (o_o)
+     *
+     * <p><b>Distinta del tajo a proposito.</b> El corte de la alabarda baja la hoja en diagonal
+     * ({@code chopping}); la lanza empuja en linea. El ruido en el canal es el mismo que el de
+     * {@code striking}, pero la pose no: aca el brazo va al frente y no arriba.</p>
+     */
+    public static BodyPose thrusting(float howFar) {
+        float how = clamp01(howFar);
+        if (how <= 0.0F) {
+            return BodyPose.NONE;
+        }
+        return new BodyPose(
+                TROM_ARM_PITCH * how, 0.0F, TROM_ARM_ROLL * how,
+                TROM_OFF_ARM_PITCH * how, 0.0F, 0.0F,
+                0.0F, 0.0F);
+    }
+
+    /** El brazo al frente: la punta va hacia donde mira el jugador. (o_o) */
+    private static final float TROM_ARM_PITCH = -60.0F;
+    private static final float TROM_ARM_ROLL = -3.0F;
+    private static final float TROM_OFF_ARM_PITCH = -18.0F;
+
+    /**
      * The sabre's parry: the blade up and turned across, for the length of the window.
      *
      * <p>Present because the playtest was right: the viewmodel had a parry and the body had
@@ -341,7 +365,7 @@ public final class BodyPoses {
             return BodyPose.NONE;
         }
         return new BodyPose(
-                SWEEP_ARM_PITCH * how, 0.0F, SWEEP_ARM_ROLL * how,
+                SWEEP_ARM_PITCH * how, SWEEP_ARM_YAW * how, SWEEP_ARM_ROLL * how,
                 0.0F, 0.0F, 0.0F,
                 0.0F, SWEEP_BODY_YAW * how);
     }
@@ -350,8 +374,9 @@ public final class BodyPoses {
     private static final float LUNGE_ARM_PITCH = -58.0F;
     private static final float LUNGE_BODY_YAW = -8.0F;
 
-    // **The sweep.** The arm comes up and rolls across, and the torso turns with it.
+    // **The sweep.** The arm comes up, yaws ACROSS the body and rolls, and the torso turns.
     private static final float SWEEP_ARM_PITCH = -68.0F;
+    private static final float SWEEP_ARM_YAW = -42.0F;
     private static final float SWEEP_ARM_ROLL = -48.0F;
     private static final float SWEEP_BODY_YAW = 14.0F;
     /**

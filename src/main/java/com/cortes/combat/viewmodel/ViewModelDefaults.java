@@ -21,13 +21,17 @@ public final class ViewModelDefaults {
 
     private static final Map<WeaponProfile, ViewModelProfile> TABLE = new EnumMap<>(WeaponProfile.class);
 
+    /** La alabarda tiene dos siluetas, una por modo; las dos se construyen una vez. (o_o) */
+    private static final ViewModelProfile HALBERD_CUT = halberdCut();
+    private static final ViewModelProfile HALBERD_LANCE = halberdLance();
+
     static {
         TABLE.put(WeaponProfile.SWORD, chargedSword());
         TABLE.put(WeaponProfile.UNARMED, chargingFist());
         TABLE.put(WeaponProfile.ROPERA, ropera());
         TABLE.put(WeaponProfile.DAGGER, dagger());
         TABLE.put(WeaponProfile.SABRE, shotel());
-        TABLE.put(WeaponProfile.HALBERD, halberd());
+        TABLE.put(WeaponProfile.HALBERD, HALBERD_CUT);
         TABLE.put(WeaponProfile.WARHAMMER, warhammer());
     TABLE.put(WeaponProfile.ARCABUZ, arcabuz());
     TABLE.put(WeaponProfile.AXE, axe());
@@ -536,7 +540,7 @@ public final class ViewModelDefaults {
      * shaped to match: the yaw is the largest of any profile here. A wide swing that looks like
      * a narrow one teaches the player the wrong thing about which enemies it reaches.</p>
      */
-    private static ViewModelProfile halberd() {
+    private static ViewModelProfile halberdCut() {
         return ViewModelProfile.owningSwing(
                 Track.of(Channel.WINDUP, Curve.LINEAR,
                         new Offset(-0.05, 0.16, -0.10, 10.0, -34.0, 4.0)),
@@ -573,6 +577,40 @@ public final class ViewModelDefaults {
                 // read as a cost rather than as a cooldown.
                 Track.of(Channel.RECOVER, Curve.SMOOTH,
                         new Offset(-0.09, -0.40, 0.13, 62.0, -54.0, 7.0)));
+    }
+
+    /**
+     * La silueta de la lanza: una estocada, no un tajo. (o_o)
+     *
+     * <p><b>La mano va hacia ADELANTE (z negativo) y casi no gira.</b> El corte barre de costado;
+     * la lanza empuja en linea. Por eso el canal es el mismo {@code CHOP} pero con la traslacion
+     * en z y el yaw/roll casi en cero: lo que cambia entre modos es la forma, no el canal.</p>
+     *
+     * <p>Sin track de {@code SWEEP}: la lanza no tiene barrido, y un canal que nunca sube es una
+     * suma que no hace nada.</p>
+     */
+    private static ViewModelProfile halberdLance() {
+        return ViewModelProfile.owningSwing(
+                // Se echa atras y arriba: la punta sale desde la cadera.
+                Track.of(Channel.WINDUP, Curve.LINEAR,
+                        new Offset(0.04, 0.12, 0.18, 8.0, 4.0, 2.0)),
+                Track.shaking(Channel.WINDUP, Curve.LINEAR, Offset.ZERO,
+                        new Offset(0.0, 0.0, 0.010, 1.2, -0.6, 0.4),
+                        10.0F, Curve.SMOOTH),
+                // La estocada: la mano viaja hacia adelante (z negativo), casi sin rotar. **Va por
+                // STRIKE y no por CHOP**: una estocada es un golpe que sale y vuelve (un bump), no
+                // un hachazo que cae. Ese es tambien el canal que la tercera persona mapea a la
+                // pose de estocada. (o_o)
+                Track.of(Channel.STRIKE, Curve.LINEAR,
+                        new Offset(-0.02, -0.04, -0.62, -18.0, 6.0, -3.0)),
+                // Y vuelve a la cadera.
+                Track.of(Channel.RECOVER, Curve.SMOOTH,
+                        new Offset(0.03, -0.10, 0.14, 14.0, -4.0, 1.0)));
+    }
+
+    /** La silueta de un modo de la alabarda, por id. Sin id o desconocido, el corte. (o_o) */
+    public static ViewModelProfile halberdFor(String modeId) {
+        return "lance".equalsIgnoreCase(modeId) ? HALBERD_LANCE : HALBERD_CUT;
     }
 
     /**

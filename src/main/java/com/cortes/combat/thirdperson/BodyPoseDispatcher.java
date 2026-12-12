@@ -152,6 +152,12 @@ public final class BodyPoseDispatcher {
     private static BodyPose poseFor(AbstractClientPlayer local) {
         ItemStack stack = local.getMainHandItem();
         WeaponStats stats = WeaponStats.of(stack);
+        // **La postura activa decide la silueta tambien en tercera persona.** Sin esto el brazo
+        // usaba siempre el perfil del corte y la lanza se dibujaba como un hachazo. (o_o)
+        String stanceMode = com.cortes.combat.platform.ItemStances.modeId(stack);
+        com.cortes.combat.viewmodel.ViewModelProfile viewmodel = stanceMode != null
+                ? com.cortes.combat.viewmodel.ViewModelDefaults.halberdFor(stanceMode)
+                : com.cortes.combat.client.PackPose.profileFor(stack, stats.profile());
 
         // **Four reads out of the world, and then nothing.**
         //
@@ -174,7 +180,7 @@ public final class BodyPoseDispatcher {
                 // La pose del pack si el arma en mano nombra una que exista; si no, el
                 // perfil del molde. Misma puerta que la primera persona, para que la mano
                 // y el brazo no cuenten dos historias distintas. (⌒‿⌒)
-                com.cortes.combat.client.PackPose.profileFor(stack, stats.profile())));
+                viewmodel));
         // **El golpe sonico REEMPLAZA la pose del cuerpo.** Los dos punos al pecho y los brazos
         // abiertos usan las dos manos y el torso: sumarlos a la pose del arma (que en los guantes
         // es un puno normal) daria un cuerpo con dos intenciones a la vez. Misma regla que el

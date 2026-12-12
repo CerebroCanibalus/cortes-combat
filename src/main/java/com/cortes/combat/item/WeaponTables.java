@@ -487,6 +487,9 @@ KNOCKBACK.put(WeaponProfile.HOE, new KnockbackProfile(0.06F, 0.01F));
         SPECIAL.put(WeaponProfile.HOE, SpecialType.MULTI_HIT);
         // The three families of the mod that answer the right button.
         SPECIAL.put(WeaponProfile.ROPERA, SpecialType.LUNGE);
+        // **La alabarda conserva su fila por compatibilidad**, pero el cliente ya no manda su
+        // `SpecialPayload`: el click derecho es el cambiador de stance y el barrido se mudo al
+        // release cargado. El tooltip y el catalogo se limpian en la fase del YAML. (o_o)
         SPECIAL.put(WeaponProfile.HALBERD, SpecialType.MULTI_HIT);
         SPECIAL.put(WeaponProfile.SABRE, SpecialType.PARRY);
         // And the two that deliberately do not: a dagger that lunges is a ropera that is worse, and

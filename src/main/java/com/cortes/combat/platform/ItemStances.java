@@ -49,4 +49,17 @@ public final class ItemStances {
         }
         return active == null ? StanceVerb.DEFAULT : set.verb(active.modeId());
     }
+
+    /** El id del modo activo, o {@code null} si el arma no tiene modos. (o_o) */
+    public static String modeId(ItemStack stack) {
+        StanceSet set = of(stack);
+        if (set.isEmpty()) {
+            return null;
+        }
+        ActiveStance active = WeaponData.activeStance(stack);
+        if (active == null) {
+            active = set.start();
+        }
+        return active == null ? null : active.modeId();
+    }
 }

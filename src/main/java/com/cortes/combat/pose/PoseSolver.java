@@ -113,6 +113,11 @@ public final class PoseSolver {
         BodyPose swing;
         if (state.reads(Channel.CHOP)) {
             swing = BodyPoses.chopping(in.chop());
+        } else if (state.weapon() == com.cortes.combat.core.weapon.WeaponProfile.HALBERD
+                && state.reads(Channel.STRIKE)) {
+            // **La lanza de la alabarda empuja en linea, no baja la hoja.** Solo la alabarda:
+            // las otras armas con STRIKE (ropera, daga) conservan su bump. (o_o)
+            swing = BodyPoses.thrusting(in.strike());
         } else if (shouldered) {
             // **The poke, and not the sword's strike.** See the arithmetic above.
             swing = BodyPoses.bayonet(in.strike());

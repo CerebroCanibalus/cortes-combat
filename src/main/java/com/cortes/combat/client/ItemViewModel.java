@@ -105,6 +105,14 @@ public final class ItemViewModel {
      * one. One tick count, two readings, computed by the caller from the same number.</p>
      */
     public static void tick(boolean holding, float rawCharge, float chargedRatio, boolean guarding) {
+        // **La mezcla de postura avanza por tick, no por frame.** El render la lee, pero el reloj
+        // que la apaga es este, el mismo que el resto de la maquina. (o_o)
+        if (switchTicks > 0) {
+            switchTicks--;
+            if (switchTicks == 0) {
+                switchFrom = null;
+            }
+        }
         // The stagger is a vanilla item cooldown and it is already synced, so the client reads it
         // directly instead of waiting for the server to say the guard dropped. Two reasons that
         // matters: the collapse animation has to start on the same tick the guard breaks or it
@@ -447,7 +455,21 @@ public final class ItemViewModel {
         if (profile.isEmpty()) {
             return;
         }
-        Offset offset = profile.evaluate(input(PARTIAL_TICK.get()));
+        // **La postura cambia con una mezcla, no con un salto.** Cuando el modo de un arma con
+        // stances cambia, se guarda el perfil anterior y el nuevo se dibuja encima durante unos
+        // ticks: el arma se acomoda en vez de teletransportarse entre siluetas. (o_o)
+        if (com.cortes.combat.platform.ItemStances.modeId(player.getMainHandItem()) != null
+                && lastProfile != null && profile != lastProfile) {
+            switchFrom = lastProfile;
+            switchTicks = SWITCH_BLEND_TICKS;
+        }
+        lastProfile = profile;
+        ViewModelInput frame = input(PARTIAL_TICK.get());
+        Offset offset = profile.evaluate(frame);
+        if (switchFrom != null && switchTicks > 0) {
+            Offset before = switchFrom.evaluate(frame);
+            offset = before.lerp(offset, 1.0F - (float) switchTicks / SWITCH_BLEND_TICKS);
+        }
         if (!offset.isZero()) {
             ViewModelPose.apply(pose, offset);
         }
@@ -504,6 +526,12 @@ public final class ItemViewModel {
     private static final org.joml.Matrix4f DRAWN_FRAME = new org.joml.Matrix4f();
 
     private static boolean drawnFrameValid;
+
+    /** La mezcla de postura al cambiar de stance: de donde venia, y ticks que le quedan. (o_o) */
+    private static final int SWITCH_BLEND_TICKS = 8;
+    private static ViewModelProfile switchFrom;
+    private static ViewModelProfile lastProfile;
+    private static int switchTicks;
 
     /**
      * The frame's interpolation value, for anything else that renders on the same thread.
