@@ -23,6 +23,8 @@ import com.cortes.combat.reach.Reach;
 import com.cortes.combat.state.ParryState;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -384,7 +386,83 @@ public final class SpecialHandler {
     }
 
     /**
-     * Everything inside the arc, nearest first.
+     * El barrido del modo corte, disparado por un release cargado. (o_o)
+     *
+     * <p><b>Ahora el precio es la carga, no un cooldown de cuatro swings.</b> Un release por
+     * encima del 80 % golpea a todo el cono de la stance a la carga que traia, empuja y deja
+     * Debilidad I (4 s a 80 %, 6 s a 100 %). El ataque ya pago su intervalo normal en
+     * {@code CombatEngine.resolveSwing}; aca no se cobra nada extra.</p>
+     *
+     * <p>El cono sale de {@code stats.reach()}, que ya es el de la stance; Barredor lo sigue
+     * agrandando. Eso es lo que mantiene el HUD honesto: el arco que se dibuja es el que pega.</p>
+     */
+    public static void sweepOnCharge(ServerPlayer player, ServerLevel level, WeaponStats stats,
+                                     float chargeRatio) {
+        int barredor = CombatEnchantments.level(player.level().registryAccess(),
+                player.getMainHandItem(), CombatEnchantments.BARREDOR);
+        // **El barrido pega EXACTAMENTE el cono de la stance, no el ×1.35 viejo.** Ese ×1.35 era
+        // del boton derecho retirado y llevaba el arco a 156°. Aca el cono ya es el del modo; lo
+        // unico que crece es lo que vende Barredor, medido desde 1.0. (o_o)
+        float scale = CombatEnchantRules.sweepScale(barredor, 1.0F);
+        ReachProfile stanceReach = stats.reach();
+        ReachProfile reach = new ReachProfile(
+                stanceReach.distance() * scale,
+                stanceReach.horizontalAngle() * scale,
+                stanceReach.verticalAngle());
+        List<LivingEntity> targets = targetsInCone(player, reach);
+
+        // El sonido y la arcada salen aunque no haya tocado a nadie: el gesto existe igual. (o_o)
+        CombatSounds.play(level, player, stats.profile(), ModSounds.Kind.SPECIAL);
+        double arc = HalberdSweep.arcOffset(reach);
+        SlashParticles.sweep(level, SlashParticles.sweepSpriteFor(player),
+                player.getX() + player.getLookAngle().x * arc,
+                player.getEyeY(),
+                player.getZ() + player.getLookAngle().z * arc);
+
+        int weaknessTicks = HalberdSweep.weaknessTicks(chargeRatio);
+        int kills = 0;
+        for (LivingEntity target : targets) {
+            AttackResult result = DamageResolver.resolve(
+                    player.getAttributeValue(
+                            net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE),
+                    stats.charge(),
+                    stats.profile(),
+                    chargeRatio,
+                    CombatState.hammerStreak(player));
+            Knockback.apply(player, target, stats.knockback(), HalberdSweep.PUSH);
+            target.invulnerableTime = 0;
+            if (target.hurt(player.damageSources().playerAttack(player), result.damage())) {
+                target.invulnerableTime = IFRAME_TICKS;
+                if (weaknessTicks > 0) {
+                    target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, weaknessTicks,
+                            HalberdSweep.WEAKNESS_AMPLIFIER), player);
+                }
+                SlashParticles.hit(level, SlashParticles.spriteFor(player, stats.profile()),
+                        player, target, false);
+                ModNetworking.sendFeedback(player,
+                        com.cortes.combat.core.CombatFeedback.HIT);
+                if (!target.isAlive()) {
+                    kills++;
+                }
+            }
+        }
+
+        // Segunda Pasada: un barrido que no mato a nadie devuelve parte del cooldown del swing. (o_o)
+        float pasada = CombatEnchantRules.segundaPasada(CombatEnchantments.level(
+                player.level().registryAccess(), player.getMainHandItem(),
+                CombatEnchantments.SEGUNDA_PASADA));
+        if (kills == 0 && pasada > 0.0F) {
+            int cost = WeaponStats.attackInterval(player);
+            var cooldown = CombatState.cooldown(player);
+            CombatState.setCooldown(player, cooldown.refund(Math.round(cost * pasada)));
+        }
+
+        // El barrido es un momento y se anuncia, para que los demas lo dibujen. (o_o)
+        CombatPackets.sendToPlayersTrackingEntity(player,
+                com.cortes.combat.net.CombatEventPayload.sweep(player.getId()));
+    }
+
+    /**
      *
      * <p>Nearest first so that when the invulnerability window eats the second hit of a pair of
      * overlapping mobs, the one that dies is the one the player was looking at.</p>

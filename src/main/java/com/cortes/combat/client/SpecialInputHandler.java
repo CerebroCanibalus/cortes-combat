@@ -239,6 +239,20 @@ public final class SpecialInputHandler {
         if (firedThisHold) {
             return;
         }
+        // **Un arma con modos alterna de stance en vez de disparar una especial.** El boton ya
+        // paso la puerta del mundo (solo en aire / no usable), asi que aca hay una sola decision:
+        // si el arma declara modos, el click derecho la cambia y no toca la especial. (o_o)
+        if (!com.cortes.combat.platform.ItemStances.of(player.getMainHandItem()).isEmpty()) {
+            com.cortes.combat.net.StanceTogglePayload toggle =
+                    new com.cortes.combat.net.StanceTogglePayload(player.getMainHandItem());
+            // **Se pregunta el canal antes de mandar**: contra un server con un jar anterior,
+            // NeoForge tira UnsupportedOperationException en vez de ignorar el mensaje. (o_o)
+            if (CombatPackets.hasChannel(toggle)) {
+                CombatPackets.sendToServer(toggle);
+            }
+            firedThisHold = true;
+            return;
+        }
         WeaponStats stats = WeaponStats.of(player.getMainHandItem());
         // **La puerta tiene que preguntar QUIEN da el boton, y no que dice el perfil.**
         //

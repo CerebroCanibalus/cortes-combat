@@ -24,10 +24,11 @@ import java.util.Optional;
  * happened to be under the crosshair, so aiming a few degrees off silently does nothing. The
  * client has to pick the target with the same cone the server validates with.</p>
  *
- * <p>Target choice is by <b>nearest</b> and not by smallest angle, and the rule lives in
- * {@code ConeTargets.nearest} because the server already ordered by distance: two answers to
- * "who am I hitting" meant the client aimed at the enemy behind while the server charged the one
- * in front, which a playtest read as an Ensarte bug. See that method for the whole story.</p>
+ * <p>Target choice is by <b>closest to the aim</b>, not by nearest distance, and the rule lives in
+ * {@code ConeTargets.bestAim}. With a long weapon the cone is wide up close, so "nearest" let the
+ * body in front eat a swing aimed at the one beside it; the halberd playtest read that as "I aim
+ * at the edge of the cone and hit the wrong thing". The server does not re-pick: it validates the
+ * id the client chose, so both halves agree by construction.</p>
  */
 public final class ConeTargeting {
 
@@ -45,8 +46,13 @@ public final class ConeTargeting {
 
     public static Optional<LivingEntity> findTarget(LocalPlayer player, ReachProfile reach) {
         List<LivingEntity> reached = allInCone(player, reach);
-        return Optional.ofNullable(com.cortes.combat.reach.ConeTargets.nearest(
-                reached, candidate -> candidate.distanceToSqr(player)));
+        // **El mas alineado con la mira, no el mas cercano.** Con un arma larga el cono es ancho
+        // de cerca, y el cuerpo de adelante se comia el golpe aunque el jugador apuntara al del
+        // costado: el "no le doy al del filo" del playtest de la alabarda. (o_o)
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        return Optional.ofNullable(com.cortes.combat.reach.ConeTargets.bestAim(reached,
+                candidate -> angleFrom(eye, candidate.getBoundingBox().getCenter(), look)));
     }
 
     /**
@@ -90,16 +96,14 @@ public final class ConeTargeting {
         List<LivingEntity> candidates = player.level().getEntitiesOfClass(
                 LivingEntity.class, player.getBoundingBox().inflate(reach.distance() + SEARCH_MARGIN));
 
-        // **El mas cercano, y no el de angulo mas chico.** Ver `ConeTargets.nearest`, que es donde
-        // vive la regla y por que: el servidor (`nearestInCone`) siempre ordeno por cercania y esto
-        // elegia por angulo, asi que las dos mitades de la misma pregunta -- "a quien le pego" --
-        // daban respuestas distintas. Con un arma larga el cliente apuntaba al enemigo de mas atras
-        // mientras el servidor le cobraba al de adelante, y el playtest lo leyo como un bug de
-        // Ensarte ("el cono prefiere al mas lejano") cuando era de las dos mitades.
+        // **El mas alineado con la mira, y no el mas cercano.** La regla vive en
+        // `ConeTargets.bestAim`: con un arma larga el cono es ancho de cerca y el cuerpo de
+        // adelante robaba el golpe apuntado al del costado. El server no vuelve a elegir -- valida
+        // el id que mando el cliente -- asi que las dos mitades coinciden por construccion.
         //
-        // El angulo NO desempata: entre dos cuerpos que ya pasaron el cono, el de mas cerca es el
-        // que el jugador se va a comer, y un desempate por angulo es volver a tener dos opiniones
-        // con un margen mas chico.
+        // El orden de esta lista ya no decide el objetivo: la recorre `bestAim` en `findTarget`.
+        // Se sigue armando con todos los cuerpos del cono porque el barrido y el preview del
+        // arcabuz preguntan "a quienes", no "a quien".
         List<LivingEntity> reached = new java.util.ArrayList<>();
         // Las tangentes del arma, una vez por escaneo: los dos `Math.tan` eran el 92% del costo
         // del test por candidato (medido, ver `ConeMath#prepare`).

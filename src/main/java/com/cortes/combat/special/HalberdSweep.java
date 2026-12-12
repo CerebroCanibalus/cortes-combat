@@ -71,7 +71,53 @@ public final class HalberdSweep {
      */
     public static final float ARC_OFFSET_SHARE = 0.3F;
 
+    /**
+     * A partir de esta carga, el release del modo corte es un barrido y no un golpe. (o_o)
+     *
+     * <p><b>Ochenta por ciento, y no cien.</b> El barrido dejo de ser un boton aparte: ahora su
+     * precio es la carga lenta del modo corte, y pedir el cien exacto convertiria una especial en
+     * un quick-time event de un tick. Desde ochenta el jugador que ya decidio cargar cobra el
+     * arco, y el tramo 0.80..1.00 es donde crecen el dano y la debilidad.</p>
+     */
+    public static final float SWEEP_THRESHOLD = 0.80F;
+
+    /** La debilidad del barrido arranca en cuatro segundos. (o_o) */
+    public static final int WEAKNESS_MIN_TICKS = 80;
+
+    /** Y llega a seis si el golpe fue a carga plena. (o_o) */
+    public static final int WEAKNESS_MAX_TICKS = 120;
+
+    /** Debilidad I: un solo nivel, que ya es un mordisco al dano del enemigo. (o_o) */
+    public static final int WEAKNESS_AMPLIFIER = 0;
+
     private HalberdSweep() {
+    }
+
+    /**
+     * Si este release es un barrido. (o_o)
+     *
+     * <p>El mismo umbral que pregunta el server para cobrar el arco, para que el cliente no
+     * prometa un barrido que el motor va a resolver como golpe simple.</p>
+     */
+    public static boolean isSweep(float chargeRatio) {
+        return chargeRatio >= SWEEP_THRESHOLD;
+    }
+
+    /**
+     * Cuanto dura la debilidad del barrido, en ticks; cero si no fue barrido. (o_o)
+     *
+     * <p><b>Escala con la carga</b> entre el umbral y el cien: cuatro segundos justo al 0.80 y
+     * seis al 1.00. Es el unico tramo de la formula que premia cargar de mas en vez de castigar
+     * no haber llegado, y es lo que hace del barrido un controlador y no solo un multiplicador
+     * de dano.</p>
+     */
+    public static int weaknessTicks(float chargeRatio) {
+        if (!isSweep(chargeRatio)) {
+            return 0;
+        }
+        float span = Math.max(1.0E-6F, 1.0F - SWEEP_THRESHOLD);
+        float over = Math.min(1.0F, (chargeRatio - SWEEP_THRESHOLD) / span);
+        return Math.round(WEAKNESS_MIN_TICKS + over * (WEAKNESS_MAX_TICKS - WEAKNESS_MIN_TICKS));
     }
 
     /**

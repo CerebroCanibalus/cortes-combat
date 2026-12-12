@@ -796,6 +796,7 @@ if (!mc121) {
                 'com/cortes/combat/net/GuardInputPayload.java',
                 'com/cortes/combat/net/SpecialPayload.java',
                 'com/cortes/combat/net/SpecialHeldPayload.java',
+                'com/cortes/combat/net/StanceTogglePayload.java',
                 'com/cortes/combat/net/CombatStatePayload.java',
                 'com/cortes/combat/net/DebugTogglePayload.java',
                 'com/cortes/combat/net/CombatFeedbackPayload.java',

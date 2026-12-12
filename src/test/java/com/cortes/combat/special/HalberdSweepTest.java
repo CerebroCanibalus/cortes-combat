@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.cortes.combat.core.weapon.ReachProfile;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * The halberd's sweep, and the arithmetic that decides whether it is worth pressing.
@@ -189,5 +191,21 @@ class HalberdSweepTest {
                         + "rule and the interval only scales it");
         assertTrue(HalberdSweep.cooldownFor(18) >= 18,
                 "and it is never cheaper than the swing it replaces, which is the whole claim");
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "0.00, false, 0",
+            "0.79, false, 0",
+            "0.80, true,  80",
+            "0.90, true, 100",
+            "1.00, true, 120"
+    })
+    @DisplayName("**el barrido sale desde 80% y la debilidad escala de 4 a 6 segundos**")
+    void theSweepOpensAtEightyAndWeakensLonger(float ratio, boolean sweep, int ticks) {
+        assertEquals(sweep, HalberdSweep.isSweep(ratio),
+                "a " + ratio + " de carga, es barrido: " + sweep);
+        assertEquals(ticks, HalberdSweep.weaknessTicks(ratio),
+                "a " + ratio + " de carga, la debilidad dura " + ticks + " ticks");
     }
 }

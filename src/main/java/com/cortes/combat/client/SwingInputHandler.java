@@ -650,6 +650,15 @@ public final class SwingInputHandler {
                 + WeaponStats.of(player.getMainHandItem()).charge().fullChargeTicks());
         send(targetId, false);
 
+        // **Si el release es un barrido, se predice el barrido y no el tajo.** La condicion es la
+        // misma que pregunta el server: verbo `sweep_on_charge` y carga por encima del umbral.
+        // Se dibuja el canal SWEEP para el que lo tiro; los demas lo reciben por payload. (o_o)
+        if (com.cortes.combat.platform.ItemStances.verb(player.getMainHandItem())
+                        == com.cortes.combat.stance.StanceVerb.SWEEP_ON_CHARGE
+                && com.cortes.combat.special.HalberdSweep.isSweep(charge)) {
+            ItemViewModel.onSweep();
+        }
+
         // Local prediction of the two things the player sees immediately. Neither is the damage:
         // that is the server's, and predicting it would double-apply it, because this mod
         // deliberately clears the target's invulnerability window before hitting.

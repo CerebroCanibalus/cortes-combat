@@ -147,6 +147,17 @@ public final class ModComponents {
             component("knockback_profile", KnockbackProfile.CODEC);
 
     /**
+     * Que modo y que stance lleva el arma ahora mismo. (o_o)
+     *
+     * <p><b>En el stack y no en el jugador</b> por la misma razon que el estado del arcabuz: el
+     * modo es del arma, no de quien la sostiene, y cambiar de arma no debe heredar la postura de
+     * la anterior. Un arma en un cofre conserva su stance.</p>
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.cortes.combat.stance.ActiveStance>>
+            ACTIVE_STANCE = component("active_stance",
+                    com.cortes.combat.stance.ActiveStance.CODEC);
+
+    /**
      * El kit de mejora instalado en una ballesta, o el que lleva un kit en la mano.
      *
      * <p><b>Uno solo para las dos cosas.</b> Un kit es "un item con un modulo adentro" y una

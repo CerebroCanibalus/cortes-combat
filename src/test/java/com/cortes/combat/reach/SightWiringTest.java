@@ -113,4 +113,14 @@ class SightWiringTest {
         assertTrue(offhand.contains("holding=true;"),
                 "y el swing se abre sin preguntar por el bloque de adelante");
     }
+
+    @Test
+    @DisplayName("el cliente elige el cuerpo mas alineado con la mira, no el mas cercano")
+    void theClientPicksByAim() {
+        String targeting = code("src/main/java/com/cortes/combat/client/ConeTargeting.java");
+        assertTrue(targeting.contains("ConeTargets.bestAim("),
+                "**con un arma larga, elegir por cercania roba el golpe apuntado al del costado**");
+        assertFalse(targeting.contains("ConeTargets.nearest("),
+                "y el criterio viejo no puede quedar en la misma seleccion");
+    }
 }

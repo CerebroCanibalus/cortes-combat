@@ -152,6 +152,18 @@ public final class CombatEngine {
 
         float ratio = chargedRatio(player, charge,
                 com.cortes.combat.attack.WeaponStats.chargeFor(player, held));
+        // **El release cargado de un arma con verbo `sweep_on_charge` barre en vez de pegar a
+        // uno.** El umbral y el daño por cuerpo viven en `HalberdSweep`; aca solo se decide a
+        // quien se le pregunta. (o_o)
+        if (com.cortes.combat.platform.ItemStances.verb(held)
+                        == com.cortes.combat.stance.StanceVerb.SWEEP_ON_CHARGE
+                && com.cortes.combat.special.HalberdSweep.isSweep(ratio)
+                && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
+                && player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            com.cortes.combat.special.SpecialHandler.sweepOnCharge(serverPlayer, serverLevel,
+                    stats, ratio);
+            return ratio;
+        }
         resolveTarget(player, targetId, stats, ratio, held, strike);
 
         // **La onda de filo sale con el tajo, acierte o no.** Ver fireSweepingWave: vive acá porque

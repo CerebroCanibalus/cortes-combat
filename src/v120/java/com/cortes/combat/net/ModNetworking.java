@@ -164,6 +164,10 @@ public final class ModNetworking {
                 .encoder(WardenAggroPayload::encode)
                 .decoder(WardenAggroPayload::decode)
                 .consumerMainThread(ModNetworking::handleWardenAggro).add();
+        // El cambio de stance, al final: los ids van por posicion. (o_o)
+        CHANNEL.messageBuilder(StanceTogglePayload.class, id++)
+                .encoder(StanceTogglePayload::encode).decoder(StanceTogglePayload::decode)
+                .consumerMainThread(ModNetworking::handleStanceToggle).add();
     }
 
     /** El aggro de la fase 1: el cliente lo guarda por id y el latido lo lee. (o_o) */
@@ -171,6 +175,19 @@ public final class ModNetworking {
             java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
         net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
         context.enqueueWork(() -> com.cortes.combat.client.WardenHeartbeatClient.accept(payload));
+        context.setPacketHandled(true);
+    }
+
+    /** El cambio de stance de un arma con modos: el server escribe el componente. (o_o) */
+    private static void handleStanceToggle(StanceTogglePayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> {
+            ServerPlayer player = context.getSender();
+            if (player != null) {
+                com.cortes.combat.stance.StanceHandler.toggle(player, payload.stack());
+            }
+        });
         context.setPacketHandled(true);
     }
 

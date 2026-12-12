@@ -1,6 +1,7 @@
 package com.cortes.combat.attack;
 
 import com.cortes.combat.platform.WeaponData;
+import com.cortes.combat.platform.ItemStances;
 
 import com.cortes.combat.platform.CombatState;
 import com.cortes.combat.platform.WeaponAttr;
@@ -15,6 +16,9 @@ import com.cortes.combat.item.AutoProfile;
 import com.cortes.combat.item.WeaponProfileTags;
 import com.cortes.combat.item.WeaponTables;
 import com.cortes.combat.net.BalanceSync;
+import com.cortes.combat.stance.ActiveStance;
+import com.cortes.combat.stance.StanceSet;
+import com.cortes.combat.stance.StanceSpec;
 import com.cortes.combat.weaponpack.ResolvedWeapon;
 import com.cortes.combat.weaponpack.WeaponPackSpec;
 import com.cortes.combat.weaponpack.WeaponPackStore;
@@ -144,8 +148,8 @@ public final class WeaponStats {
         // tooltip es el unico lugar donde el jugador puede comprobar que hace el arma.
         BalanceSync synced = com.cortes.combat.platform.BalanceBridge.synced(stack);
         if (synced != null) {
-            return ofSynced(synced.profile(), synced.reach(), synced.charge(), synced.special(),
-                    synced.knockback(), synced.shotReach());
+            return applyStance(ofSynced(synced.profile(), synced.reach(), synced.charge(),
+                    synced.special(), synced.knockback(), synced.shotReach()), stack);
         }
         // **La capa 2 resuelta una vez y preguntada por todos los campos.** El orden de cada
         // número es el mismo en todas partes: componente > pack > tabla del perfil. Un solo
@@ -242,13 +246,62 @@ public final class WeaponStats {
                     : WeaponTables.shotReach(profile);
         }
 
-        return new WeaponStats(
+        return applyStance(new WeaponStats(
                 profile,
                 reach,
                 charge,
                 special,
                 knockback,
-                shotReach);
+                shotReach), stack);
+    }
+
+    /**
+     * Aplica la postura activa del arma, si tiene una. (o_o)
+     *
+     * <p><b>Va al final y no al principio</b> para que la stance sea la capa mas especifica: gana
+     * sobre el componente, sobre el pack y sobre el balance que llego del server. Es lo que el
+     * diseno aprobo -- el YAML declara los dos modos y lo que pega el corte es lo que dice el
+     * corte.</p>
+     */
+    private static WeaponStats applyStance(WeaponStats base, ItemStack stack) {
+        StanceSpec spec = activeSpec(stack);
+        if (spec == null) {
+            return base;
+        }
+        return new WeaponStats(base.profile,
+                spec.resolveReach(base.reach),
+                spec.resolveCharge(base.charge),
+                base.special,
+                spec.resolveKnockback(base.knockback),
+                base.shotReach);
+    }
+
+    /** La stance resuelta del stack, o {@code null} si el arma no tiene modos. (o_o) */
+    private static StanceSpec activeSpec(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return null;
+        }
+        StanceSet set = ItemStances.of(stack);
+        if (set.isEmpty()) {
+            return null;
+        }
+        ActiveStance active = WeaponData.activeStance(stack);
+        if (active == null) {
+            active = set.start();
+        }
+        return active == null ? null : set.spec(active.modeId(), active.stanceId());
+    }
+
+    /**
+     * El intervalo que declara la stance activa, o {@code null} si no declara ninguno. (o_o)
+     *
+     * <p>Lo pregunta {@code AttackCooldown} para el tempo: una stance con intervalo propio no
+     * pasa por el atributo del item, porque el modo ya dice cuanto tarda. Haste se aplica
+     * despues, igual que en el resto.</p>
+     */
+    public static Integer stanceIntervalOrNull(ItemStack stack) {
+        StanceSpec spec = activeSpec(stack);
+        return spec == null ? null : spec.interval();
     }
 
     private static WeaponStats bareHands() {
@@ -469,21 +522,30 @@ public final class WeaponStats {
 
     /** As above, for a profile whose tempo is already known. */
     public static int attackInterval(LivingEntity holder, WeaponProfile profile) {
-        double base = holder.getAttributeValue(Attributes.ATTACK_SPEED);
-        // **Y el duelo frena a las dos armas.** La politica de manos dice que dos armas duales
-        // se pelean a la vez, y el precio es que las dos van mas lentas: un factor sobre el
-        // tempo, el mismo para las dos manos, porque las dos estan ocupadas igual.
-        //
-        // <p>Va aqui y no en el motor del golpe porque esta es la puerta por la que pasan
-        // TODOS los que preguntan "cada cuanto puedo golpear": el cooldown del server, la
-        // prediccion del cliente, el comando y la barra del HUD. Una respuesta en otro
-        // sitio seria una segunda opinion, y el cliente y el server tienen que decir lo
-        // mismo.</p>
-        float tempo = TEMPO.getOrDefault(profile, 1.0F) * duelFactor(holder, profile)
-                // **Y un guante sin pareja va mucho mas lento.** El arma es el par; medio par es una
-                // mano con chapa. Ver HandRules#LONE_GLOVE_FACTOR. (o_o)
-                * HandRules.loneGloveFactor(profile, of(holder.getOffhandItem()).profile());
-        int interval = AttackTiming.scaleFor(base, tempo);
+        Integer stance = stanceIntervalOrNull(holder.getMainHandItem());
+        int interval;
+        if (stance != null) {
+            // **La postura manda en el tempo.** Una stance que declara su intervalo no pasa por
+            // el atributo del item: el modo ya dice cuanto tarda, y el duelo no aplica a la
+            // alabarda de dos manos. Haste se sigue cobrando abajo, que es una mejora. (o_o)
+            interval = Math.max(1, stance);
+        } else {
+            double base = holder.getAttributeValue(Attributes.ATTACK_SPEED);
+            // **Y el duelo frena a las dos armas.** La politica de manos dice que dos armas duales
+            // se pelean a la vez, y el precio es que las dos van mas lentas: un factor sobre el
+            // tempo, el mismo para las dos manos, porque las dos estan ocupadas igual.
+            //
+            // <p>Va aqui y no en el motor del golpe porque esta es la puerta por la que pasan
+            // TODOS los que preguntan "cada cuanto puedo golpear": el cooldown del server, la
+            // prediccion del cliente, el comando y la barra del HUD. Una respuesta en otro
+            // sitio seria una segunda opinion, y el cliente y el server tienen que decir lo
+            // mismo.</p>
+            float tempo = TEMPO.getOrDefault(profile, 1.0F) * duelFactor(holder, profile)
+                    // **Y un guante sin pareja va mucho mas lento.** El arma es el par; medio par es una
+                    // mano con chapa. Ver HandRules#LONE_GLOVE_FACTOR. (o_o)
+                    * HandRules.loneGloveFactor(profile, of(holder.getOffhandItem()).profile());
+            interval = AttackTiming.scaleFor(base, tempo);
+        }
         // Haste (prisa minera) reduce el cooldown duro adicionalmente.
         // El Haste vanilla ya sube ATTACK_SPEED (+10%/nivel), que ya reduce el intervalo base.
         // Este multiplicador aplica la reduccion extra sobre el cooldown duro.
@@ -507,12 +569,18 @@ public final class WeaponStats {
     public static int offhandAttackInterval(LivingEntity holder) {
         ItemStack stack = holder.getOffhandItem();
         WeaponProfile profile = of(stack).profile();
-        float speed = com.cortes.combat.platform.WeaponAttr.of(stack).speed();
-        // La misma pregunta que la main, con los perfiles al reves: un guante solo en la offhand
-        // tampoco corre a la velocidad del par. (o_o)
-        float tempo = tempoFor(profile) * duelFactor(holder, profile)
-                * HandRules.loneGloveFactor(profile, of(holder.getMainHandItem()).profile());
-        int interval = AttackTiming.scaleFor(speed, tempo);
+        Integer stance = stanceIntervalOrNull(stack);
+        int interval;
+        if (stance != null) {
+            interval = Math.max(1, stance);
+        } else {
+            float speed = com.cortes.combat.platform.WeaponAttr.of(stack).speed();
+            // La misma pregunta que la main, con los perfiles al reves: un guante solo en la offhand
+            // tampoco corre a la velocidad del par. (o_o)
+            float tempo = tempoFor(profile) * duelFactor(holder, profile)
+                    * HandRules.loneGloveFactor(profile, of(holder.getMainHandItem()).profile());
+            interval = AttackTiming.scaleFor(speed, tempo);
+        }
         int hasteLevel = hasteLevelOf(holder);
         double multiplier = AttackTiming.hasteCooldownMultiplier(hasteLevel);
         return Math.max(1, (int) Math.round(interval * multiplier));

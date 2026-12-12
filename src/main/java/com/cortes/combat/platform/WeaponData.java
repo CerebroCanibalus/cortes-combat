@@ -94,6 +94,22 @@ public final class WeaponData {
         stack.set(ModComponents.CROSSBOW_MODULE, module);
     }
 
+    /**
+     * La postura activa del arma, o {@code null} si nunca se cambio. (o_o)
+     *
+     * <p>Va por la fachada para que la pata de 1.20.1 guarde lo mismo en NBT. Un {@code null}
+     * no es un error: es "nace en la stance por defecto del modo por defecto", y el resolver lo
+     * completa sin escribir nada.</p>
+     */
+    public static com.cortes.combat.stance.ActiveStance activeStance(ItemStack stack) {
+        return stack.get(ModComponents.ACTIVE_STANCE);
+    }
+
+    public static void setActiveStance(ItemStack stack,
+                                       com.cortes.combat.stance.ActiveStance active) {
+        stack.set(ModComponents.ACTIVE_STANCE, active);
+    }
+
     public static Item.Properties tagArcabuz(Item.Properties properties) {
         return properties
                 .component(ModComponents.WEAPON_PROFILE.get(),

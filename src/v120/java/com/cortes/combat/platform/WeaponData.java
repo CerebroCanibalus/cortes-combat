@@ -134,6 +134,29 @@ public final class WeaponData {
         stack.getOrCreateTag().put("cortescombat", root);
     }
 
+    /** La postura activa, en el mismo sub-tag que ya guarda el estado del arcabuz. (o_o) */
+    public static com.cortes.combat.stance.ActiveStance activeStance(ItemStack stack) {
+        CompoundTag root = stack.getOrCreateTag().getCompound("cortescombat");
+        if (!root.contains("stance")) {
+            return null;
+        }
+        return com.cortes.combat.stance.ActiveStance.CODEC
+                .parse(NbtOps.INSTANCE, root.get("stance")).result().orElse(null);
+    }
+
+    public static void setActiveStance(ItemStack stack,
+                                       com.cortes.combat.stance.ActiveStance active) {
+        CompoundTag root = stack.getOrCreateTag().getCompound("cortescombat");
+        if (active == null) {
+            root.remove("stance");
+        } else {
+            root.put("stance", com.cortes.combat.stance.ActiveStance.CODEC
+                    .encodeStart(NbtOps.INSTANCE, active).getOrThrow(false, s -> {
+                    }));
+        }
+        stack.getOrCreateTag().put("cortescombat", root);
+    }
+
     public static Item.Properties tagArcabuz(Item.Properties properties) {
         return properties;
     }

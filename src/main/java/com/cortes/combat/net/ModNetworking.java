@@ -192,6 +192,17 @@ public final class ModNetworking {
                 OffhandCombatStatePayload.STREAM_CODEC,
                 ModNetworking::handleOffhandCombatState);
 
+        // **El cambio de stance de un arma con modos.** Un clon de optional() como todos los
+        // mensajes nuevos: un cliente con un jar anterior no lo conoce, y un playToServer
+        // obligatorio que falta en el otro lado hace caer la conexion en el handshake. (o_o)
+        PayloadRegistrar stanceToggle = registrar.optional();
+        stanceToggle.playToServer(StanceTogglePayload.TYPE, StanceTogglePayload.STREAM_CODEC,
+                (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer sp) {
+                        com.cortes.combat.stance.StanceHandler.toggle(sp, payload.stack());
+                    }
+                });
+
         // **El golpe sonico del par del Guardian: dos mensajes, como el resto.**
         //
         // La intencion va del cliente al server (los dos botones abajo) y el estado vuelve a los

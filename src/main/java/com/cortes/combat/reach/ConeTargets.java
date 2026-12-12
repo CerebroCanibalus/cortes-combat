@@ -93,6 +93,28 @@ public final class ConeTargets {
     }
 
     /**
+     * El cuerpo mas alineado con la mira, entre los que ya pasaron el cono. (o_o)
+     *
+     * <p><b>Por que no el mas cercano.</b> Con un arma larga el cono es ancho de cerca, y el
+     * cuerpo de adelante se comia el golpe aunque el jugador estuviera apuntando al del costado
+     * -- el "falso positivo del filo" del playtest. Elegir por angulo hace que "apunto a ese"
+     * sea "le pego a ese". El server no elige: valida el id que mando el cliente, asi que las
+     * dos mitades usan este mismo criterio al elegir.</p>
+     */
+    public static <T> T bestAim(List<T> inCone, java.util.function.ToDoubleFunction<T> angle) {
+        T best = null;
+        double bestAngle = Double.MAX_VALUE;
+        for (T candidate : inCone) {
+            double a = angle.applyAsDouble(candidate);
+            if (a < bestAngle) {
+                bestAngle = a;
+                best = candidate;
+            }
+        }
+        return best;
+    }
+
+    /**
      * El mas cercano de una lista que <b>ya</b> paso el cono, o {@code null} si no hay ninguno.
      *
      * <h2>Existe porque el cliente y el servidor contestaban distinto</h2>
