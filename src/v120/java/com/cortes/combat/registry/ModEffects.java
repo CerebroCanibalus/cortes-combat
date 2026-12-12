@@ -119,6 +119,10 @@ public final class ModEffects {
     public static final RegistryObject<MobEffect> TRABAZON =
             EFFECTS.register("trabazon", com.cortes.combat.effect.TrabazonEffect::new);
 
+    /** Trombosis: lo que deja un zarcillo de sculk; cobra vida al correr o saltar. (o_o) */
+    public static final RegistryObject<MobEffect> TROMBOSIS =
+            EFFECTS.register("trombosis", com.cortes.combat.effect.TrombosisEffect::new);
+
     private ModEffects() {
     }
 
@@ -170,6 +174,10 @@ public final class ModEffects {
 
     public static MobEffect trabazon() {
         return TRABAZON.get();
+    }
+
+    public static MobEffect trombosis() {
+        return TROMBOSIS.get();
     }
 
     /** Hands the register to the mod bus. Called from the mod's constructor. */

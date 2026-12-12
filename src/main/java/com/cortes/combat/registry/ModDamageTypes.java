@@ -68,6 +68,19 @@ public final class ModDamageTypes {
             Registries.DAMAGE_TYPE,
             ResourceIds.rl("warhammer_partial"));
 
+    /**
+     * El golpe basico del Warden reworkeado. (o_o)
+     *
+     * <p><b>No es una habilidad: es el reemplazo del melee de vanilla.</b> La conducta
+     * {@code MeleeAttack} del Warden queda apagada y este tipo marca el golpe de 14 que atraviesa el
+     * 80 % de la armadura y la resistencia. El tipo existe para que la penetracion tenga una fuente
+     * que la identifique; las habilidades usan {@code mobAttack(warden)} y el 30 % se lee del
+     * causante. (o_o)</p>
+     */
+    public static final ResourceKey<DamageType> WARDEN_MAUL = ResourceKey.create(
+            Registries.DAMAGE_TYPE,
+            ResourceIds.rl("warden_maul"));
+
     private ModDamageTypes() {
     }
 
@@ -121,5 +134,15 @@ public final class ModDamageTypes {
      */
     public static boolean isAxeCharged(DamageSource source) {
         return source != null && source.is(AXE_CHARGED);
+    }
+
+    /**
+     * La fuente del golpe basico del Warden: el Warden como causante y como directo. (o_o)
+     *
+     * <p>No lleva al jugador por ningun lado: el credito es del bicho y el mensaje de muerte sale
+     * del tipo, no de un atacante humano. (o_o)</p>
+     */
+    public static DamageSource wardenMaul(net.minecraft.world.entity.LivingEntity from) {
+        return from.damageSources().source(WARDEN_MAUL, from);
     }
 }

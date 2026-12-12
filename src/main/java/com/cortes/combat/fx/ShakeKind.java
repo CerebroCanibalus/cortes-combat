@@ -72,7 +72,37 @@ public enum ShakeKind {
     GUARDED(1.2F, 5, 40.0F),
 
     /** Te pegaron. El más chico de todos, y a propósito: es el que más se repite. */
-    HURT(0.8F, 5, 40.0F);
+    HURT(0.8F, 5, 40.0F),
+
+    /**
+     * El rayo sónico del Guardián: <b>el que más duró hasta el requiem, porque no es un golpe sino un
+     * estado</b>.
+     *
+     * <p>El pedido fue que lo sintiera el que lo hace y los que están cerca. Va por impulsos --
+     * uno al abrir el haz y uno por segundo de los cinco que dura -- y no como un zumbido
+     * continuo: un temblor que no se apaga es la forma más rápida de marear a alguien, y este
+     * proyecto ya lo escribió en {@code everyShakeIsShort}.</p>
+     *
+     * <p>Su alcance es <b>más corto</b> que el común y eso también es diseño: el rayo no es un
+     * reventón, es un cuerpo apuntando a otro cuerpo. A los veinticuatro bloques el que mira de
+     * lejos no tiene por qué sentir nada; el que está al lado, sí. (o_o)</p>
+     */
+    SONIC_BEAM(3.2F, 12, 24.0F),
+
+    /**
+     * El requiem del Warden: <b>el pulso mas largo de la tabla, porque acompana toda la muerte</b>.
+     * (o_o)
+     *
+     * <p>No es un golpe mas fuerte: es un <b>zumbido que sube y baja</b>. Se manda uno cada doce
+     * ticks durante los 4,8 s del show, y como cada impulso dura dieciocho, los pulsos se pisan y
+     * el jugador siente un temblor continuo y lento en vez de nueve golpes secos. Sigue siendo
+     * corto -- {@code everyShakeIsShort} mide un impulso, no la suma -- y el remate final usa
+     * {@link #EXPLOSION}, que es el unico que se permite pasar de tres grados. (o_o)</p>
+     *
+     * <p><b>Su alcance es el comun y no mas.</b> El jefe muere donde el jugador esta peleando: el
+     * que lo mato lo siente en la cara y el que mira desde lejos no tiene por que marearse. (o_o)</p>
+     */
+    WARDEN_DEATH(3.2F, 18, 40.0F);
 
     /**
      * El alcance de todo lo que no sea la nuke.

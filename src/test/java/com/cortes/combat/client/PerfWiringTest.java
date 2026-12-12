@@ -90,10 +90,6 @@ class PerfWiringTest {
                         "ServerConfig.debug()"),
                 new Site(MAIN_ROOT.resolve("enchant/GoldEnchantmentHandler.java"), "[frenzy]",
                         "ServerConfig.debug()"),
-                new Site(MAIN_ROOT.resolve("mixin/LivingEntityOverlayMixin.java"), "[flash]",
-                        "ClientConfig.DEBUG.get()"),
-                new Site(MAIN_ROOT.resolve("mixin/LivingEntityRenderMixin.java"), "[flash/bar]",
-                        "ClientConfig.DEBUG.get()"),
         };
         for (Site site : sites) {
             String body = code(site.file());
@@ -103,6 +99,15 @@ class PerfWiringTest {
             assertTrue(before.contains(site.guard()),
                     site.file() + " loguea '" + site.needle() + "' sin preguntar " + site.guard()
                             + ": una linea de log en el camino del combate, en cada golpe");
+        }
+        // **El flash de dano fue la excepcion: no se apago, se borro.** Sus dos lineas caian una
+        // por frame y por cuerpo herido (cientos de KB por pelea) y no diagnosticaban nada que el
+        // propio efecto no mostrara. El guard es ahora la AUSENCIA. (o_o)
+        for (Path file : new Path[]{MAIN_ROOT.resolve("mixin/LivingEntityOverlayMixin.java"),
+                MAIN_ROOT.resolve("mixin/LivingEntityRenderMixin.java")}) {
+            String body = code(file);
+            assertFalse(body.contains("[flash]") || body.contains("[flash/bar]"),
+                    file + " volvio a loguear el flash por frame: se borro a proposito");
         }
     }
 

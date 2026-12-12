@@ -105,6 +105,15 @@ class ShakeKindTest {
             if (kind == ShakeKind.NUCLEAR) {
                 continue;
             }
+            // **El rayo sonico es la otra excepcion y es mas CORTA, no mas larga.** Un rayo es un
+            // cuerpo apuntando a otro: el que mira de lejos no tiene por que sentir nada, y el que
+            // esta al lado si. La excepcion se nombra aca para que agregar un alcance distinto
+            // siga costando tocar este test. (o_o)
+            if (kind == ShakeKind.SONIC_BEAM) {
+                assertTrue(kind.reach() < ShakeKind.EXPLOSION.reach(),
+                        "el rayo sonico deberia sentirse mas cerca que un reventon comun");
+                continue;
+            }
             assertEquals(ShakeKind.EXPLOSION.reach(), kind.reach(), 1.0e-6F,
                     kind + " tiene un alcance distinto del comun sin razon");
         }

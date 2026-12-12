@@ -2,6 +2,7 @@ package com.cortes.combat.net;
 
 import com.cortes.combat.platform.CombatState;
 
+import com.cortes.combat.anim.EntityAnimationPayload;
 import com.cortes.combat.attack.AttackCooldown;
 import com.cortes.combat.attack.CombatEngine;
 import com.cortes.combat.attack.WeaponStats;
@@ -208,6 +209,81 @@ public final class ModNetworking {
         wardenSonicState.playToClient(WardenSonicStatePayload.TYPE,
                 WardenSonicStatePayload.STREAM_CODEC,
                 ModNetworking::handleWardenSonicState);
+        // El aviso de ataque del Warden: el pecho que late durante la telegrafia. Opcional por la
+        // regla de siempre, y al final del canal para no mover ningun id. (o_o)
+        PayloadRegistrar wardenTell = registrar.optional();
+        wardenTell.playToClient(WardenTellPayload.TYPE, WardenTellPayload.STREAM_CODEC,
+                ModNetworking::handleWardenTell);
+        // El tinte de los infestados: un id de entidad por criatura. Opcional y al final, por las
+        // mismas dos reglas que el aviso de ataque. (o_o)
+        PayloadRegistrar wardenInfest = registrar.optional();
+        wardenInfest.playToClient(WardenInfestPayload.TYPE, WardenInfestPayload.STREAM_CODEC,
+                ModNetworking::handleWardenInfest);
+        // La musica del Warden: el estado por entidad. Opcional y al final, como sus hermanos. (o_o)
+        PayloadRegistrar wardenMusic = registrar.optional();
+        wardenMusic.playToClient(WardenMusicPayload.TYPE, WardenMusicPayload.STREAM_CODEC,
+                ModNetworking::handleWardenMusic);
+        // El control mental del Warden: el cliente mueve el cuerpo porque las teclas y la camara
+        // viven alla. Opcional y al final de la lista. (o_o)
+        PayloadRegistrar wardenMind = registrar.optional();
+        wardenMind.playToClient(WardenMindPayload.TYPE, WardenMindPayload.STREAM_CODEC,
+                ModNetworking::handleWardenMind);
+        // La salida de la tierra de un infestado: id y duracion para que el cliente lo dibuje.
+        // Opcional y al final de la lista. (o_o)
+        PayloadRegistrar wardenEmerge = registrar.optional();
+        wardenEmerge.playToClient(WardenEmergePayload.TYPE, WardenEmergePayload.STREAM_CODEC,
+                ModNetworking::handleWardenEmerge);
+        // Las animaciones por entidad: el clip y los ticks para que el cliente lo evalue.
+        // Opcional y al final de la lista. (o_o)
+        PayloadRegistrar entityAnimation = registrar.optional();
+        entityAnimation.playToClient(EntityAnimationPayload.TYPE, EntityAnimationPayload.STREAM_CODEC,
+                ModNetworking::handleEntityAnimation);
+        // El aggro de la fase 1: lo que hace latir el corazon del Warden a nuestro ritmo.
+        // Opcional y al final de la lista, como todos sus hermanos. (o_o)
+        PayloadRegistrar wardenAggro = registrar.optional();
+        wardenAggro.playToClient(WardenAggroPayload.TYPE, WardenAggroPayload.STREAM_CODEC,
+                ModNetworking::handleWardenAggro);
+    }
+
+    /** El aggro de la fase 1: el cliente lo guarda por id y el latido lo lee. (o_o) */
+    private static void handleWardenAggro(WardenAggroPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.cortes.combat.client.WardenHeartbeatClient.accept(payload));
+    }
+
+    /** La animacion por entidad: el cliente guarda el clip y el reloj. (o_o) */
+    private static void handleEntityAnimation(EntityAnimationPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.cortes.combat.anim.EntityAnimationClient.accept(payload));
+    }
+
+    /** La salida de la tierra: el cliente guarda el id y el reloj. (o_o) */
+    private static void handleWardenEmerge(WardenEmergePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.cortes.combat.client.ClientEmerging.accept(payload));
+    }
+
+    /** El control mental: el cliente guarda el Warden y el reloj. (o_o) */
+    private static void handleWardenMind(WardenMindPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.cortes.combat.client.WardenMindClient.accept(payload));
+    }
+
+    /** La musica del Warden: el cliente guarda el estado por id y elige la pista. (o_o) */
+    private static void handleWardenMusic(WardenMusicPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.cortes.combat.client.WardenMusicClient.accept(payload));
+    }
+
+    /** El aviso de ataque: el cliente lo temporiza y dibuja el pulso del pecho. (o_o) */
+    private static void handleWardenTell(WardenTellPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.cortes.combat.client.WardenTellClient.accept(payload));
+    }
+
+    /** El tinte de los infestados: el cliente guarda el id y el renderer lo consulta. (o_o) */
+    private static void handleWardenInfest(WardenInfestPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            com.cortes.combat.client.ClientInfested.mark(payload.entityId());
+            if (com.cortes.combat.config.ClientConfig.DEBUG.get()) {
+                com.cortes.combat.CortesCombat.LOGGER.info(
+                        "[warden] tinte en el cliente: id {}", payload.entityId());
+            }
+        });
     }
 
     /**

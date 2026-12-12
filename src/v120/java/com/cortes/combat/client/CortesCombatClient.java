@@ -53,6 +53,8 @@ public final class CortesCombatClient {
         MinecraftForge.EVENT_BUS.register(GuardInputHandler.class);
         MinecraftForge.EVENT_BUS.register(SpecialInputHandler.class);
         MinecraftForge.EVENT_BUS.register(ClientTasks.class);
+        // **El control mental del Warden**, con el mismo enganche que la otra pata. (o_o)
+        MinecraftForge.EVENT_BUS.register(WardenMindClient.class);
         // The nether star's camera shake. Registered here like every other client listener, on the
         // game bus, because it is a per-frame viewport event fired from Camera.setup.
         MinecraftForge.EVENT_BUS.register(ReactorShake.class);
@@ -103,6 +105,9 @@ public final class CortesCombatClient {
         modEventBus.addListener(CrossbowColors::register);
         modEventBus.addListener(CortesCombatClient::onClientSetup);
         modEventBus.addListener(CortesCombatClient::registerEntityRenderers);
+        // **La capa del modelo del zarcillo.** Sin esto el renderer pide una capa que nadie
+        // horneo y el cliente revienta al hornear modelos, no al dibujar. (o_o)
+        modEventBus.addListener(CortesCombatClient::registerLayerDefinitions);
         // **Las poses de los weapon packs, que son assets y no config.** Mismo evento y
         // método que en la otra pata; sólo cambia el paquete del import (el rename no lo
         // toca porque esta clase es gemela, no renombrada). (⌒‿⌒)
@@ -193,6 +198,14 @@ public final class CortesCombatClient {
         event.registerSpriteSet(com.cortes.combat.registry.ModParticleTypes.MOSCA.get(),
                 sprites -> (options, level, x, y, z, dx, dy, dz) ->
                         new com.cortes.combat.particle.MoscaParticle(
+                                level, x, y, z, dx, dy, dz, sprites));
+
+        // **El rayo sonico del Guardian.** Sin proveedor, `ParticleEngine` devuelve null y la
+        // particula se descarta en silencio: el haz no se ve y no hay ni un error en el log. Es la
+        // misma trampa que ya costo el slash y la purificacion. (o_o)
+        event.registerSpriteSet(com.cortes.combat.registry.ModParticleTypes.SONIC_BEAM.get(),
+                sprites -> (options, level, x, y, z, dx, dy, dz) ->
+                        new com.cortes.combat.particle.SonicBeamParticle(
                                 level, x, y, z, dx, dy, dz, sprites));
 
         // **La lectura de un golpe.** El proveedor recibe las opciones, y de ahi salen las dos
@@ -318,6 +331,29 @@ public final class CortesCombatClient {
         event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.MUNGUS_SHELL.get(),
                 context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(
                         context, 3.0F, true));
+        // **Y el zarcillo de sculk**, el unico con modelo de entidad propio: dos planos cruzados
+        // que brotan del piso. Ver `SculkTendrilRenderer` para el orden de la pose. (o_o)
+        event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.SCULK_TENDRIL.get(),
+                SculkTendrilRenderer::new);
+        // **Y el gob del vomito**, con su amalgama de cubos girando. Tercera entidad con modelo.
+        event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.SCULK_GOB.get(),
+                SculkGobRenderer::new);
+    }
+
+    /**
+     * La capa del modelo del zarcillo: <b>el segundo paso del registro</b>, el que se olvida.
+     *
+     * <p>Un {@code EntityRendererProvider.Context#bakeLayer} pide una capa horneada; si nadie la
+     * declaro, el error sale al hornear modelos del cliente y no cuando la entidad aparece, asi
+     * que un playtest que no llega a mirar el zarcillo igual revienta al entrar al mundo. (o_o)</p>
+     *
+     * <p>Publico y no privado, como el resto de los listeners de esta clase: el EventBus de esta
+     * pata rechaza un listener privado en la carga de clase. (o_o)</p>
+     */
+    public static void registerLayerDefinitions(
+            net.minecraftforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(SculkTendrilModel.LAYER, SculkTendrilModel::createBodyLayer);
+        event.registerLayerDefinition(SculkGobModel.LAYER, SculkGobModel::createBodyLayer);
     }
 
     /**

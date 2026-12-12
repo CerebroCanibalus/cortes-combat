@@ -80,8 +80,21 @@ public final class ProjectilePreview {
     /** Radio del anillo fantasma de un tiro ajeno, en bloques. */
     public static final double GHOST_RADIUS = 0.35D;
 
-    /** Margen de la caja al preguntar si el perno PASA cerca de un cuerpo, en bloques. */
-    private static final double CROSSBOW_PATH_MARGIN = 1.5D;
+    /**
+     * Margen de la caja al preguntar si el perno DA en un cuerpo, en bloques.
+     *
+     * <p><b>Era 1,5 y mentia.</b> El color anaranjado -- "esto va a dar" -- se encendia con un perno
+     * que pasaba a bloque y medio del cuerpo, y el playtest lo reporto con las palabras exactas:
+     * "indica que puede darle a un objetivo aunque no le puedas dar realmente". Un bloque y medio
+     * es mas ancho que un jugador; el visualizador estaba dibujando el radio de un ataque de area
+     * que el perno no tiene.</p>
+     *
+     * <p>Ahora es el mismo margen que el arco ({@link #CROSSES_MARGIN}) con un poco de aire para la
+     * posicion interpolada de un cuerpo que se mueve en el cliente: <b>si la linea pasa afuera de la
+     * caja, el color dice que no</b>. La version vieja queda en el historial y no en el codigo.
+     * (o_o)</p>
+     */
+    private static final double CROSSBOW_PATH_MARGIN = 0.15D;
 
     /** Margen de la caja al preguntar si la parabola CRUZA un cuerpo, en bloques. */
     private static final double CROSSES_MARGIN = 0.1D;
@@ -96,7 +109,7 @@ public final class ProjectilePreview {
     public static final int GREY = 0xC9CBD6;
 
     /** Los de {@code MungusShell}: velocidad de salida, arrastre de flecha y su gravedad propia. */
-    private static final double MUNGUS_SPEED = 1.105D;
+    private static final double MUNGUS_SPEED = 1.4365D;
     private static final double MUNGUS_DRAG = 0.99D;
     private static final double MUNGUS_GRAVITY = 0.004D;
     private static final double MUNGUS_TERMINAL = MUNGUS_GRAVITY / (1.0D - MUNGUS_DRAG);

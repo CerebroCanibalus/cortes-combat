@@ -1,18 +1,27 @@
 package com.cortes.combat.mixin;
 
+import com.cortes.combat.client.ClientInfested;
 import com.cortes.combat.client.DamageFlash;
 import com.cortes.combat.client.HealthFlashBuffer;
+import com.cortes.combat.client.SculkCoating;
+import com.cortes.combat.client.SculkFlowBuffer;
 import com.cortes.combat.client.VertexBounds;
+import com.cortes.combat.platform.ResourceIds;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Convierte el flash en <b>una barra de vida</b>: envuelve el buffer del modelo para que el rojo
@@ -93,6 +102,34 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(LivingEntityRenderer.class)
 public class LivingEntityRenderMixin {
 
+    /**
+     * Las texturas del bloque de sculk, copiadas a los assets del mod. (o_o)
+     *
+     * <p><b>La ruta COMPLETA, como la del rastro.</b> {@code TextureManager} no arma el prefijo ni
+     * la extension; con {@code cortescombat:effect/sculk_coat} pediria un recurso que no existe y el
+     * recubrimiento saldria con el morado de error. Y son PNG propios porque las texturas de bloque
+     * viven en el atlas de bloques y no se pueden bindear crudas desde un render type de entidad.
+     * (o_o)</p>
+     */
+    private static final ResourceLocation SCULK_COAT =
+            ResourceIds.rl("textures/effect/sculk_coat.png");
+    private static final ResourceLocation SCULK_VEINS =
+            ResourceIds.rl("textures/effect/sculk_veins.png");
+
+    @Inject(
+            method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+            at = @At("HEAD"))
+    private void cortes$riseFromTheGround(LivingEntity entity, float entityYaw, float partialTick,
+                                          PoseStack poseStack, MultiBufferSource buffer,
+                                          int packedLight, CallbackInfo callback) {
+        // **El infestado sale de la tierra.** El modelo baja la fraccion que falta y sube con una
+        // curva suave; el hitbox no se toca. Ver `ClientEmerging`. (o_o)
+        float rise = com.cortes.combat.client.ClientEmerging.offset(entity, partialTick);
+        if (rise != 0.0F) {
+            poseStack.translate(0.0D, rise, 0.0D);
+        }
+    }
+
     @Redirect(
             method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
             at = @At(
@@ -118,15 +155,37 @@ public class LivingEntityRenderMixin {
             if (bounds.maxY() > bounds.minY()) {
                 float cut = DamageFlash.barCut(bounds.minY(), bounds.maxY(),
                         living.getHealth(), living.getMaxHealth());
-                if (living.hurtTime == DamageFlash.FLASH_TICKS - DamageFlash.IMPACT_TICKS) {
-                    if (com.cortes.combat.config.ClientConfig.DEBUG.get()) com.cortes.combat.CortesCombat.LOGGER.info(
-                            "[flash/bar] vida={}/{} Y=[{},{}] corte={}",
-                            living.getHealth(), living.getMaxHealth(), bounds.minY(), bounds.maxY(),
-                            cut);
-                }
                 toDraw = new HealthFlashBuffer(vertexConsumer, cut, OverlayTexture.NO_OVERLAY);
             }
         }
+
+        // **El recubrimiento del infestado, en dos pasadas con las texturas del bloque de sculk.**
+        // La textura del mob no se toca: se dibuja el mismo modelo dos veces mas con el shader
+        // emisivo, una con `block/sculk` como capa y otra con `block/sculk_vein` como venas. El
+        // envoltorio escala la UV de la skin (0..1) para que el bloque de 16x16 se repita sobre el
+        // cuerpo y la desplaza con el tiempo: el patron fluye. La alpha sale de SculkCoating y
+        // respira. Se saltea el golpe (manda el flash) y el cadaver. (o_o)
+        boolean infested = ClientInfested.is(living);
+        boolean tidy = living.hurtTime <= 0 && living.getHealth() > 0.0F && !living.isInvisible();
         model.renderToBuffer(poseStack, toDraw, packedLight, packedOverlay, colour);
+
+        if (infested && tidy) {
+            long time = Minecraft.getInstance().level != null
+                    ? Minecraft.getInstance().level.getGameTime()
+                    : 0L;
+            MultiBufferSource.BufferSource buffers =
+                    Minecraft.getInstance().renderBuffers().bufferSource();
+            float flow = time * 0.014F;
+            VertexConsumer coat = new SculkFlowBuffer(
+                    buffers.getBuffer(RenderType.entityTranslucentEmissive(SCULK_COAT)),
+                    8.0F, flow, -flow * 0.7F);
+            model.renderToBuffer(poseStack, coat, packedLight, packedOverlay,
+                    SculkCoating.coat(time));
+            VertexConsumer veins = new SculkFlowBuffer(
+                    buffers.getBuffer(RenderType.entityTranslucentEmissive(SCULK_VEINS)),
+                    11.0F, -flow * 1.6F, flow * 1.2F);
+            model.renderToBuffer(poseStack, veins, packedLight, packedOverlay,
+                    SculkCoating.veins(time));
+        }
     }
 }

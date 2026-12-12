@@ -135,15 +135,15 @@ class CombatEnchantRulesTest {
     }
 
     @Test
-    @DisplayName("Ritmo de Hierro: 80 -> 100 -> 120 ticks, un segundo por nivel")
+    @DisplayName("Ritmo de Hierro: 64 -> 84 -> 104 ticks, un segundo por nivel")
     void rhythmOfIronLevels() {
-        assertEquals(80, CombatEnchantRules.streakWindow(0),
-                "sin el encantamiento son los cuatro segundos del diseno");
-        assertEquals(100, CombatEnchantRules.streakWindow(1));
-        assertEquals(120, CombatEnchantRules.streakWindow(2));
-        assertEquals(120, CombatEnchantRules.streakWindow(9),
+        assertEquals(64, CombatEnchantRules.streakWindow(0),
+                "sin el encantamiento son los 3,2 segundos del diseno");
+        assertEquals(84, CombatEnchantRules.streakWindow(1));
+        assertEquals(104, CombatEnchantRules.streakWindow(2));
+        assertEquals(104, CombatEnchantRules.streakWindow(9),
                 "un nivel de mas vale lo que el maximo");
-        assertEquals(80, CombatEnchantRules.streakWindow(-1),
+        assertEquals(64, CombatEnchantRules.streakWindow(-1),
                 "y uno negativo, lo de siempre");
     }
 
@@ -542,9 +542,9 @@ class CombatEnchantRulesTest {
         // pedido cambia, y la memoria se reescribe. Lo que NO cambia es para que sirve el
         // encantamiento -- **tiene que ser un tiro de asedio** -- y eso es lo que se afirma. El
         // treinta por ciento concreto vive en `MungusShellTest`, que es donde esta su razon.
-        assertTrue(CombatEnchantRules.MUNGUS_POWER > 16,
+        assertTrue(CombatEnchantRules.MUNGUS_POWER > 4 * 3,
                 "**tiene que seguir siendo un tiro de asedio.** TNT es 4 en este juego, asi que "
-                        + "cuatro TNT son 16: por debajo de eso el crater deja de abrir paredes y el "
+                        + "tres TNT son 12: por debajo de eso el crater deja de abrir paredes y el "
                         + "encantamiento pierde su unica razon de ser. Es potencia "
                         + CombatEnchantRules.MUNGUS_POWER);
         assertTrue(CombatEnchantRules.MUNGUS_POWER <= 32,

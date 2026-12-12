@@ -19,13 +19,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * con el material del lunge.</p>
  *
  * <p>Y la segunda mitad, que es el efecto que el jugador compra: <b>un golpe en el tick 90 sostiene
- * la cadena con la ventana de 120 y no con la de 80.</b> Eso es el encantamiento, y sin esto sería
+ * la cadena con la ventana de 104 y no con la de 64.</b> Eso es el encantamiento, y sin esto sería
  * un número en una tabla sin nada que lo sintiera.</p>
  */
 class StreakWindowTest {
 
     @Test
-    @DisplayName("sin encantamiento la cadena se rompe a los ochenta ticks")
+    @DisplayName("sin encantamiento la cadena se rompe a los sesenta y cuatro ticks")
     void theBaseWindow() {
         StreakState streak = StreakState.EMPTY.onHit(StreakState.WINDOW_TICKS);
         assertTrue(streak.isActive(), "recien golpeado, la cadena esta viva");
@@ -36,19 +36,19 @@ class StreakWindowTest {
         assertTrue(streak.isActive(), "en el tick 79 todavia encadena");
 
         streak = streak.tick();
-        assertFalse(streak.isActive(), "y en el 80 se rompio: la cadena volvio a cero");
+        assertFalse(streak.isActive(), "y en el 64 se rompio: la cadena volvio a cero");
     }
 
     @Test
     @DisplayName("**Ritmo de Hierro II sostiene la cadena donde la de diseno ya se rompio**")
     void theLongerWindowKeepsTheChainAlive() {
-        int longer = 120;
+        int longer = 104;
         StreakState enchanted = StreakState.EMPTY.onHit(longer);
         for (int i = 0; i < StreakState.WINDOW_TICKS; i++) {
             enchanted = enchanted.tick();
         }
         assertTrue(enchanted.isActive(),
-                "en el tick 80 la cadena CON el encantamiento sigue viva: es exactamente lo que el "
+                "en el tick 64 la cadena CON el encantamiento sigue viva: es exactamente lo que el "
                         + "jugador compro, y el numero que hay que medir en playtest");
         assertEquals(1, enchanted.hits(), "y no perdio golpes por el camino");
 
@@ -64,15 +64,15 @@ class StreakWindowTest {
     void theWindowTravelsWithTheStreak() {
         // Una cadena nacida con la ventana larga no se acorta porque el estado de al lado diga otra
         // cosa: el tick pregunta por SU campo, no por la constante.
-        StreakState born = StreakState.EMPTY.onHit(120);
-        assertEquals(120, born.windowTicks(), "la cadena guarda la ventana con la que nacio");
+        StreakState born = StreakState.EMPTY.onHit(104);
+        assertEquals(104, born.windowTicks(), "la cadena guarda la ventana con la que nacio");
 
         StreakState late = born;
         for (int i = 0; i < 100; i++) {
             late = late.tick();
         }
         assertTrue(late.isActive(), "a los cien ticks sigue viva");
-        assertEquals(120, late.windowTicks(), "y sigue midiendo con la suya, no con la de 80");
+        assertEquals(104, late.windowTicks(), "y sigue midiendo con la suya, no con la de 64");
     }
 
     @Test
@@ -81,11 +81,11 @@ class StreakWindowTest {
         // El codec es lo que hace que la cadena sobreviva a un guardado de partida. Si la ventana no
         // viajara por ahi, un mundo recargado en medio de una cadena larga la volveria a medir con
         // cuatro segundos -- un bug que solo aparece al guardar, que es la peor clase.
-        StreakState born = StreakState.EMPTY.onHit(120);
+        StreakState born = StreakState.EMPTY.onHit(104);
         com.mojang.serialization.JsonOps ops = com.mojang.serialization.JsonOps.INSTANCE;
         var json = StreakState.CODEC.encodeStart(ops, born).getOrThrow();
         StreakState read = StreakState.CODEC.parse(ops, json).getOrThrow();
         assertEquals(born, read, "ida y vuelta sin perder la ventana");
-        assertEquals(120, read.windowTicks());
+        assertEquals(104, read.windowTicks());
     }
 }

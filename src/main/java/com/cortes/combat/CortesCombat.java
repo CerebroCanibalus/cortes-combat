@@ -45,6 +45,11 @@ public CortesCombat(IEventBus modEventBus, ModContainer modContainer) {
         NeoForge.EVENT_BUS.register(com.cortes.combat.enchant.GoldEnchantmentHandler.class);
         NeoForge.EVENT_BUS.register(com.cortes.combat.special.ParryHandler.class);
         NeoForge.EVENT_BUS.register(com.cortes.combat.special.LungeImmunity.class);
+        // **El disparo del arco y de la ballesta, y el impacto de las flechas, con grabaciones
+        // nuestras.** Un evento y no un mixin: el sonido de vanilla se cancela y se vuelve a pedir
+        // con el nuestro en la misma posicion, que es exactamente lo que `PlayLevelSoundEvent`
+        // ofrece. Ver `VanillaSoundSwaps`. (o_o)
+        NeoForge.EVENT_BUS.register(com.cortes.combat.sound.VanillaSoundSwaps.class);
         NeoForge.EVENT_BUS.register(com.cortes.combat.attack.ArmorWearHandler.class);
         // The Warden's drop: the core of the Warden, which is the material of the gloves' best
         // tier. An event and not a loot table, because the vanilla Warden already drops a sculk

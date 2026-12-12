@@ -105,5 +105,33 @@
   "reactor_loop_on": { "sounds": [ { "name": "cortescombat:block/reactor_loop_on" } ] },
   "reactor_overheat_firestone": { "sounds": [ { "name": "cortescombat:block/reactor_overheat_firestone" } ] },
   "reactor_overheat_netherstar": { "sounds": [ { "name": "cortescombat:block/reactor_overheat_netherstar" } ] },
-  "nuclear_explosion": { "sounds": [ { "name": "cortescombat:block/nuclear_explosion" } ] }
+  "nuclear_explosion": { "sounds": [ { "name": "cortescombat:block/nuclear_explosion" } ] },
+
+  "sonic_beam": { "sounds": [ { "name": "cortescombat:weapons/sonic_beam", "attenuation_distance": 48 } ] },
+
+
+  "guante_hit": { "sounds": [ { "name": "cortescombat:weapons/guante_hit" } ] },
+  "guante_hit_combo": { "sounds": [ { "name": "cortescombat:weapons/guante_hit_combo" } ] },
+  "warden_guante_charge": { "sounds": [ { "name": "cortescombat:weapons/warden_guante_charge" } ] },
+  "sculk_tendril_emerge": { "sounds": [ { "name": "cortescombat:weapons/sculk_tendril_emerge", "attenuation_distance": 24 } ] },
+  "sculk_spit": { "sounds": [ { "name": "cortescombat:weapons/sculk_spit", "attenuation_distance": 32 } ] },
+  "sculk_gob_fly": { "sounds": [ { "name": "cortescombat:weapons/sculk_gob_fly", "attenuation_distance": 24 } ] },
+  "sculk_gob_impact": { "sounds": [ { "name": "cortescombat:weapons/sculk_gob_impact", "attenuation_distance": 32 } ] },
+
+  "bow_shoot": { "sounds": [ { "name": "cortescombat:weapons/bow" } ] },
+  "crossbow_shoot": { "sounds": [ { "name": "cortescombat:weapons/crossbow_shoot" } ] },
+  "arrow_hit": {
+    "sounds": [
+      { "name": "cortescombat:weapons/bowhit1", "weight": 1 },
+      { "name": "cortescombat:weapons/bowhit2", "weight": 1 },
+      { "name": "cortescombat:weapons/bowhit3", "weight": 1 },
+      { "name": "cortescombat:weapons/bowhit4", "weight": 1 }
+    ]
+  },
+  "warden_music_calm": {
+    "sounds": [ { "name": "cortescombat:music/warden_theme_calm", "stream": true } ]
+  },
+  "warden_music_boss": {
+    "sounds": [ { "name": "cortescombat:music/warden_theme_angry", "stream": true } ]
+  }
 }

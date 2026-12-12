@@ -82,6 +82,34 @@ class DamageFlashTest {
         assertNotEquals(DamageFlash.IMPACT_ROW, DamageFlash.RED_ROW);
     }
 
+    /**
+     * Las filas emisivas: <b>el brillo conserva la mayor parte de si y el resto es el flash</b>.
+     *
+     * <p>El alpha de una fila es la fraccion de TEXTURA que sobrevive. El cuerpo usa 0x20 (12,5 %)
+     * porque un golpe tiene que inundar la piel; una capa emisiva es al reves -- la luz es el
+     * material -- asi que usa 0xC0 (75 %) y el flash solo la visita. Si las dos filas se cruzaran,
+     * el brillo del Warden volveria a desaparecer con cada golpe. (o_o)</p>
+     */
+    @Test
+    void theEmissiveRowsKeepMostOfTheGlow() {
+        assertEquals(DamageFlash.EMISSIVE_RED, DamageFlash.texturePixel(
+                DamageFlash.EMISSIVE_RED_ROW, DamageFlash.VANILLA_RED));
+        assertEquals(DamageFlash.EMISSIVE_IMPACT, DamageFlash.texturePixel(
+                DamageFlash.EMISSIVE_IMPACT_ROW, DamageFlash.VANILLA_RED));
+        assertEquals(DamageFlash.EMISSIVE_ALPHA, alpha(DamageFlash.EMISSIVE_RED));
+        assertEquals(DamageFlash.EMISSIVE_ALPHA, alpha(DamageFlash.EMISSIVE_IMPACT));
+        assertTrue(DamageFlash.EMISSIVE_ALPHA > DamageFlash.RED_ALPHA,
+                "el tinte emisivo tiene que dejar MAS textura que el rojo del cuerpo");
+        assertNotEquals(DamageFlash.EMISSIVE_RED_ROW, DamageFlash.RED_ROW);
+        assertNotEquals(DamageFlash.EMISSIVE_IMPACT_ROW, DamageFlash.IMPACT_ROW);
+        // Sin golpe no hay tinte, y con golpe la fila sigue el mismo reloj que el cuerpo. (o_o)
+        assertEquals(-1, DamageFlash.emissiveRow(0));
+        assertEquals(DamageFlash.EMISSIVE_IMPACT_ROW, DamageFlash.emissiveRow(DamageFlash.FLASH_TICKS));
+        assertEquals(DamageFlash.EMISSIVE_RED_ROW, DamageFlash.emissiveRow(1));
+        assertEquals(DamageFlash.EMISSIVE_RED_ROW, DamageFlash.emissiveRow(
+                DamageFlash.FLASH_TICKS - DamageFlash.IMPACT_TICKS));
+    }
+
     /** La fila del impacto escribe el negro, con el alpha que el playtest produjo. */
     @Test
     void theImpactRowIsTheBlackFrame() {
@@ -153,7 +181,9 @@ class DamageFlashTest {
                     "una fila blanca fue modificada");
         }
         for (int row = 0; row <= 15; row++) {
-            if (row == DamageFlash.RED_ROW || row == DamageFlash.IMPACT_ROW) {
+            if (row == DamageFlash.RED_ROW || row == DamageFlash.IMPACT_ROW
+                    || row == DamageFlash.EMISSIVE_RED_ROW
+                    || row == DamageFlash.EMISSIVE_IMPACT_ROW) {
                 continue;
             }
             assertEquals(DamageFlash.VANILLA_RED,

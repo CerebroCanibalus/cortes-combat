@@ -1,5 +1,7 @@
 package com.cortes.combat.client;
 
+import com.cortes.combat.anim.EntityAnimationClient;
+
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -32,6 +34,18 @@ public final class ClientTasks {
         // **Y el rastro de las flechas.** Una marca por tick sobre el segmento recorrido, con el
         // color que dice de quien es y que lleva. Ver `ProjectileTrail`. (o_o)
         ProjectileTrail.tick(Minecraft.getInstance());
+        // **Y el aviso del Warden**, con la misma tabla que la otra pata. (o_o)
+        WardenTellClient.tick(Minecraft.getInstance());
+        // La musica del Warden: dos pistas en loop con crossfade. Ver `WardenMusicClient`. (o_o)
+        WardenMusicClient.tick(Minecraft.getInstance());
+        // **Y su latido**, con la misma tabla que la otra pata. Ver `WardenHeartbeatClient`. (o_o)
+        WardenHeartbeatClient.tick(Minecraft.getInstance());
+        // **Y el control mental**, con el mismo reloj que la otra pata. (o_o)
+        WardenMindClient.tick(Minecraft.getInstance());
+        // **Y la salida de la tierra de los infestados**, con el mismo reloj que la otra pata. (o_o)
+        ClientEmerging.tick(Minecraft.getInstance());
+        // **Y las animaciones por entidad de la libreria**, con el mismo reloj. (o_o)
+        EntityAnimationClient.tick(Minecraft.getInstance());
         // **Every other player's clock, once per game tick.**
         //
         // Before the local body's pose, and for the same reason that one is last: the pose is read

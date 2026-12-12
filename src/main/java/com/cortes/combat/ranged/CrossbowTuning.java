@@ -30,14 +30,16 @@ public record CrossbowTuning(boolean enabled, int chargeTicks, float boltSpeed, 
             new CrossbowTuning(false, 25, 3.15F, 6.3F, 0.2F);
 
     /**
-     * Los de partida del diseno ({@code docs/ranged-design.md} 12).
+     * Los de partida del diseno ({@code docs/ranged-design.md} 12), con la correccion del
+     * playtest del 2026-12-08.
      *
-     * <p>El dano es {@code 6.0 * 1.04 * 1.40 = 8.736}: el 140% de la flecha del arco del mod a
-     * tension plena, que a su vez es 1.04 de la de vanilla. La velocidad baja a 2.7 para que el
-     * alcance sea de pistola y no de fusil -- 28% menos que la flecha del arco reworkeada. (o_o)</p>
+     * <p><b>La velocidad baja otro 30 %, y con ella el alcance.</b> 2.7 ya era un alcance de
+     * pistola y siguio pareciendo largo en la mano; como la velocidad ES el alcance, 1.89 es
+     * exactamente el 70 % de lo que llegaba. <b>El dano a quemarropa no se toco</b>: lo que se
+     * acorto es hasta donde llega, no lo que pega cuando llega. (o_o)</p>
      */
     public static final CrossbowTuning DESIGN =
-            new CrossbowTuning(true, 15, 2.7F, 8.7F, 1.0F);
+            new CrossbowTuning(true, 15, 1.89F, 8.7F, 1.0F);
 
     public CrossbowTuning {
         // **Cero ticks de carga divide por cero en la curva de la recarga.** El TOML limita, pero

@@ -343,7 +343,59 @@ public final class ModSounds {
         // is what makes it theirs (see {@link #pitch}).
         MISS.put(WeaponProfile.SHOVEL, "cortescombat:sword_miss");
         MISS.put(WeaponProfile.HOE, "cortescombat:sword_miss");
+
+        // **Los guanteletes tienen su propio golpe, y el remate otro.** Hasta ahora caian en
+        // {@link #VANILLA_HIT} -- el golpe debil de vanilla -- porque no habia grabacion: un
+        // punetazo de metal sonaba a mano desnuda. El remate (el cuarto golpe del par) tiene su
+        // propia pieza porque es el golpe que pega el doble y derriba, y dibujarlo con el sonido
+        // del punetazo comun seria decir que fue un golpe mas. (o_o)
+        HIT.put(WeaponProfile.GUANTES, "cortescombat:guante_hit");
     }
+
+    /** El cuarto golpe del par: el unico que no sale de la tabla por perfil. (o_o) */
+    public static final String GLOVE_FINISHER = "cortescombat:guante_hit_combo";
+
+    /**
+     * El golpe de salida del zarcillo: <b>grave, granoso y organico</b>, no un chasquido de sculk.
+     * (o_o)
+     *
+     * <p>Es el archivo {@code sculk_tendril_emerge.ogg}, sintetizado con ffmpeg (ruido marron con
+     * tremolo de grano, un seno grave vibrante y una caida de tono), porque el mod no tenia ninguna
+     * pieza que dijera "esto sale del piso". El clic de sculk avisa y el bloom confirma; esto es el
+     * <em>impacto</em>: lo que hace que la linea se lea como algo que brota con peso. (o_o)</p>
+     */
+    public static final String SCULK_TENDRIL_EMERGE = "cortescombat:sculk_tendril_emerge";
+
+    /**
+     * El escupitajo: <b>la arcada que anuncia el proyectil</b>, no un rugido prestado. (o_o)
+     *
+     * <p>Es el archivo {@code sculk_spit.ogg}, sintetizado con ffmpeg (ruido marron pasado por un
+     * tremolo de grano + un seno grave con vibrato), y reemplaza al rugido de carga en el disparo
+     * del vomito. <b>El rugido decia "me enoje" y esto dice "esto sale de adentro"</b> -- que es lo
+     * unico que el jugador necesita para saber que el proyectil ya esta en el aire. Suena a 2,0 y
+     * el {@code WARDEN_HURT} queda abajo como la carne que lo acompania. (o_o)</p>
+     */
+    public static final String SCULK_SPIT = "cortescombat:sculk_spit";
+
+    /**
+     * El gob en el aire: <b>lo que dice que sigue viniendo</b>. (o_o)
+     *
+     * <p>El chasquido de sculk de vanilla cada cuatro ticks era demasiado callado y demasiado
+     * corto: entre el aviso y el charco el proyectil cruzaba en silencio. Este archivo es una cola
+     * de aire con un seno grave, se repite cada ocho ticks y usa el tono del vuelo, asi que se lee
+     * como una cosa viva acercandose y se puede seguir con el oido sin mirar arriba. (o_o)</p>
+     */
+    public static final String SCULK_GOB_FLY = "cortescombat:sculk_gob_fly";
+
+    /**
+     * El impacto del gob: <b>el golpe mojado del charco</b>. (o_o)
+     *
+     * <p>El bloom del catalizador y el break del bloque dicen "algo de sculk se rompio"; este
+     * archivo dice que fue <em>un cuerpo</em>: un golpe grave con cola de aire, sintetizado con
+     * ffmpeg (ruido marron + seno de 52 Hz + un shriek de 620 Hz con tremolo). Suena a 2,0 sobre las
+     * dos capas de vanilla, que quedan de confirmacion. (o_o)</p>
+     */
+    public static final String SCULK_GOB_IMPACT = "cortescombat:sculk_gob_impact";
 
     private ModSounds() {
     }

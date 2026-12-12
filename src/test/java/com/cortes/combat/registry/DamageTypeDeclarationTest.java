@@ -110,7 +110,8 @@ class DamageTypeDeclarationTest {
         try (var files = Files.list(DATA.resolve("cortescombat").resolve("damage_type"))) {
             var declared = files.map(p -> p.getFileName().toString().replace(".json", "")).sorted()
                     .toList();
-            assertEquals(List.of("axe_charged", "warhammer_ignored_armour", "warhammer_partial"),
+            assertEquals(List.of("axe_charged", "warden_maul", "warhammer_ignored_armour",
+                            "warhammer_partial"),
                     declared,
                     "the declared damage types. This test checks them by name, so a new one has to "
                             + "be added here to be checked at all");

@@ -1,5 +1,7 @@
 package com.cortes.combat.client;
 
+import com.cortes.combat.anim.EntityAnimationClient;
+
 import net.minecraft.client.Minecraft;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -32,6 +34,22 @@ public final class ClientTasks {
         // **Y el rastro de las flechas.** Una marca por tick sobre el segmento recorrido, con el
         // color que dice de quien es y que lleva. Ver `ProjectileTrail`. (o_o)
         ProjectileTrail.tick(Minecraft.getInstance());
+        // **Y el aviso del Warden.** El pecho que late durante la telegrafia: el servidor manda el
+        // ataque y los ticks que le quedan cada cinco, el cliente lo temporiza aca. (o_o)
+        WardenTellClient.tick(Minecraft.getInstance());
+        // **Y la musica del Warden.** Dos pistas en loop con crossfade segun el estado de los
+        // Wardens cercanos. Ver `WardenMusicClient`. (o_o)
+        WardenMusicClient.tick(Minecraft.getInstance());
+        // **Y su latido.** Tira los agros de Wardens que ya no existen: el mapa por id solo crece y
+        // las ids se reusan entre mundos. Ver `WardenHeartbeatClient`. (o_o)
+        WardenHeartbeatClient.tick(Minecraft.getInstance());
+        // **Y el control mental.** El reloj del cliente se suelta solo si el servidor deja de
+        // mandar: la duracion real la manda el paquete y el server. (o_o)
+        WardenMindClient.tick(Minecraft.getInstance());
+        // **Y la salida de la tierra de los infestados**, con su reloj de render. (o_o)
+        ClientEmerging.tick(Minecraft.getInstance());
+        // **Y las animaciones por entidad de la libreria**, con el mismo reloj. (o_o)
+        EntityAnimationClient.tick(Minecraft.getInstance());
         // **Every other player's clock, once per game tick.**
         //
         // Before the local body's pose, and for the same reason that one is last: the pose is read

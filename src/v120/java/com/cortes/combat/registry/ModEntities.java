@@ -5,6 +5,8 @@ import com.cortes.combat.entity.AntimatterOrb;
 import com.cortes.combat.entity.MobCloud;
 import com.cortes.combat.entity.MungusShell;
 import com.cortes.combat.entity.SlashWave;
+import com.cortes.combat.warden.SculkGob;
+import com.cortes.combat.warden.SculkTendril;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -91,6 +93,36 @@ public final class ModEntities {
                     .clientTrackingRange(8)
                     .updateInterval(2)
                     .build("mungus_shell"));
+
+    /**
+     * El zarcillo de sculk del Warden: la pared que brota del piso y se salta.
+     *
+     * <p><b>Caja baja y a proposito.</b> El golpe se decide por los pies del que esta encima, no
+     * por la caja entera: por eso mide un bloque de alto y no mas -- lo que se esquiva es la
+     * altura, y una caja alta convertiria el salto en una mentira. {@code updateInterval(1)}
+     * porque sube en diez ticks y dibujarse cada dos se veria a saltos. (o_o)</p>
+     */
+    public static final RegistryObject<EntityType<SculkTendril>> SCULK_TENDRIL =
+            ENTITY_TYPES.register("sculk_tendril", () -> EntityType.Builder
+                    .<SculkTendril>of(SculkTendril::new, MobCategory.MISC)
+                    .sized(0.7F, 1.0F)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .build("sculk_tendril"));
+
+    /**
+     * El gob de sculk del vomito: el cubo de pixeles que vuela, envenena y siembra zarcillos.
+     *
+     * <p><b>Caja de medio bloque y {@code updateInterval(1)}.</b> Es un proyectil chico que se ve
+     * venir y gira: dibujarlo cada dos ticks lo convertiria en un parpadeo. (o_o)</p>
+     */
+    public static final RegistryObject<EntityType<SculkGob>> SCULK_GOB =
+            ENTITY_TYPES.register("sculk_gob", () -> EntityType.Builder
+                    .<SculkGob>of(SculkGob::new, MobCategory.MISC)
+                    .sized(0.6F, 0.6F)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .build("sculk_gob"));
 
     private ModEntities() {
     }

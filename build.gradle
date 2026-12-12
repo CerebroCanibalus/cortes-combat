@@ -612,6 +612,8 @@ if (!mc121) {
                 // La cinta del rastro: mismo shader y misma textura, distinta API de vertice y
                 // de cierre del mesh. Ver `ArrowTrailRenderer` de la pata. (o_o)
                 'com/cortes/combat/client/ProjectileTrailRenderer.java',
+                // El flujo de la textura de sculk: setUv en 1.21.1, uv + endVertex en 1.20.1. (o_o)
+                'com/cortes/combat/client/SculkFlowBuffer.java',
                 'com/cortes/combat/config/ClientConfig.java',
                 'com/cortes/combat/config/ServerConfig.java',
                 'com/cortes/combat/registry/ModCreativeTabs.java',
@@ -638,6 +640,7 @@ if (!mc121) {
                 'com/cortes/combat/enchant/ModEnchantments.java',
                 'com/cortes/combat/effect/MocoEffect.java',
                 'com/cortes/combat/effect/BleedingEffect.java',
+                'com/cortes/combat/effect/TrombosisEffect.java',
                 'com/cortes/combat/effect/PurificationEffect.java',
                 'com/cortes/combat/effect/RevelationEffect.java',
                 'com/cortes/combat/effect/DrainedEffect.java',
@@ -646,6 +649,12 @@ if (!mc121) {
                 'com/cortes/combat/effect/CopperEffects.java',
                 'com/cortes/combat/enchant/CombatEnchantments.java',
                 'com/cortes/combat/sound/CombatSounds.java',
+                // El evento del sonido de vanilla es Forge en 1.20.1 y NeoForge en 1.21.1:
+                // mismo cuerpo, otro paquete, gemelo. (o_o)
+                'com/cortes/combat/sound/VanillaSoundSwaps.java',
+                // El tick y el dano cambian de evento entre patas: el puente del Warden va con gemelo,
+                // el motor (WardenEngine/Horde/Store) es shared. (o_o)
+                'com/cortes/combat/warden/WardenEvents.java',
                 'com/cortes/combat/special/ParryHandler.java',
                 'com/cortes/combat/enchant/AdrenalinaHandler.java',
                 'com/cortes/combat/special/LungeImmunity.java',
@@ -654,6 +663,8 @@ if (!mc121) {
                 // El dano recibido usa LivingDamageEvent.Post en 1.21.1 y LivingHurtEvent en
                 // 1.20.1: el renombrador no sabe cambiar el evento, va con gemelo. (o_O)
                 'com/cortes/combat/net/HurtFeedback.java',
+                // El aggro del latido: mismo par de enteros que la 1.21.1, otra puerta de red. (o_o)
+                'com/cortes/combat/net/WardenAggroPayload.java',
                 'com/cortes/combat/enchant/GoldEnchantmentHandler.java',
                 'com/cortes/combat/guard/GuardHandler.java',
                 'com/cortes/combat/attack/CombatTicker.java',
@@ -736,6 +747,10 @@ if (!mc121) {
                 'com/cortes/combat/entity/MobCloud.java',
                 'com/cortes/combat/entity/MungusShell.java',
                 'com/cortes/combat/entity/SlashWave.java',
+                // El zarcillo: `defineSynchedData` cambia de firma entre las dos patas (builder
+                // en 1.21.1, sin argumentos en 1.20.1), como el resto de las entidades. (o_o)
+                'com/cortes/combat/warden/SculkTendril.java',
+                'com/cortes/combat/warden/SculkGob.java',
                 'com/cortes/combat/client/ClientTasks.java',
                 'com/cortes/combat/fx/HurtShake.java',
                 'com/cortes/combat/fx/ExplosionShake.java',
@@ -798,6 +813,12 @@ if (!mc121) {
                 'com/cortes/combat/net/OffhandStatePayload.java',
                 'com/cortes/combat/net/OffhandCombatStatePayload.java',
                 'com/cortes/combat/net/WardenSonicPayload.java',
+                'com/cortes/combat/net/WardenTellPayload.java',
+                'com/cortes/combat/net/WardenInfestPayload.java',
+'com/cortes/combat/net/WardenMusicPayload.java',
+                'com/cortes/combat/net/WardenMindPayload.java',
+                'com/cortes/combat/net/WardenEmergePayload.java',
+                'com/cortes/combat/anim/EntityAnimationPayload.java',
                 'com/cortes/combat/net/WardenSonicStatePayload.java',
                 'com/cortes/combat/client/OffhandCooldownLayer.java']
         into('java') {

@@ -68,12 +68,12 @@ class BowRulesTest {
         // **La identidad que este test existe para cuidar.** Dano = velocidad * dano base, y la
         // velocidad ya viene escalada. El factor del dano base divide el de la velocidad, asi que
         // el producto es el numero del diseno. (^_^)
-        // **Y el ultimo pedido lo subio otro 20%:** 1.04 x 1.20 = 1.248, que con la velocidad
-        // de 1.25 deja el dano base en 0.9984. La cuenta es la misma; el numero del diseno es el
-        // que cambio. (o_o)
+        // **Y el ultimo pedido lo subio otro 20%:** 1.04 x 1.20 = 1.248. Despues la velocidad
+        // subio otra vez, a 1.625, asi que el dano base es 1.248 / 1.625 = 0.768. La cuenta es la
+        // misma; los dos numeros del diseno son los que cambiaron. (o_o)
         assertEquals(1.248F, BowRules.speedScale(DESIGN) * BowRules.baseDamageScale(DESIGN), 1.0E-6F,
-                "1.25 de velocidad x 0.9984 de dano base = 1.248 de dano final");
-        assertEquals(0.9984F, BowRules.baseDamageScale(DESIGN), 1.0E-6F,
+                "1.625 de velocidad x 0.768 de dano base = 1.248 de dano final");
+        assertEquals(0.768F, BowRules.baseDamageScale(DESIGN), 1.0E-6F,
                 "y el factor del dano base es el cociente, no el 1.248");
         assertEquals(1.0F, BowRules.speedScale(BowTuning.VANILLA), 0.0F);
         assertEquals(1.0F, BowRules.baseDamageScale(BowTuning.VANILLA), 0.0F,

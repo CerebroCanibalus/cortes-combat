@@ -22,8 +22,16 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
  */
 public record StreakState(int hits, int ticksSinceLastHit, int windowTicks) {
 
-    /** 4 seconds, per DESIGN.md. The window a warhammer has with no enchantment on it. */
-    public static final int WINDOW_TICKS = 80;
+    /**
+     * 3,2 segundos. La ventana que un martillo tiene sin encantamiento.
+     *
+     * <p><b>Eran cuatro segundos y el pedido bajo el veinte por ciento.</b> La escalada del martillo
+     * premia golpear seguido y sin recibir; cuatro segundos perdonaban demasiado -- con el tempo de
+     * diecinueve ticks, una cadena de cuatro golpes cabe en un segundo y cuarto, asi que la ventana
+     * solo estaba midiendo cuanto tiempo aguanta el jugador entre pelea y pelea. 64 ticks siguen
+     * dejando margen para esquivar una vez. (o_o)</p>
+     */
+    public static final int WINDOW_TICKS = 64;
 
     public static final StreakState EMPTY = new StreakState(0, WINDOW_TICKS);
 

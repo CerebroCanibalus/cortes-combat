@@ -13,6 +13,7 @@
     "cortescombat:shovel",
     "cortescombat:gauntlet_hit",
     "cortescombat:gauntlet_combo_hit",
-    "cortescombat:punch_hit"
+    "cortescombat:punch_hit",
+    "cortescombat:claw_blue"
   ]
 }

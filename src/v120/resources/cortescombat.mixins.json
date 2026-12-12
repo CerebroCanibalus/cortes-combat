@@ -19,7 +19,14 @@
     "CrossbowItemMixin",
     "CrossbowCurseMixin",
     "CrossbowEnchantMixin",
-    "SmithingKitMixin"
+    "SmithingKitMixin",
+    "WardenEntitySensorMixin",
+    "WardenBehaviorMixin",
+    "SonicBoomBehaviorMixin",
+    "WardenDamagePenetrationMixin",
+    "WardenNoVanillaMeleeMixin",
+    "CreeperSwellMixin",
+    "WardenDeathMixin"
   ],
   "client": [
     "MinecraftAttackMixin",
@@ -35,7 +42,12 @@
     "LocalPlayerBowMixin",
     "CrossbowDuelMixin",
     "CrossbowHoldMixin",
-    "GloveInHandLayerMixin"
+    "GloveInHandLayerMixin",
+    "MusicManagerMixin",
+    "WardenHeartbeatMixin",
+    "EntityAnimationRendererMixin",
+    "WardenEmissiveLayerMixin",
+    "WardenDeathClientMixin"
   ],
   "injectors": {
     "defaultRequire": 1

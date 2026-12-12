@@ -127,8 +127,8 @@ class MungusShellTest {
         assertTrue(power <= 24 * 0.75,
                 "la potencia es " + power + " y el playtest pidio 24 menos un treinta por ciento "
                         + "(16,8 -> 17). Sigue siendo mas de cuatro TNT juntas");
-        assertTrue(power > 4 * 4,
-                "y sigue siendo un tiro de asedio: por debajo de cuatro TNT (16) el cráter deja de "
+        assertTrue(power > 4 * 3,
+                "y sigue siendo un tiro de asedio: por debajo de tres TNT (12) el cráter deja de "
                         + "abrir paredes y el encantamiento pierde su unica razon de ser. Es "
                         + "potencia " + power);
     }

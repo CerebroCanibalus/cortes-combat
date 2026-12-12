@@ -2,6 +2,7 @@ package com.cortes.combat.config;
 
 import com.cortes.combat.attack.WarhammerTuning;
 import com.cortes.combat.ranged.BowTuning;
+import com.cortes.combat.warden.WardenTuning;
 import com.cortes.combat.config.ModGameRules;
 import com.cortes.combat.survival.SurvivalTuning;
 
@@ -109,7 +110,7 @@ public final class ServerConfig {
     /** Ticks hasta la potencia plena. Vanilla 20; el diseno propone 12. */
     public static final ModConfigSpec.IntValue BOW_DRAW_TICKS;
 
-    /** Velocidad de la flecha, porcentaje de la de vanilla (125 = x1.25). */
+    /** Velocidad de la flecha, porcentaje de la de vanilla (162.5 = x1.625). */
     public static final ModConfigSpec.DoubleValue BOW_ARROW_SPEED;
 
     /** Dano de la flecha a tension plena, porcentaje del de vanilla (70 = x0.70). */
@@ -146,6 +147,115 @@ public final class ServerConfig {
 
     /** Alcance del haz sonico en bloques; el diseno pide bastante. (o_o) */
     public static final ModConfigSpec.DoubleValue WARDEN_SONIC_RANGE;
+
+    /** El interruptor del rework del Warden. Apagado deja el Warden de vanilla entero. (o_o) */
+    public static final ModConfigSpec.BooleanValue WARDEN_REWORK;
+    /** Vida del Warden reworkeado (vanilla 500; el diseno pide ~300). (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_HEALTH;
+    /** Radio de escucha: hasta donde le llega el ruido. Subirlo hace que el aggro "se sienta". (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_HEARING;
+    /** Aggro por el rumor de una criatura infestada moviendose. (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_AGGRO_PER_RUMOR;
+    /** Aggro por un golpe (del jugador o de una criatura) cerca. (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_AGGRO_PER_HIT;
+    /** Aggro por romper un sensor de sculk. (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_AGGRO_PER_SENSOR;
+    /** Lo que baja el aggro por paso de silencio. (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_AGGRO_DECAY;
+    /** Distancia del punto de interes con aggro cero (lejos). (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_POI_FAR;
+    /** Distancia del punto de interes con aggro maximo (cerca). (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_POI_NEAR;
+    /** Fatiga por golpe recibido. (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_FATIGUE_PER_HIT;
+    /** Umbral de fatiga con la vida llena (alto: cuesta agotarlo). (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_FATIGUE_THRESHOLD_FULL;
+    /** Umbral de fatiga casi muerto (bajo: se agota facil). (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_FATIGUE_THRESHOLD_EMPTY;
+    /** Ticks que queda expuesto al agotarse. (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_EXPOSED_TICKS;
+    /** Ticks minimos entre invocaciones de infestados. (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_SUMMON_MIN;
+    /** Ticks maximos entre invocaciones de infestados. (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_SUMMON_MAX;
+    /** Ticks minimos entre siembras de sensores. (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_SENSOR_MIN;
+    /** Ticks maximos entre siembras de sensores. (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_SENSOR_MAX;
+    /** Distancia a partir de la cual un ataque "de lejos" es el que conviene. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_FAR_RANGE;
+    /** Ticks de descanso entre ataques con la vida llena. (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_ATTACK_COOLDOWN_FULL;
+    /** Ticks de descanso entre ataques casi muerto: la escalada que se siente. (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_ATTACK_COOLDOWN_LOW;
+    /** Dano de cada zarcillo de sculk: la pared baja que se salta. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_TENDRIL_DAMAGE;
+    /** Dano del garrazo del salto de la garra. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_CLAW_LEAP_DAMAGE;
+    /** Dano del pisotón sismico, antes de la caida por distancia. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_STOMP_DAMAGE;
+    /** Dano de la embestida. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_CHARGE_DAMAGE;
+    /** Dano del haz del control mental: bajo, la hipnosis cobra en segundos. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_LANCE_DAMAGE;
+    /** Dano del impacto del gob: UN golpe por explosion, mas alto que el del zarcillo. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_VOMIT_DAMAGE;
+    public static final ModConfigSpec.DoubleValue WARDEN_PROJECTILE_RESISTANCE;
+    /** Piso global de distancia para cualquier ataque: mas cerca que esto no se tira nada. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_ENGAGE_MIN;
+    /** Techo global: mas lejos que esto el Warden se acerca en vez de atacar al aire. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_ENGAGE_MAX;
+    /** Si el Warden va corrompiendo el suelo natural por donde camina. (o_o) */
+    public static final ModConfigSpec.BooleanValue WARDEN_INFECT_TRAIL;
+    /** Si el Warden convierte los mobs hostiles que se le acercan en infestados. (o_o) */
+    public static final ModConfigSpec.BooleanValue WARDEN_INFECT_MOBS;
+    /** Radio en bloques de la conversion de mobs. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_INFECT_MOBS_RADIUS;
+    /** Cada cuantos ticks intenta convertir un mob. (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_INFECT_MOBS_INTERVAL;
+    /** Rango de sosten del aggro: mientras el tipo detectado este a esta distancia, no se calma. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_AGGRO_RANGE;
+    /** Gracia en ticks antes de que el aggro empiece a sangrar (600 = 30 s). (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_AGGRO_CALM_TICKS;
+    /** Tope duro de evasion continua antes de apagar el aggro de jugador (2400 = 2 min). (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_AGGRO_EVADE_TICKS;
+    /** Aggro que suma un jugador por moverse cerca, por muestreo. (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_AGGRO_PER_NOISE;
+    /** Ticks que dura el control mental del haz sonico (100 = 5 s). (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_MIND_TICKS;
+    /** Amplificador de lentitud del Warden mientras controla (3 = lentitud IV). (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_MIND_SLOWNESS;
+    /** Ticks sin un jugador vivo en rango antes de que la pelea vuelva a escondite (200 = 10 s). (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_BOSS_CLEAR_TICKS;
+    /** Enfriamiento de la excavacion (360 = 18 s). (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_DIG_COOLDOWN_TICKS;
+    /** Radio de aparicion de la excavacion, en bloques. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_DIG_RADIUS;
+    /** Porcentaje de la absorcion de armadura y resistencia que ignoran las habilidades. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_ABILITY_PENETRATION;
+    /** Porcentaje que ignora el golpe basico de 14. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_MELEE_PENETRATION;
+    /** Dano del golpe basico que reemplaza al melee de vanilla. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_MELEE_DAMAGE;
+    /** Ticks entre golpes basicos. (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_MELEE_COOLDOWN;
+    /** Radio en que los mobs no infestados huyen del Warden (0 apaga la huida). (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_FLEE_RADIUS;
+    /** Cada cuantos ticks se les vuelve a ordenar huir. (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_FLEE_INTERVAL;
+    /** Dano del grito de la horda para los que estan muy cerca. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_HORDE_DAMAGE;
+    /** Ticks que el Warden queda agotado despues del grito: sin atacar y expuesto. (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_HORDE_EXHAUST_TICKS;
+
+    /** Velocidad del Warden reworkeado: la contra de todo su kit. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_SPEED;
+
+    /** Velocidad con la pelea de jefe abierta (fase 2). (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_BOSS_SPEED;
+
+    /** Radio en que la presencia del jugador sostiene el aggro; fuera, el medidor sangra. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_AGGRO_PRESS;
 
     /**
      * Las trazas de gameplay (`[guardia]`, `[curar]`, `[pala]`, `[carga]`, `[frenzy]`).
@@ -252,9 +362,9 @@ public final class ServerConfig {
                 .defineInRange("bowDrawTicks", 16, 3, 40);
 
         BOW_ARROW_SPEED = BUILDER
-                .comment("Arrow speed at full draw, as a percentage of vanilla (125 = x1.25).",
+                .comment("Arrow speed at full draw, as a percentage of vanilla (162.5 = x1.625).",
                         "Faster means flatter: less drop and less time in the air.")
-                .defineInRange("bowArrowSpeed", 125.0D, 50.0D, 250.0D);
+                .defineInRange("bowArrowSpeed", 162.5D, 50.0D, 250.0D);
 
         BOW_ARROW_DAMAGE = BUILDER
                 .comment("Arrow damage at full draw, as a percentage of vanilla (80 = x0.80).",
@@ -287,7 +397,7 @@ public final class ServerConfig {
                 .comment("Bolt speed in blocks per tick (vanilla 3.15). This number IS the range:",
                         "the bolt falls and drags exactly like an arrow, so a slower bolt is a",
                         "shorter gun. The design wants a pistol: 2.7.")
-                .defineInRange("crossbowBoltSpeed", 2.7D, 0.5D, 6.0D);
+                .defineInRange("crossbowBoltSpeed", 1.89D, 0.5D, 6.0D);
 
         CROSSBOW_BOLT_DAMAGE = BUILDER
                 .comment("Bolt damage at point blank (vanilla 6.3, the bow 6.0).",
@@ -313,6 +423,282 @@ public final class ServerConfig {
                 .comment("Range of the sonic beam in blocks. It stops at the first solid block,",
                         "so cover is the counter and this number is the open-field reach.")
                 .defineInRange("wardenSonicRange", 20.0D, 2.0D, 64.0D);
+
+        WARDEN_REWORK = BUILDER
+                .comment("The Warden rework: two phases (hide-and-seek, then a war of attrition),",
+                        "aggro from noise, its sculk critters and listening sensors, and a boss",
+                        "that tires and gets exposed. Off leaves the Warden exactly as vanilla,",
+                        "with its own loot and AI. Independent from combatRework on purpose:",
+                        "this is a mob, not a weapon.")
+                .define("wardenRework", true);
+
+        WARDEN_HEALTH = BUILDER
+                .comment("The reworked Warden's health. Vanilla is 500 and that is the value:",
+                        "the rework changes what it does, not how much it takes.")
+                .defineInRange("wardenHealth", 725.0D, 1.0D, 2000.0D);
+
+        WARDEN_HEARING = BUILDER
+                .comment("Hearing radius in blocks: how far its aggro reaches. Bigger makes the",
+                        "noise threat actually felt; too big and the hide phase never breathes.")
+                .defineInRange("wardenHearing", 32.0D, 4.0D, 128.0D);
+
+        WARDEN_AGGRO_PER_RUMOR = BUILDER
+                .comment("Aggro added by an infested critter moving within the hearing radius.",
+                        "The rumour is the main source: their noise feeds the Warden, not yours.")
+                .defineInRange("wardenAggroPerRumor", 2, 0, 50);
+
+        WARDEN_AGGRO_PER_HIT = BUILDER
+                .comment("Aggro added by a hit near the Warden: yours, or a critter attacking.")
+                .defineInRange("wardenAggroPerHit", 6, 0, 50);
+
+        WARDEN_AGGRO_PER_SENSOR = BUILDER
+                .comment("Aggro added for breaking a sculk sensor. Destroying the listener makes",
+                        "noise, so you do not get rid of the threat for free.")
+                .defineInRange("wardenAggroPerSensor", 12, 0, 100);
+
+        WARDEN_AGGRO_DECAY = BUILDER
+                .comment("Aggro lost per quiet step. Slow on purpose: silence buys time, not a reset.")
+                .defineInRange("wardenAggroDecay", 1, 0, 50);
+
+        WARDEN_POI_FAR = BUILDER
+                .comment("Distance (blocks) of the point of interest when aggro is zero: the",
+                        "Warden patrols far away. This is the honest version of vanilla's smell.")
+                .defineInRange("wardenPoiFar", 28.0D, 1.0D, 128.0D);
+
+        WARDEN_POI_NEAR = BUILDER
+                .comment("Distance (blocks) of the point of interest at full aggro: it 'intuits'",
+                        "closer and closer. Keep it below wardenPoiFar.")
+                .defineInRange("wardenPoiNear", 6.0D, 1.0D, 64.0D);
+
+        WARDEN_FATIGUE_PER_HIT = BUILDER
+                .comment("Fatigue added per hit the Warden takes. Fatigue is what exposes it.")
+                .defineInRange("wardenFatiguePerHit", 10, 0, 100);
+
+        WARDEN_FATIGUE_THRESHOLD_FULL = BUILDER
+                .comment("Fatigue needed to tire the Warden at full health. High: hard to expose")
+                .defineInRange("wardenFatigueThresholdFull", 90, 1, 1000);
+
+        WARDEN_FATIGUE_THRESHOLD_EMPTY = BUILDER
+                .comment("Fatigue needed to tire it near death. Low: its broken body gives out.",
+                        "This is the weakness that makes the fight winnable by attrition.")
+                .defineInRange("wardenFatigueThresholdEmpty", 40, 1, 1000);
+
+        WARDEN_EXPOSED_TICKS = BUILDER
+                .comment("Ticks the Warden stays exposed when it tires (70 = 3.5 seconds).")
+                .defineInRange("wardenExposedTicks", 70, 0, 400);
+
+        WARDEN_SUMMON_MIN = BUILDER
+                .comment("Minimum ticks between infested critters. The gap is random between min",
+                        "and max so nothing spawns on a predictable beat.")
+                .defineInRange("wardenSummonMinTicks", 900, 20, 2400);
+
+        WARDEN_SUMMON_MAX = BUILDER
+                .comment("Maximum ticks between infested critters.")
+                .defineInRange("wardenSummonMaxTicks", 1800, 20, 2400);
+
+        WARDEN_SENSOR_MIN = BUILDER
+                .comment("Minimum ticks between sculk sensor seedings around the Warden.")
+                .defineInRange("wardenSensorMinTicks", 900, 20, 4800);
+
+        WARDEN_SENSOR_MAX = BUILDER
+                .comment("Maximum ticks between sculk sensor seedings around the Warden.")
+                .defineInRange("wardenSensorMaxTicks", 1500, 20, 4800);
+
+        WARDEN_FAR_RANGE = BUILDER
+                .comment("Distance (blocks) from which an attack is chosen with its 'far' weight",
+                        "(the lance, the charge, the echo). Closer uses the 'near' weights",
+                        "(claw, stomp, tendrils). This is the unpredictability knob.")
+                .defineInRange("wardenFarRange", 8.0D, 1.0D, 32.0D);
+
+        WARDEN_ATTACK_COOLDOWN_FULL = BUILDER
+                .comment("Ticks the Warden rests between attacks at full health (70 = 3.5 s).",
+                        "The rest drops linearly to wardenAttackCooldownLow as its health falls,",
+                        "which is the escalation the player feels in the second half.")
+                .defineInRange("wardenAttackCooldownFull", 70, 0, 600);
+
+        WARDEN_ATTACK_COOLDOWN_LOW = BUILDER
+                .comment("Ticks of rest between attacks when the Warden is nearly dead",
+                        "(35 = 1.75 s). Never above wardenAttackCooldownFull.")
+                .defineInRange("wardenAttackCooldownLow", 35, 0, 600);
+
+        WARDEN_TENDRIL_DAMAGE = BUILDER
+                .comment("Damage of each sculk tendril. It is a normal mob attack: armour,",
+                        "enchantments and the guard all apply. The tendril is low, so it can be",
+                        "jumped over -- the damage is per tendril and the line is long.")
+                .defineInRange("wardenTendrilDamage", 6.0D, 0.0D, 100.0D);
+
+        WARDEN_CLAW_LEAP_DAMAGE = BUILDER
+                .comment("Damage of the landing slash of the claw leap. Higher than the sweep",
+                        "because the leap has to land near you to connect.")
+                .defineInRange("wardenClawLeapDamage", 12.0D, 0.0D, 100.0D);
+
+        WARDEN_STOMP_DAMAGE = BUILDER
+                .comment("Damage of the seismic stomp at the centre of the ring; it falls off with",
+                        "distance, and the knockback is what the attack is really about.")
+                .defineInRange("wardenStompDamage", 6.6D, 0.0D, 100.0D);
+
+        WARDEN_CHARGE_DAMAGE = BUILDER
+                .comment("Damage of the charge when it lands. It is low on purpose: the charge is",
+                        "a battering ram that plows through everything, and what it costs the",
+                        "Warden is the exhaustion afterwards, not the number.")
+                .defineInRange("wardenChargeDamage", 9.0D, 0.0D, 100.0D);
+
+        WARDEN_LANCE_DAMAGE = BUILDER
+                .comment("Damage the sonic lance deals on the tick it takes hold of the player.",
+                        "It is a control attack, so this is deliberately small: the cost of the",
+                        "hypnosis is the seconds you spend walking, and this only stops it from",
+                        "being a free walk. Weakness I comes with it and is not configurable.")
+                .defineInRange("wardenLanceDamage", 3.0D, 0.0D, 100.0D);
+
+        WARDEN_VOMIT_DAMAGE = BUILDER
+                .comment("Damage of a sculk gob on impact. ONE hit per explosion: the seven",
+                        "tendrils it sprouts are decoration and the vanilla damage grace stops",
+                        "the rest of the volley from stacking on the same body.")
+                .defineInRange("wardenVomitDamage", 9.0D, 0.0D, 100.0D);
+
+        WARDEN_PROJECTILE_RESISTANCE = BUILDER
+                .comment("Fraction of a projectile's damage the Warden ignores (0.5 = half).",
+                        "Covers arrows, bolts, tridents, thrown potions and every other",
+                        "projectile. The arcabuz deals melee-type damage, so it is not a",
+                        "projectile and is unaffected: the gun is the one ranged answer that",
+                        "is not taxed.")
+                .defineInRange("wardenProjectileResistance", 0.5D, 0.0D, 1.0D);
+
+        WARDEN_ENGAGE_MIN = BUILDER
+                .comment("Global floor for every attack's distance window: closer than this the",
+                        "Warden starts nothing (0 = each attack's own minimum rules). It only",
+                        "tightens the design ranges, never stretches them.")
+                .defineInRange("wardenEngageMin", 0.0D, 0.0D, 64.0D);
+
+        WARDEN_ENGAGE_MAX = BUILDER
+                .comment("Global ceiling: past this many blocks the Warden closes in instead of",
+                        "attacking the air (24 = inside the sonic lance's reach). Same rule: it",
+                        "tightens the per-attack maximums, never stretches them.")
+                .defineInRange("wardenEngageMax", 32.0D, 1.0D, 64.0D);
+
+        WARDEN_INFECT_TRAIL = BUILDER
+                .comment("The Warden corrupts the natural ground it walks over (dirt, stone,",
+                        "deepslate, sand, gravel, moss) into sculk. Player blocks are not immune:",
+                        "the whitelist is about what looks natural, not about who placed it.",
+                        "Off leaves the ground untouched.")
+                .define("wardenInfectTrail", true);
+
+        WARDEN_INFECT_MOBS = BUILDER
+                .comment("The Warden converts nearby hostile mobs (zombies, skeletons, creepers,",
+                        "pillagers, endermen, bats) into infested ones instead of only summoning new",
+                        "ones. A converted Sculk Creeper explodes without breaking blocks and seeds",
+                        "sculk. Off leaves other mobs alone.")
+                .define("wardenInfectMobs", true);
+
+        WARDEN_INFECT_MOBS_RADIUS = BUILDER
+                .comment("How many blocks around the Warden are scanned for hostile mobs to convert.")
+                .defineInRange("wardenInfectMobsRadius", 16.0D, 1.0D, 64.0D);
+
+        WARDEN_INFECT_MOBS_INTERVAL = BUILDER
+                .comment("Ticks between conversion attempts. One mob per attempt: lower is a faster",
+                        "corruption, higher is a slower one (20 = one per second at most).")
+                .defineInRange("wardenInfectMobsInterval", 100, 1, 600);
+
+        WARDEN_AGGRO_RANGE = BUILDER
+                .comment("Sustain range: while the aggroed entity type stays within this many",
+                        "blocks, the Warden does not calm down. Only the type matters (players for",
+                        "player aggro, non-sculk mobs for mob aggro), not a single target.")
+                .defineInRange("wardenAggroRange", 50.0D, 1.0D, 128.0D);
+
+        WARDEN_AGGRO_CALM_TICKS = BUILDER
+                .comment("Grace in ticks before an aggro starts to bleed out once its type is gone",
+                        "(60 = 3 s). Coming close or making noise resets it: this is the",
+                        "anti-cheese so the player cannot shed aggro by hopping in and out.")
+                .defineInRange("wardenAggroCalmTicks", 60, 0, 12000);
+
+        WARDEN_AGGRO_EVADE_TICKS = BUILDER
+                .comment("Hard cap in ticks of continuous evasion before player aggro drops outright",
+                        "(2400 = 2 min). A backstop for a player grazing the edge of the range.")
+                .defineInRange("wardenAggroEvadeTicks", 2400, 0, 24000);
+
+        WARDEN_AGGRO_PER_NOISE = BUILDER
+                .comment("Aggro a moving player feeds the Warden per second. Standing still feeds",
+                        "nothing: only movement, actions and getting hit raise player aggro.")
+                .defineInRange("wardenAggroPerNoise", 3, 0, 50);
+
+        WARDEN_MIND_TICKS = BUILDER
+                .comment("Ticks the sonic beam's mind control lasts (100 = 5 s). While it lasts the",
+                        "player is pulled toward the Warden and the camera turns to him; taking",
+                        "damage or parrying breaks it early. 0 turns the control off.")
+                .defineInRange("wardenMindTicks", 100, 0, 600);
+
+        WARDEN_MIND_SLOWNESS = BUILDER
+                .comment("Slowness amplifier the Warden suffers while its mind control is running",
+                        "(3 = Slowness IV). The cost of trapping someone: it barely walks.")
+                .defineInRange("wardenMindSlowness", 3, 0, 6);
+
+        WARDEN_BOSS_CLEAR_TICKS = BUILDER
+                .comment("Ticks with no living, attackable player in aggro range before the boss",
+                        "fight resets to hiding (200 = 10 s). 0 keeps the fight open forever.")
+                .defineInRange("wardenBossClearTicks", 200, 0, 1200);
+
+        WARDEN_DIG_COOLDOWN_TICKS = BUILDER
+                .comment("Cooldown in ticks between digs to an unreachable target (360 = 18 s).")
+                .defineInRange("wardenDigCooldownTicks", 360, 0, 2400);
+
+        WARDEN_DIG_RADIUS = BUILDER
+                .comment("How many blocks from the frozen target position the Warden may emerge.")
+                .defineInRange("wardenDigRadius", 4.0D, 1.0D, 8.0D);
+
+        WARDEN_ABILITY_PENETRATION = BUILDER
+                .comment("Percent of the armour and resistance cut that a Warden ABILITY ignores",
+                        "(30 = armour keeps 70% of its reduction). The sonic does no damage.")
+                .defineInRange("wardenAbilityArmorPenetration", 30.0D, 0.0D, 100.0D);
+
+        WARDEN_MELEE_PENETRATION = BUILDER
+                .comment("Percent that the basic 14-damage maul ignores. It is higher than the",
+                        "abilities on purpose: it is the replacement for vanilla's 30-damage melee.")
+                .defineInRange("wardenMeleeArmorPenetration", 80.0D, 0.0D, 100.0D);
+
+        WARDEN_MELEE_DAMAGE = BUILDER
+                .comment("Damage of the basic maul (vanilla's melee was 30 and ignored nothing).")
+                .defineInRange("wardenMeleeDamage", 13.44D, 0.0D, 100.0D);
+
+        WARDEN_MELEE_COOLDOWN = BUILDER
+                .comment("Ticks between basic mauls (20 = one per second).")
+                .defineInRange("wardenMeleeCooldownTicks", 20, 1, 200);
+
+        WARDEN_FLEE_RADIUS = BUILDER
+                .comment("Mobs that are not infested run from the Warden inside this radius",
+                        "(0 turns the flight off).")
+                .defineInRange("wardenFleeRadius", 16.0D, 0.0D, 64.0D);
+
+        WARDEN_FLEE_INTERVAL = BUILDER
+                .comment("Ticks between flee orders, so a mob is not re-pathed every tick.")
+                .defineInRange("wardenFleeInterval", 20, 1, 200);
+
+        WARDEN_SPEED = BUILDER
+                .comment("Movement speed of the reforged Warden while it is still hiding (phase 1).",
+                        "Vanilla is 0.30, slightly faster than a sprinting player; 0.192 is a",
+                        "hair below a walking one, so distance is created by walking.")
+                .defineInRange("wardenSpeed", 0.192D, 0.05D, 0.40D);
+
+        WARDEN_BOSS_SPEED = BUILDER
+                .comment("Movement speed once the boss fight is open (phase 2): 0.208, still just",
+                        "under a walking player. The pressure of phase 2 comes from the attacks,",
+                        "not from outrunning the player.")
+                .defineInRange("wardenBossSpeed", 0.208D, 0.05D, 0.40D);
+
+        WARDEN_AGGRO_PRESS = BUILDER
+                .comment("Radius (blocks) in which simply being there keeps the aggro grace",
+                        "refreshed. Outside it only noise and damage hold the meter, so a player",
+                        "who walks away lets the aggro bleed out instead of pinning it forever.")
+                .defineInRange("wardenAggroPress", 12.0D, 0.0D, 64.0D);
+        WARDEN_HORDE_DAMAGE = BUILDER
+                .comment("Damage of the horde shout to bodies standing very close. It is a normal",
+                        "mob attack, and it also stuns: the point of the shout is the horde.")
+                .defineInRange("wardenHordeDamage", 8.0D, 0.0D, 100.0D);
+
+        WARDEN_HORDE_EXHAUST_TICKS = BUILDER
+                .comment("Ticks the Warden stays exhausted after the horde shout (100 = 5 s).",
+                        "Exhausted means exposed: it does not attack or counterattack, and it",
+                        "barely walks. This is the window the shout pays for.")
+                .defineInRange("wardenHordeExhaustTicks", 100, 0, 600);
 
         DEBUG = BUILDER
                 .comment("Gameplay trace lines: [guardia] per blocked hit, [curar] per heal,",
@@ -414,6 +800,72 @@ public final class ServerConfig {
                 CROSSBOW_BOLT_SPEED.get().floatValue(),
                 CROSSBOW_BOLT_DAMAGE.get().floatValue(),
                 (float) (CROSSBOW_MOVE_FACTOR.get() / 100.0D));
+    }
+
+    /**
+     * El Warden reworkeado, en un valor solo.
+     *
+     * <p><b>Apagado tambien quiere decir vanilla en los numeros</b>, no solo "el handler no corre":
+     * el default antes de que la config cargue es {@link WardenTuning#DESIGN}, y con el interruptor
+     * abajo el handler no engancha nada y queda el Warden de siempre. (o_o)</p>
+     */
+    public static WardenTuning wardenTuning() {
+        if (!SPEC.isLoaded()) {
+            return WardenTuning.DESIGN;
+        }
+        return new WardenTuning(
+                WARDEN_REWORK.get(),
+                WARDEN_HEALTH.get().floatValue(),
+                WARDEN_HEARING.get(),
+                WARDEN_AGGRO_PER_RUMOR.get(),
+                WARDEN_AGGRO_PER_HIT.get(),
+                WARDEN_AGGRO_PER_SENSOR.get(),
+                WARDEN_AGGRO_DECAY.get(),
+                WARDEN_POI_FAR.get(),
+                WARDEN_POI_NEAR.get(),
+                WARDEN_FATIGUE_PER_HIT.get(),
+                WARDEN_FATIGUE_THRESHOLD_FULL.get(),
+                WARDEN_FATIGUE_THRESHOLD_EMPTY.get(),
+                WARDEN_EXPOSED_TICKS.get(),
+                WARDEN_SUMMON_MIN.get(),
+                WARDEN_SUMMON_MAX.get(),
+                WARDEN_SENSOR_MIN.get(),
+                WARDEN_SENSOR_MAX.get(),
+                WARDEN_FAR_RANGE.get(),
+                WARDEN_ATTACK_COOLDOWN_FULL.get(),
+                WARDEN_ATTACK_COOLDOWN_LOW.get(),
+                WARDEN_TENDRIL_DAMAGE.get().floatValue(),
+                WARDEN_CLAW_LEAP_DAMAGE.get().floatValue(),
+                WARDEN_STOMP_DAMAGE.get().floatValue(),
+                WARDEN_CHARGE_DAMAGE.get().floatValue(),
+                WARDEN_LANCE_DAMAGE.get().floatValue(),
+                WARDEN_VOMIT_DAMAGE.get().floatValue(),
+                WARDEN_ENGAGE_MIN.get(),
+                WARDEN_ENGAGE_MAX.get(),
+                WARDEN_INFECT_TRAIL.get(),
+                WARDEN_INFECT_MOBS.get(),
+                WARDEN_INFECT_MOBS_RADIUS.get(),
+                WARDEN_INFECT_MOBS_INTERVAL.get(),
+                WARDEN_AGGRO_RANGE.get(),
+                WARDEN_AGGRO_CALM_TICKS.get(),
+                WARDEN_AGGRO_EVADE_TICKS.get(),
+                WARDEN_AGGRO_PER_NOISE.get(),
+                WARDEN_MIND_TICKS.get(),
+                WARDEN_MIND_SLOWNESS.get(),
+                WARDEN_BOSS_CLEAR_TICKS.get(),
+                WARDEN_DIG_COOLDOWN_TICKS.get(),
+                WARDEN_DIG_RADIUS.get(),
+                (float) (WARDEN_ABILITY_PENETRATION.get() / 100.0D),
+                (float) (WARDEN_MELEE_PENETRATION.get() / 100.0D),
+                WARDEN_MELEE_DAMAGE.get().floatValue(),
+                WARDEN_MELEE_COOLDOWN.get(),
+                WARDEN_FLEE_RADIUS.get(),
+                WARDEN_FLEE_INTERVAL.get(),
+                WARDEN_HORDE_DAMAGE.get().floatValue(),
+                WARDEN_HORDE_EXHAUST_TICKS.get(),
+                WARDEN_SPEED.get(),
+                WARDEN_AGGRO_PRESS.get(),
+                WARDEN_BOSS_SPEED.get());
     }
 
     /**

@@ -46,6 +46,9 @@ public class CortesCombat {
         MinecraftForge.EVENT_BUS.register(com.cortes.combat.enchant.GoldEnchantmentHandler.class);
         MinecraftForge.EVENT_BUS.register(com.cortes.combat.special.ParryHandler.class);
         MinecraftForge.EVENT_BUS.register(com.cortes.combat.special.LungeImmunity.class);
+        // **El disparo del arco y de la ballesta, y el impacto de las flechas, con grabaciones
+        // nuestras.** Ver `VanillaSoundSwaps`. (o_o)
+        MinecraftForge.EVENT_BUS.register(com.cortes.combat.sound.VanillaSoundSwaps.class);
         MinecraftForge.EVENT_BUS.register(com.cortes.combat.attack.ArmorWearHandler.class);
     // The Warden's drop: the core of the Warden. Same rule as the shared twin.
     MinecraftForge.EVENT_BUS.register(com.cortes.combat.item.WardenCoreDrops.class);

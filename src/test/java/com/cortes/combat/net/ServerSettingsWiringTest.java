@@ -134,6 +134,13 @@ class ServerSettingsWiringTest {
         int offhandDuel = networking.indexOf("messageBuilder(OffhandCombatStatePayload.class");
         int warden = networking.indexOf("messageBuilder(WardenSonicPayload.class");
         int wardenState = networking.indexOf("messageBuilder(WardenSonicStatePayload.class");
+        int wardenTell = networking.indexOf("messageBuilder(WardenTellPayload.class");
+        int wardenInfest = networking.indexOf("messageBuilder(WardenInfestPayload.class");
+        int wardenMusic = networking.indexOf("messageBuilder(WardenMusicPayload.class");
+        int wardenMind = networking.indexOf("messageBuilder(WardenMindPayload.class");
+        int wardenEmerge = networking.indexOf("messageBuilder(WardenEmergePayload.class");
+        int entityAnim = networking.indexOf("messageBuilder(EntityAnimationPayload.class");
+        int wardenAggro = networking.indexOf("messageBuilder(WardenAggroPayload.class");
         assertTrue(settings > 0, "el mensaje tiene que estar registrado en el canal");
         assertTrue(request > settings,
                 "**el mensaje de la config no se puede mover.** Los ids se asignan por posicion, "
@@ -146,11 +153,20 @@ class ServerSettingsWiringTest {
                 "y el del estado de la offhand de otro jugador (el duelo en tercera persona)");
         assertTrue(warden > offhandDuel,
                 "y el de la intencion del golpe sonico, despues del duelo");
-        assertTrue(wardenState > warden, "y el del estado del golpe sonico, el ultimo de todos");
+        assertTrue(wardenState > warden, "y el del estado del golpe sonico, despues");
+        assertTrue(wardenTell > wardenState, "y el del aviso de ataque del Warden, despues");
+        assertTrue(wardenInfest > wardenTell,
+                "y el del tinte de los infestados, despues del aviso");
+        assertTrue(wardenMusic > wardenInfest, "y el de la musica del Warden, despues del tinte");
+        assertTrue(wardenMind > wardenMusic, "y el del control mental, despues de la musica");
+        assertTrue(wardenEmerge > wardenMind, "y el de la salida de la tierra, despues del control");
+        assertTrue(entityAnim > wardenEmerge, "y el de las animaciones por entidad, despues del control");
+        assertTrue(wardenAggro > entityAnim,
+                "y el del aggro del latido (el corazon del Warden en la fase 1), despues");
 
-        assertEquals(-1, networking.substring(wardenState).replace(
-                        "messageBuilder(WardenSonicStatePayload.class", "").indexOf("messageBuilder("),
-                "**y el ULTIMO tiene que ser el del estado del golpe sonico.** Un id desconocido en un "
+        assertEquals(-1, networking.substring(wardenAggro).replace(
+                        "messageBuilder(WardenAggroPayload.class", "").indexOf("messageBuilder("),
+                "**y el ULTIMO tiene que ser el del aggro del latido.** Un id desconocido en un "
                         + "canal de Forge se loguea y se tira (verificado en el fuente de 47.4.28, "
                         + "IndexedMessageCodec#consume), asi que un cliente con un jar anterior no "
                         + "se desconecta -- pero solo si el id que le llega es el nuevo y no uno "

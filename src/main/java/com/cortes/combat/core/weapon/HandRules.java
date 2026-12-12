@@ -271,6 +271,37 @@ public final class HandRules {
     }
 
     /**
+     * Lo que frena a <b>un guante sin su pareja</b>.
+     *
+     * <p><b>El arma es el PAR, y medio par no es medio arma: es una mano con chapa.</b> Con un
+     * guante solo el jugador no reparte las manos, no tiene turno y no tiene remate, pero se
+     * quedaba con la velocidad del par -- cuatro coma dos cinco de attack speed, la mas rapida del
+     * juego -- y eso convertia "me falta la mitad" en "tengo la mejor arma a media potencia". El
+     * reporte del playtest fue exacto: "cuando llevas un solo guante golpeas muy rapido".</p>
+     *
+     * <p><b>0,55 es casi el doble de ticks entre golpes.</b> Multiplica la velocidad, asi que por
+     * debajo de uno <b>frena</b> -- la trampa que el proyecto ya pago una vez con la espada. Ocho o
+     * nueve ticks contra los cinco del par: mas lento que una daga, que es la escala correcta para
+     * un arma que perdio la razon por la que existe.</p>
+     */
+    public static final float LONE_GLOVE_FACTOR = 0.55F;
+
+    /**
+     * El freno de un guante suelto: uno cuando las dos manos son guantes, o cuando la pregunta no
+     * es sobre un guante.
+     *
+     * <p><b>Simetrica y sobre los dos perfiles</b> porque las dos manos pasan por aca: la main la
+     * pregunta con el perfil de la offhand y la offhand al reves. Un metodo que solo mirara "la
+     * mano que golpea" dejaria el guante de la izquierda corriendo a la velocidad del par. (o_o)</p>
+     */
+    public static float loneGloveFactor(WeaponProfile here, WeaponProfile other) {
+        if (here != WeaponProfile.GUANTES || other == WeaponProfile.GUANTES) {
+            return 1.0F;
+        }
+        return LONE_GLOVE_FACTOR;
+    }
+
+    /**
      * Whether these hands may charge a swing.
      *
      * <p><b>Un duelo no carga.</b> Cargar es un compromiso: el jugador sostiene el golpe y paga

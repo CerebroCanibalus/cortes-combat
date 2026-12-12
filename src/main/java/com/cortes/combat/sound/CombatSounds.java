@@ -106,6 +106,40 @@ public final class CombatSounds {
     }
 
     /**
+     * Un sonido de este mod, por nombre, sin preguntarle a un perfil.
+     *
+     * <p><b>Existe por los golpes que no son de la tabla por perfil.</b> El remate del par de
+     * guanteletes es el cuarto golpe de una cadena, no el golpe de una familia: la tabla de
+     * {@link ModSounds} tiene una fila por perfil y el remate comparte perfil con el punetazo
+     * comun, asi que la eleccion no cabe en la tabla. El nombre, en cambio, es el mismo dato que ya
+     * usa {@code sounds.json}, y {@link #event} lo resuelve igual. (o_o)</p>
+     */
+    public static void playNamed(ServerLevel level, Entity at, String name) {
+        playNamed(level, at, name, 1.0F);
+    }
+
+    /**
+     * El mismo, con un pitch.
+     *
+     * <p><b>El pitch es de la cadena, no del arma.</b> El golpe de los guanteletes sube un escalon
+     * por golpe encadenado y vuelve al tono base cuando sale el remate: es la unica forma de que el
+     * jugador sepa cuanto le falta sin mirar un contador. Por eso la tabla de {@link ModSounds}
+     * tiene un nombre por perfil y el pitch entra por el llamador. (o_o)</p>
+     */
+    public static void playNamed(ServerLevel level, Entity at, String name, float pitch) {
+        SoundEvent event = event(name);
+        if (event == null) {
+            return;
+        }
+        if (REPORTED.add(name)) {
+            org.slf4j.LoggerFactory.getLogger("cortescombat")
+                    .info("[sonido] '{}' pedido, pitch por golpe de la cadena", name);
+        }
+        level.playSound(null, at.getX(), at.getY(), at.getZ(),
+                event, SoundSource.PLAYERS, 1.0F, pitch);
+    }
+
+    /**
      * The maza's air smash, played at the thing it landed on.
      *
      * <p><b>Its own method and not a {@link ModSounds.Kind}, and the pitch is the whole reason.</b>

@@ -180,6 +180,7 @@ public class CortesLanguageProvider extends LanguageProvider {
     add("effect.cortescombat.drained", spanish ? "Drenado" : "Drained");
     add("effect.cortescombat.moco", spanish ? "Moco" : "Sniffles");
     add("effect.cortescombat.trabazon", spanish ? "Trabazón" : "Lockdown");
+    add("effect.cortescombat.trombosis", spanish ? "Trombosis" : "Thrombosis");
 
         if (spanish) {
             addSpanish();

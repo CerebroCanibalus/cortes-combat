@@ -1,5 +1,7 @@
 package com.cortes.combat.client;
 
+import com.cortes.combat.anim.EntityAnimationClient;
+
 import net.neoforged.neoforge.event.level.LevelEvent;
 
 /**
@@ -75,5 +77,19 @@ public final class ClientWorldCleanup {
         // no son los de este: el server de ahora puede tener otra config de balance, y un
         // tooltip con el alcance del otro server es un tooltip que miente.
         com.cortes.combat.net.SyncedBalance.clear();
+        // **Y los infestados que este cliente conocia.** Las ids de entidad se reusan entre
+        // mundos: sin esto, un mob del mundo nuevo podria heredar el tinte de sculk de uno del
+        // viejo sin que ningun Warden lo haya tocado. (o_o)
+        ClientInfested.clear();
+        // **Y el control mental.** Un paseo del mundo anterior no es de este: el reloj y el id del
+        // Warden quedarian apuntando a una entidad que ya no existe. (o_o)
+        WardenMindClient.clear();
+        // **Y las salidas de la tierra**: los ids del mundo viejo no son los de este. (o_o)
+        ClientEmerging.clear();
+        // **Y las animaciones por entidad**: los ids del mundo viejo no son los de este. (o_o)
+        EntityAnimationClient.clear();
+        // **Y el aggro del latido.** Un medidor del mundo anterior no es de este, y las ids se
+        // reusan: el Warden nuevo heredaria el corazon acelerado del viejo. (o_o)
+        WardenHeartbeatClient.clear();
     }
 }

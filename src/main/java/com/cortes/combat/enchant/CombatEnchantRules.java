@@ -1283,11 +1283,13 @@ public final class CombatEnchantRules {
     /**
      * Mungus: un Firestone enorme que revienta el terreno.
      *
-     * <p><b>La potencia es 17 ahora, y el camino de numeros importa.</b> La primera version era 12; el
+     * <p><b>La potencia es 15 ahora, y el camino de numeros importa.</b> La primera version era 12; el
      * playtest pidio el doble y quedo en <b>24</b>, que son <b>seis TNT</b> juntas (TNT es 4 en este
      * juego) -- un crater que ya no es "abrir una pared" sino "borrar la esquina de una casa". El
      * segundo playtest pidio <b>un treinta por ciento menos</b>: 24 por 0,7 es 16,8, o sea
-     * <b>17</b>. Sigue rompiendo lo que rompia y sigue <b>sin romper obsidiana</b>, porque la
+     * <b>17</b>. El tercero pidio <b>otro diez por ciento menos</b> junto con un proyectil mas
+     * rapido: 17 por 0,9 es 15,3, o sea <b>15</b>. Sigue rompiendo lo que rompia y sigue <b>sin
+     * romper obsidiana</b>, porque la
      * obsidiana es el material anti-explosion del juego y un encantamiento que la atraviesa no tiene
      * respuesta.</p>
      *
@@ -1297,7 +1299,7 @@ public final class CombatEnchantRules {
      * usa renuncia a pelear durante dos segundos largos para abrir una pared, y esa renuncia es el
      * precio.</p>
      */
-    public static final int MUNGUS_POWER = 17;
+    public static final int MUNGUS_POWER = 15;
     public static final int MUNGUS_FIRESTONES = 10;
     public static final float MUNGUS_CHARGE_FACTOR = 2.0F;
 

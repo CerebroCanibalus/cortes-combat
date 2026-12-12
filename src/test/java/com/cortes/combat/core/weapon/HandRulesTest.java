@@ -284,4 +284,33 @@ class HandRulesTest {
         assertFalse(unknown.result().isPresent(),
                 "an unknown policy is a refusal: the caller falls back");
     }
+    /**
+     * <b>Un guante sin pareja es medio arma, y el precio es el tempo.</b>
+     *
+     * <p>El reporte del playtest: "cuando llevas un solo guante golpeas muy rapido". El arma es el
+     * PAR -- el turno, el remate y los dos botones son del par -- y el guante solo se quedaba con
+     * la velocidad de las dos manos. (o_o)</p>
+     */
+    @Test
+    @DisplayName("un guante sin pareja pelea mucho mas lento que el par")
+    void aLoneGloveIsSlower() {
+        assertEquals(1.0F,
+                HandRules.loneGloveFactor(WeaponProfile.GUANTES, WeaponProfile.GUANTES), 1e-6F,
+                "el par no paga nada: es el arma completa");
+        assertEquals(HandRules.LONE_GLOVE_FACTOR,
+                HandRules.loneGloveFactor(WeaponProfile.GUANTES, WeaponProfile.UNARMED), 1e-6F,
+                "un guante y una mano vacia es un guante suelto");
+        assertEquals(HandRules.LONE_GLOVE_FACTOR,
+                HandRules.loneGloveFactor(WeaponProfile.GUANTES, WeaponProfile.SWORD), 1e-6F,
+                "un guante y una espada tampoco es el par");
+        assertEquals(1.0F,
+                HandRules.loneGloveFactor(WeaponProfile.SWORD, WeaponProfile.GUANTES), 1e-6F,
+                "la espada no es un guante: la pregunta es del guante, no de la otra mano");
+        assertEquals(1.0F,
+                HandRules.loneGloveFactor(WeaponProfile.DAGGER, WeaponProfile.UNARMED), 1e-6F,
+                "y una daga sola no paga el precio de un guante");
+        assertTrue(HandRules.LONE_GLOVE_FACTOR < 1.0F,
+                "por debajo de uno FRENA: multiplicar la velocidad y multiplicar los ticks es la "
+                        + "trampa que la espada ya pago un round entero");
+    }
 }

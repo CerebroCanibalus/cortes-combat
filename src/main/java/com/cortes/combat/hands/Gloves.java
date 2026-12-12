@@ -161,6 +161,27 @@ public final class Gloves {
     }
 
     /**
+     * El pitch del golpe que ACABA de pegar, segun cuantos golpes encadenados lleva.
+     *
+     * <p><b>El escalon es la unica senal del contador.</b> El remate pega el doble y tiene su
+     * propio arte y su propio sonido; lo que el jugador no tenia era forma de saber que estaba a
+     * un golpe del remate sin contar. Cuatro escalones de un 8% son audibles sin sonar desafinados,
+     * y el cuarto (el remate) vuelve a 1.0 porque ahi ya no hay nada que anunciar. (o_o)</p>
+     *
+     * @param hits el contador DESPUES de este golpe: 1 para el primero de la cadena
+     */
+    public static float hitPitch(int hits) {
+        int step = Math.max(0, Math.min(FINISH_SOUND_STEPS - 1, hits - 1));
+        return 1.0F + PITCH_STEP * step;
+    }
+
+    /** Cuantos golpes tienen escalon propio antes de que el remate tome el sonido. */
+    private static final int FINISH_SOUND_STEPS = 3;
+
+    /** Cuanto sube cada golpe de la cadena. */
+    public static final float PITCH_STEP = 0.08F;
+
+    /**
      * A hit landed: the chain advances, and the remate closes it.
      *
      * <p>After the remate the chain starts again at zero and the turn keeps going: the fifth hit

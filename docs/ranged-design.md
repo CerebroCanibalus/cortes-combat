@@ -93,7 +93,7 @@ sin pegar**. Los otros dos se pelean la posicion; el Colimador te obliga a **usa
 | Numero (proporcion) | Valor propuesto | Por que |
 |---|---|---|
 | Tensado | **~16 ticks** (vanilla 20) | Arranco en 12; el playtest lo pidio un 30% mas lento |
-| Velocidad de la flecha | **~1.25x la vanilla** | Menos caida y menos tiempo de vuelo: media distancia comoda |
+| Velocidad de la flecha | **~1.625x la vanilla** (era 1.25; +30 % en el playtest del 2026-12-08) | Menos caida y menos tiempo de vuelo: media distancia comoda |
 | Dano a tension plena | **~80% del vanilla** | El nerfeo que paga la cadencia |
 | Movimiento al tensar | **x0.45** (vanilla x0.2) | "Alenta menos, pero suficiente para no dar ventaja" |
 | Al ser danado | **se rompe el tensado** | La desventaja grande |
@@ -309,7 +309,7 @@ Todo esto vive en el balance, no en el codigo. Es el punto de partida, no la pal
 | Arma | Numero | Valor |
 |---|---|---|
 | Arco | Tensado | 16 ticks (vanilla 20; 12 x 1.30) |
-| Arco | Velocidad de la flecha | x1.25 de la vanilla |
+| Arco | Velocidad de la flecha | x1.625 de la vanilla (+30 % del 2026-12-08) |
 | Arco | Dano a tension plena | x1.04 del vanilla (0.70 -> 0.80 -> +30% del pedido del 2026-12-07) |
 | Arco | Movimiento al tensar | x0.45 |
 | Arco | Interrupcion | cualquier dano de combate corta el tensado |
@@ -352,8 +352,8 @@ Todo esto vive en el balance, no en el codigo. Es el punto de partida, no la pal
 
 | Ronda | Que | Estado |
 |---|---|---|
-| **A** | Arco: ventana de 16, flecha x1.25, dano x1.248 (+20% del 2026-12-07), freno x0.45, corte por dano | **HECHO**, ⊥ playtest |
-| B | Ballesta: carga 15 sin freno, perno 2.7/8.7, maldicion, dos manos | **HECHO** (2026-12-07), ⊥ playtest |
+| **A** | Arco: ventana de 16, flecha x1.625, dano x1.248 (+20% del 2026-12-07), freno x0.45, corte por dano | **HECHO**, ⊥ playtest |
+| B | Ballesta: carga 15 sin freno, perno 1.89/8.7, maldicion, dos manos | **HECHO** (2026-12-07), ⊥ playtest |
 | C | Los seis modulos: item unico, mesa de herreria, tinte, stats | **HECHO** (2026-12-07), ⊥ playtest |
 | D | Colimador | pendiente |
 | **E** | **Preview del arco** (trayectoria + disco, solos y ajenos) | **HECHO**, ⊥ playtest |
@@ -417,7 +417,7 @@ vimos volar.
 
 **La ballesta y los seis kits (2026-12-07).** Los numeros de la ballesta viven en
 `config/cortescombat-server.toml` (`[crossbow]`: `crossbowRework`, `crossbowChargeTicks` 15,
-`crossbowBoltSpeed` 2.7, `crossbowBoltDamage` 8.7, `crossbowMoveFactor` 100) y su tabla pura es
+`crossbowBoltSpeed` 1.89, `crossbowBoltDamage` 8.7, `crossbowMoveFactor` 100) y su tabla pura es
 `CrossbowRules`, con la identidad `velocidad x dano base == dano` en un test sobre las siete
 filas. **La maldicion no usa `isBookEnchantable`**: esa no existe en 1.21.1 y en 1.20.1 es un
 metodo de `ItemStack`, asi que las dos patas cierran la mesa con `Item#isEnchantable` y el yunque
@@ -431,6 +431,6 @@ viajan. Reemplazar devuelve el kit anterior. **Dos ballestas, una en cada mano:*
 reparte el `useItem` de `startUseItem` -- dispara la main si esta cargada, si no la off, y el turno
 alterna la carga al sostener el boton. La ballesta cargada de la main se dibuja **en la esquina**
 (`CrossbowHoldMixin` contesta que no a `isCharged` en la llamada que la centra). Falta el playtest
-de: el tinte de los seis, la mesa, el reemplazo, el ritmo de las dos y el alcance de 2.7.
+de: el tinte de los seis, la mesa, el reemplazo, el ritmo de las dos y el alcance de 1.89.
 **Falta:** el playtest (los 16 ticks, la linea, el anillo y la desviacion), y el preview de
 la **ballesta** y del **Colimador**, que necesitan sus armas (rondas B y D).

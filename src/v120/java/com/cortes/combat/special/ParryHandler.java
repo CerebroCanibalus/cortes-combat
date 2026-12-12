@@ -77,6 +77,8 @@ public final class ParryHandler {
 
         event.setCanceled(true);
         CombatState.setParry(player, state.consume());
+        // Parrear un ataque rompe el control mental: la defensa perfecta tambien libera. (o_o)
+        com.cortes.combat.warden.WardenMind.releaseIfControlled(player);
         ModNetworking.sendParryState(player, false, state.cooldownTicks());
 
         // **Capacitor: lo que vuelve, ahora con un rayo encima.** Va aca -- donde el parry ya

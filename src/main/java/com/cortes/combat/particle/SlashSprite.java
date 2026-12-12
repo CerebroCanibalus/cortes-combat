@@ -86,7 +86,11 @@ public final class SlashSprite {
               // dibujando una espada es la mentira mas grande del catalogo, porque es el primer
               // golpe que ve cualquiera que empiece a jugar. Al final, como todo lo que se agrega,
               // para que ningun indice de arriba se mueva. (o_o)
-              "punch_hit");
+              "punch_hit",
+              // **El garrazo del Warden.** Un evento y no un perfil: el corte azul dice "te
+              // engancho el salto", que no es ninguna de las armas del jugador. Al final, como
+              // todo lo que se agrega, para que ningun indice de arriba se mueva. (o_o)
+              "claw_blue");
 
     private static final Map<WeaponProfile, String> BY_PROFILE = new EnumMap<>(WeaponProfile.class);
 
@@ -190,6 +194,9 @@ public final class SlashSprite {
      * "something was cut" at the moment the shot goes off.</p>
      */
     public static final String MUZZLE = "arcabuz_shot";
+
+    /** El garrazo azul del Warden: el corte del salto con garra. (o_o) */
+    public static final String CLAW_BLUE = "claw_blue";
 
     /**
      * Which entry of {@link #SPRITES} a name is, and zero for anything unknown.

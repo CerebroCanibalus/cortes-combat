@@ -80,7 +80,7 @@ public class MungusShell extends LargeFireball implements net.minecraft.world.en
      * del tiempo. {@code ProjectilePreview.MUNGUS_SPEED} tiene que decir lo mismo o la linea
      * mentiria sobre el arco. (o_o)</p>
      */
-    private static final double LAUNCH_SPEED = 1.105D;
+    private static final double LAUNCH_SPEED = 1.4365D;
 
     /**
      * Cuanto se le resta a la velocidad vertical por tick.

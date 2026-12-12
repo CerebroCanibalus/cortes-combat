@@ -119,6 +119,16 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> TRABAZON =
             EFFECTS.register("trabazon", com.cortes.combat.effect.TrabazonEffect::new);
 
+    /**
+     * Trombosis: lo que deja un zarcillo de sculk. <b>Cobra vida al correr o saltar.</b>
+     *
+     * <p>El trabajo vive en {@code TrombosisHandler}: el efecto es la marca que el jugador ve en el
+     * HUD mientras cada zancada cuesta. Su icono va en
+     * {@code textures/mob_effect/trombosis.png}. (o_o)</p>
+     */
+    public static final DeferredHolder<MobEffect, MobEffect> TROMBOSIS =
+            EFFECTS.register("trombosis", com.cortes.combat.effect.TrombosisEffect::new);
+
     private ModEffects() {
     }
 
@@ -172,6 +182,10 @@ public final class ModEffects {
 
     public static net.minecraft.core.Holder<MobEffect> trabazon() {
         return TRABAZON;
+    }
+
+    public static net.minecraft.core.Holder<MobEffect> trombosis() {
+        return TROMBOSIS;
     }
 
     /** Hands the register to the mod bus. Called from the mod's constructor. */

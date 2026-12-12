@@ -1,6 +1,7 @@
 package com.cortes.combat.net;
 
 import com.cortes.combat.CortesCombat;
+import com.cortes.combat.anim.EntityAnimationPayload;
 import com.cortes.combat.attack.AttackCooldown;
 import com.cortes.combat.attack.CombatEngine;
 import com.cortes.combat.attack.WeaponStats;
@@ -128,6 +129,103 @@ public final class ModNetworking {
                 .encoder(WardenSonicStatePayload::encode)
                 .decoder(WardenSonicStatePayload::decode)
                 .consumerMainThread(ModNetworking::handleWardenSonicState).add();
+        // El aviso de ataque del Warden, tambien al final: los ids van por posicion. (o_o)
+        CHANNEL.messageBuilder(WardenTellPayload.class, id++)
+                .encoder(WardenTellPayload::encode)
+                .decoder(WardenTellPayload::decode)
+                .consumerMainThread(ModNetworking::handleWardenTell).add();
+        // El tinte de los infestados, ultimo: un id por criatura. (o_o)
+        CHANNEL.messageBuilder(WardenInfestPayload.class, id++)
+                .encoder(WardenInfestPayload::encode)
+                .decoder(WardenInfestPayload::decode)
+                .consumerMainThread(ModNetworking::handleWardenInfest).add();
+        // La musica del Warden, al final por la regla de los ids por posicion. (o_o)
+        CHANNEL.messageBuilder(WardenMusicPayload.class, id++)
+                .encoder(WardenMusicPayload::encode)
+                .decoder(WardenMusicPayload::decode)
+                .consumerMainThread(ModNetworking::handleWardenMusic).add();
+        // El control mental, el ultimo de todos: los ids van por posicion. (o_o)
+        CHANNEL.messageBuilder(WardenMindPayload.class, id++)
+                .encoder(WardenMindPayload::encode)
+                .decoder(WardenMindPayload::decode)
+                .consumerMainThread(ModNetworking::handleWardenMind).add();
+        // La salida de la tierra de un infestado, despues del control mental. (o_o)
+        CHANNEL.messageBuilder(WardenEmergePayload.class, id++)
+                .encoder(WardenEmergePayload::encode)
+                .decoder(WardenEmergePayload::decode)
+                .consumerMainThread(ModNetworking::handleWardenEmerge).add();
+        // Las animaciones por entidad, al final: los ids van por posicion. (o_o)
+        CHANNEL.messageBuilder(EntityAnimationPayload.class, id++)
+                .encoder(EntityAnimationPayload::encode)
+                .decoder(EntityAnimationPayload::decode)
+                .consumerMainThread(ModNetworking::handleEntityAnimation).add();
+        // El aggro de la fase 1, despues de las animaciones: los ids van por posicion. (o_o)
+        CHANNEL.messageBuilder(WardenAggroPayload.class, id++)
+                .encoder(WardenAggroPayload::encode)
+                .decoder(WardenAggroPayload::decode)
+                .consumerMainThread(ModNetworking::handleWardenAggro).add();
+    }
+
+    /** El aggro de la fase 1: el cliente lo guarda por id y el latido lo lee. (o_o) */
+    private static void handleWardenAggro(WardenAggroPayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> com.cortes.combat.client.WardenHeartbeatClient.accept(payload));
+        context.setPacketHandled(true);
+    }
+
+    /** La animacion por entidad: el cliente guarda el clip y el reloj. (o_o) */
+    private static void handleEntityAnimation(EntityAnimationPayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> com.cortes.combat.anim.EntityAnimationClient.accept(payload));
+        context.setPacketHandled(true);
+    }
+
+    /** La salida de la tierra: el cliente guarda el id y el reloj. (o_o) */
+    private static void handleWardenEmerge(WardenEmergePayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> com.cortes.combat.client.ClientEmerging.accept(payload));
+        context.setPacketHandled(true);
+    }
+
+    /** El control mental: el cliente guarda el Warden y el reloj. (o_o) */
+    private static void handleWardenMind(WardenMindPayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> com.cortes.combat.client.WardenMindClient.accept(payload));
+        context.setPacketHandled(true);
+    }
+
+    /** La musica del Warden: el cliente guarda el estado por id y elige la pista. (o_o) */
+    private static void handleWardenMusic(WardenMusicPayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> com.cortes.combat.client.WardenMusicClient.accept(payload));
+        context.setPacketHandled(true);
+    }
+
+    /** El aviso de ataque: el cliente lo temporiza y dibuja el pulso del pecho. (o_o) */
+    private static void handleWardenTell(WardenTellPayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> com.cortes.combat.client.WardenTellClient.accept(payload));
+        context.setPacketHandled(true);
+    }
+
+    /** El tinte de los infestados: el cliente guarda el id y el renderer lo consulta. (o_o) */
+    private static void handleWardenInfest(WardenInfestPayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> {
+            com.cortes.combat.client.ClientInfested.mark(payload.entityId());
+            if (com.cortes.combat.config.ClientConfig.DEBUG.get()) {
+                com.cortes.combat.CortesCombat.LOGGER.info(
+                        "[warden] tinte en el cliente: id {}", payload.entityId());
+            }
+        });
+        context.setPacketHandled(true);
     }
 
     /** Los dos botones del par del Guardian: el server reconcilia el borde. */

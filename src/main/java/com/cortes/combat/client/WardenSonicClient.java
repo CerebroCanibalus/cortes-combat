@@ -42,6 +42,31 @@ public final class WardenSonicClient {
     /** Ticks entre repeticiones de la intencion mientras los dos botones siguen abajo. */
     private static final int REPEAT_TICKS = 4;
 
+    /**
+     * Una linea por borde del par de botones, con el mismo espiritu que el {@code [arcabuz] held=}.
+     *
+     * <p>El reporte "no pasa nada" tiene tres causas posibles y esta linea nombra dos: si los dos
+     * botones no estuvieron abajo juntos, o si el par no era del Guardian. La tercera -- el
+     * paquete -- la contesta el servidor. (o_o)</p>
+     */
+    private static final org.slf4j.Logger LOG =
+            org.slf4j.LoggerFactory.getLogger("cortescombat");
+
+    /** El ultimo valor crudo del par de botones, para escribir solo en el borde. */
+    private static boolean lastRaw;
+
+    /**
+     * La recarga terminada: el aviso de que la habilidad volvio a estar lista.
+     *
+     * <p><b>Es la grabacion del dueno, y va aca, no al final del haz.</b> El pedido fue explicito:
+     * el sonido marca el <em>circulito de recarga</em> terminando, que es cuando la habilidad vuelve
+     * a estar disponible; el fin del rayo lo usa el servidor a un pitch mas bajo
+     * ({@code WardenSonicHandler}). El reloj del castigo es del cliente, asi que suena local y no
+     * viaja: mandarlo por red seria un paquete para reproducir lo que el cliente ya sabe. (o_o)</p>
+     */
+    private static final net.minecraft.sounds.SoundEvent READY_SOUND =
+            com.cortes.combat.sound.CombatSounds.event("cortescombat:warden_guante_charge");
+
     /** El reloj del dueno, predicho. */
     private static WardenSonic local = WardenSonic.IDLE;
 
@@ -97,6 +122,14 @@ public final class WardenSonicClient {
                 && mc.options.keyAttack.isDown() && mc.options.keyUse.isDown();
     }
 
+    /** El id del item en el registro, para la linea del borde. (o_o) */
+    private static String idOf(net.minecraft.world.item.ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return "vacio";
+        }
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+    }
+
     /**
      * Un tick del cliente: la intencion, el borde y la prediccion del dueno.
      *
@@ -108,6 +141,7 @@ public final class WardenSonicClient {
         if (player == null) {
             local = WardenSonic.IDLE;
             lastSent = false;
+            lastRaw = false;
             REMOTE.clear();
             return;
         }
@@ -116,6 +150,14 @@ public final class WardenSonicClient {
                 && !player.isUsingItem()
                 && bothDown(mc)
                 && Gloves.isWardenPair(player);
+        boolean raw = bothDown(mc);
+        if (raw != lastRaw) {
+            lastRaw = raw;
+            LOG.info("[sonico] botones={} ambos={} pantalla={} usando={} par={} main={} off={}",
+                    raw, both, mc.screen != null, player.isUsingItem(),
+                    Gloves.isWardenPair(player),
+                    idOf(player.getMainHandItem()), idOf(player.getOffhandItem()));
+        }
         if (both) {
             if (!lastSent) {
                 // **El borde: la habilidad empieza y el golpe abierto se abandona.** El guante
@@ -136,6 +178,7 @@ public final class WardenSonicClient {
         // **La prediccion del dueno.** Si el boton esta abajo y el reloj esta listo, arranca; si
         // no, una carga viva se corta. Despues avanza, siempre: el haz y el castigo son parte del
         // mismo reloj y el cliente los dibuja mientras el servidor los confirma.
+        boolean wasCooling = local.cooling();
         if (both) {
             if (local.ready()) {
                 local = local.started();
@@ -144,6 +187,11 @@ public final class WardenSonicClient {
             local = local.cancelled();
         }
         local = local.tick();
+        // **El aviso de recarga terminada, con el par en la mano.** Se pregunta por el par por la
+        // misma razon que el aro: el aviso de un arma que no estas sosteniendo es ruido. (o_o)
+        if (wasCooling && local.isIdle() && Gloves.isWardenPair(player)) {
+            player.playSound(READY_SOUND, 0.9F, 1.0F);
+        }
     }
 
     private static void send(boolean bothHeld) {
@@ -197,6 +245,7 @@ public final class WardenSonicClient {
         REMOTE.clear();
         local = WardenSonic.IDLE;
         lastSent = false;
+        lastRaw = false;
     }
 
     // --- las poses ---------------------------------------------------------------------------

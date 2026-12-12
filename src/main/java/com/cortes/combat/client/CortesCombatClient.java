@@ -31,6 +31,9 @@ public class CortesCombatClient {
 
     public CortesCombatClient(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+        // **Los clips de animacion del Warden en la libreria generica.** Se registran una vez, en
+        // el arranque del cliente; el servidor solo manda el id. (o_o)
+        WardenAnimations.register();
         NeoForge.EVENT_BUS.register(SwingInputHandler.class);
         // ItemViewModel is deliberately absent. It used to be registered here, because the
         // viewmodel was drawn from a RenderHandEvent listener. It is drawn from
@@ -42,6 +45,9 @@ public class CortesCombatClient {
         NeoForge.EVENT_BUS.register(GuardInputHandler.class);
         NeoForge.EVENT_BUS.register(SpecialInputHandler.class);
         NeoForge.EVENT_BUS.register(ClientTasks.class);
+        // **El control mental del Warden.** El evento del input se engancha en la clase; aca solo se
+        // registra en el bus del cliente. (o_o)
+        NeoForge.EVENT_BUS.register(WardenMindClient.class);
         // The nether star's camera shake. Registered here like every other client listener, on the
         // game bus, because it is a per-frame viewport event fired from Camera.setup.
         NeoForge.EVENT_BUS.register(ReactorShake.class);
@@ -98,6 +104,9 @@ public class CortesCombatClient {
         modEventBus.addListener(CrossbowColors::register);
         modEventBus.addListener(CortesCombatClient::onClientSetup);
         modEventBus.addListener(CortesCombatClient::registerEntityRenderers);
+        // **La capa del modelo del zarcillo.** Sin esto el renderer pide una capa que nadie
+        // horneo y el cliente revienta al hornear modelos, no al dibujar. (o_o)
+        modEventBus.addListener(CortesCombatClient::registerLayerDefinitions);
         // **Las poses de los weapon packs, que son assets y no config.** Se releen con cada
         // resource reload (F3+T las trae sin reiniciar), igual que los modelos y los sonidos.
         // El evento existe con el mismo nombre y método en las dos patas; el rename del Sync
@@ -184,6 +193,14 @@ public class CortesCombatClient {
         event.registerSpriteSet(com.cortes.combat.registry.ModParticleTypes.MOSCA.get(),
                 sprites -> (options, level, x, y, z, dx, dy, dz) ->
                         new com.cortes.combat.particle.MoscaParticle(
+                                level, x, y, z, dx, dy, dz, sprites));
+
+        // **El rayo sonico del Guardian.** Sin proveedor, `ParticleEngine` devuelve null y la
+        // particula se descarta en silencio: el haz no se ve y no hay ni un error en el log. Es la
+        // misma trampa que ya costo el slash y la purificacion. (o_o)
+        event.registerSpriteSet(com.cortes.combat.registry.ModParticleTypes.SONIC_BEAM.get(),
+                sprites -> (options, level, x, y, z, dx, dy, dz) ->
+                        new com.cortes.combat.particle.SonicBeamParticle(
                                 level, x, y, z, dx, dy, dz, sprites));
 
         // **La lectura de un golpe.** El proveedor recibe las opciones, y de ahi salen las dos
@@ -301,6 +318,26 @@ public class CortesCombatClient {
         event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.MUNGUS_SHELL.get(),
                 context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(
                         context, 3.0F, true));
+        // **Y el zarcillo de sculk**, el unico con modelo de entidad propio: dos planos cruzados
+        // que brotan del piso. Ver `SculkTendrilRenderer` para el orden de la pose. (o_o)
+        event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.SCULK_TENDRIL.get(),
+                SculkTendrilRenderer::new);
+        // **Y el gob del vomito**, con su amalgama de cubos girando. Tercera entidad con modelo.
+        event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.SCULK_GOB.get(),
+                SculkGobRenderer::new);
+    }
+
+    /**
+     * La capa del modelo del zarcillo: <b>el segundo paso del registro</b>, el que se olvida.
+     *
+     * <p>Un {@code EntityRendererProvider.Context#bakeLayer} pide una capa horneada; si nadie la
+     * declaro, el error sale al hornear modelos del cliente y no cuando la entidad aparece, asi
+     * que un playtest que no llega a mirar el zarcillo igual revienta al entrar al mundo. (o_o)</p>
+     */
+    public static void registerLayerDefinitions(
+            net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(SculkTendrilModel.LAYER, SculkTendrilModel::createBodyLayer);
+        event.registerLayerDefinition(SculkGobModel.LAYER, SculkGobModel::createBodyLayer);
     }
 
     /**

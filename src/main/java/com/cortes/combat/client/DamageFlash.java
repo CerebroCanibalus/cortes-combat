@@ -121,8 +121,40 @@ public final class DamageFlash {
      */
     public static final int DEATH_WHITE_COLUMN = 15;
 
-    /** El rojo del golpe, con el alpha de {@link #RED_ALPHA}. */
+    /** La fila del rojo del golpe, con el alpha de {@link #RED_ALPHA}. */
     public static final int STRONGER_RED = (RED_ALPHA << 24) | 0x0000FF;
+
+    /**
+     * La fila del rojo TENUE de las capas emisivas. <b>Sin usar por vanilla.</b> (o_o)
+     *
+     * <p><b>Y es la respuesta a "que se tiña, no que se apague".</b> El brillo del Warden no puede
+     * recibir el rojo del cuerpo: con el alpha del golpe (0x20) el shader deja pasar un octavo de la
+     * textura y la capa emisiva se vuelve roja entera; con el negro, desaparece. Esta fila usa un
+     * alpha alto a proposito -- ver {@link #EMISSIVE_ALPHA} -- para que el avalanche sea un
+     * <em>tinte</em> encima de la luz.</p>
+     */
+    public static final int EMISSIVE_RED_ROW = 0;
+
+    /** La fila del negro TENUE de las capas emisivas: el impacto, atenuado. (o_o) */
+    public static final int EMISSIVE_IMPACT_ROW = 1;
+
+    /**
+     * El alpha de las filas emisivas: <b>0xC0 = 75 % de textura y 25 % de tinte</b>. (o_o)
+     *
+     * <p><b>Por que 0xC0 y no 0x20.</b> El shader mezcla {@code mix(overlay.rgb, textura.rgb, a)}
+     * donde {@code a} es el alpha de la fila: cuanto MAS alpha, MAS textura sobrevive. El cuerpo usa
+     * 0x20 (12,5 % de textura, o sea 87,5 % de color) porque un golpe tiene que inundar la piel. Una
+     * capa emisiva es al reves: la luz es el material, y el golpe solo la visita. Con 0xC0 el brillo
+     * conserva tres cuartos de si y el cuarto restante es el color del flash -- se lee como una luz
+     * que se enrojece al recibir, que es lo que se pidio.</p>
+     */
+    public static final int EMISSIVE_ALPHA = 0xC0;
+
+    /** El rojo tenue de las capas emisivas. */
+    public static final int EMISSIVE_RED = (EMISSIVE_ALPHA << 24) | 0x0000FF;
+
+    /** El impacto tenue de las capas emisivas: negro al 25 %, no el apagon del cuerpo. */
+    public static final int EMISSIVE_IMPACT = (EMISSIVE_ALPHA << 24) | 0x000000;
 
     /**
      * El frame negro: <b>canales en cero</b>, con el alpha que el playtest produjo.
@@ -161,7 +193,35 @@ public final class DamageFlash {
         if (row == RED_ROW) {
             return STRONGER_RED;
         }
+        if (row == EMISSIVE_IMPACT_ROW) {
+            return EMISSIVE_IMPACT;
+        }
+        if (row == EMISSIVE_RED_ROW) {
+            return EMISSIVE_RED;
+        }
         return colour;
+    }
+
+    /**
+     * La fila del flash para una capa <b>emisiva</b>, o {@code -1} si no hay flash. (o_o)
+     *
+     * <p><b>Las capas que brillan no usan las filas del cuerpo, usan las tenues.</b> La logica de
+     * tiempo es la misma que {@link #rowFor} -- el impacto manda los primeros ticks y el rojo
+     * despues -- porque un flash que se comporta distinto en dos capas del mismo cuerpo se lee como
+     * dos golpes. Lo que cambia es la fila: alfa alto, asi el brillo sobrevive y solo se tine.</p>
+     *
+     * <p>El {@code -1} es el caso sin flash, y el mixin lo traduce a {@code NO_OVERLAY}: devolver la
+     * fila "sin tinte" desde aca obligaria a este archivo puro a conocer un entero de una clase de
+     * Minecraft, que es justo lo que no puede hacer. (o_o)</p>
+     *
+     * @param hurtTime el contador del cuerpo; cero o menos significa que no esta herido
+     * @return la fila tenue del impacto o del rojo, o {@code -1} si no hay nada que tintar
+     */
+    public static int emissiveRow(int hurtTime) {
+        if (hurtTime <= 0) {
+            return -1;
+        }
+        return hurtTime > FLASH_TICKS - IMPACT_TICKS ? EMISSIVE_IMPACT_ROW : EMISSIVE_RED_ROW;
     }
 
     /**

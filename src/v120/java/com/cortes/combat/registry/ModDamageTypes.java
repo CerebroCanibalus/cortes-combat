@@ -37,6 +37,11 @@ public final class ModDamageTypes {
             Registries.DAMAGE_TYPE,
             ResourceIds.rl("warhammer_partial"));
 
+    /** El golpe basico del Warden reworkeado: ver el gemelo compartido. (o_o) */
+    public static final ResourceKey<DamageType> WARDEN_MAUL = ResourceKey.create(
+            Registries.DAMAGE_TYPE,
+            ResourceIds.rl("warden_maul"));
+
     private ModDamageTypes() {
     }
 
@@ -58,9 +63,14 @@ public final class ModDamageTypes {
         return new DamageSource(holderFor(player, WARHAMMER_PARTIAL), player, player);
     }
 
-    private static net.minecraft.core.Holder<DamageType> holderFor(Player player,
-            ResourceKey<DamageType> key) {
-        return player.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
+    /** El golpe basico del Warden: el bicho como causante y como directo. (o_o) */
+    public static DamageSource wardenMaul(net.minecraft.world.entity.LivingEntity from) {
+        return new DamageSource(holderFor(from, WARDEN_MAUL), from, from);
+    }
+
+    private static net.minecraft.core.Holder<DamageType> holderFor(
+            net.minecraft.world.entity.Entity entity, ResourceKey<DamageType> key) {
+        return entity.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
                 .getHolderOrThrow(key);
     }
 

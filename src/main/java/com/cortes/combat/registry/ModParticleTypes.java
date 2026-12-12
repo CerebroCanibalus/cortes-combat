@@ -110,6 +110,16 @@ public final class ModParticleTypes {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> CURAR =
             PARTICLE_TYPES.register("curar", () -> new SimpleParticleType(false));
 
+    /**
+     * El rayo del golpe sonico: una chispa ancha que vuela por el haz.
+     *
+     * <p>Sin parametros, como la sangre y la curacion: la animacion de cinco cuadros vive en el
+     * {@code .mcmeta} de al lado y el movimiento lo pone quien la espawnea, no la particula.
+     * (o_o)</p>
+     */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SONIC_BEAM =
+            PARTICLE_TYPES.register("sonic_beam", () -> new SimpleParticleType(false));
+
     private ModParticleTypes() {
     }
 }

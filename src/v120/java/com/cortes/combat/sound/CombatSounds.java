@@ -95,6 +95,34 @@ public final class CombatSounds {
     }
 
     /**
+     * Un sonido de este mod, por nombre, sin preguntarle a un perfil.
+     *
+     * <p>Existe por el remate del par de guanteletes, que no es un perfil: la tabla de
+     * {@link ModSounds} tiene una fila por perfil y el remate comparte perfil con el punetazo
+     * comun. Gemelo de la pata compartida. (o_o)</p>
+     */
+    public static void playNamed(ServerLevel level, Entity at, String name) {
+        playNamed(level, at, name, 1.0F);
+    }
+
+    /**
+     * El mismo, con un pitch: el golpe N de la cadena de los guanteletes sube un escalon y el
+     * remate vuelve al tono base. Gemelo de la pata compartida. (o_o)
+     */
+    public static void playNamed(ServerLevel level, Entity at, String name, float pitch) {
+        SoundEvent event = event(name);
+        if (event == null) {
+            return;
+        }
+        if (REPORTED.add(name)) {
+            org.slf4j.LoggerFactory.getLogger("cortescombat")
+                    .info("[sonido] '{}' pedido, pitch por golpe de la cadena", name);
+        }
+        level.playSound(null, at.getX(), at.getY(), at.getZ(),
+                event, SoundSource.PLAYERS, 1.0F, pitch);
+    }
+
+    /**
      * The maza's air smash, played at the thing it landed on.
      *
      * @param fallRatio how much of the fall's bonus was earned, 0..1. Zero never reaches here

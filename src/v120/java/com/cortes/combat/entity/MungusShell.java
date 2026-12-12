@@ -31,7 +31,7 @@ public class MungusShell extends LargeFireball implements net.minecraft.world.en
      * que los cero coma ochenta y cinco de la primera version. La linea del preview dice el mismo
      * numero. (o_o)</p>
      */
-    private static final double LAUNCH_SPEED = 1.105D;
+    private static final double LAUNCH_SPEED = 1.4365D;
 
     /**
      * Cuanto se le resta a la velocidad vertical por tick.

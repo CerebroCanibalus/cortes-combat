@@ -27,8 +27,14 @@ public record BowTuning(boolean enabled, int drawTicks, float arrowSpeed, float 
      *
      * <p>Es tambien el valor que se usa cuando la config todavia no se cargo -- el mismo criterio
      * que {@code ServerConfig.combatRework()}, que contesta "si" antes de que exista la spec.</p>
+     *
+     * <p><b>La flecha vuela un 30 % mas rapido (1.25 -> 1.625) y el dano NO se movio.</b> Son dos
+     * numeros separados a proposito: el dano final es {@code velocidad * dano base}, y
+     * {@code BowRules#baseDamageScale} divide por la velocidad, asi que subir el vuelo deja el
+     * golpe donde estaba. Lo que compra la velocidad es una parabola mas plana y menos tiempo en
+     * el aire, que es la mitad de "el arco responde". (o_o)</p>
      */
-    public static final BowTuning DESIGN = new BowTuning(true, 16, 1.25F, 1.248F, 0.45F);
+    public static final BowTuning DESIGN = new BowTuning(true, 16, 1.625F, 1.248F, 0.45F);
 
     public BowTuning {
         // **Una ventana de cero divide por cero en la curva.** El TOML ya limita, pero el record

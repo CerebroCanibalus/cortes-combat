@@ -11,7 +11,6 @@ import com.cortes.combat.state.WardenSonic;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -51,8 +50,72 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class WardenSonicHandler {
 
+    /**
+     * Una linea por arranque y por rechazo, con el mismo espiritu que el {@code [arcabuz] held=}.
+     *
+     * <p>Un playtest que reporta "no pasa nada" no puede distinguir tres cosas: que los dos botones
+     * no se apretaron juntos, que el par no era del Guardian, o que el paquete no llego. El borde
+     * del arranque y un rechazo por segundo (no por paquete) nombran las tres. (o_o)</p>
+     */
+    private static final org.slf4j.Logger LOG =
+            org.slf4j.LoggerFactory.getLogger("cortescombat");
+
     /** Radio del haz. Un cuerpo, no un cono: se apunta con la mirada. */
-    private static final double BEAM_RADIUS = 0.7D;
+    private static final double BEAM_RADIUS = 1.15D;
+
+    /**
+     * Cada cuántos ticks se dibuja una tanda de chispas del haz.
+     *
+     * <p><b>Dos y no uno.</b> Cada tanda son varias chispas por muestra y cada chispa vive nueve
+     * ticks: dibujar por tick llenaría el aire de cientos de partículas para decir lo mismo. A
+     * medio segundo por segundo el chorro se lee continuo porque lo que se mueve es la chispa, no
+     * la fuente. (o_o)</p>
+     */
+    private static final int BEAM_DRAW_TICKS = 2;
+
+    /**
+     * Ticks entre championes de temblor. Uno al abrir el haz y uno por segundo de los cinco.
+     *
+     * <p>Ver {@code ShakeKind.SONIC_BEAM}: es un estado, no un golpe, y por eso se repite. (o_o)</p>
+     */
+    private static final int SHAKE_TICKS = 20;
+
+    /** Escalones de la cinta del haz, en bloques. */
+    private static final double BEAM_RING_STEP = 1.25D;
+
+    /**
+     * El estruendo del haz, armado por id.
+     *
+     * <p><b>{@code createVariableRangeEvent} y no una constante del registro</b>: los sonidos de
+     * un mod viven en su {@code sounds.json}, no en {@code BuiltInRegistries.SOUND_EVENT}, y
+     * preguntarle al registro por el nombre devuelve null para siempre. Es la misma leccion que
+     * {@code CombatSounds#event} ya tiene escrita. (o_o)</p>
+     */
+    private static final net.minecraft.sounds.SoundEvent BEAM_SOUND =
+            com.cortes.combat.sound.CombatSounds.event("cortescombat:sonic_beam");
+
+    /**
+     * La grabacion del dueno, reusada en el FIN DEL HAZ a un pitch bajo.
+     *
+     * <p><b>La grabacion es el aviso de "habilidad lista", y ese aviso vive en el cliente</b>
+     * ({@code WardenSonicClient}), porque el reloj del castigo es del dueno. Aca se usa la misma
+     * grabacion por un pedido explicito: "para cuando acaba el rayo el sonido quedaria bien en un
+     * pitch bajo". El cierre del haz es un golpe grave y apagado, no el aviso agudo de la recarga.
+     * La carga, en cambio, es el {@code entity.warden.sonic_charge} de vanilla a pitch alto. (o_o)</p>
+     */
+    private static final net.minecraft.sounds.SoundEvent RELOAD_SOUND =
+            com.cortes.combat.sound.CombatSounds.event("cortescombat:warden_guante_charge");
+
+    /** El pitch de la carga del Warden: mas agudo que el de vanilla, para que se sienta propio. */
+    private static final float CHARGE_PITCH = 1.25F;
+
+    /** El cierre del haz: la misma grabacion, hundida, para que suene a "se apago". (o_o) */
+    private static final float BEAM_END_PITCH = 0.72F;
+
+    /** La chispa del haz, leida en el momento: el registro todavia no existia al cargar la clase. */
+    private static net.minecraft.core.particles.SimpleParticleType particle() {
+        return com.cortes.combat.registry.ModParticleTypes.SONIC_BEAM.get();
+    }
 
     /** Ticks de la lentitud que se refresca mientras se carga. */
     private static final int SLOWNESS_TICKS = 10;
@@ -79,13 +142,22 @@ public final class WardenSonicHandler {
             if (!state.charging()) {
                 return;
             }
+            LOG.info("[sonico] carga cortada");
             CombatState.setWardenSonic(player, WardenSonic.IDLE);
             sync(player, WardenSonic.IDLE);
             return;
         }
         if (!state.ready() || !Gloves.isWardenPair(player)) {
+            // Se repite cada veinte ticks: el cliente manda la intencion cada cuatro mientras los
+            // dos botones estan abajo, y cuatro lineas por segundo no las lee nadie. (o_o)
+            if (player.tickCount % 20 == 0) {
+                LOG.info("[sonico] rechazo: fase={} listo={} par={} main={} off={}",
+                        state.phase(), state.ready(), Gloves.isWardenPair(player),
+                        idOf(player.getMainHandItem()), idOf(player.getOffhandItem()));
+            }
             return;
         }
+        LOG.info("[sonico] carga abierta");
         // **Una sola carga viva a la vez.** La misma exclusividad que la especial del boton
         // derecho: la carga del golpe y la de la especial se apagan cuando arranca esta, o el
         // jugador queda con tres relojes encendidos y una sola barra.
@@ -95,7 +167,8 @@ public final class WardenSonicHandler {
         CombatState.setWardenSonic(player, started);
         sync(player, started);
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 1.0F, 1.0F);
+                net.minecraft.sounds.SoundEvents.WARDEN_SONIC_CHARGE,
+                SoundSource.PLAYERS, 1.0F, CHARGE_PITCH);
     }
 
     /**
@@ -127,6 +200,15 @@ public final class WardenSonicHandler {
         // contador veinte veces por segundo durante treinta de castigo serian doce mil paquetes
         // para decir lo mismo. El latido es para el que EMPIEZA a mirar a mitad del ataque.
         boolean phaseChanged = next.phase() != state.phase();
+        if (next.firing() && !state.firing()) {
+            // El unico momento del haz que vale una linea: el arranque. (o_o)
+            LOG.info("[sonico] haz");
+        }
+        if (next.cooling() && state.firing()) {
+            // El haz se apago: arranca el castigo, y la misma grabacion del aviso suena hundida. (o_o)
+            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    RELOAD_SOUND, SoundSource.PLAYERS, 1.0F, BEAM_END_PITCH);
+        }
         if (phaseChanged || next.ticks() % 20 == 0) {
             sync(player, next);
         }
@@ -142,17 +224,35 @@ public final class WardenSonicHandler {
             return;
         }
         if (!state.firing()) {
-            // El primer tick del haz: el estruendo, para el jugador y para quien mire.
+            // El primer tick del haz: el estruendo. **Nuestro archivo y no el del Warden**: el
+            // pedido fue un sonido propio, con almas gritando de fondo, no el boom de vanilla.
+            // (o_o)
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.0F, 1.0F);
+                    BEAM_SOUND, SoundSource.PLAYERS, 1.0F, 1.0F);
         }
         Beam beam = beam(player, level);
         if (next.pulsesThisTick()) {
             pulse(player, level, beam);
         }
-        if (ServerConfig.particles()) {
+        // **El temblor va con el reloj del haz, no con el pulso de dano.** Uno al abrirlo y uno
+        // por segundo: lo siente el que lo hace y los que estan a su alrededor, que es el pedido.
+        // (o_o)
+        if (next.ticks() % SHAKE_TICKS == 0) {
+            com.cortes.combat.fx.Shake.around(level,
+                    player.getX(), player.getY() + 1.0D, player.getZ(),
+                    com.cortes.combat.fx.ShakeKind.SONIC_BEAM);
+        }
+        if (ServerConfig.particles() && next.ticks() % BEAM_DRAW_TICKS == 0) {
             drawBeam(level, beam);
         }
+    }
+
+    /** El id del item en el registro, para la linea de rechazo. (o_o) */
+    private static String idOf(net.minecraft.world.item.ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return "vacio";
+        }
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 
     /** Si este jugador tiene la habilidad andando, para las puertas del combate. */
@@ -213,9 +313,9 @@ public final class WardenSonicHandler {
             target.invulnerableTime = 0;
             target.hurt(source, damage);
             if (ServerConfig.particles()) {
-                level.sendParticles(ParticleTypes.SONIC_BOOM,
+                level.sendParticles(particle(),
                         target.getX(), target.getY() + target.getBbHeight() * 0.5D,
-                        target.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                        target.getZ(), 6, 0.3D, 0.3D, 0.3D, 0.06D);
             }
         }
     }
@@ -228,10 +328,13 @@ public final class WardenSonicHandler {
             return;
         }
         Vec3 step = delta.scale(1.0D / length);
-        for (double travelled = 0.6D; travelled < length; travelled += 1.0D) {
+        for (double travelled = 0.5D; travelled < length; travelled += BEAM_RING_STEP) {
             Vec3 at = beam.from().add(step.scale(travelled));
-            level.sendParticles(ParticleTypes.SCULK_SOUL,
-                    at.x, at.y, at.z, 1, 0.04D, 0.04D, 0.04D, 0.0D);
+            // **UNA por tramo, y el ancho lo pone el cuadro.** El pedido fue exactamente eso: con
+            // cuatro por escalon el haz se leia como una nube y tapaba lo que estaba adelante.
+            // Una onda de 1,15 bloques cada 1,25 bloques no deja hueco, asi que el tubo se ve
+            // igual de ancho con un cuarto de las particulas. (o_o)
+            level.sendParticles(particle(), at.x, at.y, at.z, 1, 0.1D, 0.1D, 0.1D, 0.0D);
         }
     }
 

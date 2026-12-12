@@ -813,8 +813,25 @@ public final class CombatEngine {
         }
         // Same place, same branch: a charged hit is a different slash AND a different sound, and
         // the two must never disagree about which happened.
-        com.cortes.combat.sound.CombatSounds.play(level, player, stats.profile(),
-                charged ? ModSounds.Kind.CHARGED_HIT : ModSounds.Kind.HIT);
+        // **Y el remate del par tiene el suyo, por la misma razon que el arte.** Con el sonido del
+        // punetazo comun el cuarto golpe sonaria igual que los otros tres mientras pega el doble y
+        // derriba. La tabla de {@link ModSounds} es por perfil y el remate no es un perfil, asi que
+        // este es el unico que sale por nombre. (o_o)
+        if (finisher && stats.profile() == WeaponProfile.GUANTES) {
+            com.cortes.combat.sound.CombatSounds.playNamed(level, player,
+                    com.cortes.combat.sound.ModSounds.GLOVE_FINISHER);
+        } else if (stats.profile() == WeaponProfile.GUANTES) {
+            // **El golpe de la cadena sube de tono, y el remate vuelve al base.** La cadena ya
+            // avanzo (onHitLanded corre antes que este metodo), asi que el contador de aca es el
+            // golpe que acaba de pegar. Ver Gloves#hitPitch. (o_o)
+            int hits = com.cortes.combat.hands.Gloves.combo(player).hits();
+            com.cortes.combat.sound.CombatSounds.playNamed(level, player,
+                    com.cortes.combat.sound.ModSounds.of(stats.profile(), ModSounds.Kind.HIT),
+                    com.cortes.combat.hands.Gloves.hitPitch(hits));
+        } else {
+            com.cortes.combat.sound.CombatSounds.play(level, player, stats.profile(),
+                    charged ? ModSounds.Kind.CHARGED_HIT : ModSounds.Kind.HIT);
+        }
 
         // **The fall's own voice, and only when there was one.** The hit above is the same
         // recording at every height, so a two block drop and an eight block one sounded identical

@@ -479,7 +479,10 @@ public final class WeaponStats {
         // prediccion del cliente, el comando y la barra del HUD. Una respuesta en otro
         // sitio seria una segunda opinion, y el cliente y el server tienen que decir lo
         // mismo.</p>
-        float tempo = TEMPO.getOrDefault(profile, 1.0F) * duelFactor(holder, profile);
+        float tempo = TEMPO.getOrDefault(profile, 1.0F) * duelFactor(holder, profile)
+                // **Y un guante sin pareja va mucho mas lento.** El arma es el par; medio par es una
+                // mano con chapa. Ver HandRules#LONE_GLOVE_FACTOR. (o_o)
+                * HandRules.loneGloveFactor(profile, of(holder.getOffhandItem()).profile());
         int interval = AttackTiming.scaleFor(base, tempo);
         // Haste (prisa minera) reduce el cooldown duro adicionalmente.
         // El Haste vanilla ya sube ATTACK_SPEED (+10%/nivel), que ya reduce el intervalo base.
@@ -505,7 +508,10 @@ public final class WeaponStats {
         ItemStack stack = holder.getOffhandItem();
         WeaponProfile profile = of(stack).profile();
         float speed = com.cortes.combat.platform.WeaponAttr.of(stack).speed();
-        float tempo = tempoFor(profile) * duelFactor(holder, profile);
+        // La misma pregunta que la main, con los perfiles al reves: un guante solo en la offhand
+        // tampoco corre a la velocidad del par. (o_o)
+        float tempo = tempoFor(profile) * duelFactor(holder, profile)
+                * HandRules.loneGloveFactor(profile, of(holder.getMainHandItem()).profile());
         int interval = AttackTiming.scaleFor(speed, tempo);
         int hasteLevel = hasteLevelOf(holder);
         double multiplier = AttackTiming.hasteCooldownMultiplier(hasteLevel);
