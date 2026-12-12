@@ -237,6 +237,38 @@ public final class ServerConfig {
     public static final ModConfigSpec.DoubleValue WARDEN_CHASE_DIG_MIN;
     /** Enfriamiento de la persecucion, en ticks. (o_o) */
     public static final ModConfigSpec.IntValue WARDEN_CHASE_DIG_COOLDOWN;
+    /** Radio del escaneo del target compartido, en bloques. (o_o) */
+    public static final ModConfigSpec.DoubleValue BOSS_TARGET_RADIUS;
+    /** Distancia maxima a la que un target sigue siendo valido. (o_o) */
+    public static final ModConfigSpec.DoubleValue BOSS_TARGET_RANGE;
+    /** Ticks entre escaneos de la tabla de amenaza. (o_o) */
+    public static final ModConfigSpec.IntValue BOSS_SCAN_INTERVAL;
+    /** Amenaza que se pierde por escaneo cuando la gracia se agoto. (o_o) */
+    public static final ModConfigSpec.IntValue BOSS_THREAT_DECAY;
+    /** Ticks sin verse antes de podar una entrada sin amenaza. (o_o) */
+    public static final ModConfigSpec.IntValue BOSS_THREAT_EXPIRY;
+    /** Duracion minima del lock de target, en ticks. (o_o) */
+    public static final ModConfigSpec.IntValue BOSS_LOCK_MIN;
+    /** Duracion maxima del lock de target, en ticks. (o_o) */
+    public static final ModConfigSpec.IntValue BOSS_LOCK_MAX;
+    /** Margen que un retador tiene que sacarle al actual, en fraccion. (o_o) */
+    public static final ModConfigSpec.DoubleValue BOSS_SWITCH_MARGIN;
+    /** Piso que un retador tiene que sacarle al actual, en puntos. (o_o) */
+    public static final ModConfigSpec.DoubleValue BOSS_SWITCH_FLOOR;
+    /** Temblor del puntaje, en puntos. (o_o) */
+    public static final ModConfigSpec.DoubleValue BOSS_JITTER_POINTS;
+    /** La barra de jefe aparece a esta distancia. (o_o) */
+    public static final ModConfigSpec.DoubleValue BOSS_BAR_SHOW;
+    /** Y se va a esta distancia. (o_o) */
+    public static final ModConfigSpec.DoubleValue BOSS_BAR_HIDE;
+    /** Amenaza por punto de dano. (o_o) */
+    public static final ModConfigSpec.IntValue BOSS_DAMAGE_THREAT;
+    /** Plus de amenaza por golpe de mascota. (o_o) */
+    public static final ModConfigSpec.IntValue BOSS_PET_HIT_THREAT;
+    /** Fraccion del dano de la mascota que va al dueno. (o_o) */
+    public static final ModConfigSpec.DoubleValue BOSS_PET_OWNER_SHARE;
+    /** Amenaza por jugador ruidoso y por escaneo. (o_o) */
+    public static final ModConfigSpec.IntValue BOSS_NOISE_THREAT;
     /** Porcentaje de la absorcion de armadura y resistencia que ignoran las habilidades. (o_o) */
     public static final ModConfigSpec.DoubleValue WARDEN_ABILITY_PENETRATION;
     /** Porcentaje que ignora el golpe basico de 14. (o_o) */
@@ -666,6 +698,72 @@ public final class ServerConfig {
                         "player needs room between pursuits.")
                 .defineInRange("wardenChaseDigCooldownTicks", 1200, 0, 7200);
 
+        BOSS_TARGET_RADIUS = BUILDER
+                .comment("Radius in blocks of the shared threat scan: players, their pets and",
+                        "hostile mobs. One scan per second, not per tick.")
+                .defineInRange("bossTargetRadius", 48.0D, 1.0D, 128.0D);
+
+        BOSS_TARGET_RANGE = BUILDER
+                .comment("A target farther than this stops being valid (64).")
+                .defineInRange("bossTargetRange", 64.0D, 1.0D, 128.0D);
+
+        BOSS_SCAN_INTERVAL = BUILDER
+                .comment("Ticks between threat scans (20 = one per second).")
+                .defineInRange("bossScanInterval", 20, 1, 200);
+
+        BOSS_THREAT_DECAY = BUILDER
+                .comment("Threat lost per scan once the grace is over (2 = two per second).")
+                .defineInRange("bossThreatDecay", 2, 0, 100);
+
+        BOSS_THREAT_EXPIRY = BUILDER
+                .comment("Ticks without being seen before an entry with no threat is pruned (300).")
+                .defineInRange("bossThreatExpiry", 300, 0, 2400);
+
+        BOSS_LOCK_MIN = BUILDER
+                .comment("Minimum target lock in ticks (60 = 1 s).")
+                .defineInRange("bossLockMinTicks", 60, 1, 1200);
+
+        BOSS_LOCK_MAX = BUILDER
+                .comment("Maximum target lock in ticks (140). The lock is rolled between min and max.")
+                .defineInRange("bossLockMaxTicks", 140, 1, 2400);
+
+        BOSS_SWITCH_MARGIN = BUILDER
+                .comment("Fraction a challenger must beat the current target by to switch (0.20).")
+                .defineInRange("bossSwitchMargin", 0.20D, 0.0D, 2.0D);
+
+        BOSS_SWITCH_FLOOR = BUILDER
+                .comment("Extra points a challenger must beat the current target by (5).")
+                .defineInRange("bossSwitchFloor", 5.0D, 0.0D, 100.0D);
+
+        BOSS_JITTER_POINTS = BUILDER
+                .comment("Score noise in points per second, so the switch is not a metronome (4).")
+                .defineInRange("bossJitterPoints", 4.0D, 0.0D, 50.0D);
+
+        BOSS_BAR_SHOW = BUILDER
+                .comment("Players within this distance see the boss bar (48).")
+                .defineInRange("bossBarShowRange", 48.0D, 1.0D, 256.0D);
+
+        BOSS_BAR_HIDE = BUILDER
+                .comment("The bar is removed past this distance (64).")
+                .defineInRange("bossBarHideRange", 64.0D, 1.0D, 256.0D);
+
+        BOSS_DAMAGE_THREAT = BUILDER
+                .comment("Threat per point of damage dealt to the boss (3).")
+                .defineInRange("bossDamageThreat", 3, 0, 100);
+
+        BOSS_PET_HIT_THREAT = BUILDER
+                .comment("Flat threat per pet hit, on top of damage: a pet that bites repeatedly",
+                        "can steal the target even if each bite is small (4).")
+                .defineInRange("bossPetHitThreat", 4, 0, 100);
+
+        BOSS_PET_OWNER_SHARE = BUILDER
+                .comment("Fraction of a pet's damage threat that also goes to its owner (0.5).")
+                .defineInRange("bossPetOwnerShare", 0.5D, 0.0D, 1.0D);
+
+        BOSS_NOISE_THREAT = BUILDER
+                .comment("Threat per noisy player per scan (3).")
+                .defineInRange("bossNoiseThreat", 3, 0, 100);
+
         WARDEN_ABILITY_PENETRATION = BUILDER
                 .comment("Percent of the armour and resistance cut that a Warden ABILITY ignores",
                         "(30 = armour keeps 70% of its reduction). The sonic does no damage.")
@@ -890,6 +988,34 @@ public final class ServerConfig {
                 WARDEN_DIG_MAX.get(),
                 WARDEN_CHASE_DIG_MIN.get(),
                 WARDEN_CHASE_DIG_COOLDOWN.get());
+    }
+
+    /**
+     * El target compartido: <b>una sola lectura para todos los jefes</b>. (o_o)
+     *
+     * <p>Los jefes futuros no vuelven a definir "a quien le pego": reciben este record y llaman a
+     * {@code BossTargeting}. La ventana del temblor queda fija en el escaneo (20 t): no es una
+     * palanca de balance, es la unidad de la reevaluacion. (o_o)</p>
+     */
+    public static com.cortes.combat.boss.BossTuning bossTuning() {
+        return new com.cortes.combat.boss.BossTuning(
+                BOSS_TARGET_RADIUS.get(),
+                BOSS_TARGET_RANGE.get(),
+                BOSS_SCAN_INTERVAL.get(),
+                BOSS_THREAT_DECAY.get(),
+                BOSS_THREAT_EXPIRY.get(),
+                BOSS_LOCK_MIN.get(),
+                BOSS_LOCK_MAX.get(),
+                BOSS_SWITCH_MARGIN.get(),
+                BOSS_SWITCH_FLOOR.get(),
+                BOSS_JITTER_POINTS.get(),
+                20,
+                BOSS_BAR_SHOW.get(),
+                BOSS_BAR_HIDE.get(),
+                BOSS_DAMAGE_THREAT.get(),
+                BOSS_PET_HIT_THREAT.get(),
+                BOSS_PET_OWNER_SHARE.get(),
+                BOSS_NOISE_THREAT.get());
     }
 
     /**

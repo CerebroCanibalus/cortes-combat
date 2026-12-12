@@ -31,12 +31,26 @@ public final class WardenBossBar {
     private WardenBossBar() {
     }
 
-    /** Abre la barra (o la reusa) y se la da a todos los jugadores de ese nivel. (o_o) */
-    public static void show(ServerLevel level, Warden warden) {
+    /**
+     * Abre la barra (o la reusa) y la reparte <b>por rango</b>: alta a {@code showRange}, baja a
+     * {@code hideRange}. (o_o)
+     *
+     * <p><b>No es para todos los del nivel.</b> Con ocho jugadores, el que esta a quinientos bloques
+     * no tiene por que ver la vida del jefe; la histeresis entre las dos distancias evita el
+     * parpadeo del que camina por el borde. (o_o)</p>
+     */
+    public static void show(ServerLevel level, Warden warden, double showRange, double hideRange) {
         ServerBossEvent bar = bar(warden);
         bar.setProgress(ratio(warden));
+        double show = Math.max(0.0D, showRange) * Math.max(0.0D, showRange);
+        double hide = Math.max(showRange, hideRange) * Math.max(showRange, hideRange);
         for (ServerPlayer player : level.players()) {
-            bar.addPlayer(player);
+            double distance = player.distanceToSqr(warden);
+            if (distance <= show) {
+                bar.addPlayer(player);
+            } else if (distance > hide) {
+                bar.removePlayer(player);
+            }
         }
     }
 

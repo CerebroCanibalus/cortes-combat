@@ -152,6 +152,11 @@ public final class WardenEngine {
         return !(entity instanceof Player player) || (!player.isCreative() && !player.isSpectator());
     }
 
+    /** Lo que el jefe nunca considera objetivo: sus infestados y otros Wardens. (o_o) */
+    private static boolean ignoreForTargeting(LivingEntity entity) {
+        return WardenStore.infested(entity) || entity instanceof Warden;
+    }
+
     /** Un Warden nuevo: vida de diseno y estado limpio. Solo en spawn, no al cargar del disco. (o_o) */
     public static void onJoin(ServerLevel level, Warden warden) {
         WardenTuning tuning = ServerConfig.wardenTuning();
@@ -411,10 +416,12 @@ public final class WardenEngine {
         }
 
         if (phase.boss()) {
-            // **Idempotente.** Ademas de refrescar la vida, crea la barra si el Warden venia de un
-            // guardado en fase 2 (nadie llamo a `show` al cargar) y le agrega los jugadores que
-            // esten en el nivel. `ServerBossEvent` deduplica, asi que por tick no manda nada. (o_o)
-            WardenBossBar.show(level, warden);
+            // **Idempotente y por rango.** Ademas de refrescar la vida, crea la barra si el Warden
+            // venia de un guardado en fase 2 y agrega/saca jugadores por distancia.
+            // `ServerBossEvent` deduplica, asi que por tick no manda nada. (o_o)
+            var bossBarTuning = ServerConfig.bossTuning();
+            WardenBossBar.show(level, warden, bossBarTuning.barShowRange(),
+                    bossBarTuning.barHideRange());
         }
 
         WardenStore.setPhase(warden, phase);
@@ -458,9 +465,8 @@ public final class WardenEngine {
         // ruido), el reloj no baja y el medidor no decae; cuando se aleja y se calla, la gracia
         // corre y despues el medidor sangra. Estar lejos ya no lo sostiene. (o_o)
         if (warden.tickCount % DECAY_INTERVAL == 0) {
-            if (phase.aggro() > 0 && phase.playerCalm() <= 0) {
-                phase = phase.withAggro(WardenRules.decayAggro(phase.aggro(), tuning.aggroDecay()));
-            }
+            // **El de jugador lo sangra la tabla en el muestreo**, con el agregado y su gracia.
+            // Aca solo queda el de mobs, que no pasa por la tabla. (o_o)
             if (phase.mobAggro() > 0 && phase.mobCalm() <= 0) {
                 phase = phase.withMobAggro(
                         WardenRules.decayAggro(phase.mobAggro(), tuning.aggroDecay()));
@@ -535,7 +541,9 @@ public final class WardenEngine {
             // **El corazon vuelve al reloj de vanilla.** En la pelea el que late es el jefe y su
             // furia es la de la fase 2: nuestro medidor ya no dice nada. (o_o)
             sendAggro(warden, WardenAggroPayload.VANILLA);
-            WardenBossBar.show(level, warden);
+            var openingBarTuning = ServerConfig.bossTuning();
+            WardenBossBar.show(level, warden, openingBarTuning.barShowRange(),
+                    openingBarTuning.barHideRange());
             return phase;
         }
         // **El latido, una vez por muestreo y con el medidor ya actualizado.** Es la unica lectura
@@ -612,13 +620,13 @@ public final class WardenEngine {
         double pressSqr = tuning.aggroPressBlocks() * tuning.aggroPressBlocks();
 
         boolean held = false;
-        int noisy = 0;
+        List<Player> noisy = new java.util.ArrayList<>();
         for (Player player : level.getEntitiesOfClass(Player.class,
                 warden.getBoundingBox().inflate(hearing), WardenEngine::attackable)) {
             double distanceSqr = warden.distanceToSqr(player);
             boolean noise = distanceSqr <= hearingSqr && isNoisy(player);
             if (noise) {
-                noisy++;
+                noisy.add(player);
             }
             if (distanceSqr <= pressSqr || noise) {
                 held = true;
@@ -630,11 +638,14 @@ public final class WardenEngine {
                 ? scanSensors(level, warden)
                 : Cue.NONE;
 
-        int aggro = phase.aggro();
+        // **El medidor de jugador sale del agregado de la tabla**, no de la suma de ruidos: ocho
+        // jugadores ya no llenan la barra ocho veces mas rapido, y el que pega pesa. (o_o)
+        long now = level.getGameTime();
+        double aggregate = com.cortes.combat.boss.BossTargeting.update(level, warden,
+                ServerConfig.bossTuning(), noisy, !held && phase.playerCalm() <= 0, now,
+                WardenEngine::ignoreForTargeting);
+        int aggro = Math.max(0, Math.min(WardenRules.AGGRO_MAX, (int) Math.round(aggregate)));
         int mobAggro = phase.mobAggro();
-        if (noisy > 0) {
-            aggro = WardenRules.addAggro(aggro, tuning.aggroPerNoise() * noisy);
-        }
         if (prey > 0) {
             mobAggro = WardenRules.addAggro(mobAggro, tuning.aggroPerRumor() * Math.min(prey, 3));
         }
@@ -679,6 +690,8 @@ public final class WardenEngine {
         // El tope duro de evasion: un jugador que merodea el borde sin comprometerse pierde el
         // aggro a los dos minutos, aunque la gracia se haya recargado. (o_o)
         if (tuning.aggroEvadeTicks() > 0 && evade >= tuning.aggroEvadeTicks()) {
+            // **El que merodea sin comprometerse pierde la tabla**, no solo el medidor. (o_o)
+            com.cortes.combat.boss.BossTargeting.clearPlayers(warden);
             aggro = 0;
             evade = 0;
             playerCalm = tuning.aggroCalmTicks();
@@ -750,14 +763,33 @@ public final class WardenEngine {
         }
         // Un jugador que pasa a creativo deja de ser objetivo tambien para el jefe: la memoria del
         // brain la escribio vanilla antes de que cambiara el modo. (o_o)
-        if (target != null && !attackable(target)) {
+        if (target != null && (!target.isAlive() || !attackable(target))) {
             clearAttackTarget(warden);
             return phase.withAttack(WardenAttack.NONE, OUT_OF_RANGE_RETRY_TICKS);
         }
-        // **El aggro de jugador ya manda, pero el jefe necesita un objetivo.** Como bloqueamos la
-        // furia vanilla en el escondite, al abrirse la pelea el Warden arranca sin target; aca se le
-        // da el jugador mas cercano para que la pelea no se quede muda si se esconde. (o_o)
-        if (target == null) {
+        // **El target lo elige la tabla de amenaza, no la cercania.** Se reevalua en el muestreo
+        // (1 s) y entre medio se respeta el lock; el brain sigue el que ya tiene. Si la tabla esta
+        // vacia (un guardado viejo), cae al mas cercano para que la pelea no quede muda. (o_o)
+        var bossTuning = ServerConfig.bossTuning();
+        if (warden.tickCount % bossTuning.scanInterval() == 0) {
+            long now = level.getGameTime();
+            com.cortes.combat.boss.BossTargeting.update(level, warden, bossTuning, List.of(), true,
+                    now, WardenEngine::ignoreForTargeting);
+            LivingEntity chosen = com.cortes.combat.boss.BossTargeting.choose(level, warden,
+                    bossTuning, now);
+            if (chosen != null) {
+                warden.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, chosen);
+                target = chosen;
+            } else if (target == null) {
+                Player nearest = level.getNearestPlayer(warden.getX(), warden.getY(),
+                        warden.getZ(), tuning.aggroRange(), WardenEngine::attackable);
+                if (nearest != null) {
+                    warden.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, nearest);
+                    target = nearest;
+                }
+            }
+        } else if (target == null) {
+            // **El primer tick no espera al muestreo**: sin objetivo, la pelea no arranca. (o_o)
             Player nearest = level.getNearestPlayer(warden.getX(), warden.getY(), warden.getZ(),
                     tuning.aggroRange(), WardenEngine::attackable);
             if (nearest != null) {
@@ -908,6 +940,8 @@ public final class WardenEngine {
         warden.setPose(Pose.STANDING);
         WardenStore.clearDigTarget(warden);
         WardenStore.setEarthUntil(warden, 0L);
+        // **Se cerro la pelea: la tabla y el lock no sobreviven.** (o_o)
+        com.cortes.combat.boss.BossTargeting.clear(warden);
         warden.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
         WardenStore.clearLeap(warden);
         WardenStore.clearAim(warden);
@@ -1031,8 +1065,16 @@ public final class WardenEngine {
             // El punto congelado es el respaldo (si se desconecto o murio en el viaje); con un
             // jugador vivo se recalcula al emerger, como la punteria de las habilidades. (o_o)
             Vec3 frozen = WardenStore.digTarget(warden);
-            Player live = level.getNearestPlayer(warden.getX(), warden.getY(), warden.getZ(),
-                    tuning.digMaxBlocks(), WardenEngine::attackable);
+            // **Emerger cerca del que pelea, no del que pasa.** La tabla ya sabe quien manda. (o_o)
+            Player live = com.cortes.combat.boss.BossTargeting.topPlayer(level, warden,
+                    ServerConfig.bossTuning());
+            if (live != null && warden.distanceTo(live) > tuning.digMaxBlocks()) {
+                live = null;
+            }
+            if (live == null) {
+                live = level.getNearestPlayer(warden.getX(), warden.getY(), warden.getZ(),
+                        tuning.digMaxBlocks(), WardenEngine::attackable);
+            }
             Vec3 at = frozen;
             Vec3 avoid = frozen != null ? frozen : warden.position();
             if (live != null) {
@@ -1334,13 +1376,22 @@ public final class WardenEngine {
      * El Warden recibio un golpe. En la fase 1 despierta; en la fase 2 suma fatiga y se agota. (o_o)
      */
     public static void onWardenDamaged(ServerLevel level, Warden warden, float amount,
-                                       boolean playerCaused) {
+                                       DamageSource source) {
         WardenTuning tuning = ServerConfig.wardenTuning();
         if (!tuning.enabled() || amount <= 0.0F) {
             return;
         }
+        // **La tabla compartida se entera de cada golpe, con atribucion.** El que pega es el que
+        // sube; una mascota reparte con su dueno. (o_o)
+        com.cortes.combat.boss.BossTargeting.onDamaged(warden, source, amount,
+                ServerConfig.bossTuning(), level.getGameTime());
+        boolean playerCaused = source.getEntity() instanceof Player;
         WardenPhase phase = WardenStore.phase(warden);
         if (playerCaused && phase.hiding()) {
+            // **El golpe del jugador abre la pelea y no puede caerse al muestrear.** Se le pone un
+            // piso de amenaza para que el agregado de la tabla no lo baje de cien. (o_o)
+            com.cortes.combat.boss.BossTargeting.forceThreat(warden,
+                    source.getEntity().getUUID(), WardenRules.AGGRO_MAX, level.getGameTime());
             // **Un golpe DEL JUGADOR ES la pelea.** Antes el dano sumaba seis de aggro y habia que
             // insistir; el playtest lo dejo claro: si le pegas, el jefe deja de fingir que no te vio
             // y abre la fase 2 en el acto. El golpe es una decision, no un tanteo. (o_o)

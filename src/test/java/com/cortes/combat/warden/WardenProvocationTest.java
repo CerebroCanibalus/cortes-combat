@@ -37,11 +37,13 @@ class WardenProvocationTest {
                 "un golpe del jugador ya no lleva el aggro al tope");
         // **Y el puente tiene que contestar bien la pregunta.** Un flechazo del jugador llega con el
         // tirador como causante; el de un esqueleto, no. (o_o)
+        assertTrue(engine.contains("source.getEntity() instanceof Player"),
+                "el motor no distingue el dano del jugador de una caida o un mob");
         for (String leg : new String[] { "main", "v120" }) {
             String events = source(Path.of("src", leg, "java", "com", "cortes", "combat", "warden",
                     "WardenEvents.java"));
-            assertTrue(events.contains("getSource().getEntity() instanceof Player"),
-                    leg + ": el puente no distingue el dano del jugador");
+            assertTrue(events.contains("onWardenDamaged(level, warden") && events.contains("getSource()"),
+                    leg + ": el puente no le pasa la fuente del dano al motor");
         }
     }
 

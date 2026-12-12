@@ -143,8 +143,7 @@ public final class WardenEvents {
                     instanceof net.minecraft.world.entity.projectile.Projectile) {
                 event.setAmount(event.getAmount() * (1.0F - Math.min(1.0F, resistance)));
             }
-            boolean playerCaused = event.getSource().getEntity() instanceof Player;
-            WardenEngine.onWardenDamaged(level, warden, event.getAmount(), playerCaused);
+            WardenEngine.onWardenDamaged(level, warden, event.getAmount(), event.getSource());
         } else if (WardenStore.infested(event.getEntity())) {
             WardenEngine.onInfestedDamaged(level, event.getEntity(), event.getAmount());
         }

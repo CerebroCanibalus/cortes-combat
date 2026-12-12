@@ -172,8 +172,7 @@ public final class WardenEvents {
             return;
         }
         if (event.getEntity() instanceof Warden warden) {
-            boolean playerCaused = event.getSource().getEntity() instanceof Player;
-            WardenEngine.onWardenDamaged(level, warden, event.getNewDamage(), playerCaused);
+            WardenEngine.onWardenDamaged(level, warden, event.getNewDamage(), event.getSource());
         } else if (WardenStore.infested(event.getEntity())) {
             WardenEngine.onInfestedDamaged(level, event.getEntity(), event.getNewDamage());
         }

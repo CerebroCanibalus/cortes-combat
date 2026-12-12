@@ -157,6 +157,22 @@ public final class ServerConfig {
     public static final ForgeConfigSpec.DoubleValue WARDEN_DIG_MAX;
     public static final ForgeConfigSpec.DoubleValue WARDEN_CHASE_DIG_MIN;
     public static final ForgeConfigSpec.IntValue WARDEN_CHASE_DIG_COOLDOWN;
+    public static final ForgeConfigSpec.DoubleValue BOSS_TARGET_RADIUS;
+    public static final ForgeConfigSpec.DoubleValue BOSS_TARGET_RANGE;
+    public static final ForgeConfigSpec.IntValue BOSS_SCAN_INTERVAL;
+    public static final ForgeConfigSpec.IntValue BOSS_THREAT_DECAY;
+    public static final ForgeConfigSpec.IntValue BOSS_THREAT_EXPIRY;
+    public static final ForgeConfigSpec.IntValue BOSS_LOCK_MIN;
+    public static final ForgeConfigSpec.IntValue BOSS_LOCK_MAX;
+    public static final ForgeConfigSpec.DoubleValue BOSS_SWITCH_MARGIN;
+    public static final ForgeConfigSpec.DoubleValue BOSS_SWITCH_FLOOR;
+    public static final ForgeConfigSpec.DoubleValue BOSS_JITTER_POINTS;
+    public static final ForgeConfigSpec.DoubleValue BOSS_BAR_SHOW;
+    public static final ForgeConfigSpec.DoubleValue BOSS_BAR_HIDE;
+    public static final ForgeConfigSpec.IntValue BOSS_DAMAGE_THREAT;
+    public static final ForgeConfigSpec.IntValue BOSS_PET_HIT_THREAT;
+    public static final ForgeConfigSpec.DoubleValue BOSS_PET_OWNER_SHARE;
+    public static final ForgeConfigSpec.IntValue BOSS_NOISE_THREAT;
     public static final ForgeConfigSpec.DoubleValue WARDEN_ABILITY_PENETRATION;
     public static final ForgeConfigSpec.DoubleValue WARDEN_MELEE_PENETRATION;
     public static final ForgeConfigSpec.DoubleValue WARDEN_MELEE_DAMAGE;
@@ -533,6 +549,70 @@ public final class ServerConfig {
                 .comment("Cooldown of the chase dig (1200 = 60 s).")
                 .defineInRange("wardenChaseDigCooldownTicks", 1200, 0, 7200);
 
+        BOSS_TARGET_RADIUS = BUILDER
+                .comment("Radius of the shared threat scan (48).")
+                .defineInRange("bossTargetRadius", 48.0D, 1.0D, 128.0D);
+
+        BOSS_TARGET_RANGE = BUILDER
+                .comment("A target farther than this stops being valid (64).")
+                .defineInRange("bossTargetRange", 64.0D, 1.0D, 128.0D);
+
+        BOSS_SCAN_INTERVAL = BUILDER
+                .comment("Ticks between threat scans (20).")
+                .defineInRange("bossScanInterval", 20, 1, 200);
+
+        BOSS_THREAT_DECAY = BUILDER
+                .comment("Threat lost per scan once the grace is over (2).")
+                .defineInRange("bossThreatDecay", 2, 0, 100);
+
+        BOSS_THREAT_EXPIRY = BUILDER
+                .comment("Ticks without being seen before an entry is pruned (300).")
+                .defineInRange("bossThreatExpiry", 300, 0, 2400);
+
+        BOSS_LOCK_MIN = BUILDER
+                .comment("Minimum target lock in ticks (60).")
+                .defineInRange("bossLockMinTicks", 60, 1, 1200);
+
+        BOSS_LOCK_MAX = BUILDER
+                .comment("Maximum target lock in ticks (140).")
+                .defineInRange("bossLockMaxTicks", 140, 1, 2400);
+
+        BOSS_SWITCH_MARGIN = BUILDER
+                .comment("Fraction a challenger must beat the current target by (0.20).")
+                .defineInRange("bossSwitchMargin", 0.20D, 0.0D, 2.0D);
+
+        BOSS_SWITCH_FLOOR = BUILDER
+                .comment("Extra points a challenger must beat the current target by (5).")
+                .defineInRange("bossSwitchFloor", 5.0D, 0.0D, 100.0D);
+
+        BOSS_JITTER_POINTS = BUILDER
+                .comment("Score noise in points per second (4).")
+                .defineInRange("bossJitterPoints", 4.0D, 0.0D, 50.0D);
+
+        BOSS_BAR_SHOW = BUILDER
+                .comment("Players within this distance see the boss bar (48).")
+                .defineInRange("bossBarShowRange", 48.0D, 1.0D, 256.0D);
+
+        BOSS_BAR_HIDE = BUILDER
+                .comment("The bar is removed past this distance (64).")
+                .defineInRange("bossBarHideRange", 64.0D, 1.0D, 256.0D);
+
+        BOSS_DAMAGE_THREAT = BUILDER
+                .comment("Threat per point of damage dealt to the boss (3).")
+                .defineInRange("bossDamageThreat", 3, 0, 100);
+
+        BOSS_PET_HIT_THREAT = BUILDER
+                .comment("Flat threat per pet hit (4).")
+                .defineInRange("bossPetHitThreat", 4, 0, 100);
+
+        BOSS_PET_OWNER_SHARE = BUILDER
+                .comment("Fraction of a pet's threat that also goes to its owner (0.5).")
+                .defineInRange("bossPetOwnerShare", 0.5D, 0.0D, 1.0D);
+
+        BOSS_NOISE_THREAT = BUILDER
+                .comment("Threat per noisy player per scan (3).")
+                .defineInRange("bossNoiseThreat", 3, 0, 100);
+
         WARDEN_ABILITY_PENETRATION = BUILDER
                 .comment("Percent of the armour/resistance cut a Warden ability ignores (30).")
                 .defineInRange("wardenAbilityArmorPenetration", 30.0D, 0.0D, 100.0D);
@@ -731,6 +811,29 @@ public final class ServerConfig {
                 WARDEN_CHASE_DIG_MIN.get(),
                 WARDEN_CHASE_DIG_COOLDOWN.get());
     }
+
+    /** El target compartido: una sola lectura para todos los jefes. (o_o) */
+    public static com.cortes.combat.boss.BossTuning bossTuning() {
+        return new com.cortes.combat.boss.BossTuning(
+                BOSS_TARGET_RADIUS.get(),
+                BOSS_TARGET_RANGE.get(),
+                BOSS_SCAN_INTERVAL.get(),
+                BOSS_THREAT_DECAY.get(),
+                BOSS_THREAT_EXPIRY.get(),
+                BOSS_LOCK_MIN.get(),
+                BOSS_LOCK_MAX.get(),
+                BOSS_SWITCH_MARGIN.get(),
+                BOSS_SWITCH_FLOOR.get(),
+                BOSS_JITTER_POINTS.get(),
+                20,
+                BOSS_BAR_SHOW.get(),
+                BOSS_BAR_HIDE.get(),
+                BOSS_DAMAGE_THREAT.get(),
+                BOSS_PET_HIT_THREAT.get(),
+                BOSS_PET_OWNER_SHARE.get(),
+                BOSS_NOISE_THREAT.get());
+    }
+
     public static com.cortes.combat.net.ServerSettings settings() {
         return settings(null);
     }

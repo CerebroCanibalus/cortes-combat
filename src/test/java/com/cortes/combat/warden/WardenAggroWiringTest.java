@@ -37,8 +37,11 @@ class WardenAggroWiringTest {
 
         assertTrue(engine.contains("sampleTypedAggro("),
                 "no hay muestreo del aggro tipado");
-        assertTrue(engine.contains("tuning.aggroPerNoise()"),
-                "el ruido del jugador no alimenta el aggro de jugador");
+        assertTrue(engine.contains("BossTargeting.update(") && engine.contains("noisy"),
+                "el ruido del jugador no alimenta la tabla de amenaza");
+        assertTrue(source(Path.of("src", "main", "java", "com", "cortes", "combat", "boss",
+                        "BossTargeting.java")).contains("tuning.noiseThreat()"),
+                "la tabla no suma ruido por jugador");
         assertTrue(engine.contains("isNoisy(") && engine.contains("player.isSprinting()"),
                 "no se pregunta si el jugador se mueve: un quieto subiria el aggro");
         // **El brazo NO es ruido.** `swinging` tambien se prende al lanzar una bola de nieve: ese
