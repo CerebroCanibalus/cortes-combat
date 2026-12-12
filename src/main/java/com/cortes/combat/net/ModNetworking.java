@@ -673,6 +673,18 @@ public final class ModNetworking {
                                 .of(player.getOffhandItem()).profile()
                         + " duelo=" + com.cortes.combat.attack.WeaponStats.inDuel(player)
                         + " par=" + com.cortes.combat.hands.Gloves.isPair(player)
+                        // **La stance resuelta por el SERVER, con su alcance y su cono.** Sin
+                        // esto, "la lanza no llega" y "el cono no pega" se diagnostican a ciegas:
+                        // el cliente puede estar en un modo y el server en el otro si el
+                        // componente no viajo. (o_o)
+                        + " modo=" + com.cortes.combat.platform.ItemStances
+                                .modeId(player.getMainHandItem())
+                        + " alcance=" + com.cortes.combat.attack.WeaponStats
+                                .of(player.getMainHandItem()).reach().distance()
+                        + "/" + com.cortes.combat.attack.WeaponStats
+                                .of(player.getMainHandItem()).reach().horizontalAngle()
+                        + "x" + com.cortes.combat.attack.WeaponStats
+                                .of(player.getMainHandItem()).reach().verticalAngle()
                         + " carga=" + com.cortes.combat.attack.WeaponStats
                                 .chargeFor(player, com.cortes.combat.attack.AttackCooldown
                                         .heldItem(player)).canCharge());

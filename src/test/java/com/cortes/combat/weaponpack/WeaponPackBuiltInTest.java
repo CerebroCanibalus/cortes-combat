@@ -40,26 +40,30 @@ class WeaponPackBuiltInTest {
         List<WeaponPackSpec.Entry> entries = builtIn.packs().get(0).weapons();
 
         Set<String> types = new HashSet<>(ArchetypeSpec.builtins().keySet());
-        long translators = entries.stream().filter(e -> e.tag() != null).count();
+        long translators = entries.stream()
+                .filter(e -> e.tag() != null && e.tag().startsWith("#cortescombat:category/"))
+                .count();
         assertEquals(types.size(), (int) translators,
                 "nueve traductores de categoria: una lista sin su otra mitad es un "
                         + "traductor que nadie invoca");
 
-        // **La alabarda declara sus stances en el built-in**, por id para no pintar a todos los
-        // polearms. (o_o)
+        // **La alabarda declara sus stances en el built-in**, por el tag del molde (son seis
+        // items `<material>_alabarda`) y no por un id fijo que no matchea ninguno. (o_o)
         WeaponPackSpec.Entry halberd = entries.stream()
-                .filter(e -> "cortescombat:alabarda".equals(e.id()))
+                .filter(e -> "#cortescombat:profile/halberd".equals(e.tag()))
                 .findFirst().orElse(null);
-        assertNotNull(halberd, "falta la entrada por id de la alabarda en el built-in");
+        assertNotNull(halberd, "falta la entrada por tag de la alabarda en el built-in");
         assertNotNull(halberd.modes(), "la alabarda tiene que declarar sus modos en YAML");
         assertEquals(2, halberd.modes().modes().size(), "corte y lanza");
 
-        // Y el resolvedor real elige esa entrada (id) por encima del traductor de tag.
-        ResolvedWeapon resolvedHalberd = PackResolver.resolve("cortescombat:alabarda",
-                Set.of("cortescombat:category/polearm")::contains, builtIn.packs());
+        // Y el resolvedor real encuentra esa entrada por el tag del molde.
+        ResolvedWeapon resolvedHalberd = PackResolver.resolve("cortescombat:iron_alabarda",
+                Set.of("cortescombat:profile/halberd")::contains, builtIn.packs());
         assertNotNull(resolvedHalberd);
         assertNotNull(resolvedHalberd.modes(),
-                "el id gana sobre el tag polearm y trae los modos");
+                "el tag profile/halberd trae los modos, y gana al traductor de category/polearm");
+        assertEquals(com.cortes.combat.core.weapon.WeaponProfile.HALBERD, resolvedHalberd.profile(),
+                "el tag del molde resuelve el perfil halberd");
 
         for (String type : types) {
             WeaponPackSpec.Entry found = entries.stream()

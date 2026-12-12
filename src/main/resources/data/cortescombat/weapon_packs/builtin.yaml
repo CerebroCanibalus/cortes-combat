@@ -36,10 +36,11 @@ weapons:
     archetype: polearm
   - match: { tag: "#cortescombat:category/axe" }
     archetype: axe
-  # La alabarda: sus dos stances viven en YAML. El id gana sobre el tag polearm, asi que solo
-  # ella las tiene; los demas polearms siguen con el arquetipo pelado. La tabla horneada
+  # La alabarda: sus dos stances viven en YAML. Por tag de molde y no por id, porque las
+  # alabardas son seis (`<material>_alabarda`) y un id fijo no matchea ninguna; el tag gana
+  # sobre el traductor de `category/polearm` por venir despues. La tabla horneada
   # (HalberdStances) queda como red si el pack no carga. (o_o)
-  - match: { id: cortescombat:alabarda }
+  - match: { tag: "#cortescombat:profile/halberd" }
     archetype: polearm
     default_mode: corte
     modes:

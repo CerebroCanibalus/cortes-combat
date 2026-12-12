@@ -19,7 +19,7 @@ un martillo *una/dos manos*, o cualquier arma de un pack.
 
 | Nivel | Qué es | Ejemplo |
 |---|---|---|
-| **Arma** | El item | `cortescombat:alabarda` |
+| **Arma** | El item (o un **tag** que los junte) | `#cortescombat:profile/halberd` |
 | **Modo** | Identidad + **verbo** de ataque + animación/pose | `corte`, `lanza` |
 | **Stance** | Un **perfil de números** dentro de un modo | `estandar`, `ancha` |
 
@@ -43,7 +43,8 @@ Esto preserva las 31 armas existentes y los packs viejos sin tocarlos.
 # config/cortescombat/weapons/alabarda.yaml
 version: 1
 weapons:
-  - id: cortescombat:alabarda
+  # Por tag: las alabardas son seis (`<material>_alabarda`) y un id fijo no matchea ninguna.
+  - match: { tag: "#cortescombat:profile/halberd" }
     default_mode: corte
     switch: right_click        # right_click | key  (key = keybind dedicada, §7)
     modes:

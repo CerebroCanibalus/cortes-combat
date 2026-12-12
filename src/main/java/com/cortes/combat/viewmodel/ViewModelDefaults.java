@@ -590,10 +590,18 @@ public final class ViewModelDefaults {
      * suma que no hace nada.</p>
      */
     private static ViewModelProfile halberdLance() {
-        return ViewModelProfile.owningSwing(
+        return ViewModelProfile.heldAs(
+                // **La postura de la lanza, que es lo que le faltaba.** Un arma con stances no
+                // puede distinguirse solo durante el golpe: si el idle es el mismo, el jugador
+                // cambia de modo y no ve nada hasta que pega. El modelo de la alabarda se dibuja
+                // en diagonal hacia arriba; cuarenta y dos grados la echan hacia adelante y la
+                // dejan apuntando, que es como se lleva una lanza y no como se lleva un hacha.
+                // Es el mismo recurso que usa la ropera con los cincuenta y ocho. (o_o)
+                new Offset(0.02, 0.00, -0.08, -42.0, 0.0, 0.0),
+                true,
                 // Se echa atras y arriba: la punta sale desde la cadera.
                 Track.of(Channel.WINDUP, Curve.LINEAR,
-                        new Offset(0.04, 0.12, 0.18, 8.0, 4.0, 2.0)),
+                        new Offset(0.02, 0.06, 0.12, 10.0, 4.0, 2.0)),
                 Track.shaking(Channel.WINDUP, Curve.LINEAR, Offset.ZERO,
                         new Offset(0.0, 0.0, 0.010, 1.2, -0.6, 0.4),
                         10.0F, Curve.SMOOTH),
@@ -602,15 +610,21 @@ public final class ViewModelDefaults {
                 // un hachazo que cae. Ese es tambien el canal que la tercera persona mapea a la
                 // pose de estocada. (o_o)
                 Track.of(Channel.STRIKE, Curve.LINEAR,
-                        new Offset(-0.02, -0.04, -0.62, -18.0, 6.0, -3.0)),
+                        new Offset(-0.02, -0.03, -0.50, -16.0, 6.0, -3.0)),
                 // Y vuelve a la cadera.
                 Track.of(Channel.RECOVER, Curve.SMOOTH,
-                        new Offset(0.03, -0.10, 0.14, 14.0, -4.0, 1.0)));
+                        new Offset(0.03, -0.06, 0.10, 10.0, -4.0, 1.0)));
     }
 
     /** La silueta de un modo de la alabarda, por id. Sin id o desconocido, el corte. (o_o) */
     public static ViewModelProfile halberdFor(String modeId) {
-        return "lance".equalsIgnoreCase(modeId) ? HALBERD_LANCE : HALBERD_CUT;
+        // **Por el enum y no por el string**, porque el YAML dice "lanza" y el enum dice
+        // "lance": comparar contra una sola de las dos formas dejo la lanza con la silueta del
+        // corte y la pose "no cambiaba" en el playtest. (o_o)
+        return com.cortes.combat.special.HalberdMode.byId(modeId)
+                == com.cortes.combat.special.HalberdMode.LANCE
+                ? HALBERD_LANCE
+                : HALBERD_CUT;
     }
 
     /**

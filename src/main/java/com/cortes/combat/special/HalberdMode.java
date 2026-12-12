@@ -49,7 +49,15 @@ public enum HalberdMode {
         return this == CUT ? LANCE : CUT;
     }
 
-    /** Parsea un id, con el {@link #DEFAULT} como red. (o_o) */
+    /**
+     * Parsea un id, con el {@link #DEFAULT} como red. (o_o)
+     *
+     * <p><b>Acepta los dos idiomas, y no es cortesia: el YAML built-in nombra los modos en
+     * castellano ({@code corte}/{@code lanza}) y el enum en ingles ({@code cut}/{@code lance}).
+     * Un id de un lado que el otro no reconoce cae al modo por defecto <em>en silencio</em>, y
+     * eso es exactamente el bug del playtest: la lanza se veia erguida porque su id no mapeaba a
+     * ninguna silueta. El alias cierra esa puerta sin renombrar componentes guardados.</p>
+     */
     public static HalberdMode byId(String id) {
         String key = id == null ? "" : id.toLowerCase(Locale.ROOT);
         for (HalberdMode mode : values()) {
@@ -57,6 +65,10 @@ public enum HalberdMode {
                 return mode;
             }
         }
-        return DEFAULT;
+        return switch (key) {
+            case "corte" -> CUT;
+            case "lanza" -> LANCE;
+            default -> DEFAULT;
+        };
     }
 }

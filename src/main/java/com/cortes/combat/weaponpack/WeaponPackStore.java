@@ -94,6 +94,49 @@ public final class WeaponPackStore {
     }
 
     /**
+     * Los modos (stances) que declara <b>cualquier</b> entrada que matchee el stack, o {@code null}.
+     * (o_o)
+     *
+     * <p><b>Por que no alcanza con el ganador de {@link #resolve}.</b> Las stances son opt-in y
+     * viajan en su propia entrada del YAML, pero el balance escribe un archivo por arma con
+     * entradas por id -- mas especificas que el tag de la alabarda -- y <b>esas entradas no
+     * declaran {@code modes}</b>. Buscar solo en el ganador dejaba a la alabarda con la tabla
+     * horneada y su YAML muerto. Esta pregunta recorre todas las entradas que matchean y devuelve
+     * la primera que si declara modos, con la misma regla de especificidad del resto.</p>
+     */
+    public static WeaponPackSpec.Modes modesFor(ItemStack stack) {
+        if (empty || stack == null || stack.isEmpty()) {
+            return null;
+        }
+        String id = ITEM_IDS.computeIfAbsent(stack.getItem(),
+                item -> BuiltInRegistries.ITEM.getKey(item).toString());
+        WeaponPackSpec.Modes best = null;
+        int bestSpecificity = -1;
+        // Los packs vienen en precedencia creciente: al reves, empata a favor del ultimo.
+        for (int p = packs.size() - 1; p >= 0; p--) {
+            for (WeaponPackSpec.Entry entry : packs.get(p).weapons()) {
+                if (entry.modes() == null || entry.modes().isEmpty()) {
+                    continue;
+                }
+                if (!entry.matches(id, tag -> {
+                    TagKey<Item> key = tagKey(tag);
+                    return key != INVALID_TAG && stack.is(key);
+                })) {
+                    continue;
+                }
+                if (entry.specificity() > bestSpecificity) {
+                    best = entry.modes();
+                    bestSpecificity = entry.specificity();
+                }
+            }
+            if (bestSpecificity >= 2) {
+                break;
+            }
+        }
+        return best;
+    }
+
+    /**
      * La capa 2 contra un stack concreto, o {@code null} si ningún pack habla de este ítem.
      *
      * <p>Los tags se resuelven con {@code stack.is} -- preguntarle al bind de datos, no inventar
