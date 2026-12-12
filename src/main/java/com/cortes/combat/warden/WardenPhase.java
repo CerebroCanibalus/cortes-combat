@@ -88,23 +88,40 @@ public record WardenPhase(
     public static final int DIG_UNDERGROUND = 3;
 
     /**
-     * Los cuatro relojes de la excavacion. (o_o)
+     * Los relojes y la medida de la excavacion. (o_o)
      *
      * <p><b>Se agrupan porque {@link RecordCodecBuilder} llega a dieciseis componentes y el estado
-     * ya tenia trece.</b> Meter los cuatro como campos planos pasaba el limite y el codec no
-     * compilaba; el sub-record mantiene la forma del NBT legible y el acceso igual de directo.
+     * ya tenia trece.</b> Meter todo como campos planos pasaba el limite y el codec no compilaba; el
+     * sub-record mantiene la forma del NBT legible y el acceso igual de directo. Todos los campos
+     * nuevos son opcionales con default, asi un mundo guardado antes de la ronda carga igual.
      * (o_o)</p>
+     *
+     * <p><b>{@code chase}/{@code flee} son la persecucion y {@code bestCm}/{@code flat} la medida de
+     * progreso.</b> El enfriamiento de la persecucion es otro reloj porque su castigo es otro: uno
+     * paga dieciocho segundos y el otro un minuto. {@code bestCm} es una referencia LOCAL de
+     * distancia (en centimetros), no un mejor historico: se corre cuando el objetivo se aleja, para
+     * que kiteo y freno no dejen el minimo viejo clavado. (o_o)</p>
      */
-    public record Dig(int ticks, int stage, int cooldown, int stuck) {
+    public record Dig(int ticks, int stage, int cooldown, int chaseCooldown, int flee, int stuck,
+                      int bestCm, int flat) {
 
-        public static final Dig NONE = new Dig(0, DIG_NONE, 0, 0);
+        public static final Dig NONE = new Dig(0, DIG_NONE, 0, 0, 0, 0, -1, 0);
 
         public static final Codec<Dig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.INT.optionalFieldOf("ticks", 0).forGetter(Dig::ticks),
                 Codec.INT.optionalFieldOf("stage", DIG_NONE).forGetter(Dig::stage),
                 Codec.INT.optionalFieldOf("cooldown", 0).forGetter(Dig::cooldown),
-                Codec.INT.optionalFieldOf("stuck", 0).forGetter(Dig::stuck)
+                Codec.INT.optionalFieldOf("chase", 0).forGetter(Dig::chaseCooldown),
+                Codec.INT.optionalFieldOf("flee", 0).forGetter(Dig::flee),
+                Codec.INT.optionalFieldOf("stuck", 0).forGetter(Dig::stuck),
+                Codec.INT.optionalFieldOf("best", -1).forGetter(Dig::bestCm),
+                Codec.INT.optionalFieldOf("flat", 0).forGetter(Dig::flat)
         ).apply(instance, Dig::new));
+
+        /** La muestra de progreso, en el formato puro de la decision. (o_o) */
+        public WardenDig.Progress progress() {
+            return new WardenDig.Progress(bestCm, flat);
+        }
     }
 
     /** Un Warden recien spawneado, escondido y sin nada cargado. (o_o) */
@@ -184,9 +201,24 @@ public record WardenPhase(
         return dig.cooldown();
     }
 
-    /** Ticks seguidos con el objetivo fuera del alcance de la navegacion. (o_o) */
+    /** Ticks seguidos con evidencia de que no se llega. (o_o) */
     public int stuck() {
         return dig.stuck();
+    }
+
+    /** Ticks que le quedan al enfriamiento de la persecucion. (o_o) */
+    public int digChaseCooldown() {
+        return dig.chaseCooldown();
+    }
+
+    /** Ticks seguidos de fuga del jugador. (o_o) */
+    public int digFlee() {
+        return dig.flee();
+    }
+
+    /** La muestra de progreso de distancia, en el formato puro. (o_o) */
+    public WardenDig.Progress progress() {
+        return dig.progress();
     }
 
     /** A quien esta enojado ahora mismo: jugador primero, mob despues. (o_o) */
@@ -248,6 +280,26 @@ public record WardenPhase(
     public WardenPhase withDig(int newStage, int newTicks, int newCooldown, int newStuck) {
         return new WardenPhase(stage, aggro, mobAggro, fatigue, exposedTicks, attack, attackTicks,
                 summonCooldown, sensorCooldown, poiCooldown, playerCalm, mobCalm, evade,
-                meleeCooldown, new Dig(newTicks, newStage, newCooldown, newStuck));
+                meleeCooldown, new Dig(newTicks, newStage, newCooldown, dig.chaseCooldown(),
+                dig.flee(), newStuck, dig.bestCm(), dig.flat()));
+    }
+
+    /** La excavacion ya armada, para el muestreo por tick. (o_o) */
+    public WardenPhase withDig(Dig newDig) {
+        return new WardenPhase(stage, aggro, mobAggro, fatigue, exposedTicks, attack, attackTicks,
+                summonCooldown, sensorCooldown, poiCooldown, playerCalm, mobCalm, evade,
+                meleeCooldown, newDig);
+    }
+
+    /**
+     * La excavacion a cero con un enfriamiento: <b>una pelea nueva no hereda la medida de la vieja</b>.
+     * (o_o)
+     *
+     * <p>Si no se resetea la referencia de distancia, {@code flat} y {@code flee} quedan clavados de
+     * la pelea anterior y el jefe puede excavar apenas abre. El enfriamiento se pasa porque la
+     * apertura lo usa como gracia. (o_o)</p>
+     */
+    public WardenPhase withDigReset(int newCooldown) {
+        return withDig(new Dig(0, DIG_NONE, newCooldown, 0, 0, 0, -1, 0));
     }
 }

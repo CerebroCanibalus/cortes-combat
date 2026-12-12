@@ -69,7 +69,10 @@ public record WardenTuning(
         int hordeExhaustTicks,
         double speed,
         double aggroPressBlocks,
-        double bossSpeed) {
+        double bossSpeed,
+        double digMaxBlocks,
+        double chaseDigMinBlocks,
+        int chaseDigCooldownTicks) {
 
     /** Los numeros de partida del diseno aprobado ({@code docs/warden-rework.md} 8). (o_o) */
     public static final WardenTuning DESIGN = new WardenTuning(
@@ -140,13 +143,20 @@ public record WardenTuning(
             100,
             0.192D,
             12.0D,
-            0.208D);
+            0.208D,
+            // **El techo de la excavacion y la persecucion.** Cuarenta bloques: mas lejos el jefe
+            // suelta al jugador y la zona de pelea se puede abandonar. La persecucion arranca a 24
+            // y paga un minuto, para que no sea el estado normal. (o_o)
+            40.0D,
+            24.0D,
+            1200);
 
     /** Los de vanilla, para cuando el rework esta apagado. (o_o) */
     public static final WardenTuning VANILLA = new WardenTuning(
             false, 500.0F, 0.0D, 0, 0, 0, 0, 0.0D, 0.0D, 0, 0, 0, 0, 0, 0, 0, 0, 8.0D,
             0, 0, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0D, 0.0D, false, false, 1.0D, 20, 0.0D, 0, 0, 0,
-            0, 0, 0, 0, 0.0D, 0.0F, 0.0F, 0.0F, 0, 0.0D, 0, 0.0F, 0, 0.30D, 0.0D, 0.30D);
+            0, 0, 0, 0, 0.0D, 0.0F, 0.0F, 0.0F, 0, 0.0D, 0, 0.0F, 0, 0.30D, 0.0D, 0.30D,
+            40.0D, 24.0D, 1200);
 
     public WardenTuning {
         // **Dos ventanas de cero dividen por cero.** El TOML ya limita, pero el record es lo que
@@ -212,5 +222,11 @@ public record WardenTuning(
         // medidor para siempre, que era el bug de "el aggro no baja nunca". Ver
         // `WardenEngine#sampleTypedAggro`. (o_o)
         aggroPressBlocks = Math.max(0.0D, aggroPressBlocks);
+        // **El techo de la excavacion y su persecucion.** Un techo de cero la apagaria entera y un
+        // arranque mas alla del techo seria una puerta que nunca abre; el enfriamiento negativo
+        // seria una persecucion instantanea. (o_o)
+        digMaxBlocks = Math.max(1.0D, digMaxBlocks);
+        chaseDigMinBlocks = Math.max(1.0D, Math.min(chaseDigMinBlocks, digMaxBlocks));
+        chaseDigCooldownTicks = Math.max(0, chaseDigCooldownTicks);
     }
 }

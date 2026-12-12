@@ -6,10 +6,7 @@ import java.nio.file.Path;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -41,20 +38,6 @@ class WardenDigUndergroundTest {
         assertTrue(start >= 0, "no se encontro el metodo " + signature);
         int end = source.indexOf("private static", start + signature.length());
         return end < 0 ? source.substring(start) : source.substring(start, end);
-    }
-
-    @ParameterizedTest(name = "atascado {0}, enfriando {1} -> {2}")
-    @CsvSource({
-            "80, 360, 100",
-            "80,  40,  40",
-            "79, 360, 360",
-            "0,  360, 360",
-    })
-    @DisplayName("**el enfriamiento se acorta solo si el jugador es inalcanzable**")
-    void theCooldownShortensOnlyWhenUnreachable(int stuck, int cooldown, int expected) {
-        assertEquals(expected, WardenDig.cooldownWhenUnreachable(cooldown, stuck,
-                        WardenDig.QUICK_COOLDOWN_TICKS),
-                "cooldownWhenUnreachable con esos numeros");
     }
 
     @Test
@@ -96,8 +79,8 @@ class WardenDigUndergroundTest {
                         || engine.contains("if (phase.digging()) {"),
                 "el tick de la excavacion puede ser salteado por una salida temprana");
         // Y el que se guardo a mitad de viaje no puede quedar invisible para siempre. (o_o)
-        assertTrue(engine.contains("if (!WardenStore.phase(warden).digging())"),
-                "un Warden guardado bajo tierra se quedaria invisible e invulnerable");
+        assertTrue(engine.contains("warden.level().getGameTime() + WardenDig.DIG_DEADLINE_TICKS"),
+                "un Warden guardado a mitad de viaje no recibe plazo al cargar");
         assertTrue(engine.contains("setUnderground(warden, false)"),
                 "ninguna salida devuelve al Warden al mundo");
         // El viaje se paga con polvo de verdad y ruido de excavacion. (o_o)
@@ -105,7 +88,7 @@ class WardenDigUndergroundTest {
                 "bajo tierra no sale tierra: el jugador no ve donde esta");
         assertTrue(engine.contains("SoundEvents.SCULK_BLOCK_BREAK"),
                 "el viaje es mudo");
-        assertTrue(engine.contains("WardenDig.cooldownWhenUnreachable("),
+        assertTrue(engine.contains("WardenDig.quickCooldown("),
                 "el motor no usa el enfriamiento corto");
 
         // **La ida y la vuelta si se castigan; el viaje no.** El mixin preguntaba `digging()` a
@@ -120,6 +103,44 @@ class WardenDigUndergroundTest {
         assertTrue(phase.underground(), "el tramo del viaje no se reconoce");
         assertFalse(phase.withDig(WardenPhase.DIG_SINKING, 8, 0, 0).underground(),
                 "hundirse no es estar bajo tierra: ahi el jugador todavia puede pegarle");
+    }
+
+    @Test
+    @DisplayName("**nadie se queda bajo tierra: plazo en el NBT y perro guardian antes de todas las puertas**")
+    void theWardenNeverStaysUnderground() {
+        String engine = source(ROOT.resolve("warden/WardenEngine.java"));
+        String dig = source(ROOT.resolve("warden/WardenDig.java"));
+        String store = source(ROOT.resolve("warden/WardenStore.java"));
+
+        // **El plazo.** Se cobra al empezar y viaja en el NBT, o un chunk guardado lo pierde. (o_o)
+        assertTrue(dig.contains("DIG_DEADLINE_TICKS") && dig.contains("earthExpired("),
+                "no hay plazo de excavacion: un tramo perdido deja al jefe bajo tierra para siempre");
+        assertTrue(store.contains("cortescombat_warden_earth_until")
+                        && store.contains("public static long earthUntil(")
+                        && store.contains("public static void setEarthUntil("),
+                "el plazo no sobrevive a guardar y cargar el chunk");
+        assertTrue(method(engine, "void startDig(").contains("WardenStore.setEarthUntil(warden,"),
+                "empezar a hundirse no cobra el plazo");
+        assertTrue(method(engine, "void setUnderground(")
+                        .contains("WardenStore.earthUntil(warden) == 0L"),
+                "entrar a la tierra sin plazo no tiene respaldo");
+        // **El perro guardian corre ANTES de la config, la muerte y las poses.** (o_o)
+        int tickStart = engine.indexOf("public static void tick(");
+        int watchdog = engine.indexOf("WardenDig.earthExpired(", tickStart);
+        int config = engine.indexOf("!tuning.enabled()", tickStart);
+        int death = engine.indexOf("WardenDeath.tick(", tickStart);
+        assertTrue(watchdog > tickStart && watchdog < config && watchdog < death,
+                "el rescate corre despues de una puerta: un rework apagado o un cadaver lo saltean");
+        assertTrue(engine.contains("rescueFromTheGround(")
+                        && engine.contains("EntityAnimations.stop(warden)")
+                        && engine.contains("withDigReset(0)")
+                        && engine.contains("Pose.STANDING"),
+                "el rescate no limpia las banderas, el clip y la pose");
+        // **Cargar de disco repara, excavando o no; y las salidas limpian el plazo.** (o_o)
+        assertTrue(method(engine, "void migrateHealth(").contains("WardenStore.setEarthUntil(warden,"),
+                "un guardado a mitad de viaje no recibe plazo al cargar");
+        assertTrue(engine.contains("WardenStore.setEarthUntil(warden, 0L)"),
+                "terminar la excavacion no limpia el plazo: el proximo tick lo sacaria de nuevo");
     }
 
     @Test

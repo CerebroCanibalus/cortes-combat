@@ -6,8 +6,6 @@ import java.nio.file.Path;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -108,14 +106,21 @@ class WardenMindWiringTest {
                 "volver a escondite tiene que bajar la musica y cambiar la fase");
         assertTrue(engine.contains("player.isAlive()"),
                 "un cadaver no puede sostener la pelea de jefe");
-        assertTrue(engine.contains("WardenDig.shouldStart(") && engine.contains("tuning.digCooldownTicks()"),
-                "la excavacion no mide el atascado o no respeta el enfriamiento");
-        // **El bug del playtest: "no puedo llegar" no es "la navegacion termino".** Persiguiendo,
-        // el brain re-path-ea y `isDone` casi nunca es cierto; el contador tiene que mirar tambien
-        // que el Warden no se mueva. (o_o)
-        assertTrue(engine.contains("WardenDig.blocked(")
-                        && engine.contains("horizontalDistanceSqr()"),
-                "la excavacion volvio a depender solo de navigation.isDone(): persiguiendo nunca excava");
+        assertTrue(engine.contains("WardenDig.shouldReach(")
+                        && engine.contains("WardenDig.shouldChase("),
+                "la excavacion no separa el bloqueo de la persecucion");
+        assertTrue(engine.contains("tuning.digCooldownTicks()")
+                        && engine.contains("tuning.chaseDigCooldownTicks()"),
+                "la excavacion no cobra el enfriamiento que corresponde");
+        // **El pathfinder no es la fuente de verdad.** Se apoya en la fisica del desnivel y en la
+        // ventana de progreso; el grafo y `isStuck` solo adelantan la decision. (o_o)
+        assertTrue(engine.contains("WardenDig.reachesByGap(")
+                        && engine.contains("WardenDig.noProgress(")
+                        && engine.contains("CANT_REACH_WALK_TARGET_SINCE"),
+                "la excavacion volvio a creerle al pathfinder: el techo y el circulo no se detectan");
+        assertTrue(engine.contains("WardenAim.lagged(") && engine.contains("WardenDig.AIM_LAG_TICKS")
+                        && engine.contains("WardenDig.EMERGE_MIN_BLOCKS"),
+                "el punto de salida no va medio segundo por detras o puede caer en el jugador");
         assertEquals(725.0F, WardenTuning.DESIGN.maxHealth(), 0.001F,
                 "la vida del Warden no es la base nueva (+100 sobre los 625 de la fase 2)");
         assertTrue(engine.contains("Pose.DIGGING") && engine.contains("Pose.EMERGING")
@@ -130,13 +135,17 @@ class WardenMindWiringTest {
             String config = source(Path.of("src", leg, "java", "com", "cortes", "combat", "config",
                     "ServerConfig.java"));
             for (String key : new String[] { "wardenMindTicks", "wardenMindSlowness",
-                    "wardenBossClearTicks", "wardenDigCooldownTicks", "wardenDigRadius" }) {
+                    "wardenBossClearTicks", "wardenDigCooldownTicks", "wardenDigRadius",
+                    "wardenDigMaxBlocks", "wardenChaseDigMinBlocks",
+                    "wardenChaseDigCooldownTicks" }) {
                 assertTrue(config.contains("\"" + key + "\""),
                         leg + ": falta la clave " + key + " en el TOML");
             }
             for (String getter : new String[] { "WARDEN_MIND_TICKS.get()",
                     "WARDEN_MIND_SLOWNESS.get()", "WARDEN_BOSS_CLEAR_TICKS.get()",
-                    "WARDEN_DIG_COOLDOWN_TICKS.get()", "WARDEN_DIG_RADIUS.get()" }) {
+                    "WARDEN_DIG_COOLDOWN_TICKS.get()", "WARDEN_DIG_RADIUS.get()",
+                    "WARDEN_DIG_MAX.get()", "WARDEN_CHASE_DIG_MIN.get()",
+                    "WARDEN_CHASE_DIG_COOLDOWN.get()" }) {
                 assertTrue(config.contains(getter), leg + ": " + getter + " no llega a wardenTuning()");
             }
             // Un Warden ya guardado tiene que recibir la vida nueva sin curarse ni perder estado. (o_o)
@@ -148,7 +157,8 @@ class WardenMindWiringTest {
         }
 
         // El estado nuevo tambien tiene que sobrevivir al codec, o un guardado lo pierde. (o_o)
-        WardenPhase phase = WardenPhase.IDLE.withDig(WardenPhase.DIG_SINKING, 12, 300, 7);
+        WardenPhase phase = WardenPhase.IDLE.withDig(new WardenPhase.Dig(12,
+                WardenPhase.DIG_SINKING, 300, 1200, 40, 7, 1234, 56));
         var json = WardenPhase.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, phase)
                 .getOrThrow();
         WardenPhase back = WardenPhase.CODEC
@@ -156,46 +166,11 @@ class WardenMindWiringTest {
         assertEquals(WardenPhase.DIG_SINKING, back.digStage(), "la fase de excavacion no viaja");
         assertEquals(12, back.digTicks(), "los ticks de excavacion no viajan");
         assertEquals(300, back.digCooldown(), "el enfriamiento no viaja");
-        assertEquals(7, back.stuck(), "el contador de atascado no viaja");
+        assertEquals(1200, back.digChaseCooldown(), "el enfriamiento de la persecucion no viaja");
+        assertEquals(40, back.digFlee(), "los ticks de fuga no viajan");
+        assertEquals(7, back.stuck(), "el contador de evidencia no viaja");
+        assertEquals(1234, back.progress().refCm(), "la referencia de distancia no viaja");
+        assertEquals(56, back.progress().flat(), "la ventana sin progreso no viaja");
     }
 
-    @ParameterizedTest(name = "atascado {0}, bloqueado {1}, a {2}, enfriando {3}, vista {4}, enganche {5}, desnivel {6} -> {7}")
-    @CsvSource({
-            "79, true,  10.0, 0, false, 24.0, 0.0, false",
-            "80, true,  10.0, 0, false, 24.0, 0.0, true",
-            "80, false, 10.0, 0, false, 24.0, 0.0, false",
-            "80, true,   6.0, 0, false, 24.0, 0.0, false",
-            "80, true,  10.0, 1, false, 24.0, 0.0, false",
-            "80, true,  10.0, 0, true,  24.0, 0.0, false",
-            "80, true,  30.0, 0, true,  24.0, 0.0, true",
-            // **El techo.** Camina abajo, se mueve, pero esta cuatro bloques arriba: excava. (o_o)
-            "80, false,  4.0, 0, false, 24.0, 4.0, true",
-            "80, false, 10.0, 0, true,  24.0, 3.0, true",
-            "80, false,  4.0, 0, false, 24.0, 0.0, false",
-    })
-    @DisplayName("**la excavacion solo arranca atascada, bloqueada o en otro nivel, sin enfriamiento y sin verlo**")
-    void theDigOnlyStartsUnderEveryCondition(int stuck, boolean blocked, double distance,
-                                             int cooldown, boolean lineOfSight,
-                                             double engageMax, double gap, boolean expected) {
-        assertEquals(expected,
-                WardenDig.shouldStart(stuck, blocked, distance, cooldown, lineOfSight, engageMax,
-                        gap),
-                "shouldStart con esos numeros");
-    }
-
-    @ParameterizedTest(name = "navDone {0}, velocidad^2 {1}, desnivel {2} -> bloqueado {3}")
-    @CsvSource({
-            "true,  0.40,   0.0, true",
-            "false, 0.40,   0.0, false",
-            "false, 0.0001, 0.0, true",
-            "false, 0.0025, 0.0, false",
-            // Un Warden que CAMINA en circulos bajo un techo sigue sin llegar. (o_o)
-            "false, 0.40,   4.0, true",
-    })
-    @DisplayName("**bloqueado es 'la navegacion termino, no se mueve o el objetivo esta en otro nivel'**")
-    void blockedMeansNoProgress(boolean navigationDone, double speedSqr, double gap,
-                                boolean expected) {
-        assertEquals(expected, WardenDig.blocked(navigationDone, speedSqr, gap),
-                "blocked con esos numeros");
-    }
 }

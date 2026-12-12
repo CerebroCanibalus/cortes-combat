@@ -65,7 +65,7 @@ class WardenAwakenWiringTest {
                         && engine.contains("WardenAwaken.holding(")
                         && engine.contains("holdStill("),
                 "no hay quietud: el jefe sigue pegando en el mismo tick en que abre la pelea");
-        assertTrue(engine.contains("withDig(WardenPhase.DIG_NONE, 0, WardenDig.OPENING_GRACE_TICKS, 0)"),
+        assertTrue(engine.contains("withDigReset(WardenDig.OPENING_GRACE_TICKS)"),
                 "la apertura no le da gracia a la excavacion: se vuelve a hundir al empezar");
         assertTrue(engine.contains("setHoldUntil(warden, 0L)"),
                 "la vuelta al escondite no limpia la quietud");
@@ -84,11 +84,11 @@ class WardenAwakenWiringTest {
         String engine = source(ROOT.resolve("warden/WardenEngine.java"));
         String dig = source(ROOT.resolve("warden/WardenDig.java"));
 
-        // El disparo: sin linea de vista (o fuera de la ventana de ataque). (o_o)
-        assertTrue(dig.contains("lineOfSight") && dig.contains("engageMaxBlocks"),
-                "shouldStart no mira la linea de vista: vuelve a excavar a doce bloques al aire libre");
-        assertTrue(engine.contains("warden.hasLineOfSight(target)"),
-                "el tick de la excavacion no le pasa la vista al disparo");
+        // El disparo: la fisica del desnivel y la ventana de progreso, no el pathfinder. (o_o)
+        assertTrue(dig.contains("VERTICAL_REACH") && dig.contains("PROGRESS_WINDOW_TICKS"),
+                "el disparo no mide el techo ni el circulo: vuelve a creerle al pathfinder");
+        assertTrue(engine.contains("WardenDig.reachesByGap(") && engine.contains("WardenDig.noProgress("),
+                "el tick de la excavacion no mide la fisica ni el progreso");
         // La salida: recuperacion antes del primer ataque. (o_o)
         assertTrue(engine.contains("WardenDig.EMERGE_RECOVERY_TICKS"),
                 "al terminar de emerger el jefe ya puede atacar: pega con medio cuerpo en la tierra");

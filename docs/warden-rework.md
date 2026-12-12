@@ -314,19 +314,20 @@ al compactarlo. El diseno de arriba manda; esto es el avance verificado.
    atacable** en `wardenAggroRange`; a `wardenBossClearTicks` (200 = 10 s) `clearBoss` vuelve a
    HIDING con aggro/fatiga/exposicion/ataque/excavacion a cero, borra el target y manda la musica
    de calma. Un cadaver o un creativo no sostienen la pelea.
-4. **Excavar para alcanzar.** Solo en BOSS: `WardenDig.shouldStart` pide 40 ticks seguidos **sin
-   moverse** (la navegacion termino O el Warden esta quieto, `WardenDig.blocked`) y el objetivo a
-   mas de 3 bloques. Se hunde 30 ticks con la pose `DIGGING` y
-   el sonido del dueno, el punto de salida se **congela al empezar** (`WardenStore.setDigTarget`),
-   y a los 30 emerge en `EMERGING` dentro de `wardenDigRadius` (4) buscando suelo solido (primero
-   el propio bloque, por las torres de 1x1). Enfriamiento `wardenDigCooldownTicks` (360 = 18 s).
-   La pose de vanilla hace al Warden invulnerable mientras dura: es el precio de un movimiento
-   telegrafiado y con cooldown. (En la ronda siguiente, §11, esa invulnerabilidad se abre al
-   castigo: el diseno pidio que se le pudiera pegar en la pausa.)
+4. **Excavar para acercarse.** Solo en BOSS, con **dos puertas** (ver 24.6terdecies):
+   WardenDig.shouldReach excava cuando no se llega caminando (desnivel de 2 bloques en un segundo,
+   ventana sin progreso de 5 s, o la pista de CANT_REACH/isStuck); WardenDig.shouldChase
+   persigue al que se aleja (24 bloques, fuga sostenida 2 s, enfriamiento propio de 60 s). Se hunde
+   **30 ticks** con su clip, el punto de salida es la posicion del jugador **medio segundo atras**
+   (WardenAim.lagged, AIM_LAG_TICKS 10) y **nunca** cae en su bloque ni debajo de sus pies
+   (EMERGE_MIN_BLOCKS 1); el congelado al empezar queda de respaldo. Emerge dentro de
+   wardenDigRadius (4), con enfriamiento de 18 s para el bloqueo y 60 s para la persecucion. La ida
+   y la vuelta son vulnerables; el viaje bajo tierra no. (o_o)
 5. **Cableado y guards.** `WardenMind`, `WardenDig`, `WardenPhase.Dig`; config nueva en las dos
    patas (`wardenMindTicks`, `wardenMindSlowness`, `wardenBossClearTicks`,
-   `wardenDigCooldownTicks`, `wardenDigRadius`); `WardenMindWiringTest` (control, sonic de vanilla,
-   boss-clear, excavacion y el codec del estado). **1717 tests verdes**, las dos patas compilan.
+   `wardenDigCooldownTicks`, `wardenDigRadius`, `wardenDigMaxBlocks`, `wardenChaseDigMinBlocks`,
+   `wardenChaseDigCooldownTicks`); `WardenMindWiringTest` (control, sonic de vanilla, boss-clear,
+   excavacion y el codec del estado). **1717 tests verdes**, las dos patas compilan.
    Falta el playtest del paseo, de la resistencia y de la excavacion en un server real.
 
 ---
@@ -1249,14 +1250,50 @@ Trombosis se entienda como "correr duele", y que la crisalida llegue corriendo y
 - Guards: `WardenDigUndergroundTest#theWardenLeavesWhenNothingIsHappening` (pose, sonidos, los dos
   relojes y las dos duraciones exactas).
 
+### 24.6terdecies La excavacion para acercarse: la fisica y la medicion
+
+- **El pathfinder no sirve como fuente de verdad.** Cuando no puede llegar, `MoveToTargetSink` usa
+  un camino parcial o un punto random (`DefaultRandomPos`) y el Warden **sigue caminando alrededor**;
+  y `canReach()` es una propiedad del grafo, no del cuerpo: acepta saltos de `max(1.125, maxUpStep)`
+  y asume que la entidad recorre la ruta. Un techo, una valla o una multitud dejan
+  `CANT_REACH_WALK_TARGET_SINCE` sin escribir. El disparo dejo de apoyarse en el.
+- **"Inalcanzable" ahora se mide con dos verdades.** La **fisica**: un mob de paso 1.125 no sube dos
+  bloques (`VERTICAL_REACH` 2, `VERTICAL_NEAR_BLOCKS` 10); se decide en **20 ticks**. Y la
+  **medicion**: la distancia 3D no mejoro **un bloque** en **100 ticks** (`PROGRESS_WINDOW_TICKS`),
+  contra una referencia **local** que se corre cuando el objetivo se aleja (kiteo + freno no clava el
+  minimo viejo). `CANT_REACH`, `pathGap` y `isStuck` quedan como pista: adelantan, no deciden.
+- **La fuga es otra puerta.** `shouldChase` pide estar separandose de verdad (producto punto de la
+  direccion al jugador con su velocidad > 0,005 b/t), **24 bloques** de arranque y **60 s** de
+  enfriamiento propio. El techo duro es **40** para las dos: mas lejos el jefe suelta al jugador y la
+  zona de pelea se puede abandonar. La persecucion no reinicia la espera del bloqueo.
+- **La salida es medio segundo atras.** `WardenAim.lagged` con `AIM_LAG_TICKS` 10, como la punteria
+  de las habilidades: se recalcula al emerger con el jugador vivo y el congelado queda de respaldo.
+  Nunca en su bloque ni debajo de sus pies: `EMERGE_MIN_BLOCKS` 1 de separacion horizontal y el nivel
+  de sus pies como piso (`emergeAt` ya no prueba `lift` negativo).
+- **Tres redes contra el "enterrado para siempre".** (1) Si `emergeAt` no encuentra hueco, cancela y
+  sale donde esta. (2) Un plazo en ticks del mundo (`earthUntil`, en el NBT) cobrado al empezar a
+  hundirse y limpiado al terminar; `WardenEngine.tick` lo cobra **antes de la config, la muerte y las
+  poses** y llama a `rescueFromTheGround` (limpia las tres banderas, corta el clip, resetea la
+  excavacion). Se mira el plazo **solo**: si quedo puesto y vencio, la excavacion no termino, diga lo
+  que diga la fase. (3) Al cargar de disco, `migrateHealth` restaura las banderas si no esta
+  excavando y le cobra un plazo al guardado viejo. `onJoin` (re-agregado/teleport) y `clearBoss`
+  tambien limpian.
+- Config nueva en las dos patas: `wardenDigMaxBlocks` (40), `wardenChaseDigMinBlocks` (24),
+  `wardenChaseDigCooldownTicks` (1200). `WardenPhase.Dig` suma `chaseCooldown`, `flee`, `bestCm` y
+  `flat`, todos opcionales en el codec.
+- Guards: `WardenDigRulesTest` (las tablas puras de `shouldReach`, `shouldChase` y `track`),
+  `WardenMindWiringTest` (cableado, claves y codec) y `WardenAwakenWiringTest` (la fisica y la
+  ventana, no la vista).
+
 ### 24.7 Tests
 
-- `WardenMindWiringTest`: las dos tablas de excavacion suman el **desnivel** (incluye el caso techo:
-  bloqueado falso + 4 bloques arriba -> excava).
+- `WardenDigRulesTest`: la tabla pura de la excavacion (evidencia, fuga y ventana de progreso).
+  `WardenMindWiringTest` queda con el cableado, las claves y el codec; `WardenAwakenWiringTest`
+  cuida que el disparo mida la fisica y el progreso, no la vista.
 - `WardenAttackTimingTest` (lanza apunta 2 t atras), `WardenAggroWiringTest` (`DECAY_INTERVAL = 10`),
   `WardenDigUndergroundTest` (0,192 y `wardenBossSpeed` en las dos patas) y `WardenTendrilsWiringTest`
   (pico que sube + sacudida) actualizados.
-- **1809 tests verdes**, las dos patas compilan. `WardenProvocationTest` guarda las dos reglas de justicia: solo el dano del jugador abre la pelea, y el ruido de un objeto arrojado es un senuelo.
+- **1856 tests verdes**, las dos patas compilan. `WardenProvocationTest` guarda las dos reglas de justicia: solo el dano del jugador abre la pelea, y el ruido de un objeto arrojado es un senuelo.
 - De la ronda de la pared larga: `WardenTendrilsWiringTest` fija `TENDRIL_MAX = 20`,
   `TENDRIL_STAGGER = 1`, `TENDRIL_HOMING = 0.72F`, `TENDRIL_ZIGZAG = 1.1D` y el alcance de 30;
   `WardenHordeWiringTest` cuida la esfera (`hordeSphere`, la espiral de Fibonacci y el cierre sobre el

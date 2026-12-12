@@ -231,6 +231,12 @@ public final class ServerConfig {
     public static final ModConfigSpec.IntValue WARDEN_DIG_COOLDOWN_TICKS;
     /** Radio de aparicion de la excavacion, en bloques. (o_o) */
     public static final ModConfigSpec.DoubleValue WARDEN_DIG_RADIUS;
+    /** Techo duro de la excavacion: mas lejos que esto no se entierra. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_DIG_MAX;
+    /** Distancia a la que arranca la excavacion para perseguir al que se aleja. (o_o) */
+    public static final ModConfigSpec.DoubleValue WARDEN_CHASE_DIG_MIN;
+    /** Enfriamiento de la persecucion, en ticks. (o_o) */
+    public static final ModConfigSpec.IntValue WARDEN_CHASE_DIG_COOLDOWN;
     /** Porcentaje de la absorcion de armadura y resistencia que ignoran las habilidades. (o_o) */
     public static final ModConfigSpec.DoubleValue WARDEN_ABILITY_PENETRATION;
     /** Porcentaje que ignora el golpe basico de 14. (o_o) */
@@ -645,6 +651,21 @@ public final class ServerConfig {
                 .comment("How many blocks from the frozen target position the Warden may emerge.")
                 .defineInRange("wardenDigRadius", 4.0D, 1.0D, 8.0D);
 
+        WARDEN_DIG_MAX = BUILDER
+                .comment("Hard ceiling, in blocks, for ANY dig. Past it the Warden lets the player",
+                        "go: it is how a fight zone is abandoned (40).")
+                .defineInRange("wardenDigMaxBlocks", 40.0D, 1.0D, 128.0D);
+
+        WARDEN_CHASE_DIG_MIN = BUILDER
+                .comment("Distance, in blocks, at which a fleeing player starts the chase dig (24).",
+                        "The player must be separating from the Warden, not just far.")
+                .defineInRange("wardenChaseDigMinBlocks", 24.0D, 1.0D, 64.0D);
+
+        WARDEN_CHASE_DIG_COOLDOWN = BUILDER
+                .comment("Cooldown in ticks of the chase dig (1200 = 60 s). Long on purpose: the",
+                        "player needs room between pursuits.")
+                .defineInRange("wardenChaseDigCooldownTicks", 1200, 0, 7200);
+
         WARDEN_ABILITY_PENETRATION = BUILDER
                 .comment("Percent of the armour and resistance cut that a Warden ABILITY ignores",
                         "(30 = armour keeps 70% of its reduction). The sonic does no damage.")
@@ -865,7 +886,10 @@ public final class ServerConfig {
                 WARDEN_HORDE_EXHAUST_TICKS.get(),
                 WARDEN_SPEED.get(),
                 WARDEN_AGGRO_PRESS.get(),
-                WARDEN_BOSS_SPEED.get());
+                WARDEN_BOSS_SPEED.get(),
+                WARDEN_DIG_MAX.get(),
+                WARDEN_CHASE_DIG_MIN.get(),
+                WARDEN_CHASE_DIG_COOLDOWN.get());
     }
 
     /**

@@ -34,6 +34,15 @@ public final class WardenStore {
     /** La clave del punto donde va a emerger la excavacion en curso. (o_o) */
     private static final String DIG_TARGET_KEY = "cortescombat_warden_dig_target";
 
+    /**
+     * La clave del tick en que la excavacion tiene que estar terminada, pase lo que pase. (o_o)
+     *
+     * <p><b>Es el plazo del perro guardian.</b> Se cobra al empezar a hundirse y viaja en el NBT:
+     * si el tramo se pierde, el chunk se guarda o el motor queda bloqueado, el tick del mundo sigue
+     * corriendo y {@code WardenEngine#tick} saca al jefe de la tierra. (o_o)</p>
+     */
+    private static final String EARTH_UNTIL_KEY = "cortescombat_warden_earth_until";
+
     /** La clave del tick en que termina la salida de la tierra de un infestado. (o_o) */
     private static final String RISE_UNTIL_KEY = "cortescombat_rise_until";
 
@@ -180,6 +189,19 @@ public final class WardenStore {
 
     public static void clearDigTarget(Entity entity) {
         entity.getPersistentData().remove(DIG_TARGET_KEY);
+    }
+
+    /** El tick en que la excavacion tiene que estar terminada. Cero: no esta excavando. (o_o) */
+    public static long earthUntil(Entity entity) {
+        return entity.getPersistentData().getLong(EARTH_UNTIL_KEY);
+    }
+
+    public static void setEarthUntil(Entity entity, long tick) {
+        if (tick <= 0L) {
+            entity.getPersistentData().remove(EARTH_UNTIL_KEY);
+        } else {
+            entity.getPersistentData().putLong(EARTH_UNTIL_KEY, tick);
+        }
     }
 
     /** La direccion horizontal del salto con garra, congelada al despegar. (o_o) */

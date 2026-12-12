@@ -154,6 +154,9 @@ public final class ServerConfig {
     public static final ForgeConfigSpec.IntValue WARDEN_BOSS_CLEAR_TICKS;
     public static final ForgeConfigSpec.IntValue WARDEN_DIG_COOLDOWN_TICKS;
     public static final ForgeConfigSpec.DoubleValue WARDEN_DIG_RADIUS;
+    public static final ForgeConfigSpec.DoubleValue WARDEN_DIG_MAX;
+    public static final ForgeConfigSpec.DoubleValue WARDEN_CHASE_DIG_MIN;
+    public static final ForgeConfigSpec.IntValue WARDEN_CHASE_DIG_COOLDOWN;
     public static final ForgeConfigSpec.DoubleValue WARDEN_ABILITY_PENETRATION;
     public static final ForgeConfigSpec.DoubleValue WARDEN_MELEE_PENETRATION;
     public static final ForgeConfigSpec.DoubleValue WARDEN_MELEE_DAMAGE;
@@ -518,6 +521,18 @@ public final class ServerConfig {
                 .comment("How many blocks from the frozen target position the Warden may emerge.")
                 .defineInRange("wardenDigRadius", 4.0D, 1.0D, 8.0D);
 
+        WARDEN_DIG_MAX = BUILDER
+                .comment("Hard ceiling, in blocks, for ANY dig; past it the player is let go (40).")
+                .defineInRange("wardenDigMaxBlocks", 40.0D, 1.0D, 128.0D);
+
+        WARDEN_CHASE_DIG_MIN = BUILDER
+                .comment("Distance at which a fleeing player starts the chase dig (24).")
+                .defineInRange("wardenChaseDigMinBlocks", 24.0D, 1.0D, 64.0D);
+
+        WARDEN_CHASE_DIG_COOLDOWN = BUILDER
+                .comment("Cooldown of the chase dig (1200 = 60 s).")
+                .defineInRange("wardenChaseDigCooldownTicks", 1200, 0, 7200);
+
         WARDEN_ABILITY_PENETRATION = BUILDER
                 .comment("Percent of the armour/resistance cut a Warden ability ignores (30).")
                 .defineInRange("wardenAbilityArmorPenetration", 30.0D, 0.0D, 100.0D);
@@ -711,7 +726,10 @@ public final class ServerConfig {
                 WARDEN_HORDE_EXHAUST_TICKS.get(),
                 WARDEN_SPEED.get(),
                 WARDEN_AGGRO_PRESS.get(),
-                WARDEN_BOSS_SPEED.get());
+                WARDEN_BOSS_SPEED.get(),
+                WARDEN_DIG_MAX.get(),
+                WARDEN_CHASE_DIG_MIN.get(),
+                WARDEN_CHASE_DIG_COOLDOWN.get());
     }
     public static com.cortes.combat.net.ServerSettings settings() {
         return settings(null);

@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SculkSensorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SculkSensorPhase;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -167,6 +168,10 @@ public final class WardenEngine {
         // rapido convierte cada esquiva en una persecucion perdida. (o_o)
         applySpeed(warden, tuning, WardenPhase.IDLE);
         WardenStore.setPhase(warden, WardenPhase.IDLE);
+        // **Un cuerpo re-agregado (teleport, cambio de dimension) no puede traer la tierra puesta.**
+        // Las tres banderas viajan en el NBT; se limpian antes de la emergencia nueva. (o_o)
+        setUnderground(warden, false);
+        WardenStore.setEarthUntil(warden, 0L);
         // **Aparece saliendo de la tierra, como el del shrieker.** El juego base solo anima la
         // emergencia de los nacidos del shrieker (`MobSpawnType.TRIGGERED`); invocado, el jefe
         // aparecia de pie de la nada. La pose la dibuja el cliente y el reloj la saca. (o_o)
@@ -291,6 +296,20 @@ public final class WardenEngine {
      * clampea la vida actual al maximo nuevo. (o_o)</p>
      */
     public static void migrateHealth(Warden warden) {
+        WardenPhase phase = WardenStore.phase(warden);
+        // **El que se guardo a mitad de excavacion vuelve al mundo, con el rework apagado incluido.**
+        // `invisible`/`invulnerable`/`noAi` viajan en el NBT. Si el estado dice que no esta
+        // excavando se restauran en el acto; si dice que si y no tiene plazo (un guardado viejo) se
+        // le cobra uno para que el perro guardian lo saque. (o_o)
+        if (phase.digging()) {
+            if (WardenStore.earthUntil(warden) == 0L) {
+                WardenStore.setEarthUntil(warden,
+                        warden.level().getGameTime() + WardenDig.DIG_DEADLINE_TICKS);
+            }
+        } else {
+            setUnderground(warden, false);
+            WardenStore.setEarthUntil(warden, 0L);
+        }
         WardenTuning tuning = ServerConfig.wardenTuning();
         if (!tuning.enabled()) {
             return;
@@ -299,13 +318,7 @@ public final class WardenEngine {
         // trae la velocidad con la que nacio; sin esto, el mundo de siempre seguiria con el jefe
         // rapido y la config nueva no haria nada en el. Se pregunta la FASE, porque la pelea tiene
         // su propio numero. (o_o)
-        applySpeed(warden, tuning, WardenStore.phase(warden));
-        // **Y el que se guardo bajo tierra vuelve al mundo.** `invisible` e `invulnerable` viajan en
-        // el NBT del entity: un chunk guardado a mitad de un viaje dejaria un jefe invisible e
-        // invulnerable para siempre. Si el estado dice que no esta excavando, se restaura. (o_o)
-        if (!WardenStore.phase(warden).digging()) {
-            setUnderground(warden, false);
-        }
+        applySpeed(warden, tuning, phase);
         var health = warden.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
         float oldMax = warden.getMaxHealth();
         if (health == null || oldMax <= 0.0F
@@ -319,6 +332,15 @@ public final class WardenEngine {
 
     /** Un paso del reloj del Warden. (o_o) */
     public static void tick(ServerLevel level, Warden warden) {
+        WardenPhase phase = WardenStore.phase(warden);
+        // **Antes que la config, la muerte y las poses: nadie se queda bajo tierra.** El plazo se
+        // cobro al empezar a hundirse y viaja en el NBT; si el tramo se pierde, el chunk se guarda
+        // o una pose de vanilla tapa el tick, esto lo saca igual. Se mira el plazo SOLO: si quedo
+        // puesto y vencio, la excavacion no termino, diga lo que diga la fase. (o_o)
+        if (WardenDig.earthExpired(WardenStore.earthUntil(warden), level.getGameTime())) {
+            rescueFromTheGround(level, warden, phase);
+            return;
+        }
         WardenTuning tuning = ServerConfig.wardenTuning();
         if (!tuning.enabled()) {
             return;
@@ -340,7 +362,7 @@ public final class WardenEngine {
         if (tickEarth(level, warden)) {
             return;
         }
-        WardenPhase phase = WardenStore.phase(warden);
+        phase = WardenStore.phase(warden);
         RandomSource random = warden.getRandom();
 
         // Los tres relojes bajan siempre; el que se usa lo vuelve a subir. (o_o)
@@ -499,7 +521,11 @@ public final class WardenEngine {
                     .withTimers(phase.playerCalm(), phase.mobCalm(), 0)
                     // La gracia de la excavacion viaja en su enfriamiento: un reloj mas de los
                     // cuatro que ya tiene, sin campo nuevo en el estado. (o_o)
-                    .withDig(WardenPhase.DIG_NONE, 0, WardenDig.OPENING_GRACE_TICKS, 0);
+                    .withDigReset(WardenDig.OPENING_GRACE_TICKS);
+            // **El "no llego" del escondite no puede sobrevivir a la apertura.** Un fallo viejo
+            // haria que el jefe excavara apenas termina la gracia aunque el jugador este a tiro.
+            // (o_o)
+            warden.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
             // **Y la velocidad de la fase 2**, que es un 30 % mas que la del escondite.
             applySpeed(warden, tuning, phase);
             WardenStore.setHoldUntil(warden, level.getGameTime() + WardenAwaken.HOLD_TICKS);
@@ -739,6 +765,10 @@ public final class WardenEngine {
                 target = nearest;
             }
         }
+        // **La medida de la excavacion corre TODOS los ticks.** Si se muestreara solo en el
+        // descanso entre ataques, la ventana de cinco segundos tendria agujeros y "da vueltas sin
+        // llegar" no se veria. (o_o)
+        phase = trackApproach(level, warden, phase, target);
         WardenAttack attack = phase.attack();
 
         // **Un ataque en vuelo se cancela si el objetivo desaparece.** Pasar a creativo, morir o
@@ -877,6 +907,8 @@ public final class WardenEngine {
         warden.getNavigation().stop();
         warden.setPose(Pose.STANDING);
         WardenStore.clearDigTarget(warden);
+        WardenStore.setEarthUntil(warden, 0L);
+        warden.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
         WardenStore.clearLeap(warden);
         WardenStore.clearAim(warden);
         // La quietud de la apertura no puede sobrevivir a la vuelta al escondite: si la pelea se
@@ -912,7 +944,7 @@ public final class WardenEngine {
                 .withFatigue(0)
                 .withExposed(0)
                 .withAttack(WardenAttack.NONE, 0)
-                .withDig(WardenPhase.DIG_NONE, 0, 0, 0)
+                .withDigReset(0)
                 .withMeleeCooldown(0)
                 .withTimers(0, 0, 0);
         // **Y vuelve a la velocidad del escondite.** Si la pelea se cerro, el jefe no puede quedar
@@ -924,42 +956,44 @@ public final class WardenEngine {
     /**
      * La excavacion para alcanzar: el aviso, el hundimiento y la salida. (o_o)
      *
-     * <p><b>Solo en la fase de jefe y solo con un objetivo que la navegacion no resuelve.</b> El
-     * disparo es {@link WardenDig#shouldStart}: dos segundos seguidos con la navegacion quieta y el
-     * objetivo fuera de alcance. El punto de salida se congela al EMPEZAR, asi que moverse durante
-     * el aviso esquiva el movimiento; y el enfriamiento hace que cada intento cueste. (o_o)</p>
+     * <p><b>Solo en la fase de jefe y con dos puertas distintas.</b> {@link WardenDig#shouldReach}
+     * excava cuando no se llega caminando: el desnivel de dos bloques, la ventana sin progreso o la
+     * pista del pathfinder. {@link WardenDig#shouldChase} persigue al que se aleja, con su propio
+     * enfriamiento largo. El punto de salida se calcula medio segundo por detras del jugador; y el
+     * enfriamiento hace que cada intento cueste. (o_o)</p>
      */
     private static WardenPhase tickDig(ServerLevel level, Warden warden, WardenTuning tuning,
                                        WardenPhase phase, LivingEntity target) {
-        int cooldown = Math.max(0, phase.digCooldown() - 1);
         if (!phase.digging()) {
             if (target == null) {
-                return phase.withDig(WardenPhase.DIG_NONE, 0, cooldown, 0);
+                return phase;
             }
             double distance = warden.distanceTo(target);
-            // **El desnivel es la otra mitad de "no llega".** Con el jugador en un techo el jefe
-            // camina abajo y `blocked` nunca daba true; el hueco vertical lo delata sin depender de
-            // la navegacion. Ver WardenDig#VERTICAL_REACH. (o_o)
+            double horizontal = Math.hypot(target.getX() - warden.getX(),
+                    target.getZ() - warden.getZ());
             double gap = Math.abs(target.getY() - warden.getY());
-            // **"No llega" no es "la navegacion termino".** Persiguiendo, el brain re-path-ea todo
-            // el tiempo y `isDone()` casi nunca es cierto; lo que si se mide es que el Warden lleve
-            // cuatro segundos sin moverse con el objetivo lejos. Ver WardenDig#blocked. (o_o)
-            boolean blocked = WardenDig.blocked(warden.getNavigation().isDone(),
-                    warden.getDeltaMovement().horizontalDistanceSqr(), gap);
-            int stuck = WardenDig.nextStuck(phase.stuck(), blocked, distance, gap);
-            // **Y no se excava a lo que se ve.** Con linea de vista el Warden camina o salta; la
-            // excavacion es para lo que la navegacion no resuelve, no un atajo. Ver WardenDig. (o_o)
-            if (WardenDig.shouldStart(stuck, blocked, distance, cooldown,
-                    warden.hasLineOfSight(target), tuning.engageMaxBlocks(), gap)) {
+            // **La fisica manda sobre el grafo.** Dos bloques arriba y diez o menos en horizontal
+            // no se alcanzan, diga lo que diga `canReach()`. (o_o)
+            boolean hard = WardenDig.reachesByGap(gap, horizontal);
+            boolean soft = pathEvidence(warden);
+            boolean noProgress = WardenDig.noProgress(phase.progress());
+            // **Primero la fuga.** Si el jugador se aleja, el enfriamiento largo (60 s) manda sobre
+            // el de dieciocho segundos del bloqueo. (o_o)
+            if (WardenDig.shouldChase(phase.digFlee(), distance, phase.digChaseCooldown(),
+                    tuning.chaseDigMinBlocks(), tuning.digMaxBlocks())) {
                 startDig(level, warden, target);
-                return phase.withDig(WardenPhase.DIG_SINKING, WardenDig.SINK_TICKS,
-                        tuning.digCooldownTicks(), 0);
+                return beginDig(phase, true, tuning);
+            }
+            if (WardenDig.shouldReach(phase.stuck(), hard, soft, noProgress, horizontal, distance,
+                    phase.digCooldown(), tuning.digMaxBlocks())) {
+                startDig(level, warden, target);
+                return beginDig(phase, false, tuning);
             }
             // **Si el jugador es inalcanzable, el enfriamiento se acorta.** Un jefe que no puede
             // llegar ni pegar esperando dieciocho segundos es un jefe apagado. (o_o)
-            cooldown = WardenDig.cooldownWhenUnreachable(cooldown, stuck,
+            int cooldown = WardenDig.quickCooldown(phase.digCooldown(), hard || soft || noProgress,
                     WardenDig.QUICK_COOLDOWN_TICKS);
-            return phase.withDig(WardenPhase.DIG_NONE, 0, cooldown, stuck);
+            return phase.withDig(WardenPhase.DIG_NONE, 0, cooldown, phase.stuck());
         }
 
         // **Mientras dura la excavacion la IA no lo mueve.** La navegacion se frena cada tick, se
@@ -970,6 +1004,7 @@ public final class WardenEngine {
         warden.setDeltaMovement(0.0D, warden.getDeltaMovement().y, 0.0D);
         int ticks = phase.digTicks() - 1;
         int stage = phase.digStage();
+        int cooldown = Math.max(0, phase.digCooldown() - 1);
 
         if (stage == WardenPhase.DIG_SINKING) {
             digDebris(level, warden);
@@ -992,12 +1027,29 @@ public final class WardenEngine {
             if (ticks > 0) {
                 return phase.withDig(WardenPhase.DIG_UNDERGROUND, ticks, cooldown, 0);
             }
-            Vec3 at = WardenStore.digTarget(warden);
-            boolean placed = at != null && emergeAt(level, warden, at, tuning.digRadiusBlocks());
+            // **Se sale donde el jugador estaba hace medio segundo, no donde estaba al hundirse.**
+            // El punto congelado es el respaldo (si se desconecto o murio en el viaje); con un
+            // jugador vivo se recalcula al emerger, como la punteria de las habilidades. (o_o)
+            Vec3 frozen = WardenStore.digTarget(warden);
+            Player live = level.getNearestPlayer(warden.getX(), warden.getY(), warden.getZ(),
+                    tuning.digMaxBlocks(), WardenEngine::attackable);
+            Vec3 at = frozen;
+            Vec3 avoid = frozen != null ? frozen : warden.position();
+            if (live != null) {
+                Vec3 velocity = live.getDeltaMovement();
+                WardenAim.Point point = WardenAim.lagged(live.getX(), live.getY(), live.getZ(),
+                        velocity.x, velocity.y, velocity.z, WardenDig.AIM_LAG_TICKS);
+                at = new Vec3(point.x(), point.y(), point.z());
+                avoid = live.position();
+            }
+            boolean placed = at != null && emergeAt(level, warden, at, tuning.digRadiusBlocks(),
+                    avoid, WardenDig.EMERGE_MIN_BLOCKS);
             WardenStore.clearDigTarget(warden);
             if (!placed) {
+                // **La primera red: no hay hueco.** Sale donde esta y la excavacion termina. (o_o)
                 setUnderground(warden, false);
                 EntityAnimations.stop(warden);
+                WardenStore.setEarthUntil(warden, 0L);
                 LOG.info("[warden] la excavacion no encontro donde salir: se cancela");
                 return phase.withDig(WardenPhase.DIG_NONE, 0, cooldown, 0);
             }
@@ -1022,6 +1074,9 @@ public final class WardenEngine {
         // segundo parado, mirando, antes de que la primera habilidad sea elegible. Es la misma
         // regla que la apertura de la fase 2, aplicada al otro momento en que el jefe sale del
         // suelo: el cuerpo entero afuera antes del primer golpe. (o_o)
+        // **El plazo se cierra con la excavacion.** El cuerpo ya esta afuera y la recuperacion corre
+        // por el reloj del ataque. (o_o)
+        WardenStore.setEarthUntil(warden, 0L);
         return phase.withDig(WardenPhase.DIG_NONE, 0, cooldown, 0)
                 .withAttack(WardenAttack.NONE, WardenDig.EMERGE_RECOVERY_TICKS);
     }
@@ -1041,6 +1096,13 @@ public final class WardenEngine {
         // sin esto el Warden podia seguir mirando, re-tomando objetivo y disparando conductas
         // mientras viajaba. `setNoAi` es la unica puerta que las apaga todas de una. (o_o)
         warden.setNoAi(underground);
+        // **El plazo de respaldo.** El normal lo cobra `startDig`; esto cubre un guardado viejo que
+        // entra al viaje sin haber pasado por ahi. Si el plazo no existe, el perro guardian no
+        // tendria que esperar a nada. (o_o)
+        if (underground && WardenStore.earthUntil(warden) == 0L) {
+            WardenStore.setEarthUntil(warden,
+                    warden.level().getGameTime() + WardenDig.DIG_DEADLINE_TICKS);
+        }
         if (!underground) {
             return;
         }
@@ -1049,6 +1111,23 @@ public final class WardenEngine {
         clearAttackTarget(warden);
         warden.getNavigation().stop();
         warden.setDeltaMovement(Vec3.ZERO);
+    }
+
+    /**
+     * El perro guardian: <b>lo que este bajo tierra sale, sepa o no en que tramo estaba</b>. (o_o)
+     *
+     * <p><b>Es la ultima red y no depende de la maquina de estados.</b> Limpia las tres banderas,
+     * corta el clip, borra el punto congelado y resetea la excavacion. Cubre el tramo perdido, el
+     * chunk guardado a mitad, la version vieja sin plazo y el motor bloqueado por una pose. (o_o)</p>
+     */
+    private static void rescueFromTheGround(ServerLevel level, Warden warden, WardenPhase phase) {
+        setUnderground(warden, false);
+        EntityAnimations.stop(warden);
+        WardenStore.clearDigTarget(warden);
+        WardenStore.setEarthUntil(warden, 0L);
+        WardenStore.setPhase(warden, phase.withDigReset(0));
+        warden.setPose(Pose.STANDING);
+        LOG.warn("[warden] la excavacion se paso de largo: sale a la superficie");
     }
 
     /** El polvo de la excavacion: bloques de verdad, no chispas. (o_o) */
@@ -1072,7 +1151,13 @@ public final class WardenEngine {
      * viva. {@code SINK} dura lo que el aviso y termina donde el motor lo vuelve invisible. (o_o)</p>
      */
     private static void startDig(ServerLevel level, Warden warden, LivingEntity target) {
-        WardenStore.setDigTarget(warden, target.position());
+        Vec3 velocity = target.getDeltaMovement();
+        WardenAim.Point lagged = WardenAim.lagged(target.getX(), target.getY(), target.getZ(),
+                velocity.x, velocity.y, velocity.z, WardenDig.AIM_LAG_TICKS);
+        WardenStore.setDigTarget(warden, new Vec3(lagged.x(), lagged.y(), lagged.z()));
+        // **El plazo del perro guardian, cobrado al empezar.** Cubre el hundimiento, el viaje y la
+        // salida; si cualquier tramo se pierde, el tick del mundo lo saca. (o_o)
+        WardenStore.setEarthUntil(warden, level.getGameTime() + WardenDig.DIG_DEADLINE_TICKS);
         warden.getNavigation().stop();
         EntityAnimations.play(warden, WardenAnimationIds.SINK, WardenDig.SINK_TICKS);
         level.playSound(null, warden.blockPosition(), SoundEvents.WARDEN_DIG,
@@ -1086,43 +1171,128 @@ public final class WardenEngine {
     }
 
     /**
+     * El muestreo de la excavacion: <b>progreso, evidencia y fuga, una vez por tick</b>. (o_o)
+     *
+     * <p><b>Se mide todos los ticks aunque el jefe este atacando.</b> La ventana de cinco segundos
+     * solo vale si es continua; si se muestreara en el descanso, un ataque en el medio la reiniciaria
+     * y "da vueltas sin llegar" nunca se detectaria. Los dos enfriamientos bajan aca. (o_o)</p>
+     */
+    private static WardenPhase trackApproach(ServerLevel level, Warden warden, WardenPhase phase,
+                                             LivingEntity target) {
+        WardenPhase.Dig dig = phase.dig();
+        int cooldown = Math.max(0, dig.cooldown() - 1);
+        int chaseCooldown = Math.max(0, dig.chaseCooldown() - 1);
+        if (target == null) {
+            return phase.withDig(new WardenPhase.Dig(dig.ticks(), dig.stage(), cooldown,
+                    chaseCooldown, 0, 0, -1, 0));
+        }
+        double distance = warden.distanceTo(target);
+        WardenDig.Progress progress = WardenDig.track(phase.progress(), distance);
+        double horizontal = Math.hypot(target.getX() - warden.getX(),
+                target.getZ() - warden.getZ());
+        double gap = Math.abs(target.getY() - warden.getY());
+        boolean evidence = WardenDig.reachesByGap(gap, horizontal) || pathEvidence(warden);
+        int stuck = evidence ? dig.stuck() + 1 : 0;
+        boolean separating = WardenDig.separating(
+                target.getDeltaMovement().horizontalDistanceSqr(), approachRate(warden, target));
+        int flee = WardenDig.nextFlee(dig.flee(), separating);
+        return phase.withDig(new WardenPhase.Dig(dig.ticks(), dig.stage(), cooldown, chaseCooldown,
+                flee, stuck, progress.refCm(), progress.flat()));
+    }
+
+    /**
+     * La pista del pathfinder: <b>avisa cuando puede, no promete cuando no</b>. (o_o)
+     *
+     * <p>Las tres senales son de apoyo: cuando el grafo miente (un techo que "alcanza"), las que
+     * deciden son la fisica y la ventana sin progreso. (o_o)</p>
+     */
+    private static boolean pathEvidence(Warden warden) {
+        if (warden.getBrain().getMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE).isPresent()) {
+            return true;
+        }
+        Path path = warden.getNavigation().getPath();
+        if (path != null && !path.canReach() && path.getDistToTarget() >= 1.5F) {
+            return true;
+        }
+        return warden.getNavigation().isStuck();
+    }
+
+    /** La velocidad con la que crece la distancia horizontal: positiva es alejarse. (o_o) */
+    private static double approachRate(Warden warden, LivingEntity target) {
+        double dx = target.getX() - warden.getX();
+        double dz = target.getZ() - warden.getZ();
+        double length = Math.sqrt(dx * dx + dz * dz);
+        if (length < 1.0E-4D) {
+            return 0.0D;
+        }
+        Vec3 velocity = target.getDeltaMovement();
+        return (dx * velocity.x + dz * velocity.z) / length;
+    }
+
+    /**
+     * El arranque: <b>la fase de hundimiento y el enfriamiento que corresponde</b>. (o_o)
+     *
+     * <p><b>Son dos enfriamientos distintos.</b> El bloqueo paga dieciocho segundos; la persecucion,
+     * un minuto. Cada uno se cobra en el suyo y el otro se conserva, o la persecucion reiniciaria la
+     * espera del bloqueo. (o_o)</p>
+     */
+    private static WardenPhase beginDig(WardenPhase phase, boolean chase, WardenTuning tuning) {
+        WardenPhase.Dig dig = phase.dig();
+        int cooldown = chase ? dig.cooldown() : tuning.digCooldownTicks();
+        int chaseCooldown = chase ? tuning.chaseDigCooldownTicks() : dig.chaseCooldown();
+        return phase.withDig(new WardenPhase.Dig(WardenDig.SINK_TICKS, WardenPhase.DIG_SINKING,
+                cooldown, chaseCooldown, 0, 0, dig.bestCm(), dig.flat()));
+    }
+
+    /**
      * Busca un hueco valido cerca del punto congelado y lo planta ahi. (o_o)
      *
      * <p><b>La cuenta se hace con la pose de PIE, no con la de excavar.</b> Mientras se hunde mide
      * uno de alto; al levantarse mide casi tres. Colocarlo con la caja chica lo dejaria dentro del
      * techo. Y se exige suelo solido debajo: salir en el aire es caerse, no "salir al lado". (o_o)</p>
      */
-    private static boolean emergeAt(ServerLevel level, Warden warden, Vec3 around, double radius) {
+    private static boolean emergeAt(ServerLevel level, Warden warden, Vec3 around, double radius,
+                                    Vec3 avoid, double minBlocks) {
         warden.setPose(Pose.STANDING);
         double half = warden.getBbWidth() / 2.0D;
         double height = warden.getBbHeight();
         double base = Math.floor(around.y);
-        // Primero el propio bloque del objetivo (una torre de 1x1 no tiene anillo), despues dos
-        // anillos. El suelo se exige en todos: salir en el aire es caerse, no "salir al lado". (o_o)
+        // **Nunca por debajo del jugador.** El nivel de sus pies es el piso de la busqueda: un
+        // desnivel se resuelve subiendo hacia el, no saliendo debajo de su caja. (o_o)
+        double minY = Math.floor(avoid.y);
+        // **Nunca en su bloque.** La separacion minima se mide contra la posicion ACTUAL, no contra
+        // el punto retrasado: el anillo se corre si el jugador se movio. Primero el anillo de un
+        // bloque y despues dos mas; el suelo y la caja libre se exigen en todos. (o_o)
         for (int ring = 0; ring < 3; ring++) {
-            double distance = ring == 0 ? 0.0D : Math.min(radius, 1.5D + (ring - 1) * 1.5D);
-            int steps = ring == 0 ? 1 : 8;
+            double distance = ring == 0 ? minBlocks : Math.min(radius, 2.5D + (ring - 1) * 1.5D);
+            int steps = 8;
             for (int step = 0; step < steps; step++) {
-                double angle = Math.PI * 2.0D * step / 8.0D;
+                double angle = Math.PI * 2.0D * step / steps;
                 double x = around.x + Math.cos(angle) * distance;
                 double z = around.z + Math.sin(angle) * distance;
+                double dx = x - avoid.x;
+                double dz = z - avoid.z;
+                if (dx * dx + dz * dz < minBlocks * minBlocks) {
+                    continue;
+                }
                 for (int lift = 0; lift <= WardenDig.MAX_LIFT; lift++) {
-                    for (int direction : lift == 0 ? new int[] { 0 } : new int[] { 1, -1 }) {
-                        double y = base + lift * direction;
-                        BlockPos below = BlockPos.containing(x, y - 0.01D, z);
-                        if (!level.getBlockState(below).isFaceSturdy(level, below,
-                                net.minecraft.core.Direction.UP)) {
-                            continue;
-                        }
-                        AABB box = new AABB(x - half, y, z - half, x + half, y + height, z + half);
-                        if (!level.noCollision(warden, box)) {
-                            continue;
-                        }
-                        warden.moveTo(x, y, z, warden.getYRot(), 0.0F);
-                        warden.setDeltaMovement(Vec3.ZERO);
-                        warden.fallDistance = 0.0F;
-                        return true;
+                    double y = base + lift;
+                    if (y < minY) {
+                        continue;
                     }
+                    BlockPos below = BlockPos.containing(x, y - 0.01D, z);
+                    if (!level.getBlockState(below).isFaceSturdy(level, below,
+                            net.minecraft.core.Direction.UP)) {
+                        continue;
+                    }
+                    AABB box = new AABB(x - half, y, z - half, x + half, y + height, z + half);
+                    if (!level.noCollision(warden, box)) {
+                        continue;
+                    }
+                    warden.moveTo(x, y, z, warden.getYRot(), 0.0F);
+                    warden.setDeltaMovement(Vec3.ZERO);
+                    warden.fallDistance = 0.0F;
+                    return true;
                 }
             }
         }
