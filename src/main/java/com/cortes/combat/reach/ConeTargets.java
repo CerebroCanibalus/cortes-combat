@@ -102,17 +102,50 @@ public final class ConeTargets {
      * dos mitades usan este mismo criterio al elegir.</p>
      */
     public static <T> T bestAim(List<T> inCone, java.util.function.ToDoubleFunction<T> angle) {
+        return bestAim(inCone, angle, candidate -> 0.0);
+    }
+
+    /**
+     * La regla completa: <b>primero el mas alineado con la mirilla, despues el mas cercano</b>.
+     * (o_o)
+     *
+     * <p><b>Por que el empate se tolera y no se compara exacto.</b> Dos cuerpos de una horda no
+     * quedan nunca al mismo angulo hasta el ultimo decimal, asi que un desempate estricto por
+     * igualdad no lo dispara nunca. La tolerancia dice lo que el jugador ve: si dos cuerpos
+     * estan <em>practicamente</em> bajo la mirilla, el que se va a comer el golpe es el de
+     * adelante. Y si uno esta claramente en la mirilla, el angulo manda aunque este lejos.</p>
+     *
+     * @param angle    distancia angular a la mirilla, en radianes; menor es mejor
+     * @param distance distancia al jugador; desempata
+     */
+    public static <T> T bestAim(List<T> inCone, java.util.function.ToDoubleFunction<T> angle,
+                                java.util.function.ToDoubleFunction<T> distance) {
         T best = null;
         double bestAngle = Double.MAX_VALUE;
+        double bestDistance = Double.MAX_VALUE;
         for (T candidate : inCone) {
             double a = angle.applyAsDouble(candidate);
-            if (a < bestAngle) {
-                bestAngle = a;
+            double d = distance.applyAsDouble(candidate);
+            if (a < bestAngle - AIM_TIE_RADIANS) {
                 best = candidate;
+                bestAngle = a;
+                bestDistance = d;
+            } else if (Math.abs(a - bestAngle) <= AIM_TIE_RADIANS && d < bestDistance) {
+                best = candidate;
+                bestDistance = d;
             }
         }
         return best;
     }
+
+    /**
+     * Cuanto se tolera para considerar dos cuerpos "bajo la misma mirilla". (o_o)
+     *
+     * <p>Medio grado: mas chico que el tamano aparente de un cuerpo a la distancia de un arma
+     * larga, asi que solo agrupa lo que el jugador ve agrupado, y no llega a dejar que un cuerpo
+     * del costado le robe el golpe al que tiene en la mirilla.</p>
+     */
+    public static final double AIM_TIE_RADIANS = Math.toRadians(0.5);
 
     /**
      * El mas cercano de una lista que <b>ya</b> paso el cono, o {@code null} si no hay ninguno.

@@ -435,4 +435,50 @@ class ConeMathTest {
             assertTrue(ConeMath.closestOnAxis(5, 0, 10) == 5.0);
         }
     }
+
+    @Nested
+    @DisplayName("distancia angular a la mirilla")
+    class AngleToBox {
+
+        /**
+         * Caja de 0,6 x 1 x 0,6 con el centro en (x, 0,5, z), mirando a +Z desde el origen. (o_o)
+         *
+         * <p>Los tres casos son la regla entera: el rayo que atraviesa da cero, una caja al
+         * costado da su tangente, y una caja atras es lo unico que puede dar mas de noventa.</p>
+         */
+        @org.junit.jupiter.params.ParameterizedTest
+        @org.junit.jupiter.params.provider.CsvSource({
+                "0.0, 3.0, 0.0",
+                "1.0, 3.0, 13.134",
+                "0.0, -3.0, 180.0"
+        })
+        void theAngleIsMeasuredAgainstTheBoxAndNotItsCentre(double x, double z, double expected) {
+            double minX = x - 0.3;
+            double maxX = x + 0.3;
+            double minZ = z - 0.3;
+            double maxZ = z + 0.3;
+
+            double degrees = Math.toDegrees(ConeMath.angleToBox(
+                    0.0, 0.0, 0.0,
+                    0.0, 0.0, 1.0,
+                    minX, 0.0, minZ,
+                    maxX, 1.0, maxZ));
+
+            assertEquals(expected, degrees, 0.2,
+                    "la silueta manda: caja en x=" + x + " z=" + z);
+        }
+
+        @Test
+        @DisplayName("un cuerpo alto bajo la mira da cero aunque su centro caiga abajo")
+        void aTallBodyUnderTheCrosshairIsZero() {
+            // Un zombie de 1,9 de alto: el centro esta en y=0,95, pero el rayo horizontal le pasa
+            // por la cara. El angulo al centro daria ~10 grados; al cuerpo, cero. (o_o)
+            double degrees = Math.toDegrees(ConeMath.angleToBox(
+                    0.0, 1.62, 0.0,
+                    0.0, 0.0, 1.0,
+                    -0.3, 0.0, 2.7,
+                    0.3, 1.9, 3.3));
+            assertEquals(0.0, degrees, 1.0E-6);
+        }
+    }
 }

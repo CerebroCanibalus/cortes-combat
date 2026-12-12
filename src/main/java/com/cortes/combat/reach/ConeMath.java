@@ -292,6 +292,50 @@ public final class ConeMath {
     }
 
     /**
+     * Que tan lejos de la mirilla esta una caja, en radianes. (o_o)
+     *
+     * <p><b>Es el numero que decide a quien le pega un arma larga en una horda.</b> El angulo al
+     * centro de la caja castiga a los cuerpos altos (su centro cae bajo la mira) y a los anchos,
+     * asi que dos enemigos igual de lejos del centro del cono pueden elegirse mal. Lo que el
+     * jugador ve es la <em>silueta</em>: la caja mas cercana al rayo, no su centro.</p>
+     *
+     * <p>Se mide contra el punto de la caja mas cercano al rayo: si el rayo atraviesa la caja el
+     * angulo es cero, y si no, el punto resultante es el borde que el jugador esta rozando con la
+     * mirilla. Sin {@code Vec3} ni {@code AABB}, para que la regla se pruebe en JVM pelada.</p>
+     */
+    public static double angleToBox(
+            double originX, double originY, double originZ,
+            double lookX, double lookY, double lookZ,
+            double minX, double minY, double minZ,
+            double maxX, double maxY, double maxZ) {
+        double lookLen = Math.sqrt(lookX * lookX + lookY * lookY + lookZ * lookZ);
+        if (lookLen < EPSILON) {
+            return Math.PI;
+        }
+        double lx = lookX / lookLen;
+        double ly = lookY / lookLen;
+        double lz = lookZ / lookLen;
+        // El punto del rayo a la altura del centro de la caja, metido a la fuerza adentro. Si el
+        // rayo la atraviesa, cae dentro; si pasa al costado, el clamp lo deja en el borde.
+        double cx = (minX + maxX) * 0.5;
+        double cy = (minY + maxY) * 0.5;
+        double cz = (minZ + maxZ) * 0.5;
+        double t = Math.max(0.0, (cx - originX) * lx + (cy - originY) * ly + (cz - originZ) * lz);
+        double px = closestOnAxis(originX + t * lx, minX, maxX);
+        double py = closestOnAxis(originY + t * ly, minY, maxY);
+        double pz = closestOnAxis(originZ + t * lz, minZ, maxZ);
+        double dx = px - originX;
+        double dy = py - originY;
+        double dz = pz - originZ;
+        double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (len < EPSILON) {
+            return 0.0;
+        }
+        double dot = (dx * lx + dy * ly + dz * lz) / len;
+        return Math.acos(Math.max(-1.0, Math.min(1.0, dot)));
+    }
+
+    /**
      * Nearest point of an axis-aligned box to a point. Using the box's nearest point rather
      * than its centre is what makes tall targets reachable: a zombie's head counts even though
      * its centre is a block below.

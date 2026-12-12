@@ -46,13 +46,16 @@ public final class ConeTargeting {
 
     public static Optional<LivingEntity> findTarget(LocalPlayer player, ReachProfile reach) {
         List<LivingEntity> reached = allInCone(player, reach);
-        // **El mas alineado con la mira, no el mas cercano.** Con un arma larga el cono es ancho
-        // de cerca, y el cuerpo de adelante se comia el golpe aunque el jugador apuntara al del
-        // costado: el "no le doy al del filo" del playtest de la alabarda. (o_o)
+        // **La mirilla manda y la distancia desempata.** El primer criterio es la silueta: el
+        // cuerpo cuya caja pasa mas cerca del rayo de la camara. El segundo, la distancia al
+        // jugador, para que dos cuerpos practicamente bajo la mira resuelvan al de adelante --
+        // que es el que el jugador espera comerse. El angulo al centro de la caja castigaba a los
+        // cuerpos altos y anchos, y en una horda eso hacia que el de al lado ganara. (o_o)
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
         return Optional.ofNullable(com.cortes.combat.reach.ConeTargets.bestAim(reached,
-                candidate -> angleFrom(eye, candidate.getBoundingBox().getCenter(), look)));
+                candidate -> angleFrom(eye, candidate.getBoundingBox(), look),
+                candidate -> candidate.distanceToSqr(player)));
     }
 
     /**
@@ -287,12 +290,12 @@ public final class ConeTargeting {
      * {@code Vec3.angleTo} does not exist in 1.21.1, so this is the acos-of-dot form, clamped
      * because a dot product drifting past 1 would make acos return NaN.
      */
-    private static double angleFrom(Vec3 eye, Vec3 target, Vec3 look) {
-        Vec3 delta = target.subtract(eye);
-        if (delta.lengthSqr() < 1.0E-9) {
-            return 0.0;
-        }
-        double dot = delta.normalize().dot(look);
-        return Math.acos(Math.max(-1.0, Math.min(1.0, dot)));
+    /** El angulo entre la mirilla y la caja, en radianes. La regla vive en {@link ConeMath}. (o_o) */
+    private static double angleFrom(Vec3 eye, net.minecraft.world.phys.AABB box, Vec3 look) {
+        return com.cortes.combat.reach.ConeMath.angleToBox(
+                eye.x, eye.y, eye.z,
+                look.x, look.y, look.z,
+                box.minX, box.minY, box.minZ,
+                box.maxX, box.maxY, box.maxZ);
     }
 }

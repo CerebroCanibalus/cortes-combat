@@ -208,4 +208,28 @@ class HalberdSweepTest {
         assertEquals(ticks, HalberdSweep.weaknessTicks(ratio),
                 "a " + ratio + " de carga, la debilidad dura " + ticks + " ticks");
     }
+
+    /**
+     * <b>El barrido no tiene tope de objetivos.</b> (o_o)
+     *
+     * <p>Es la promesa de la tecla: barre el cono entero. Un tope copiado de la maza (tres) o de
+     * la azada (seis) convertiria el arma de multitud en un arma de tres, y nadie lo veria en el
+     * numerito de dano. El guard lee el cuerpo del metodo sin comentarios, para que la frase que
+     * explica que no hay tope no lo haga fallar.</p>
+     */
+    @Test
+    @DisplayName("**el barrido pega a todos los del cono, sin maximo de objetivos**")
+    void theSweepHasNoTargetCap() {
+        String source = com.cortes.combat.support.SourceCode.strip(
+                java.nio.file.Path.of("src/main/java/com/cortes/combat/special/SpecialHandler.java"));
+        int start = source.indexOf("public static void sweepOnCharge");
+        assertTrue(start >= 0, "falta sweepOnCharge en SpecialHandler");
+        int end = source.indexOf("public static", start + 10);
+        String body = end > start ? source.substring(start, end) : source.substring(start);
+        assertTrue(body.contains("targetsInCone(player, reach)"),
+                "el barrido recorre el cono entero");
+        assertTrue(!body.contains("subList") && !body.contains("maxTargets")
+                        && !body.contains("MAX_TARGET"),
+                "sin tope: un subList o un maxTargets aca recorta la multitud en silencio");
+    }
 }
