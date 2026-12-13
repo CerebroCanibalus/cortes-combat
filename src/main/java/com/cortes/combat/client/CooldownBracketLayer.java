@@ -100,6 +100,10 @@ public class CooldownBracketLayer implements LayeredDraw.Layer {
         ReachProfile reach = com.cortes.combat.attack.MaceAir.displayedFor(
                 stats, player,
                 com.cortes.combat.enchant.CombatEnchantments.barredorLevel(player));
+        // **Lo que este widget esta por dibujar, una vez por cambio.** Ver ReachTrace: si el cono
+        // del HUD no sigue la postura, esta linea dice si el numero llego mal aca o si el numero
+        // esta bien y el problema es de pixeles. (o_o)
+        ReachTrace.log("hud", reach);
 
         // One geometry, computed once, and the same one the /cc hud diagnostic prints. The bar
         // and the brackets both measure from it, and a second copy of it is a second chance to

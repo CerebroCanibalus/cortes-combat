@@ -69,6 +69,8 @@ public final class ConeDebugRenderer {
         // falls, so a cone that did not would report a weapon the player is not holding.
         ReachProfile reach = com.cortes.combat.attack.MaceAir.displayedFor(stats, player,
                 com.cortes.combat.enchant.CombatEnchantments.barredorLevel(player));
+        // Lo que el cono del mundo esta por dibujar. Ver ReachTrace. (o_o)
+        ReachTrace.log("mundo", reach);
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
 
