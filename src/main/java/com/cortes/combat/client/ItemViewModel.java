@@ -166,6 +166,11 @@ public final class ItemViewModel {
         if (!sweepWeapon) {
             MOTION.clearSweep();
         }
+        // Quinto gate, misma regla: el impacto es del arma que lo causó. Cambiar a un escudo en
+        // medio de la sacudida no puede dejar al escudo temblando. (o_o)
+        if (!profile.reads(Channel.IMPACT)) {
+            MOTION.clearImpact();
+        }
         // Fourth gate. These three are the only channels whose state belongs to an ITEM rather than
         // to the player, so they are the ones where a leftover is most visible: switch from a loaded
         // gun to a sword and the sword is drawn with its flintlock down.
@@ -259,6 +264,18 @@ public final class ItemViewModel {
      */
     public static void onStrike(float charge, int durationTicks) {
         MOTION.onStrike(charge, durationTicks);
+    }
+
+    /**
+     * El servidor confirmó que el golpe de esta mano ENTRÓ: arranca la reacción de impacto.
+     * (o_o)
+     *
+     * <p><b>Confirmado y no predicho.</b> Es la misma regla que la mira: un arma que sacude en
+     * cada click también sacude contra una pared, y un impacto que miente se aprende a ignorar.
+     * Sólo se llama desde el paquete de feedback, con HIT o KILL.</p>
+     */
+    public static void onImpact() {
+        MOTION.onImpact();
     }
 
     /**
@@ -469,6 +486,13 @@ public final class ItemViewModel {
         if (switchFrom != null && switchTicks > 0) {
             Offset before = switchFrom.evaluate(frame);
             offset = before.lerp(offset, 1.0F - (float) switchTicks / SWITCH_BLEND_TICKS);
+        }
+        // **El impacto, sumado aparte del swing.** Only the current weapon's own impact tracks
+        // apply, and only while the jolt is alive: a whiff never starts it, so the same swing
+        // looks different depending on whether it found something. (o_o)
+        float impact = MOTION.impactAt(PARTIAL_TICK.get());
+        if (impact > 0.0F && profile.hasImpact()) {
+            offset = offset.plus(profile.impactAt(impact, frame.time(), frame.seed()));
         }
         if (!offset.isZero()) {
             ViewModelPose.apply(pose, offset);

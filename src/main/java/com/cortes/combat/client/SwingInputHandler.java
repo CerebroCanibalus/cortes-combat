@@ -505,6 +505,22 @@ public final class SwingInputHandler {
      * dibujaba a mano en la main: con los guanteletes eso adelantaba el turno del cliente un
      * tajo entero y el brazo que se veia no era el que el server cobraba. (⌒‿⌒)</p>
      */
+    /**
+     * La mano del último golpe anunciado, para rutear la reacción de impacto que confirma el
+     * servidor. (o_o)
+     *
+     * <p>El paquete de feedback dice "entró un golpe" pero no <em>cuál mano</em>; el cliente sí
+     * lo sabe, porque acaba de anunciar el tajo. Guardarlo acá es lo que evita animar las dos
+     * manos en un duelo o en el turno de los guanteletes.</p>
+     */
+    private static com.cortes.combat.core.weapon.Hand lastAnnouncedHand =
+            com.cortes.combat.core.weapon.Hand.MAIN;
+
+    /** La mano del último tajo anunciado. La lee el handler de feedback para rutear el impacto. */
+    public static com.cortes.combat.core.weapon.Hand lastAnnouncedHand() {
+        return lastAnnouncedHand;
+    }
+
     private static void announceStrike(LocalPlayer player, float charge, int interval) {
         // **Los guanteletes: el turno de las manos, en el cliente tambien.**
         //
@@ -518,6 +534,7 @@ public final class SwingInputHandler {
         // dibuja, y a los dos hay que swingear el brazo que corresponde.
         com.cortes.combat.core.weapon.Hand strike =
                 com.cortes.combat.hands.Gloves.strikeHand(player, pressedHand);
+        lastAnnouncedHand = strike;
         if (strike == com.cortes.combat.core.weapon.Hand.OFF) {
             OffhandViewModel.onStrike(charge, interval);
             if (!OffhandViewModel.ownsSwing(player.getOffhandItem())) {

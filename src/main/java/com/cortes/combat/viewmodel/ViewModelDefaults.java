@@ -2,7 +2,9 @@ package com.cortes.combat.viewmodel;
 
 import com.cortes.combat.core.weapon.WeaponProfile;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -71,7 +73,68 @@ public final class ViewModelDefaults {
         // is the correct default.
     }
 
+    /**
+     * El gesto de impacto de cada arma: lo que hace cuando el golpe ENTRA. (o_o)
+     *
+     * <p><b>Un canal nuevo para una pregunta nueva.</b> Hasta hoy cada perfil dibujaba el swing y
+     * nada mas; el golpe al aire y el golpe que partía a un zombie se veían idénticos. El servidor
+     * ya le dice al cliente "entró" (lo mismo que pinta la mira), así que lo que faltaba era que
+     * el arma tuviera algo que hacer con esa confirmación. Cada fila es el carácter de esa arma en
+     * un choque: la espada muerde y rebota, el martillo rebota fuerte, la daga se hunde, la ropera
+     * se clava, el gancho tira. Números escritos, no jugados: se ajustan contra el juego.</p>
+     */
+    private static final Map<WeaponProfile, Offset> IMPACT_BY_PROFILE = impacts();
+
+    static {
+        // La tabla de perfiles se envuelve UNA vez, con el impacto de cada arma como último track.
+        // Precalculado porque `of` corre por frame: componer el track en vivo sería una lista
+        // nueva por arma por frame, que es justo lo que este paquete evita. (o_o)
+        TABLE.replaceAll((profile, base) -> withImpact(base, IMPACT_BY_PROFILE.get(profile)));
+    }
+
     private ViewModelDefaults() {
+    }
+
+    /** A un perfil, su track de impacto como último argumento y sin copiar nada más. (o_o) */
+    private static ViewModelProfile withImpact(ViewModelProfile base, Offset impact) {
+        if (impact == null) {
+            return base;
+        }
+        List<Track> tracks = new ArrayList<>(base.tracks());
+        tracks.add(Track.of(Channel.IMPACT, Curve.LINEAR, impact));
+        return new ViewModelProfile(base.rest(), tracks, base.ownsSwing());
+    }
+
+    /** El reparto de impactos de {@link #IMPACT_BY_PROFILE}; la alabarda va en sus dos factories. */
+    private static Map<WeaponProfile, Offset> impacts() {
+        Map<WeaponProfile, Offset> map = new EnumMap<>(WeaponProfile.class);
+        // La hoja muerde y rebota hacia arriba, corto.
+        map.put(WeaponProfile.SWORD, new Offset(0.0, 0.04, 0.07, 16.0, 0.0, 5.0));
+        // El puño retrocede un poco.
+        map.put(WeaponProfile.UNARMED, new Offset(0.0, 0.02, 0.06, 10.0, 0.0, 0.0));
+        // La punta se clava y rebota.
+        map.put(WeaponProfile.ROPERA, new Offset(0.0, 0.03, 0.10, 10.0, 0.0, 0.0));
+        // La daga se hunde y tiembla: el pick llega y se queda.
+        map.put(WeaponProfile.DAGGER, new Offset(0.0, 0.04, -0.02, 6.0, 0.0, -4.0));
+        // El gancho agarra y tira hacia el jugador.
+        map.put(WeaponProfile.SABRE, new Offset(-0.03, 0.03, 0.06, 8.0, -10.0, 6.0));
+        // La estocada se detiene.
+        map.put(WeaponProfile.TRIDENT, new Offset(0.0, 0.03, 0.09, 8.0, 0.0, 0.0));
+        // El martillo rebota pesado, hacia arriba.
+        map.put(WeaponProfile.WARHAMMER, new Offset(0.0, 0.06, 0.07, 34.0, 0.0, 0.0));
+        // La maza se clava y casi no vuelve.
+        map.put(WeaponProfile.MACE, new Offset(0.0, 0.07, 0.05, 30.0, 0.0, -3.0));
+        // El hacha muerde y rebota.
+        map.put(WeaponProfile.AXE, new Offset(0.0, 0.05, 0.06, 26.0, 0.0, 0.0));
+        // La pala frena la carga.
+        map.put(WeaponProfile.SHOVEL, new Offset(0.0, 0.05, 0.06, 20.0, 0.0, 0.0));
+        // La azada, un poco mas corta.
+        map.put(WeaponProfile.HOE, new Offset(0.0, 0.05, 0.06, 22.0, 0.0, 0.0));
+        // El arcabuz: una sacudida chica, para la bayoneta o el perdigonazo.
+        map.put(WeaponProfile.ARCABUZ, new Offset(0.0, 0.03, 0.05, 12.0, 0.0, 0.0));
+        // Los guantes: retroceso seco del puño.
+        map.put(WeaponProfile.GUANTES, new Offset(0.02, 0.03, 0.05, 12.0, -8.0, 5.0));
+        return map;
     }
 
     /**
@@ -576,7 +639,12 @@ public final class ViewModelDefaults {
                 // A polearm's recovery is long, and that is what makes the multi-hit's penalty
                 // read as a cost rather than as a cooldown.
                 Track.of(Channel.RECOVER, Curve.SMOOTH,
-                        new Offset(-0.09, -0.40, 0.13, 62.0, -54.0, 7.0)));
+                        new Offset(-0.09, -0.40, 0.13, 62.0, -54.0, 7.0)),
+                // **El barrido que encuentra algo muerde.** Gira un poco en contra de su propio
+                // sentido y sube, así se lee como el filo frenando en un cuerpo y no como un
+                // barrido que pasó de largo. (o_o)
+                Track.of(Channel.IMPACT, Curve.LINEAR,
+                        new Offset(-0.04, 0.03, 0.06, 10.0, -14.0, 5.0)));
     }
 
     /**
@@ -613,7 +681,12 @@ public final class ViewModelDefaults {
                         new Offset(-0.02, -0.03, -0.50, -16.0, 6.0, -3.0)),
                 // Y vuelve a la cadera.
                 Track.of(Channel.RECOVER, Curve.SMOOTH,
-                        new Offset(0.03, -0.06, 0.10, 10.0, -4.0, 1.0)));
+                        new Offset(0.03, -0.06, 0.10, 10.0, -4.0, 1.0)),
+                // **La lanza se clava hacia adelante y se queda un instante.** Al revés que el
+                // resto: la punta sigue un poco en la dirección en que iba, que es lo que hace
+                // una estocada que encuentra carne en vez de una que pincha el aire. (o_o)
+                Track.of(Channel.IMPACT, Curve.LINEAR,
+                        new Offset(0.0, 0.01, -0.05, 4.0, 0.0, 0.0)));
     }
 
     /** La silueta de un modo de la alabarda, por id. Sin id o desconocido, el corte. (o_o) */

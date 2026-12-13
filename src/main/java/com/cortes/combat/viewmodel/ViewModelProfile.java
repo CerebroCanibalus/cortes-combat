@@ -106,6 +106,32 @@ public record ViewModelProfile(Offset rest, List<Track> tracks, boolean ownsSwin
         return false;
     }
 
+    /** Si este perfil tiene un gesto propio para cuando el golpe ENTRA. (o_o) */
+    public boolean hasImpact() {
+        return reads(Channel.IMPACT);
+    }
+
+    /**
+     * Lo que el arma hace cuando el golpe aterriza, según sus tracks de {@link Channel#IMPACT}.
+     * (o_o)
+     *
+     * <p><b>Aparte de {@link #evaluate} porque el impacto no está en el frame.</b> El frame trae
+     * "cuánto de esto está pasando" del swing; el impacto llega después y lo mide el reloj del
+     * viewmodel. Cada arma decide con sus números si eso se lee como un corte que sigue, un
+     * hacha que rebota o una estocada que se clava, y el canal es el mismo para todas.</p>
+     *
+     * @param value 0..1 que baja desde uno en el instante del golpe (ver {@code impactAt})
+     */
+    public Offset impactAt(float value, float time, int seed) {
+        Offset total = Offset.ZERO;
+        for (Track track : tracks) {
+            if (track.channel() == Channel.IMPACT) {
+                total = total.plus(track.evaluateAt(value, time, seed));
+            }
+        }
+        return total;
+    }
+
     /**
      * The total displacement for one frame, in item units.
      *

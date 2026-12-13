@@ -88,6 +88,11 @@ public final class OffhandViewModel {
             MOTION.onCancel();
             return;
         }
+        // El impacto es del arma que lo causó: si la izquierda no tiene gesto de impacto, uno
+        // que venía de la derecha no se queda pegado. (o_o)
+        if (!RESOLVER.resolve(player.getOffhandItem()).hasImpact()) {
+            MOTION.clearImpact();
+        }
         MOTION.tick(OffhandSwing.holding(), OffhandSwing.rawRatio(),
                 OffhandSwing.predictedRatio(), false, 0.0F, false, false);
     }
@@ -101,6 +106,11 @@ public final class OffhandViewModel {
      */
     public static void onStrike(float charge, int durationTicks) {
         MOTION.onStrike(charge, durationTicks);
+    }
+
+    /** El servidor confirmó que el golpe de la IZQUIERDA entró: arranca su reacción de impacto. */
+    public static void onImpact() {
+        MOTION.onImpact();
     }
 
     /** The swing was abandoned: released, cancelled, or the item changed under us. */
@@ -147,7 +157,14 @@ public final class OffhandViewModel {
         if (profile.isEmpty()) {
             return;
         }
-        Offset offset = profile.evaluate(frame());
+        ViewModelInput frame = frame();
+        Offset offset = profile.evaluate(frame);
+        // El impacto de la izquierda, con los números de su propio perfil y espejado como todo
+        // lo de esta mano. (o_o)
+        float impact = MOTION.impactAt(ItemViewModel.partialTick());
+        if (impact > 0.0F && profile.hasImpact()) {
+            offset = offset.plus(profile.impactAt(impact, frame.time(), frame.seed()));
+        }
         if (offset.isZero()) {
             return;
         }

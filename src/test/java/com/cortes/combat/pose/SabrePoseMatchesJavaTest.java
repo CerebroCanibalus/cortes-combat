@@ -111,7 +111,8 @@ class SabrePoseMatchesJavaTest {
             case HELD -> rest.loaded(1.0F);
             case RELOAD -> rest.reloading(1.0F);
             case SHOOT -> rest.shooting(1.0F);
-            case COOLDOWN, HOLD -> rest;
+            // El impacto no vive en el frame: se aplica aparte con impactAt(...).
+            case IMPACT, COOLDOWN, HOLD -> rest;
         };
     }
 
@@ -128,21 +129,25 @@ class SabrePoseMatchesJavaTest {
         WeaponPose pose = sable();
         ViewModelProfile java = ViewModelDefaults.of(com.cortes.combat.core.weapon.WeaponProfile.SABRE);
 
-        assertEquals(java.tracks().size(), pose.tracks().size(),
-                "the sabre has five tracks in Java. The JSON has a different number, so one of "
+        // **El impacto no entra en esta comparación, y no es una excepción cómoda.** El JSON
+        // describe el swing y la pose del cuerpo, que son funciones de un frame; el impacto llegó
+        // después como un gesto que NO vive en el frame (lo suma el viewmodel desde su reloj,
+        // cuando el servidor confirma el golpe). El JSON de formato de pose no tiene dónde ponerlo,
+        // así que se compara la parte que ambos describen: las pistas de swing. (o_o)
+        var javaTracks = java.tracks().stream()
+                .filter(track -> track.channel() != com.cortes.combat.viewmodel.Channel.IMPACT)
+                .toList();
+
+        assertEquals(javaTracks.size(), pose.tracks().size(),
+                "the sabre's swing tracks in Java. The JSON has a different number, so one of "
                         + "them gained or lost a track and the other is now a stale copy");
 
         // **Two tracks can share a channel**, so this is by position and not by channel name. The
         // sabre has two WINDUP tracks: the cock of the arm, and the tremble layered on it, and
         // matching them by channel alone would compare the tremble against the cock and pass on
         // both if the numbers were swapped.
-        assertEquals(java.tracks().size(), pose.tracks().size(),
-                "the sabre has six tracks in Java: five motions and one tremble. The JSON has a "
-                        + "different number, so one of them gained or lost a track and the other "
-                        + "is now a stale copy");
-
-        for (int i = 0; i < java.tracks().size(); i++) {
-            var track = java.tracks().get(i);
+        for (int i = 0; i < javaTracks.size(); i++) {
+            var track = javaTracks.get(i);
             WeaponPose.Motion mine = pose.tracks().get(i);
 
             assertEquals(track.channel().name(), mine.channel(),

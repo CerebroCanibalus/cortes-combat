@@ -276,6 +276,56 @@ public final class ViewModelMotion {
     private float chopPrev;
 
     private float chop;
+
+    /**
+     * Ticks desde que el golpe ENTRÓ, o -1 si no hay impacto vivo. (o_o)
+     *
+     * <p>Es el único canal que no sale de una carga ni de un botón: lo dispara el servidor cuando
+     * confirma que el tajo aterrizó. Por eso vive aquí como edad y no como un booleano -- el
+     * impacto es una sacudida corta con forma, no un estado -- y por eso lo suma el viewmodel
+     * aparte, con {@code ViewModelProfile#impactAt}.</p>
+     */
+    private int impactAge = -1;
+
+    /** Cuánto dura el golpe que entró, en ticks. Mitad que el tajo: un impacto es un golpe seco. */
+    public static final int IMPACT_TICKS = 6;
+
+    /**
+     * El golpe entró: arranca la sacudida. (o_o)
+     *
+     * <p>Lo llama el cliente cuando el servidor confirma el impacto, en el hilo del juego. La
+     * forma la pone cada perfil con sus tracks de {@link Channel#IMPACT}; acá sólo se enciende la
+     * edad.</p>
+     */
+    public void onImpact() {
+        impactAge = 0;
+    }
+
+    /** El arma en la mano no tiene gesto de impacto, así que uno que venía de otra no pasa. */
+    public void clearImpact() {
+        impactAge = -1;
+    }
+
+    /**
+     * El impacto, part way through a frame: <b>lleno en el frame del golpe y bajando</b>. (o_o)
+     *
+     * <p><b>Sin rampa de ataque, a propósito.</b> Un golpe que entra es instantáneo: el arma ya
+     * está en el máximo de su reacción en el primer frame y lo único que hace después es volver.
+     * El cuadrado del resto hace que el regreso sea rápido al principio y se asiente al final,
+     * que es lo que lee como un choque y no como un desplazamiento.</p>
+     */
+    public float impactAt(float offset) {
+        if (impactAge < 0) {
+            return 0.0F;
+        }
+        float phase = (impactAge + clamp01(offset)) / (float) IMPACT_TICKS;
+        if (phase >= 1.0F) {
+            return 0.0F;
+        }
+        float remaining = 1.0F - phase;
+        return remaining * remaining;
+    }
+
     /** Ticks since the sweep went out, or -1 when it has not. */
     private int sweepAge;
 
@@ -1256,6 +1306,11 @@ public final class ViewModelMotion {
         chopPrev = chopBefore;
         if (chopAge >= 0 && ++chopAge > CHOP_BUILDUP_TICKS + CHOP_FALL_TICKS) {
             chopAge = -1;
+        }
+        // El impacto no guarda valor: su forma la da `impactAt(offset)` con esta edad. Sólo hay
+        // que avanzarla y apagarla cuando se acaba, como cualquier one-shot de aquí. (o_o)
+        if (impactAge >= 0 && ++impactAge > IMPACT_TICKS) {
+            impactAge = -1;
         }
 
         // The arcabuz's three, and they are three different shapes on purpose.

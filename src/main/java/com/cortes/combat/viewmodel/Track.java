@@ -54,7 +54,19 @@ public record Track(Channel channel, Curve curve, Offset amplitude,
      * garbage it would produce is the one cost a viewmodel can never afford.</p>
      */
     public Offset evaluate(ViewModelInput in) {
-        float t = channel.read(in);
+        return evaluateAt(channel.read(in), in.time(), in.seed());
+    }
+
+    /**
+     * El mismo cálculo con un valor de canal crudo, para un canal que no vive en el frame.
+     * (o_o)
+     *
+     * <p>{@link #evaluate} es esto leyendo el canal de un {@link ViewModelInput}. Existe aparte
+     * porque el {@link Channel#IMPACT} no viaja en el frame -- lo aplica el viewmodel desde su
+     * propio reloj -- y sin esta puerta el track de impacto no tendría cómo evaluarse sin
+     * inventar un input falso.</p>
+     */
+    public Offset evaluateAt(float t, float time, int seed) {
         float shaped = curve.apply(t);
         double x = amplitude.x() * shaped;
         double y = amplitude.y() * shaped;
@@ -69,8 +81,6 @@ public record Track(Channel channel, Curve curve, Offset amplitude,
             // threshold gives a visible moment where the shaking switches on.
             float weight = tremorWeight.apply(t);
             if (weight != 0.0F) {
-                float time = in.time();
-                int seed = in.seed();
                 x += tremor.x() * ViewModelNoise.axis(seed, time, tremorHz, 0) * weight;
                 y += tremor.y() * ViewModelNoise.axis(seed, time, tremorHz, 1) * weight;
                 z += tremor.z() * ViewModelNoise.axis(seed, time, tremorHz, 2) * weight;

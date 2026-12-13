@@ -216,7 +216,22 @@ public enum Channel {
      * <p>Its length is the server's {@code FUSE_TICKS} and nothing else, so the recoil and the
      * visible burn are the same number and cannot drift apart.</p>
      */
-    SHOOT;
+    SHOOT,
+
+    /**
+     * El golpe <b>entró</b>: la reacción de impacto, 0..1 que baja desde uno. (o_o)
+     *
+     * <p><b>Es el único canal que no sale de {@link ViewModelInput}.</b> Todos los demás son
+     * "cuánto de esto está pasando" y los lee {@link Track#evaluate} desde un frame; este lo
+     * aplica el viewmodel <em>fuera de banda</em> con {@link ViewModelProfile#impactAt}, porque
+     * el impacto no es parte del swing: es la diferencia entre un hachazo que encontró algo y
+     * uno que partió el aire, y esa diferencia llega del servidor cuando el golpe aterriza, no
+     * de la carga. Por eso {@link #read} devuelve cero: en la suma normal el canal no contribuye
+     * nada, y el viewmodel lo suma aparte sólo cuando el impacto está vivo.</p>
+     *
+     * <p>Va al final, como todo lo que se agrega, para que ningún ordinal ya guardado se mueva.</p>
+     */
+    IMPACT;
 
     public static final Codec<Channel> CODEC = Codec.STRING.xmap(Channel::valueOf, Enum::name);
 
@@ -237,6 +252,8 @@ public enum Channel {
             case HELD -> in.held();
             case RELOAD -> in.reload();
             case SHOOT -> in.shoot();
+            // El impacto no viaja en el frame: lo suma el viewmodel con impactAt(...).
+            case IMPACT -> 0.0F;
         };
     }
 }

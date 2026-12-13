@@ -585,7 +585,23 @@ public final class ModNetworking {
         // HUD ahi es una carrera con el tick que lo lee: las banderas de actividad se pueden
         // perder. enqueueWork lo mueve al hilo del juego, que es donde CrosshairFeedback ya
         // deberia haber estado. (o_O)
-        context.enqueueWork(() -> com.cortes.combat.client.CrosshairFeedback.onEvent(payload.kind()));
+        context.enqueueWork(() -> {
+            com.cortes.combat.client.CrosshairFeedback.onEvent(payload.kind());
+            // **El arma reacciona al golpe que ENTRÓ, en la mano que lo tiró.** Es la misma
+            // confirmación del servidor que pinta la mira: si sólo se animara el swing, un
+            // hachazo al aire y uno que parte a un zombie se verían idénticos. En el hilo del
+            // juego, y ruteado por la mano del último tajo para no sacudir las dos en un duelo.
+            // (o_o)
+            if (payload.kind() == com.cortes.combat.core.CombatFeedback.HIT
+                    || payload.kind() == com.cortes.combat.core.CombatFeedback.KILL) {
+                if (com.cortes.combat.client.SwingInputHandler.lastAnnouncedHand()
+                        == com.cortes.combat.core.weapon.Hand.OFF) {
+                    com.cortes.combat.client.OffhandViewModel.onImpact();
+                } else {
+                    com.cortes.combat.client.ItemViewModel.onImpact();
+                }
+            }
+        });
     }
 
     /**
