@@ -276,6 +276,18 @@ public final class ItemViewModel {
      */
     public static void onImpact() {
         MOTION.onImpact();
+        // **Y la linea del cliente, que es la que dice si el golpe entro de verdad.** El servidor
+        // imprime `[hit]` cuando manda el paquete; esto imprime que el paquete llego y si el
+        // perfil que se esta dibujando tiene un gesto para el. Si no lo tuviera, el gate de
+        // `tick` lo borra en el tick siguiente y el arma no se mueve -- indistinguible, desde el
+        // log del servidor, de un paquete que nunca llego. (o_o)
+        LocalPlayer player = Minecraft.getInstance().player;
+        ViewModelProfile profile = player == null ? null : resolve(player.getMainHandItem());
+        com.cortes.combat.CortesCombat.LOGGER.info(
+                "[impacto] mano=main item={} leeIMPACT={} vacio={}",
+                player == null ? "?" : player.getMainHandItem().getItem(),
+                profile != null && profile.reads(Channel.IMPACT),
+                profile == null || profile.isEmpty());
     }
 
     /**
@@ -475,8 +487,8 @@ public final class ItemViewModel {
         // **La postura cambia con una mezcla, no con un salto.** Cuando el modo de un arma con
         // stances cambia, se guarda el perfil anterior y el nuevo se dibuja encima durante unos
         // ticks: el arma se acomoda en vez de teletransportarse entre siluetas. (o_o)
-        if (com.cortes.combat.platform.ItemStances.modeId(player.getMainHandItem()) != null
-                && lastProfile != null && profile != lastProfile) {
+        String mode = com.cortes.combat.platform.ItemStances.modeId(player.getMainHandItem());
+        if (mode != null && lastProfile != null && profile != lastProfile) {
             switchFrom = lastProfile;
             switchTicks = SWITCH_BLEND_TICKS;
         }
@@ -487,6 +499,7 @@ public final class ItemViewModel {
             Offset before = switchFrom.evaluate(frame);
             offset = before.lerp(offset, 1.0F - (float) switchTicks / SWITCH_BLEND_TICKS);
         }
+        logStanceOnChange(player, mode, profile, offset);
         // **El impacto, sumado aparte del swing.** Only the current weapon's own impact tracks
         // apply, and only while the jolt is alive: a whiff never starts it, so the same swing
         // looks different depending on whether it found something. (o_o)
@@ -556,6 +569,48 @@ public final class ItemViewModel {
     private static ViewModelProfile switchFrom;
     private static ViewModelProfile lastProfile;
     private static int switchTicks;
+
+    /** El ultimo modo que el CLIENTE leyo del arma, para la linea de {@link #logStanceOnChange}. (o_o) */
+    private static String loggedMode;
+
+    /**
+     * Una linea por cambio de postura, del lado del CLIENTE. (o_o)
+     *
+     * <p><b>El par del {@code [stance]} del servidor, y la mitad que faltaba.</b> El servidor ya
+     * imprime a que modo fue y que numeros resolvio; lo que no puede imprimir es lo que el
+     * cliente <em>ve</em>, y "en el servidor cambia y en el cliente no" es exactamente la
+     * pregunta que ninguna de las dos lineas contesta sola. Esta imprime el modo que el cliente
+     * LEE del stack, el alcance y el cono que resuelve con el, y la pose de reposo que compone.</p>
+     *
+     * <p>Los tres casos se distinguen leyendo: si el modo y los numeros coinciden con los del
+     * servidor y la pose cambia, el dibujo esta bien y falta verlo; si el modo coincide pero los
+     * numeros no, el problema es la capa de balance; y si el modo del cliente es otro, el
+     * componente no viajo. Sin esta linea los tres se ven igual desde afuera.</p>
+     */
+    private static void logStanceOnChange(LocalPlayer player, String mode,
+                                          ViewModelProfile profile, Offset offset) {
+        if (java.util.Objects.equals(mode, loggedMode)) {
+            return;
+        }
+        loggedMode = mode;
+        if (mode == null) {
+            // Un arma sin modos: no hay postura que contar.
+            return;
+        }
+        com.cortes.combat.attack.WeaponStats stats =
+                com.cortes.combat.attack.WeaponStats.of(player.getMainHandItem());
+        String which = profile == ViewModelDefaults.halberdFor("lanza") ? "lanza"
+                : profile == ViewModelDefaults.halberdFor("corte") ? "corte" : "otro";
+        com.cortes.combat.CortesCombat.LOGGER.info(
+                "[stance/cliente] modo={} alcance={}/{}x{} perfil={} reposo=(pitch {} yaw {} roll {})",
+                mode,
+                stats.reach().distance(), stats.reach().horizontalAngle(),
+                stats.reach().verticalAngle(),
+                which,
+                String.format(java.util.Locale.ROOT, "%.1f", offset.pitch()),
+                String.format(java.util.Locale.ROOT, "%.1f", offset.yaw()),
+                String.format(java.util.Locale.ROOT, "%.1f", offset.roll()));
+    }
 
     /**
      * The frame's interpolation value, for anything else that renders on the same thread.
