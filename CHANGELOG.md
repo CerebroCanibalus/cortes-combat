@@ -2269,3 +2269,32 @@ curva de potencia siguen el mismo numero.
 
 **Estado:** 1525 tests verdes, las dos patas compilan, server 1.20.1 real sin `Caused by`. **Falta:**
 el playtest.
+
+## Ronda del impacto por arma y el F de los guantes (2026-12-13)
+
+**El golpe que entra ahora se ve distinto del que no.** Hasta esta ronda cada arma dibujaba su
+swing y ya: pegarle a un zombie y partir el aire eran la misma animacion. Se agrego un canal
+nuevo, `Channel.IMPACT`, que **no vive en el frame** (los demas salen de la carga o del boton);
+lo enciende el servidor cuando confirma el golpe -- el mismo `HIT`/`KILL` que ya pinta la mira --
+y el viewmodel lo suma **aparte** del swing. Un tajo que no encuentra nada no lo dispara, que es
+todo el punto.
+
+- **Seis ticks, lleno en el frame del golpe y se apaga solo.** Sin track de deshacer, como el
+  resto de los one-shots de la libreria.
+- **Un gesto por arma**, en `ViewModelDefaults.impacts()` (la alabarda en sus dos factories): la
+  espada muerde y rebota, el martillo rebota fuerte, la maza se clava, la daga se hunde, la ropera
+  y el tridente se detienen en la punta, el gancho tira hacia el jugador, la lanza sigue de largo,
+  hacha/pala/azada rebote con su peso, los guantes retroceden secos.
+- **Que mano golpeo**: `SwingInputHandler` recuerda la mano del ultimo tajo para rutear el
+  impacto del feedback, asi en un duelo (o el turno de los guanteletes) no tiemblan las dos.
+- Es **solo primera persona**; la pose de tercera persona no lee el canal.
+
+**Los guanteletes se ponen con un solo F.** El stack de dos saltaba entero a la offhand y dejaba
+una mano cargada y la otra vacia; ahora, con la offhand libre, el F **parte el stack**: uno a la
+offhand y el otro se queda en la main. Se reescribe con `copyWithCount`, asi los componentes
+(encantamiento, tier) viajan intactos y la suma sigue siendo la del stack. **Sin offhand libre no
+se parte**: mover un guante desplazaria un escudo.
+
+**Estado:** 1919 tests verdes (280 suites, 0 fallos), las dos patas compilan. **Falta:** playtest
+del impacto en cada arma (pegar vs. aire, primera persona) y del F con dos guanteletes y la
+offhand vacia.
