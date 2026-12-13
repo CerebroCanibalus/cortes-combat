@@ -15,10 +15,10 @@ import java.util.Locale;
 public enum HalberdMode {
 
     /** La de por defecto: cerca, ancha y rapida, con el barrido al cargar. (o_o) */
-    CUT("cut"),
+    CUT("corte"),
 
     /** La de alcance: lejos, angosta y lenta, con la carga rapida y sin barrido. (o_o) */
-    LANCE("lance");
+    LANCE("lanza");
 
     /** El modo en el que nace una alabarda. (o_o) */
     public static final HalberdMode DEFAULT = CUT;
@@ -52,11 +52,14 @@ public enum HalberdMode {
     /**
      * Parsea un id, con el {@link #DEFAULT} como red. (o_o)
      *
-     * <p><b>Acepta los dos idiomas, y no es cortesia: el YAML built-in nombra los modos en
-     * castellano ({@code corte}/{@code lanza}) y el enum en ingles ({@code cut}/{@code lance}).
-     * Un id de un lado que el otro no reconoce cae al modo por defecto <em>en silencio</em>, y
-     * eso es exactamente el bug del playtest: la lanza se veia erguida porque su id no mapeaba a
-     * ninguna silueta. El alias cierra esa puerta sin renombrar componentes guardados.</p>
+     * <p><b>El id canonico es el castellano ({@code corte}/{@code lanza}) y los ingleses son los
+     * alias.</b> Tenia que ser asi: el YAML built-in y los componentes guardados escriben los ids
+     * castellanos, y la tabla horneada de {@link HalberdStances} los construia con los ingleses.
+     * Un id de un lado que el otro no reconoce cae al modo por defecto <em>en silencio</em> --
+     * {@code StanceSet#normalize} devuelve {@code start()}, que es corte -- asi que la lanza
+     * cambiaba de pose (el viewmodel mapea por alias) pero el cono se quedaba en el del corte.
+     * Alinear los ids cierra esa puerta; los ingleses quedan como alias para no romper componentes
+     * viejos.</p>
      */
     public static HalberdMode byId(String id) {
         String key = id == null ? "" : id.toLowerCase(Locale.ROOT);
@@ -66,8 +69,8 @@ public enum HalberdMode {
             }
         }
         return switch (key) {
-            case "corte" -> CUT;
-            case "lanza" -> LANCE;
+            case "cut" -> CUT;
+            case "lance" -> LANCE;
             default -> DEFAULT;
         };
     }

@@ -21,8 +21,9 @@ class HalberdModesTest {
 
     @ParameterizedTest
     @CsvSource({
-            "CUT,   4.2, 58.0, 16, 44",
-            "LANCE, 6.0, 30.0, 22, 22"
+            // Balance 2026-12-13: corte -20% alcance / -15% tempo; lanza -20% tempo / -20% cono.
+            "CUT,   3.36, 58.0, 19, 44",
+            "LANCE, 6.0,  24.0, 28, 22"
     })
     @DisplayName("cada modalidad trae su alcance, cono, tempo y carga")
     void eachModeHasItsNumbers(String modeName, float reach, float angle, int interval,

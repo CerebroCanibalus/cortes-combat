@@ -603,6 +603,9 @@ if (!mc121) {
                 'com/cortes/combat/platform/ShieldSeams.java',
                 'com/cortes/combat/platform/WeaponAttr.java',
                 'com/cortes/combat/platform/ResourceIds.java',
+                // El coste de cambiar de postura: AttributeModifier por UUID en 1.20.1 y por
+                // ResourceLocation en 1.21.1. Mismo contrato, cuerpo distinto. (o_o)
+                'com/cortes/combat/stance/StanceSwitch.java',
                 'com/cortes/combat/platform/CombatPackets.java',
                 'com/cortes/combat/platform/WeaponData.java',
                 'com/cortes/combat/platform/ModPlatform.java',

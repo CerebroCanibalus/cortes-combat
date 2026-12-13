@@ -45,6 +45,10 @@ public final class CombatTicker {
         tickGuard(player);
         tickStreak(player);
         tickGloveCombo(player);
+        // **Y el coste de cambiar de postura.** La lentitud de la ventana se retira cuando
+        // cierra; el bloqueo de ataque ya lo cuenta `tickCooldown` porque es el cooldown de la
+        // mano. Uno solo, en el mismo reloj que todo lo demas. (o_o)
+        com.cortes.combat.stance.StanceSwitch.tick(player);
         // **Y el golpe sonico del par del Guardian.** Carga, haz y castigo en el mismo reloj que
         // todo lo demas: es estado del jugador, y el servidor es el unico que lo cobra. (o_o)
         com.cortes.combat.special.WardenSonicHandler.tick(player);
@@ -159,6 +163,8 @@ public final class CombatTicker {
             // ya no existe no es un estado que una sesion nueva herede. (o_o)
             com.cortes.combat.special.WardenSonicHandler.clear(player);
             com.cortes.combat.special.Colimador.clear(player);
+            // Una sesion nueva no hereda la lentitud de un cambio de stance a medio terminar.
+            com.cortes.combat.stance.StanceSwitch.clear(player);
             // **Y la config del server, que es lo unico que el cliente no puede leer del server.**
             // Sin este mensaje el cliente usa su propia copia del archivo, y los dos lados
             // cuentan cosas distintas: el tooltip promete un dano que el golpe no hace, y los

@@ -124,8 +124,9 @@ public final class ViewModelDefaults {
         map.put(WeaponProfile.WARHAMMER, new Offset(0.0, 0.06, 0.07, 34.0, 0.0, 0.0));
         // La maza se clava y casi no vuelve.
         map.put(WeaponProfile.MACE, new Offset(0.0, 0.07, 0.05, 30.0, 0.0, -3.0));
-        // El hacha muerde y rebota.
-        map.put(WeaponProfile.AXE, new Offset(0.0, 0.05, 0.06, 26.0, 0.0, 0.0));
+        // El hacha muerde, rebota y se retuerce: mas que el martillo en roll porque la hoja
+        // entra girada con el tajo diagonal. (o_o)
+        map.put(WeaponProfile.AXE, new Offset(0.05, 0.08, 0.10, 38.0, -14.0, 10.0));
         // La pala frena la carga.
         map.put(WeaponProfile.SHOVEL, new Offset(0.0, 0.05, 0.06, 20.0, 0.0, 0.0));
         // La azada, un poco mas corta.
@@ -861,20 +862,29 @@ public final class ViewModelDefaults {
      * real cost for a real payoff. A bonus of 1.2 over seventy was tried first and it came out
      * forty four percent <em>below</em> tapping, which is not a choice, it is a trap.</p>
      *
-     * <p>The wind-up lifts rather than draws back, like the warhammer's, and the tremble is on
-     * EXPO so it is a suggestion at half charge and unmistakable at full.</p>
+     * <p><b>Rework 2026-12-13: un tajo diagonal, no un martillo.</b> El gesto viejo subia y
+     * bajaba casi en linea recta, y en un hacha de asta eso se leia como una pala mas pesada: sin
+     * giro, sin filo. Ahora el amague levanta la cabeza <em>por encima del hombro</em> (yaw y
+     * roll), el tajo baja y cruza mientras la hoja rueda por el corte, y la vuelta la sube por el
+     * otro lado. La diagonal es toda la diferencia entre "algo cayo" y "un hacha mordio".</p>
      */
     private static ViewModelProfile axe() {
         return ViewModelProfile.owningSwing(
+                // El amague: levantada sobre el hombro y girada, la hoja atras y al costado.
                 Track.of(Channel.WINDUP, Curve.LINEAR,
-                        new Offset(-0.03, 0.30, -0.16, 40.0, 0.0, 0.0)),
+                        new Offset(-0.06, 0.34, -0.12, 50.0, -20.0, -10.0)),
+                // Un temblor que se siente, cargado en la mitad alta de la espera.
                 Track.shaking(Channel.WINDUP, Curve.LINEAR, Offset.ZERO,
-                        new Offset(0.0, 0.0, 0.016, 2.2, 0.0, 0.0),
-                        7.0F, Curve.EXPO),
+                        new Offset(0.0, 0.0, 0.018, 2.4, -1.2, 0.9),
+                        6.5F, Curve.EXPO),
+                // **El tajo: abajo Y al costado.** El pitch lleva el peso, el yaw lo saca de la
+                // linea y el roll mete el filo en el corte. Un hachazo sin yaw es un martillo; la
+                // diagonal es para lo que esta hecha la silueta del hacha.
                 Track.of(Channel.CHOP, Curve.LINEAR,
-                        new Offset(0.0, -0.26, -0.06, -184.0, 0.0, 0.0)),
+                        new Offset(0.10, -0.30, -0.12, -196.0, 28.0, 16.0)),
+                // Vuelve a subir por el otro lado, pesada.
                 Track.of(Channel.RECOVER, Curve.SMOOTH,
-                        new Offset(0.0, -0.20, 0.10, 30.0, 0.0, 0.0)));
+                        new Offset(-0.04, -0.26, 0.14, 42.0, -16.0, -9.0)));
     }
 
     /** The viewmodel for a weapon profile, or {@link ViewModelProfile#NONE} if it has none yet. */

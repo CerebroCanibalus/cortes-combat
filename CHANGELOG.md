@@ -2298,3 +2298,34 @@ se parte**: mover un guante desplazaria un escudo.
 **Estado:** 1919 tests verdes (280 suites, 0 fallos), las dos patas compilan. **Falta:** playtest
 del impacto en cada arma (pegar vs. aire, primera persona) y del F con dos guanteletes y la
 offhand vacia.
+
+## Ronda del hacha, el coste de cambiar de postura y la alabarda de diamante (2026-12-13)
+
+**El hacha pega como un hacha.** El tajo era un sube-y-baja casi vertical que en un asta se leia
+como una pala pesada. Ahora el amague la levanta por encima del hombro y la gira (yaw y roll), el
+tajo baja **y cruza** con la hoja rodando por el corte, y la vuelta la sube por el otro lado. El
+golpe que entra tiene su propio rebote con retorcion, mas marcado que el del martillo. Numeros
+escritos, como siempre.
+
+**Cambiar de postura ya no es gratis.** La ventana dura **8 ticks** (la misma que la mezcla de
+pose): al cambiar, el jugador queda **32% mas lento** y **no puede atacar** hasta que termina. El
+bloqueo usa el cooldown de la mano (la misma puerta que decide si un swing pega) y el freno es un
+modificador transitorio de velocidad que se retira al cerrar la ventana; el cliente lo predice
+para no dibujar un golpe que el server va a rechazar.
+
+**La alabarda de diamante: los ids no hablaban el mismo idioma.** El YAML y los componentes
+guardados escriben `corte`/`lanza`, y la tabla horneada de respaldo construia sus modos con
+`cut`/`lance`. Cuando el set resuelto era el horneado, el id castellano no encontraba el modo y
+`normalize` caia a `start()` -- **corte** -- asi que la pose cambiaba (el viewmodel mapea por
+alias) pero el cono se quedaba en el del corte. Los ids canonicos pasan a ser `corte`/`lanza` y
+los ingleses quedan como alias. El log `[stance]` ahora imprime `alcance` e `intervalo` aplicados,
+asi que el proximo playtest lo confirma o lo desmiente con un numero.
+
+**Balance de la alabarda (2026-12-13):** corte **-20% alcance** (4.2 -> 3.36) y **-15% tempo**
+(16 -> 19 ticks); lanza **-20% tempo** (22 -> 28 ticks) y **-20% cono horizontal** (30 -> 24). El
+vertical no se toca y el alcance de la lanza sigue en 6.0.
+
+**Estado:** 1920 tests verdes (281 suites, 0 fallos), las dos patas compilan y los jars se
+verificaron sobre el artefacto (el `builtin.yaml` del jar trae 3.36/19 y 24/28). **Falta:**
+playtest del hacha (tajo y golpe), del coste de cambio y de la alabarda de diamante en las dos
+posturas.

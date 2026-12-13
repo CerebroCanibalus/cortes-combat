@@ -44,11 +44,13 @@ weapons:
     archetype: polearm
     default_mode: corte
     modes:
+      # Balance 2026-12-13: corte -20% alcance (3.36) y -15% tempo (19t);
+      # lanza -20% tempo (28t) y -20% cono horizontal (24). El vertical no se toca.
       corte:
         verb: sweep_on_charge
         stances:
-          estandar: { reach: 4.2, cone: { horizontal: 58, vertical: 35 }, charge_ticks: 44, interval: 16 }
+          estandar: { reach: 3.36, cone: { horizontal: 58, vertical: 35 }, charge_ticks: 44, interval: 19 }
       lanza:
         verb: thrust
         stances:
-          estandar: { reach: 6.0, cone: { horizontal: 30, vertical: 35 }, charge_ticks: 22, interval: 22 }
+          estandar: { reach: 6.0, cone: { horizontal: 24, vertical: 35 }, charge_ticks: 22, interval: 28 }

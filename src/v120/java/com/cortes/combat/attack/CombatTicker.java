@@ -48,6 +48,9 @@ public final class CombatTicker {
         tickGuard(player);
         tickStreak(player);
         tickGloveCombo(player);
+        // El coste de cambiar de postura, por la misma razon que en la pata 1.21.1: la lentitud
+        // se retira cuando la ventana cierra o el jugador queda lento para siempre. (o_o)
+        com.cortes.combat.stance.StanceSwitch.tick(player);
         // **Y el golpe sonico del par del Guardian.** Carga, haz y castigo en el mismo reloj que
         // todo lo demas: es estado del jugador, y el servidor es el unico que lo cobra. (o_o)
         com.cortes.combat.special.WardenSonicHandler.tick(player);

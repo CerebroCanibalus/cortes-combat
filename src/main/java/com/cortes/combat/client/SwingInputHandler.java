@@ -747,6 +747,20 @@ public final class SwingInputHandler {
      * of looking gated. A client that guesses wrong loses a packet; the server is the authority
      * either way.</p>
      */
+    /**
+     * El cambio de postura bloquea el ataque hasta que termina. (o_o)
+     *
+     * <p><b>El cliente lo predice para no dibujar un golpe que el server va a rechazar.</b> El
+     * servidor pone el mismo bloqueo con el cooldown de la mano ({@code StanceSwitch#begin}); si
+     * el cliente no lo supiera, el brazo se moveria durante la ventana y el golpe no llegaria --
+     * el "click que no hace nada" que este handler existe para evitar. Abandona el swing que
+     * estuviera abierto y empuja la proxima ventana.</p>
+     */
+    public static void blockAttacks(int ticks) {
+        abandon("cambio de stance");
+        readyAtTick = Math.max(readyAtTick, tick + Math.max(1, ticks));
+    }
+
     private static boolean ready() {
         if (tick < readyAtTick) {
             return false;

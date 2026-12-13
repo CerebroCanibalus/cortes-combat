@@ -249,6 +249,11 @@ public final class SpecialInputHandler {
             // NeoForge tira UnsupportedOperationException en vez de ignorar el mensaje. (o_o)
             if (CombatPackets.hasChannel(toggle)) {
                 CombatPackets.sendToServer(toggle);
+                // **El cambio no es gratis, y el cliente lo predice.** Durante la ventana no se
+                // puede atacar; ver StanceSwitch. Sin esto el brazo se moveria y el server
+                // rechazaria el golpe, que es el click que no hace nada. (o_o)
+                com.cortes.combat.client.SwingInputHandler.blockAttacks(
+                        com.cortes.combat.stance.StanceSwitch.TICKS);
             }
             firedThisHold = true;
             return;

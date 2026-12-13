@@ -16,15 +16,27 @@ import com.cortes.combat.core.weapon.ReachProfile;
  */
 public final class HalberdModes {
 
-    /** Corte: cerca, ancho, rapido; carga lenta para que el barrido cueste. (o_o) */
-    private static final ReachProfile CUT_REACH = new ReachProfile(4.2F, 58.0F, 35.0F);
+    /**
+     * Corte: cerca, ancho, rapido; carga lenta para que el barrido cueste. (o_o)
+     *
+     * <p><b>Balance 2026-12-13:</b> el alcance baja un 20 % (4.2 -> 3.36) y el tempo un 15 %
+     * (16 -> 19 ticks). El corte pega en corto porque abre el cono: el barrido alcanza a la
+     * multitud, no a la distancia.</p>
+     */
+    private static final ReachProfile CUT_REACH = new ReachProfile(3.36F, 58.0F, 35.0F);
     private static final ChargeProfile CUT_CHARGE = new ChargeProfile(true, 0.6F, 44);
-    private static final int CUT_INTERVAL = 16;
+    private static final int CUT_INTERVAL = 19;
 
-    /** Lanza: lejos, angosta, lenta; carga rapida y sin barrido. (o_o) */
-    private static final ReachProfile LANCE_REACH = new ReachProfile(6.0F, 30.0F, 35.0F);
+    /**
+     * Lanza: lejos, angosta, lenta; carga rapida y sin barrido. (o_o)
+     *
+     * <p><b>Balance 2026-12-13:</b> el tempo baja un 20 % (22 -> 28 ticks) y el radio horizontal
+     * un 20 % (30 -> 24 grados). La lanza conserva su alcance de 6.0; lo que paga es el ancho del
+     * cono, que es lo que la volvia "una estocada que igual barre".</p>
+     */
+    private static final ReachProfile LANCE_REACH = new ReachProfile(6.0F, 24.0F, 35.0F);
     private static final ChargeProfile LANCE_CHARGE = new ChargeProfile(true, 0.6F, 22);
-    private static final int LANCE_INTERVAL = 22;
+    private static final int LANCE_INTERVAL = 28;
 
     private HalberdModes() {
     }

@@ -47,10 +47,21 @@ public final class StanceHandler {
         // **El componente viaja solo.** Escribirlo sobre el stack de la mano lo sincroniza el
         // contenedor; no hay payload de vuelta que mantener en paridad. (o_o)
         WeaponData.setActiveStance(held, next);
+        // **Cambiar de postura no es gratis.** La ventana de 8 ticks frena y bloquea el ataque;
+        // ver StanceSwitch. Va despues de escribir el componente: el coste describe un cambio
+        // que ya ocurrio. (o_o)
+        StanceSwitch.begin(player);
         // **La linea queda siempre, no solo con `/cc trace`**: cambiar de stance es raro y esta
         // es la unica evidencia de si el paquete llego, cual set se resolvio y a donde fue. El
         // "la pose no cambia" del playtest se diagnostica con esta linea o no se diagnostica.
+        // Y ahora imprime las cifras aplicadas: "cambia de postura pero el cono no" se resuelve
+        // leyendo si el spec resolvio los numeros de la stance o cayo al molde. (o_o)
+        com.cortes.combat.attack.WeaponStats applied =
+                com.cortes.combat.attack.WeaponStats.of(held);
         stance("modos=" + set.modes().size() + " " + active + " -> " + next
+                + " alcance=" + applied.reach().distance() + "/" + applied.reach().horizontalAngle()
+                + "x" + applied.reach().verticalAngle()
+                + " intervalo=" + com.cortes.combat.attack.WeaponStats.stanceIntervalOrNull(held)
                 + " verbos=" + set.modes().stream().map(m -> m.id() + ":" + m.verb()).toList());
     }
 
