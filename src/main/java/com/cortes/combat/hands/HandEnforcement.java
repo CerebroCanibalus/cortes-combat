@@ -1,9 +1,13 @@
 package com.cortes.combat.hands;
 
 import com.cortes.combat.CortesCombat;
+import com.cortes.combat.attack.WeaponStats;
+import com.cortes.combat.core.weapon.HandRules;
+import com.cortes.combat.core.weapon.WeaponProfile;
 
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -66,8 +70,40 @@ public final class HandEnforcement {
         if (!(event.getEntity() instanceof Player player)) {
             return;
         }
+        // **Un par de guantes se pone con un solo F.** Ver HandRules#splitsGloveSwap: el stack de
+        // dos se parte (uno a la offhand, el resto se queda) en vez de saltar entero y dejar una
+        // mano cargada y la otra vacia. El estado que deja -- guante y guante -- es la pareja, que
+        // es legal, asi que no pasa por la puerta de legalidad de abajo. (o_o)
+        if (splitGloveSwap(event, player)) {
+            return;
+        }
         if (!Hands.swapIsLegal(player)) {
             event.setCanceled(true);
         }
+    }
+
+    /**
+     * Si este F parte un stack de guantes, reescribe el swap y devuelve {@code true}. (o_o)
+     *
+     * <p>El evento trae lo que va a cada mano; se le entrega <b>un</b> guante a la offhand y
+     * el resto (el mismo stack menos uno) a la main. Los dos salen de {@code copyWithCount}, asi
+     * que los componentes -- el encantamiento, el tier -- viajan intactos y no se duplica nada:
+     * la suma sigue siendo la del stack original.</p>
+     */
+    private static boolean splitGloveSwap(LivingSwapItemsEvent.Hands event, Player player) {
+        ItemStack main = player.getMainHandItem();
+        if (WeaponStats.of(main).profile() != WeaponProfile.GUANTES) {
+            return false;
+        }
+        if (!HandRules.splitsGloveSwap(main.getCount(), player.getOffhandItem().isEmpty())) {
+            return false;
+        }
+        ItemStack one = main.copyWithCount(1);
+        ItemStack rest = main.copyWithCount(main.getCount() - 1);
+        event.setItemSwappedToOffHand(one);
+        event.setItemSwappedToMainHand(rest);
+        CortesCombat.LOGGER.info("[guantes] F parte el stack: uno a la offhand, {} en la main",
+                rest.getCount());
+        return true;
     }
 }

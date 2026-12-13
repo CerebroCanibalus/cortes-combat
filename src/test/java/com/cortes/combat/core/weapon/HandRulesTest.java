@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * The two hands, and the three answers about them.
@@ -312,5 +314,21 @@ class HandRulesTest {
         assertTrue(HandRules.LONE_GLOVE_FACTOR < 1.0F,
                 "por debajo de uno FRENA: multiplicar la velocidad y multiplicar los ticks es la "
                         + "trampa que la espada ya pago un round entero");
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            // count, offhandEmpty, splits
+            "2, true,  true",   // el caso del General: media pareja en la main y la otra mano libre
+            "1, true,  false",  // un solo guante ya cabe entero, no hay nada que partir
+            "2, false, false",  // hay un escudo en la offhand: mover uno lo desplazaria
+            "0, true,  false"   // mano vacia: no es un guante
+    })
+    @DisplayName("el F sobre un stack de 2 guantes con la offhand libre parte el stack")
+    void gloveSwapOnlySplitsWithRoomForTheOtherOne(int count, boolean offhandEmpty,
+                                                   boolean splits) {
+        assertEquals(splits, HandRules.splitsGloveSwap(count, offhandEmpty),
+                "count=" + count + " offhandEmpty=" + offhandEmpty
+                        + ": partir el stack sin lugar es una perdida silenciosa, no comodidad");
     }
 }

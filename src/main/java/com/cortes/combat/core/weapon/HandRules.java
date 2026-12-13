@@ -302,6 +302,27 @@ public final class HandRules {
     }
 
     /**
+     * Si el F sobre un stack de guantes <b>parte el stack</b> en vez de moverlo entero. (o_o)
+     *
+     * <p><b>La regla de comodidad: un par se pone con un solo F.</b> Los guantes apilan de a dos
+     * -- es media pareja, no un par -- asi que el swap vanilla manda <em>los dos</em> a la offhand
+     * y el jugador termina con una mano cargada y la otra vacia, que es justo lo que no queria. Con
+     * la offhand libre, un F lleva uno y deja el otro en la main: el jugador queda con la pareja
+     * puesta en un toque.</p>
+     *
+     * <p>Sin offhand libre no se parte: si hay un escudo ahi, mover un guante lo desplazaria y eso
+     * es una perdida silenciosa disfrazada de comodidad. En ese caso el swap es el de siempre.</p>
+     *
+     * <p>Puro y con numeros: la clase no toca el juego y un test de JVM pelada lo camina.</p>
+     *
+     * @param mainCount     cuantos guantes hay en la main
+     * @param offhandEmpty  si la offhand esta vacia (hay lugar para el otro)
+     */
+    public static boolean splitsGloveSwap(int mainCount, boolean offhandEmpty) {
+        return offhandEmpty && mainCount > 1;
+    }
+
+    /**
      * Whether these hands may charge a swing.
      *
      * <p><b>Un duelo no carga.</b> Cargar es un compromiso: el jugador sostiene el golpe y paga
