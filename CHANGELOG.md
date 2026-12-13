@@ -2329,3 +2329,33 @@ vertical no se toca y el alcance de la lanza sigue en 6.0.
 verificaron sobre el artefacto (el `builtin.yaml` del jar trae 3.36/19 y 24/28). **Falta:**
 playtest del hacha (tajo y golpe), del coste de cambio y de la alabarda de diamante en las dos
 posturas.
+
+## Ronda del marcador que mentia (2026-12-13)
+
+**El "desync de la postura" no era un desync.** Un playtest reporto que el servidor cambiaba de
+postura y el cliente no lo veia: ni el cono, ni la mira. La instrumentacion del cliente lo cerro en
+dos pasos:
+
+1. `[stance/cliente]` imprime, en el mismo instante del cambio, el modo que el cliente LEE del
+   stack y el alcance que resuelve con el: `modo=corte 3.36/58 perfil=corte` y
+   `modo=lanza 6.0/24 perfil=lanza`. El componente llega y la resolucion es correcta -- el
+   servidor rechaza cualquier toque cuyo stack no coincida, y en ~40 toques no hubo un solo
+   `ignorado:`.
+2. `[cono] hud` / `[cono] mundo` imprimen lo que cada sitio de DIBUJO esta por dibujar. El widget
+   estaba **apagado** (`/cc gui` deja `hudVisible=false` y no deja rastro: el `render` corria 60
+   veces por segundo y salia por la primera puerta). Con la bandera prendida, el mismo sitio
+   imprime `4.536/78.3` en corte y `8.1/32.4` en lanza: **el dibujo sigue la postura**.
+
+Asi que el bug real era otro, y estaba a la vista: para la alabarda el marcador **siempre** aplicaba
+el cono del barrido (`x1.35`). En corte es correcto -- el boton derecho carga y barre -- pero en
+**lanza el boton derecho es una estocada** y el marcador dibujaba ocho bloques donde la lanza llega
+a seis. Es el veto C4 con el signo cambiado: ahi el marcador se quedaba corto con Barredor, aca se
+pasaba. La puerta nueva es `HalberdSweep#shows`, que pregunta el **verbo de la postura activa**, no
+el perfil del arma.
+
+**Y una leccion de higiene:** `[cc] banderas: hud=… cono=… trace=…` se imprime una vez al entrar al
+mundo. Una bandera de depuracion prendida o apagada desde un comando no deja rastro, y una bandera
+apagada costo esta ronda entera.
+
+**Estado:** 1921 tests verdes (281 suites, 0 fallos), las dos patas compilan. **Falta:** playtest del
+marcador nuevo (que el cono del corte sea mas ancho y mas corto que el de la lanza).

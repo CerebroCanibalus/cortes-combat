@@ -3,6 +3,8 @@ package com.cortes.combat.special;
 import com.cortes.combat.core.weapon.ReachProfile;
 import com.cortes.combat.enchant.CombatEnchantRules;
 
+import net.minecraft.world.item.ItemStack;
+
 /**
  * The halberd's sweep, as numbers.
  *
@@ -121,7 +123,29 @@ public final class HalberdSweep {
     }
 
     /**
-     * The cone the sweep actually sweeps.
+     * Si el arma en la mano <b>dibuja</b> el cono del barrido: solo si su boton derecho es un
+     * barrido. (o_o)
+     *
+     * <p><b>El marcador tiene que decir lo que el boton hace, y en la alabarda eso depende de la
+     * postura.</b> El corte lleva {@code sweep_on_charge}: su click derecho carga y barre, y el
+     * cono que se muestra es el del barrido (x1.35, y x1.35 mas con Barredor). La lanza lleva
+     * {@code thrust}: su click derecho es una estocada comun y su alcance es el suyo, seis
+     * bloques. Escalar el marcador en las dos posturas le dibujaba a la lanza ocho bloques que no
+     * alcanza, que es exactamente la mentira del veto C4 con el signo cambiado: ahi el marcador se
+     * quedaba corto, aca se pasa.</p>
+     *
+     * <p>La pregunta es el <b>verbo de la postura activa</b> y no el perfil del arma, porque las
+     * dos posturas son la misma arma con dos botones derechos distintos.</p>
+     */
+    public static boolean shows(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        return com.cortes.combat.platform.ItemStances.verb(stack)
+                == com.cortes.combat.stance.StanceVerb.SWEEP_ON_CHARGE;
+    }
+
+    /** The cone the sweep actually sweeps.
      *
      * <p>Its own method rather than a call site scaling two of the three numbers, because the
      * vertical angle is deliberately <em>not</em> scaled and a caller doing arithmetic on a

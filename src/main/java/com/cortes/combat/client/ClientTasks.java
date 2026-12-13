@@ -17,8 +17,38 @@ public final class ClientTasks {
     private ClientTasks() {
     }
 
+    /** Una vez por sesion: que banderas de depuracion quedaron puestas. (o_o) */
+    private static boolean announced;
+
+    /**
+     * Anuncia las banderas del HUD al entrar al mundo, una sola vez. (o_o)
+     *
+     * <p><b>Existe porque una bandera apagada cuesta una ronda entera.</b> Un playtest reporto
+     * "la postura no cambia el cono ni la mira" y los numeros estaban bien en los tres sitios: el
+     * widget salia por {@code !hudVisible()} y nadie lo sabia, porque la bandera se prende y se
+     * apaga con un comando que se ejecuta una vez y no deja rastro. Esta linea lo deja en el log
+     * del arranque, que es donde se mira cuando algo no aparece.</p>
+     */
+    private static void announceFlagsOnce() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) {
+            // Fuera del mundo: la proxima entrada vuelve a anunciar.
+            announced = false;
+            return;
+        }
+        if (announced) {
+            return;
+        }
+        announced = true;
+        com.cortes.combat.CortesCombat.LOGGER.info(
+                "[cc] banderas: hud={} cono={} trace={} (se cambian con /cc gui, /cc cone, /cc trace)",
+                ClientDebugFlags.hudVisible(), ClientDebugFlags.coneVisible(),
+                com.cortes.combat.CombatTrace.on());
+    }
+
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
+        announceFlagsOnce();
         // Ahead of the feedback tick, so a flash that arrived this tick is already counted as
         // one tick old and decays on schedule rather than sitting at full strength for an extra
         // frame.

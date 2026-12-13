@@ -108,7 +108,13 @@ public final class MaceAir {
      * the same frame.</p>
      */
     public static ReachProfile displayedFor(WeaponStats stats, LivingEntity holder, int sweepLevel) {
-        return reachFor(stats.profile(), displayedCone(stats, sweepLevel), airborne(holder));
+        // **Solo si el boton derecho ES un barrido.** La alabarda tiene dos posturas y solo una
+        // barre: ver `HalberdSweep#shows`. Sin esta puerta el marcador de la lanza dibujaba el
+        // cono del barrido (x1.35) sobre una estocada de seis bloques. (o_o)
+        boolean sweeps = holder != null
+                && com.cortes.combat.special.HalberdSweep.shows(holder.getMainHandItem());
+        return reachFor(stats.profile(), displayedCone(stats, sweepLevel, sweeps),
+                airborne(holder));
     }
 
     /**
@@ -132,9 +138,9 @@ public final class MaceAir {
      * tipo de Minecraft ni de refilon. El sitio de display -- que no se testea -- es quien lee el
      * nivel y lo pasa.</p>
      */
-    private static ReachProfile displayedCone(WeaponStats stats, int sweepLevel) {
+    private static ReachProfile displayedCone(WeaponStats stats, int sweepLevel, boolean sweeping) {
         ReachProfile shown = stats.displayedReach();
-        if (stats.profile() != WeaponProfile.HALBERD) {
+        if (stats.profile() != WeaponProfile.HALBERD || !sweeping) {
             return shown;
         }
         return com.cortes.combat.special.HalberdSweep.reachFor(shown, sweepLevel);

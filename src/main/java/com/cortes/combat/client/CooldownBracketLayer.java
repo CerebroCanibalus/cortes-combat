@@ -63,6 +63,10 @@ public class CooldownBracketLayer implements LayeredDraw.Layer {
         // HUD en vez de apagarlo de golpe (el fade pedido), asi que lo que se dibuja es "cuanto
         // presente esta el widget ahora".
         float visibility = HudIdle.visibility();
+        // Latido del widget: cuantas veces se llamo y con que visibilidad. Ver ReachTrace#note:
+        // una sola linea de `alcance` no distingue "el numero no cambia" de "esto no se dibuja". (o_o)
+        ReachTrace.note("hud", "visibilidad=" + visibility
+                + " hideGui=" + Minecraft.getInstance().options.hideGui);
         if (visibility <= 0.0F) {
             // El jugador dejo de pelear: los brackets se van con las barras.
             return;

@@ -22,6 +22,7 @@ import java.util.Map;
 final class ReachTrace {
 
     private static final Map<String, String> LAST = new HashMap<>();
+    private static final Map<String, Integer> CALLS = new HashMap<>();
 
     private ReachTrace() {
     }
@@ -36,5 +37,22 @@ final class ReachTrace {
             return;
         }
         com.cortes.combat.CortesCombat.LOGGER.info("[cono] {} alcance={}", where, value);
+    }
+
+    /**
+     * Latido del sitio de dibujo: <b>cada cuantas llamadas</b> y con que animo. (o_o)
+     *
+     * <p><b>Existe porque "una sola linea" es ambiguo.</b> Cero lineas puede ser "el numero no
+     * cambia" o "este {@code render} no se llama nunca", y son dos bugs opuestos: uno es un widget
+     * congelado, el otro es un widget que no se dibuja. El contador distingue: si sigue subiendo,
+     * el sitio corre; si se congela, el sitio se fue por una de sus puertas de salida y lo que hay
+     * que mirar es el detalle que imprime al lado.</p>
+     */
+    static void note(String where, String detail) {
+        int calls = CALLS.merge(where, 1, Integer::sum);
+        if (calls % 40 != 0) {
+            return;
+        }
+        com.cortes.combat.CortesCombat.LOGGER.info("[cono] {} llamada#{} {}", where, calls, detail);
     }
 }

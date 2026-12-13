@@ -69,6 +69,14 @@ public final class ConeDebugRenderer {
         // falls, so a cone that did not would report a weapon the player is not holding.
         ReachProfile reach = com.cortes.combat.attack.MaceAir.displayedFor(stats, player,
                 com.cortes.combat.enchant.CombatEnchantments.barredorLevel(player));
+        // Lo que el cono del mundo esta por dibujar, junto con lo que el stack DICE. Una sola
+        // linea con las dos cosas resuelve "el numero no cambia": o el componente esta atras, o
+        // la capa de dibujo no lo escucha. Ver ReachTrace. (o_o)
+        net.minecraft.world.item.ItemStack drawn = player.getMainHandItem();
+        ReachTrace.note("mundo", "modo=" + com.cortes.combat.platform.ItemStances.modeId(drawn)
+                + " componente=" + com.cortes.combat.platform.WeaponData.activeStance(drawn)
+                + " reach=" + stats.reach().distance() + "/" + stats.reach().horizontalAngle()
+                + " mostrado=" + reach.distance() + "/" + reach.horizontalAngle());
         // Lo que el cono del mundo esta por dibujar. Ver ReachTrace. (o_o)
         ReachTrace.log("mundo", reach);
         Vec3 eye = player.getEyePosition();

@@ -54,4 +54,19 @@ class HalberdModesTest {
         assertEquals(HalberdMode.LANCE, HalberdMode.CUT.next(), "el click derecho alterna");
         assertEquals(HalberdMode.CUT, HalberdMode.LANCE.next());
     }
+
+    @Test
+    @DisplayName("**el marcador escala el barrido solo si el boton derecho ES un barrido**")
+    void theMarkerOnlyScalesASweep() {
+        String air = com.cortes.combat.support.SourceCode.strip(
+                java.nio.file.Path.of("src/main/java/com/cortes/combat/attack/MaceAir.java"));
+        assertTrue(air.contains("HalberdSweep.shows("),
+                "**`displayedFor` tiene que preguntar el verbo**: en la lanza el click derecho es "
+                        + "una estocada y el marcador le dibujaba el cono del barrido (x1.35) sobre "
+                        + "seis bloques -- el veto C4 con el signo cambiado");
+        String sweep = com.cortes.combat.support.SourceCode.strip(
+                java.nio.file.Path.of("src/main/java/com/cortes/combat/special/HalberdSweep.java"));
+        assertTrue(sweep.contains("StanceVerb.SWEEP_ON_CHARGE"),
+                "y el verbo es el de la postura ACTIVA, no el del perfil del arma");
+    }
 }
