@@ -164,6 +164,8 @@ Illager; si el General quiere solo Illagers, se filtra en el handler.
 
 ## 7. El Colimador: **la ametralladora de luz**
 
+> **Reemplazado en 1.7.0 (2026-12-14):** el Colimador es un taladro laser de Larvikita con lentes (800 usos), Residuo Astral y Desfase Astral; la lente ya no es un item con durabilidad propia y los 4 encantamientos de 7.2 se reemplazaron por Cascada, Deriva, Pulido y Horizonte. Ver `docs/colimador-rework.md` y `CHANGELOG.md`.
+
 **El verbo: el chorro.** No hay un disparo: hay un haz que **se enciende y no se apaga** hasta que
 soltas. Es el unico del cuarteto que hace dano **mientras lo sostenes**, y el unico cuyo dano
 **crece con el tiempo encendido**: cuanto mas quema el rayo, mas grueso se hace y mas pega.

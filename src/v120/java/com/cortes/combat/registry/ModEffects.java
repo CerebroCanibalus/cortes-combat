@@ -123,6 +123,11 @@ public final class ModEffects {
     public static final RegistryObject<MobEffect> TROMBOSIS =
             EFFECTS.register("trombosis", com.cortes.combat.effect.TrombosisEffect::new);
 
+    /** Desfase Astral: la marca del Colimador; el bono de dano vive en su handler. (o_o) */
+    public static final RegistryObject<MobEffect> DESFASE_ASTRAL =
+            EFFECTS.register("desfase_astral",
+                    com.cortes.combat.effect.DesfaseAstralEffect::new);
+
     private ModEffects() {
     }
 
@@ -178,6 +183,10 @@ public final class ModEffects {
 
     public static MobEffect trombosis() {
         return TROMBOSIS.get();
+    }
+
+    public static MobEffect desfaseAstral() {
+        return DESFASE_ASTRAL.get();
     }
 
     /** Hands the register to the mod bus. Called from the mod's constructor. */

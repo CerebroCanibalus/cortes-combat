@@ -110,6 +110,17 @@ public final class WeaponData {
         stack.set(ModComponents.ACTIVE_STANCE, active);
     }
 
+    /** Los usos que le quedan a la lente del Colimador; cero si no tiene o se agoto. (o_o) */
+    public static int colimadorLens(ItemStack stack) {
+        Integer lens = stack.get(ModComponents.COLIMADOR_LENS);
+        return lens == null ? 0 : lens;
+    }
+
+    /** Guarda el saldo de la lente en el Colimador. (o_o) */
+    public static void setColimadorLens(ItemStack stack, int uses) {
+        stack.set(ModComponents.COLIMADOR_LENS, Math.max(0, uses));
+    }
+
     public static Item.Properties tagArcabuz(Item.Properties properties) {
         // **El cono del disparo NO se hornea.** El componente `SHOT_REACH` existe para un arma
         // que de verdad declare un canon propio; horneando una copia de la tabla el item ganaba

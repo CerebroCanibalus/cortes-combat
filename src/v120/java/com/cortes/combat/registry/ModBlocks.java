@@ -5,6 +5,7 @@ import net.minecraftforge.registries.RegistryObject;
 import com.cortes.combat.CortesCombat;
 import com.cortes.combat.block.FirestoneBlock;
 import com.cortes.combat.block.NetherReactorBlock;
+import com.cortes.combat.block.ResiduoAstralBlock;
 import com.cortes.combat.block.ReactorCharge;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BlockItem;
@@ -115,6 +116,14 @@ public final class ModBlocks {
     public static final RegistryObject<BlockItem> NETHER_REACTOR_ITEM =
             ITEMS.register("nether_reactor",
                     () -> new BlockItem(NETHER_REACTOR.get(), new Item.Properties()));
+
+    /** El Residuo Astral: sin item y sin loot table, no se recoge; se quita picandolo. (o_o) */
+    public static final RegistryObject<ResiduoAstralBlock> RESIDUO_ASTRAL =
+            BLOCKS.register("residuo_astral", () -> new ResiduoAstralBlock(
+                    BlockBehaviour.Properties.of()
+                            .strength(0.4F, 0.4F)
+                            .lightLevel(state -> 6)
+                            .sound(SoundType.SCULK)));
 
     /** Hands both registers to the mod bus. Called from the mod's constructor. */
     public static void register(IEventBus bus) {

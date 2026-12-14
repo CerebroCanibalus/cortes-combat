@@ -1,0 +1,30 @@
+{
+  "type": "cortescombat:shiftable_shaped",
+  "category": "equipment",
+  "key": {
+    "A": {
+      "item": "cortescombat:lente_amatista"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "L": {
+      "item": "cortescombat:larvikita"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "pattern": [
+    "  L",
+    "CAC",
+    "RC "
+  ],
+  "result": {
+    "components": {
+      "cortescombat:colimador_lens": 800
+    },
+    "count": 1,
+    "id": "cortescombat:colimador"
+  }
+}

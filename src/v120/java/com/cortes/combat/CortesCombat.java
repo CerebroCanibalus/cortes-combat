@@ -69,6 +69,9 @@ public class CortesCombat {
                 });
         // **Las dos mecanicas del cobre.**
         MinecraftForge.EVENT_BUS.register(com.cortes.combat.effect.CopperEffects.class);
+        // **El Desfase Astral y la Larvikita en los cofres de cueva.** Dos handlers del Colimador. (o_o)
+        MinecraftForge.EVENT_BUS.register(com.cortes.combat.effect.DesfaseAstralHandler.class);
+        MinecraftForge.EVENT_BUS.register(com.cortes.combat.special.LarvikitaChestLoot.class);
         // Pone las recetas del mod en el libro de crafteo de quien entra.
         MinecraftForge.EVENT_BUS.register(
                 com.cortes.combat.data.RecipeBookPopulation.class);

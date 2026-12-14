@@ -124,6 +124,11 @@ public final class RecipeJson {
         if (result.getCount() > 1) {
             json.addProperty("count", result.getCount());
         }
+        // El NBT del resultado: 1.20.1 lo lee con `CraftingHelper#getItemStack`. Solo cuando
+        // lleva nuestro sub-tag: el `Damage:0` de fabrica no es un dato que la receta pida. (o_o)
+        if (result.hasTag() && result.getTag().contains("cortescombat")) {
+            json.addProperty("nbt", result.getTag().toString());
+        }
         return json;
     }
 

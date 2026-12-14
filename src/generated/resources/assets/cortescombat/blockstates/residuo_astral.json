@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "pulses=0": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=1": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=10": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=11": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=12": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=13": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=14": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=15": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=16": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=17": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=18": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=19": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=2": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=3": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=4": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=5": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=6": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=7": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=8": {
+      "model": "cortescombat:block/residuo_astral"
+    },
+    "pulses=9": {
+      "model": "cortescombat:block/residuo_astral"
+    }
+  }
+}

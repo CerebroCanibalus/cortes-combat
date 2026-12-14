@@ -175,6 +175,18 @@ public final class CombatEnchantments {
     /** Arcabuz -- Mungus. */
     public static final ResourceKey<Enchantment> MUNGUS = key(CombatEnchantRules.MUNGUS_ID);
 
+    /** Colimador -- Cascada. */
+    public static final ResourceKey<Enchantment> CASCADA = key(CombatEnchantRules.CASCADA_ID);
+
+    /** Colimador -- Deriva. */
+    public static final ResourceKey<Enchantment> DERIVA = key(CombatEnchantRules.DERIVA_ID);
+
+    /** Colimador -- Pulido. */
+    public static final ResourceKey<Enchantment> PULIDO = key(CombatEnchantRules.PULIDO_ID);
+
+    /** Colimador -- Horizonte. */
+    public static final ResourceKey<Enchantment> HORIZONTE = key(CombatEnchantRules.HORIZONTE_ID);
+
     /**
      * El nivel de un encantamiento propio sobre un ítem, por clave.
      *

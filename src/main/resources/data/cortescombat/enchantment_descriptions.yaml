@@ -208,3 +208,19 @@ pala_antimaterial:
 mungus:
   es: "Diez Firestones compran un cráter."
   en: "Ten Firestones buy a crater."
+
+cascada:
+  es: "El haz abre el muro en una cruz más ancha, y el segundo grado cava una capa más adentro."
+  en: "The beam opens the wall in a wider cross, and the second rank digs one layer deeper."
+
+deriva:
+  es: "El Desfase Astral trepa un nivel antes con cada grado."
+  en: "Astral Phase climbs a level sooner with each rank."
+
+pulido:
+  es: "La lente se gasta más despacio: un cuarto menos en el primer grado, la mitad en el segundo."
+  en: "The lens burns slower: a quarter less at the first rank, half at the second."
+
+horizonte:
+  es: "El haz del Colimador alcanza seis bloques más por grado."
+  en: "The Colimador's beam reaches six blocks farther per rank."

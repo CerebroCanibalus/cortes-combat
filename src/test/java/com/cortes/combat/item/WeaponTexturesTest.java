@@ -175,6 +175,7 @@ class WeaponTexturesTest {
             List<String> drawn = texturesNamedByModels();
             List<String> orphans = new ArrayList<>();
             files.filter(Files::isRegularFile)
+                    .filter(p -> p.getFileName().toString().endsWith(".png"))
                     .map(p -> p.getFileName().toString().replace(".png", ""))
                     .filter(name -> !drawn.contains("cortescombat:item/" + name))
                     // **Y el icono propio del item tambien cuenta.** Los guanteletes son el caso:

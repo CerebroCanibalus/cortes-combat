@@ -73,6 +73,8 @@ public final class CortesDataEvents {
         // an advancement: a player who never sees this entry never learns the gun exists, which is
         // exactly what happened for as long as the grid was missing.
         event.createProvider(ArcabuzRecipes::new);
+        // Y el Colimador: la lente y el arma que la come. (o_o)
+        event.createProvider(ColimadorRecipes::new);
 
     // The gloves of the Warden: the one recipe of the family that the catalogue's loop cannot
     // write, because the core of the Warden is an ingredient that exists in one tier only.

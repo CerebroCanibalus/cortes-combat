@@ -82,6 +82,8 @@ public class CortesLanguageProvider extends LanguageProvider {
         // version of it to choose.
         addItem(ModItems.ARCABUZ, "Arcabuz");
         addItem(ModItems.COLIMADOR, "Colimador");
+        addItem(ModItems.LARVIKITA, "Larvikita");
+        addItem(ModItems.LENTE_AMATISTA, spanish ? "Lente de Amatista" : "Amethyst Lens");
         addItem(ModItems.FIRESTONE, "Firestone");
         // **El kit de mejora, y sus seis variantes.** El item es uno: la clave del nombre es una
         // sola y el modulo se lee en el tooltip, con su color. (o_o)
@@ -139,6 +141,8 @@ public class CortesLanguageProvider extends LanguageProvider {
         // key if it is ever held.
         add("block." + CortesCombat.MODID + ".nether_reactor",
                 spanish ? "Reactor del Nether" : "Nether Reactor");
+        add("block." + CortesCombat.MODID + ".residuo_astral",
+                spanish ? "Residuo Astral" : "Astral Residue");
         addItem(ModItems.DEAD_STAR, spanish ? "Estrella Muerta" : "Dead Star");
 
         // **El nucleo del Guardian.** Es un item a mano -- no es un arma ni un material del
@@ -181,6 +185,7 @@ public class CortesLanguageProvider extends LanguageProvider {
     add("effect.cortescombat.moco", spanish ? "Moco" : "Sniffles");
     add("effect.cortescombat.trabazon", spanish ? "Trabazón" : "Lockdown");
     add("effect.cortescombat.trombosis", spanish ? "Trombosis" : "Thrombosis");
+    add("effect.cortescombat.desfase_astral", spanish ? "Desfase Astral" : "Astral Phase");
 
         if (spanish) {
             addSpanish();
@@ -244,6 +249,11 @@ public class CortesLanguageProvider extends LanguageProvider {
     add("enchantment.cortescombat.rey_de_las_moscas", spanish ? "Rey de las Moscas" : "Fly Lord");
     add("enchantment.cortescombat.pala_antimaterial", spanish ? "Pala Antimaterial" : "Antimatter Shovel");
     add("enchantment.cortescombat.mungus", spanish ? "Mungus" : "Mungus");
+    // **Los cuatro del Colimador.** Reemplazan a los viejos de la ametralladora. (o_o)
+    add("enchantment.cortescombat.cascada", spanish ? "Cascada" : "Cascade");
+    add("enchantment.cortescombat.deriva", spanish ? "Deriva" : "Drift");
+    add("enchantment.cortescombat.pulido", spanish ? "Pulido" : "Polish");
+    add("enchantment.cortescombat.horizonte", spanish ? "Horizonte" : "Horizon");
 
     // **Las descripciones, y viven en una TABLA, no en cuarenta y ocho lineas de Java.**
     //

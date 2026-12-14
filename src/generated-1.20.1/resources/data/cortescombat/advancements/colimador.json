@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_larvikita": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cortescombat:larvikita"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.cortescombat.weapon"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "cortescombat:colimador"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "item.cortescombat.colimador"
+    }
+  },
+  "requirements": [
+    [
+      "has_larvikita"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "cortescombat:colimador"
+    ]
+  }
+}

@@ -174,6 +174,14 @@ public final class ModComponents {
                             com.cortes.combat.ranged.CrossbowModule::byId,
                             com.cortes.combat.ranged.CrossbowModule::id));
 
+    /**
+     * Los usos que le quedan a la lente montada en el Colimador. (o_o)
+     * Un entero y no el ItemStack: el saldo es lo unico que el arma necesita para disparar, y
+     * asi el dato cruza el cable sin un codec de items. (^_^)
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>>
+            COLIMADOR_LENS = component("colimador_lens", Codec.INT);
+
     private ModComponents() {
     }
 

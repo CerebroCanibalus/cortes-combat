@@ -223,6 +223,39 @@ e no hacía falta pensarlo.
 
 ---
 
+## Ronda del Colimador - taladro laser, Larvikita y Desfase Astral (2026-12-14)
+
+**El Colimador deja de ser la ametralladora de luz y pasa a ser un taladro laser.** Clic
+derecho sostenido: 20 t de cebado, rampa de 40 t, haz de 24 bloques (hasta 36 con Horizonte) que
+dana y mina a la vez. El mismo rayo corta el primer bloque y una cruz de 5 en el plano de la cara
+golpeada (Cascada suma diagonales y una capa mas); los bloques minados dejan **Residuo Astral**,
+salvo cofres, menas, interactuables y maquinaria, que el rayo solo rompe si les apunta directo.
+
+- **Lente de amatista** (1 amatista + 2 hierro -> 2 lentes): 800 usos por lente, medio uso por tick
+  al arrancar y uno a rampa plena; Pulido ahorra un cuarto por nivel. Se instala agachado + click
+  derecho desde el inventario. El saldo vive en el componente `colimador_lens` y se escribe al
+  soltar, no cada tick.
+- **Receta del arma**: Larvikita + lente + 3 lingotes de cobre + bloque de redstone; el resultado
+  sale con la lente llena. La **Larvikita** cae en cofres de cueva (mazmorra, mina, fortaleza; 25%).
+- **Desfase Astral** (efecto nuevo): +10% de dano recibido por nivel, hasta 5 niveles (+50%); el
+  haz aplica un nivel al primer toque y otro cada 2,5 s sobre la misma entidad; dura 5 s y se
+  reinicia al subir. Deriva adelanta la subida (40/30 t).
+- **Residuo Astral** (bloque nuevo, sin item y sin loot): caduca a los 40 s en 20 pulsos; cada
+  pulso puede criar un endermite o romper un bloque vecino (los contenedores sueltan su contenido);
+  parado encima aplica confusion y cobra 2 de dano cada 10 s. El shader es una textura animada
+  generada con `tools/gen-astral-textures.py`.
+- **Encantamientos** (4 nuevos, reemplazan el juego viejo): **Cascada** (cruz mas ancha y una capa
+  mas), **Deriva** (Desfase mas rapido), **Pulido** (lente mas lenta), **Horizonte** (+6 bloques de
+  haz por nivel).
+- **Shader `astral`**: cosmos negro y rojizo que se derrite; se aplica al haz
+  (`ColimadorBeamRenderer`, payload opcional `colimador_beam`), a la gema del modelo (textura
+  animada) y al velo de vision (`AstralVisionLayer`).
+- **Datos**: 1.21.1 **1939 tests verdes** (15 nuevos en `AstralRulesTest`), ambas patas compilan;
+  servers 1.21.1 y 1.20.1 arrancan con 0 `Caused by`; `astral` y el modelo cargan en el cliente
+  dev sin errores.
+
+---
+
 ## Cerrada: el parry contra jugadores
 
 **Cerrada (2026-12-14): verificado en multijugador, funciona.** El diagnóstico de abajo se conserva

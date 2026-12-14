@@ -86,6 +86,7 @@ class RecipeBookEntryTest {
      */
     private static final Map<String, String> NOT_A_WEAPON = Map.of(
             MISC_RECIPE, "misc",
+            "lente_amatista", "misc",
             "firestone_block", "building",
             "firestone_from_block", "misc",
             "nether_reactor", "redstone");

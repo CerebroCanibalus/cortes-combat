@@ -156,6 +156,19 @@ public final class WeaponData {
         stack.getOrCreateTag().put("cortescombat", root);
     }
 
+    /** Los usos que le quedan a la lente del Colimador, en el sub-tag de siempre. (o_o) */
+    public static int colimadorLens(ItemStack stack) {
+        CompoundTag root = stack.getOrCreateTag().getCompound("cortescombat");
+        return root.getInt("colimador_lens");
+    }
+
+    /** Guarda el saldo de la lente en el Colimador. (o_o) */
+    public static void setColimadorLens(ItemStack stack, int uses) {
+        CompoundTag root = stack.getOrCreateTag().getCompound("cortescombat");
+        root.putInt("colimador_lens", Math.max(0, uses));
+        stack.getOrCreateTag().put("cortescombat", root);
+    }
+
     public static Item.Properties tagArcabuz(Item.Properties properties) {
         return properties;
     }

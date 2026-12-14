@@ -246,6 +246,13 @@ private boolean handDrawn(ResourceLocation id) {
         // `WeaponTexturesTest` calls an orphan, and it is right to.
         futures.add(write(cached, null, ModItems.DEAD_STAR.get(), false));
 
+        // **La Larvikita y la lente de amatista, dos planos.** (o_o)
+        futures.add(write(cached, null, ModItems.LARVIKITA.get(), false));
+        futures.add(write(cached, null, ModItems.LENTE_AMATISTA.get(), false));
+        // **Y el Residuo Astral: modelo de cubo y veinte variantes de pulso.** (o_o)
+        futures.add(writeResidueModel(cached));
+        futures.add(writeResidueBlockState(cached));
+
         // **And the nether reactor, which is four files: two base models, an overlay, and a
         // blockstate that combines them.** The two base models are `cube_column` -- one texture for
         // the four sides and one for the top and bottom -- because the reactor's core is on its
@@ -496,6 +503,34 @@ private boolean handDrawn(ResourceLocation id) {
                         .json(ResourceIds.rl("firestone_block")));
     }
 
+    /** {@code models/block/residuo_astral.json}: un cubo con una textura animada. (o_o) */
+    private CompletableFuture<?> writeResidueModel(CachedOutput cached) {
+        JsonObject json = new JsonObject();
+        json.addProperty("parent", "minecraft:block/cube_all");
+        JsonObject textures = new JsonObject();
+        textures.addProperty("all", CortesCombat.MODID + ":block/residuo_astral");
+        json.add("textures", textures);
+        return DataProvider.saveStable(cached, json,
+                output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "models/block")
+                        .json(ResourceIds.rl("residuo_astral")));
+    }
+
+    /** {@code blockstates/residuo_astral.json}: una variante por pulso, todas el mismo cubo. (o_o) */
+    private CompletableFuture<?> writeResidueBlockState(CachedOutput cached) {
+        JsonObject variants = new JsonObject();
+        int pulses = com.cortes.combat.special.AstralRules.RESIDUE_PULSES;
+        for (int pulse = 0; pulse < pulses; pulse++) {
+            JsonObject variant = new JsonObject();
+            variant.addProperty("model", CortesCombat.MODID + ":block/residuo_astral");
+            variants.add("pulses=" + pulse, variant);
+        }
+        JsonObject json = new JsonObject();
+        json.add("variants", variants);
+        return DataProvider.saveStable(cached, json,
+                output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "blockstates")
+                        .json(ResourceIds.rl("residuo_astral")));
+    }
+
     private CompletableFuture<?> write(CachedOutput cached, WeaponFamily family, Item item,
                                        boolean handheld) {
         return write(cached, family, item, handheld, null);
@@ -586,6 +621,9 @@ private boolean handDrawn(ResourceLocation id) {
         // statement of what it draws.
         names.add("dead_star");
         names.add("nether_reactor");
+        // Las dos piezas del Colimador que este provider dibuja planas. (o_o)
+        names.add("larvikita");
+        names.add("lente_amatista");
         return names;
     }
 }

@@ -3,6 +3,7 @@ package com.cortes.combat.registry;
 import com.cortes.combat.CortesCombat;
 import com.cortes.combat.core.weapon.WeaponMaterial;
 import com.cortes.combat.item.ArcabuzItem;
+import com.cortes.combat.item.ColimadorItem;
 import com.cortes.combat.item.CrossbowModuleItem;
 import com.cortes.combat.item.CortesWeaponItem;
 import com.cortes.combat.item.WeaponFamily;
@@ -114,17 +115,27 @@ public final class ModItems {
     public static final DeferredItem<Item> DEAD_STAR =
             ITEMS.registerSimpleItem("dead_star", new Item.Properties());
 
+    /** La Larvikita: la piedra magica que aparece en los cofres de cueva. (o_o) */
+    public static final DeferredItem<Item> LARVIKITA =
+            ITEMS.registerSimpleItem("larvikita", new Item.Properties());
+
     /**
-     * El Colimador: la ametralladora de luz de amatista, con modelo placeholder. (o_o)
-     *
-     * <p><b>Un item simple y sin perfil, a proposito.</b> Su verbo no es un golpe: es el boton
-     * derecho sostenido, que ya viaja en {@code SpecialHeldPayload} como el de cualquier arma.
-     * El perfil {@code NONE} dice la verdad (no pelea con el izquierdo) y la puerta del boton
-     * derecho no la necesita porque el paquete sale igual. El modelo es la amatista prestada
-     * hasta que exista el arte.</p>
+     * La lente de amatista: se monta en el Colimador y rinde ochocientos usos. (o_o)
+     * El item apila y el saldo vive en el componente del arma, porque una pila de lentes con
+     * durabilidad propia no puede apilar en ninguna de las dos patas. (^_^)
      */
-    public static final DeferredItem<Item> COLIMADOR =
-            ITEMS.registerSimpleItem("colimador", new Item.Properties());
+    public static final DeferredItem<Item> LENTE_AMATISTA =
+            ITEMS.registerSimpleItem("lente_amatista", new Item.Properties());
+
+    /**
+     * El Colimador: el taladro laser de Larvikita. (o_o)
+     *
+     * <p><b>Sin perfil de arma, a proposito.</b> Su verbo no es un golpe: es el boton derecho
+     * sostenido, que ya viaja en {@code SpecialHeldPayload} como el de cualquier arma, y el rayo
+     * mina y dana a la vez. El item solo aporta la encantabilidad. (^_^)</p>
+     */
+    public static final DeferredItem<ColimadorItem> COLIMADOR =
+            ITEMS.registerItem("colimador", ColimadorItem::of);
 
     /**
      * The core of the Warden: the material of the gloves' best tier, and the only thing in the

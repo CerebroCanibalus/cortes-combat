@@ -139,6 +139,18 @@ public final class CombatEnchantments {
     /** Martillo -- Trabazon. */
     public static final ResourceKey<Enchantment> TRABAZON = key(CombatEnchantRules.TRABAZON_ID);
 
+    /** Colimador -- Cascada. */
+    public static final ResourceKey<Enchantment> CASCADA = key(CombatEnchantRules.CASCADA_ID);
+
+    /** Colimador -- Deriva. */
+    public static final ResourceKey<Enchantment> DERIVA = key(CombatEnchantRules.DERIVA_ID);
+
+    /** Colimador -- Pulido. */
+    public static final ResourceKey<Enchantment> PULIDO = key(CombatEnchantRules.PULIDO_ID);
+
+    /** Colimador -- Horizonte. */
+    public static final ResourceKey<Enchantment> HORIZONTE = key(CombatEnchantRules.HORIZONTE_ID);
+
     /** Daga -- Gripa. */
     public static final ResourceKey<Enchantment> GRIPA = key(CombatEnchantRules.GRIPA_ID);
 

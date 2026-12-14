@@ -129,6 +129,15 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> TROMBOSIS =
             EFFECTS.register("trombosis", com.cortes.combat.effect.TrombosisEffect::new);
 
+    /**
+     * Desfase Astral: la marca del Colimador; el cuerpo recibe mas dano por nivel. (o_o)
+     *
+     * <p>El trabajo vive en {@code DesfaseAstralHandler}; el efecto es la marca visible en el HUD
+     * y el numero de nivel. Icono en {@code textures/mob_effect/desfase_astral.png}. (^_^)</p>
+     */
+    public static final DeferredHolder<MobEffect, MobEffect> DESFASE_ASTRAL =
+            EFFECTS.register("desfase_astral", com.cortes.combat.effect.DesfaseAstralEffect::new);
+
     private ModEffects() {
     }
 
@@ -186,6 +195,10 @@ public final class ModEffects {
 
     public static net.minecraft.core.Holder<MobEffect> trombosis() {
         return TROMBOSIS;
+    }
+
+    public static net.minecraft.core.Holder<MobEffect> desfaseAstral() {
+        return DESFASE_ASTRAL;
     }
 
     /** Hands the register to the mod bus. Called from the mod's constructor. */

@@ -163,7 +163,20 @@ public final class CombatEnchantRegistry {
                     "#cortescombat:profile/arcabuz"),
             new Entry("mungus", 1, 25, 20, 50, 20,
                     Enchantment.Rarity.VERY_RARE, EnchantmentCategory.WEAPON,
-                    "#cortescombat:profile/arcabuz"));
+                    "#cortescombat:profile/arcabuz"),
+            // Los cuatro del Colimador: misma transcripcion exacta de sus JSON. (o_o)
+            new Entry("cascada", 2, 18, 20, 45, 20,
+                    Enchantment.Rarity.UNCOMMON, EnchantmentCategory.WEAPON,
+                    "#cortescombat:enchantable/colimador"),
+            new Entry("deriva", 2, 18, 20, 45, 20,
+                    Enchantment.Rarity.UNCOMMON, EnchantmentCategory.WEAPON,
+                    "#cortescombat:enchantable/colimador"),
+            new Entry("pulido", 2, 15, 20, 45, 20,
+                    Enchantment.Rarity.COMMON, EnchantmentCategory.WEAPON,
+                    "#cortescombat:enchantable/colimador"),
+            new Entry("horizonte", 2, 15, 20, 45, 20,
+                    Enchantment.Rarity.UNCOMMON, EnchantmentCategory.WEAPON,
+                    "#cortescombat:enchantable/colimador"));
 
     static {
         for (Entry entry : ENTRIES) {

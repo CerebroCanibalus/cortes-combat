@@ -3,6 +3,7 @@ package com.cortes.combat.registry;
 import com.cortes.combat.CortesCombat;
 import com.cortes.combat.block.FirestoneBlock;
 import com.cortes.combat.block.NetherReactorBlock;
+import com.cortes.combat.block.ResiduoAstralBlock;
 import com.cortes.combat.block.ReactorCharge;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BlockItem;
@@ -112,6 +113,17 @@ public final class ModBlocks {
     /** The item that places the reactor. */
     public static final DeferredItem<BlockItem> NETHER_REACTOR_ITEM =
             ITEMS.registerSimpleBlockItem("nether_reactor", NETHER_REACTOR);
+
+    /**
+     * El Residuo Astral: lo que deja el rayo del Colimador donde mina. (o_o)
+     * Sin item y sin loot table: no se puede recoger, ni con Silk Touch; se quita picandolo. (^_^)
+     */
+    public static final DeferredBlock<ResiduoAstralBlock> RESIDUO_ASTRAL =
+            BLOCKS.register("residuo_astral", () -> new ResiduoAstralBlock(
+                    BlockBehaviour.Properties.of()
+                            .strength(0.4F, 0.4F)
+                            .lightLevel(state -> 6)
+                            .sound(SoundType.SCULK)));
 
     /** Hands both registers to the mod bus. Called from the mod's constructor. */
     public static void register(IEventBus bus) {

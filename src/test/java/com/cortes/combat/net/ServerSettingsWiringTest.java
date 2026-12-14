@@ -142,6 +142,7 @@ class ServerSettingsWiringTest {
         int entityAnim = networking.indexOf("messageBuilder(EntityAnimationPayload.class");
         int wardenAggro = networking.indexOf("messageBuilder(WardenAggroPayload.class");
         int stanceToggle = networking.indexOf("messageBuilder(StanceTogglePayload.class");
+        int colimadorBeam = networking.indexOf("messageBuilder(ColimadorBeamPayload.class");
         assertTrue(settings > 0, "el mensaje tiene que estar registrado en el canal");
         assertTrue(request > settings,
                 "**el mensaje de la config no se puede mover.** Los ids se asignan por posicion, "
@@ -165,11 +166,13 @@ class ServerSettingsWiringTest {
         assertTrue(wardenAggro > entityAnim,
                 "y el del aggro del latido (el corazon del Warden en la fase 1), despues");
         assertTrue(stanceToggle > wardenAggro,
-                "y el del cambio de stance, el ultimo que se agrego");
+                "y el del cambio de stance, despues del aggro");
+        assertTrue(colimadorBeam > stanceToggle,
+                "y el haz del Colimador, el ultimo que se agrego");
 
-        assertEquals(-1, networking.substring(stanceToggle).replace(
-                        "messageBuilder(StanceTogglePayload.class", "").indexOf("messageBuilder("),
-                "**y el ULTIMO tiene que ser el del cambio de stance.** Un id desconocido en un "
+        assertEquals(-1, networking.substring(colimadorBeam).replace(
+                        "messageBuilder(ColimadorBeamPayload.class", "").indexOf("messageBuilder("),
+                "**y el ULTIMO tiene que ser el del haz del Colimador.** Un id desconocido en un "
                         + "canal de Forge se loguea y se tira (verificado en el fuente de 47.4.28, "
                         + "IndexedMessageCodec#consume), asi que un cliente con un jar anterior no "
                         + "se desconecta -- pero solo si el id que le llega es el nuevo y no uno "

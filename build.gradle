@@ -659,6 +659,12 @@ if (!mc121) {
                 // el motor (WardenEngine/Horde/Store) es shared. (o_o)
                 'com/cortes/combat/warden/WardenEvents.java',
                 'com/cortes/combat/special/ParryHandler.java',
+                // El Colimador nuevo: el handler del dano, el payload y los dos dibujos tienen
+                // gemelo porque el evento, la red y el vertice cambian entre patas. (o_o)
+                'com/cortes/combat/effect/DesfaseAstralHandler.java',
+                'com/cortes/combat/net/ColimadorBeamPayload.java',
+                'com/cortes/combat/client/ColimadorBeamRenderer.java',
+                'com/cortes/combat/client/AstralVisionLayer.java',
                 'com/cortes/combat/enchant/AdrenalinaHandler.java',
                 'com/cortes/combat/special/LungeImmunity.java',
                 'com/cortes/combat/attack/FallCoyote.java',
@@ -687,6 +693,7 @@ if (!mc121) {
                 'com/cortes/combat/data/FirestoneRecipes.java',
                 'com/cortes/combat/data/ArcabuzRecipes.java',
                 'com/cortes/combat/data/CopperGearRecipes.java',
+                'com/cortes/combat/data/ColimadorRecipes.java',
                 'com/cortes/combat/data/FirestoneBlockRecipes.java',
                 'com/cortes/combat/data/NetherReactorRecipes.java',
                 'com/cortes/combat/data/CortesItemTagProvider.java',

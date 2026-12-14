@@ -80,6 +80,8 @@ public class CortesItemTagProvider extends IntrinsicHolderTagsProvider<Item> {
     protected void addTags(HolderLookup.Provider registries) {
         materialTags();
         enchantClasses();
+        // Los cuatro encantamientos del Colimador: una clase de un solo item. (o_o)
+        tag(own("enchantable/colimador")).add(ModItems.COLIMADOR.get());
         copperToolsFight();
         profileTags();
         categoryTags();

@@ -168,6 +168,18 @@ public final class ModNetworking {
         CHANNEL.messageBuilder(StanceTogglePayload.class, id++)
                 .encoder(StanceTogglePayload::encode).decoder(StanceTogglePayload::decode)
                 .consumerMainThread(ModNetworking::handleStanceToggle).add();
+        // El trazo del haz del Colimador, al final: los ids van por posicion. (o_o)
+        CHANNEL.messageBuilder(ColimadorBeamPayload.class, id++)
+                .encoder(ColimadorBeamPayload::encode).decoder(ColimadorBeamPayload::decode)
+                .consumerMainThread(ModNetworking::handleColimadorBeam).add();
+    }
+
+    /** El trazo del Colimador: el cliente lo guarda por id y el renderer lo dibuja. (o_o) */
+    private static void handleColimadorBeam(ColimadorBeamPayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> com.cortes.combat.client.ColimadorBeamClient.accept(payload));
+        context.setPacketHandled(true);
     }
 
     /** El aggro de la fase 1: el cliente lo guarda por id y el latido lo lee. (o_o) */

@@ -90,6 +90,9 @@ public CortesCombat(IEventBus modEventBus, ModContainer modContainer) {
         // acortar un debuff sÃ³lo se puede hacer negando su aplicaciÃ³n y metiendo una mÃ¡s corta por
         // `forceAddEffect`. Ver `CopperEffects`.
         NeoForge.EVENT_BUS.register(com.cortes.combat.effect.CopperEffects.class);
+        // **El Desfase Astral y la Larvikita en los cofres de cueva.** Dos handlers del Colimador. (o_o)
+        NeoForge.EVENT_BUS.register(com.cortes.combat.effect.DesfaseAstralHandler.class);
+        NeoForge.EVENT_BUS.register(com.cortes.combat.special.LarvikitaChestLoot.class);
         // Pone las recetas del mod en el libro de crafteo de quien entra. Sin esto el libro depende
         // de que se conceda un avance, y en un mundo viejo donde las 32 ya estaban completas nunca
         // pasa: el jugador se queda con el libro vacÃ­o hasta que empieza otro mundo.

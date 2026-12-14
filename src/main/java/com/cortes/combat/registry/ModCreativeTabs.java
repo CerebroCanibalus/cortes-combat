@@ -48,6 +48,8 @@ public final class ModCreativeTabs {
                         // **Y el Colimador detras del arcabuz**: las dos armas que no son
                         // del catalogo, juntas y antes de las municiones. (o_o)
                         output.accept(ModItems.COLIMADOR.get());
+                        output.accept(ModItems.LARVIKITA.get());
+                        output.accept(ModItems.LENTE_AMATISTA.get());
                         // The two things that are not weapons, after all of them that are, and in
                         // the order a player needs them: the gun, then what to put in it. The
                         // tab teaches the progression for the catalogue and the dependency for the

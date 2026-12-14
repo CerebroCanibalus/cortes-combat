@@ -307,8 +307,8 @@ class CombatEnchantmentFilesTest {
     void theDescriptionIsInBothLanguages() throws IOException {
         List<String> ids = new ArrayList<>(CombatEnchantRules.IDS);
         ids.addAll(CombatEnchantRules.GOLD_IDS);
-        assertTrue(ids.size() == 48,
-                "esperaba los 48 encantamientos (37 + 11 de oro) y hay " + ids.size()
+        assertTrue(ids.size() == 52,
+                "esperaba los 52 encantamientos (41 + 11 de oro) y hay " + ids.size()
                         + ": si la lista cambio, el test dejo de mirar algo");
         for (String lang : ModLocales.ALL) {
             Path file = Path.of("src", "generated", "resources", "assets", "cortescombat",

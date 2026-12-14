@@ -1,115 +1,180 @@
 package com.cortes.combat.special;
 
+import com.cortes.combat.enchant.CombatEnchantments;
+import com.cortes.combat.net.ColimadorBeamPayload;
+import com.cortes.combat.platform.CombatPackets;
 import com.cortes.combat.platform.CombatState;
+import com.cortes.combat.platform.WeaponData;
+import com.cortes.combat.registry.ModBlocks;
+import com.cortes.combat.registry.ModEffects;
 import com.cortes.combat.registry.ModItems;
 import com.cortes.combat.state.ColimadorState;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * El Colimador: un chorro de luz de amatista que se ceba, engorda y no se apaga hasta soltar.
- * (^_^)
+ * El Colimador: un taladro laser de Larvikita que dana, mina en cruz y deja Residuo Astral. (o_o)
  *
  * <h2>El verbo</h2>
  *
- * <p>Mantener el boton derecho ceba durante un segundo y despues deja salir el haz mientras el
- * boton siga abajo. El haz <b>duele mas cuanto mas tiempo lleva encendido</b>: la rampa de cuarenta
- * ticks lleva el dano y el grosor del 100% inicial al 250%. Soltar lo apaga todo; no hay
- * enfriamiento, porque el precio de esta arma es <b>el tiempo expuesto</b>, no un reloj.</p>
+ * <p>Mantener el boton derecho ceba un segundo y despues deja salir el haz mientras el boton siga
+ * abajo. El haz <b>duele mas cuanto mas tiempo lleva encendido</b>, mina una cruz de cinco bloques
+ * en el plano de la cara golpeada y aplica el <b>Desfase Astral</b>: un nivel al primer toque y
+ * otro cada dos segundos y medio sobre la misma entidad, hasta cinco niveles de dano extra. (^_^)</p>
  *
- * <h2>Lo que esta primera pasada NO tiene, y por que</h2>
+ * <h2>La lente</h2>
  *
- * <p><b>La lente.</b> El diseno cerrado pone el coste real en una lente de amatista montada en el
- * arma, con ochocientos usos. Esta pasada mide el verbo con munucion infinita; la lente es la capa
- * de balance siguiente, y cuando entre, los dos numeros de abajo se mudan a la config como todo lo
- * demas. Decirlo aca es mas util que descubrirlo jugando.</p>
+ * <p>Sin lente el arma no dispara. La lente de amatista dura ochocientos usos; el haz los gasta
+ * medio a medio segun la rampa, y el encantamiento Pulido ahorra un cuarto por nivel. <b>El
+ * componente se escribe al soltar, no cada tick</b>, por la misma razon que el arcabuz guarda el
+ * tick de fin: escribir el stack de la mano reemplaza el ItemStack del cliente y mueve el arma. (o_o)</p>
  *
- * <p><b>El modelo es un placeholder</b> (la amatista prestada), y el haz se dibuja con particulas
- * del servidor en vez de con una cinta propia. El arte entra despues del verbo.</p>
- *
- * <p><b>Los numeros viven aca y no en la config</b> porque el arma todavia no tiene balance
- * publicado: moverlos antes de saber si el verbo funciona seria una llave de configuracion que se
- * cambia una vez. (o_o)</p>
+ * <p><b>Se instala agachado y con boton derecho</b>, desde el inventario: el primer item lente que
+ * encuentre, con la durabilidad que le quede. (^_^)</p>
  */
 public final class Colimador {
 
-    /** Radio del haz: un cuerpo. */
+    /** Radio del haz: un cuerpo. (o_o) */
     private static final double BEAM_RADIUS = 0.55D;
 
-    /** Alcance en bloques. La velocidad no existe: el haz es un rayo. */
-    private static final double RANGE = 24.0D;
-
-    /** Dano por pulso a rampa cero. */
+    /** Dano por pulso a rampa cero. (o_o) */
     private static final float DAMAGE_LOW = 1.5F;
 
-    /** Dano por pulso a rampa plena: dos veces y media, como pide el diseno. */
+    /** Dano por pulso a rampa plena: dos veces y media. (o_o) */
     private static final float DAMAGE_HIGH = 3.75F;
 
     private Colimador() {
     }
 
-    /** El boton derecho, desde {@code SpecialHeldPayload}. El servidor reconcilia el borde. */
+    /** El boton derecho, desde {@code SpecialHeldPayload}. El servidor reconcilia el borde. (o_o) */
     public static void setHeld(ServerPlayer player, boolean held) {
         ColimadorState state = CombatState.colimador(player);
-        ColimadorState next = held && isColimador(player.getMainHandItem())
-                ? state.withHeld(true)
-                : ColimadorState.OFF;
+        ItemStack stack = player.getMainHandItem();
+        if (held && isColimador(stack) && player.isShiftKeyDown()) {
+            // Agachado: el boton derecho carga una lente nueva en vez de disparar. (o_o)
+            stopBeam(player, state);
+            CombatState.setColimador(player, ColimadorState.OFF);
+            installLens(player, stack);
+            return;
+        }
+        if (!held) {
+            flushLens(player, state, stack);
+            if (state.firing()) {
+                stopBeam(player, state);
+            }
+            if (!state.equals(ColimadorState.OFF)) {
+                CombatState.setColimador(player, ColimadorState.OFF);
+            }
+            return;
+        }
+        if (!isColimador(stack)) {
+            if (state.firing()) {
+                stopBeam(player, state);
+            }
+            if (!state.equals(ColimadorState.OFF)) {
+                CombatState.setColimador(player, ColimadorState.OFF);
+            }
+            return;
+        }
+        ColimadorState next = state.withHeld(true);
         if (!next.equals(state)) {
             CombatState.setColimador(player, next);
         }
     }
 
     /**
-     * Un tick del chorro. Server side only.
-     *
-     * <p><b>El arma se fue de la mano y el chorro se apaga</b>: no es una carga que se pueda dejar
-     * viva, es un rayo que sale de un cristal que ya no esta. Distinto del haz sonico, que si
-     * sobrevive a soltar porque salio del pecho. (o_o)</p>
+     * Un tick del haz. Server side only. (o_o)
+     * <p><b>El arma se fue de la mano y el haz se apaga</b>: no es una carga que se pueda dejar
+     * viva. (^_^)</p>
      */
     public static void tick(ServerPlayer player) {
         ColimadorState state = CombatState.colimador(player);
         if (!state.held()) {
             return;
         }
-        if (!isColimador(player.getMainHandItem()) || !(player.level() instanceof ServerLevel level)) {
+        ItemStack stack = player.getMainHandItem();
+        if (!isColimador(stack) || !(player.level() instanceof ServerLevel level)) {
+            stopBeam(player, state);
             CombatState.setColimador(player, ColimadorState.OFF);
             return;
         }
         ColimadorState next = state.tick();
+        ColimadorState previous = state;
+        if (!next.firing()) {
+            CombatState.setColimador(player, next);
+            return;
+        }
+        int lens = WeaponData.colimadorLens(stack);
+        if (lens <= 0) {
+            // Sin lente no sale haz: se apaga en seco. (o_o)
+            stopBeam(player, state);
+            CombatState.setColimador(player, ColimadorState.OFF);
+            return;
+        }
+        var access = player.level().registryAccess();
+        int deriva = CombatEnchantments.level(access, stack, CombatEnchantments.DERIVA);
+        int pulido = CombatEnchantments.level(access, stack, CombatEnchantments.PULIDO);
+        int horizonte = CombatEnchantments.level(access, stack, CombatEnchantments.HORIZONTE);
+        int cascada = CombatEnchantments.level(access, stack, CombatEnchantments.CASCADA);
+
+        int elapsed = Math.max(0, next.ticks() - ColimadorState.IGNITE_TICKS);
+        if (AstralRules.lensBurn(0, elapsed, pulido) >= lens) {
+            // La lente se acabo: se guarda el cero una vez y el haz se apaga. (o_o)
+            WeaponData.setColimadorLens(stack, 0);
+            stopBeam(player, state);
+            CombatState.setColimador(player, ColimadorState.OFF);
+            return;
+        }
         CombatState.setColimador(player, next);
-        if (state.charging() && next.firing()) {
-            // El cebado termino: el cristal canta. Es el aviso de "ahora si pega".
+        if (previous.charging() && next.firing()) {
+            // El cebado termino: el cristal canta. (o_o)
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.4F);
         }
-        if (!next.firing()) {
-            return;
+        Beam beam = beam(player, level, AstralRules.beamRange(horizonte));
+        List<LivingEntity> touched = touched(level, player, beam);
+        for (LivingEntity target : touched) {
+            applyDesfase(target, deriva);
         }
-        Beam beam = beam(player, level);
         if (next.pulsesThisTick()) {
-            burn(player, level, beam, next.ramp());
+            burn(player, level, beam, next.ramp(), touched);
+        }
+        if (elapsed % AstralRules.MINE_INTERVAL_TICKS == 0) {
+            mine(level, beam, cascada);
         }
         light(level, beam);
+        sendBeam(player, beam.from(), beam.to(), widthFor(next.ramp()));
     }
 
-    /** Si este jugador tiene el chorro encendido. */
+    /** Si este jugador tiene el haz encendido. (o_o) */
     public static boolean isActive(ServerPlayer player) {
         return CombatState.colimador(player).firing();
     }
 
-    /** Una sesion nueva no hereda un chorro encendido. */
+    /** Una sesion nueva no hereda un haz encendido; si estaba gastando, el saldo se cobra. (o_o) */
     public static void clear(ServerPlayer player) {
+        ColimadorState state = CombatState.colimador(player);
+        flushLens(player, state, player.getMainHandItem());
+        if (state.firing()) {
+            stopBeam(player, state);
+        }
         CombatState.setColimador(player, ColimadorState.OFF);
     }
 
@@ -117,23 +182,61 @@ public final class Colimador {
         return stack != null && stack.is(ModItems.COLIMADOR.get());
     }
 
-    /** Del pecho a la mirada, cortado en el primer bloque: la cobertura es la contra. */
-    private static Beam beam(ServerPlayer player, ServerLevel level) {
+    /**
+     * Cobra el gasto de la lente en el arma al terminar la rafaga. (o_o)
+     * Solo se llama en los bordes: soltar, cambiar de arma, cerrar sesion. (^_^)
+     */
+    private static void flushLens(ServerPlayer player, ColimadorState state, ItemStack stack) {
+        if (!state.firing() || !isColimador(stack)) {
+            return;
+        }
+        int elapsed = Math.max(0, state.ticks() - ColimadorState.IGNITE_TICKS);
+        int pulido = CombatEnchantments.level(player.level().registryAccess(), stack,
+                CombatEnchantments.PULIDO);
+        int spent = AstralRules.lensBurn(0, elapsed, pulido);
+        int current = WeaponData.colimadorLens(stack);
+        if (spent <= 0 || current <= 0) {
+            return;
+        }
+        WeaponData.setColimadorLens(stack, Math.max(0, current - spent));
+    }
+
+    /** Monta la primera lente del inventario en el Colimador si le falta. (o_o) */
+    private static boolean installLens(ServerPlayer player, ItemStack colimador) {
+        if (WeaponData.colimadorLens(colimador) > 0) {
+            return false;
+        }
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack candidate = inventory.getItem(slot);
+            if (!candidate.is(ModItems.LENTE_AMATISTA.get())) {
+                continue;
+            }
+            WeaponData.setColimadorLens(colimador, AstralRules.LENS_USES);
+            candidate.shrink(1);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9F, 0.8F);
+            return true;
+        }
+        return false;
+    }
+
+    /** Del pecho a la mirada, cortado en el primer bloque: la cobertura es la contra. (o_o) */
+    private static Beam beam(ServerPlayer player, ServerLevel level, double range) {
         Vec3 from = player.getEyePosition().subtract(0.0D, 0.18D, 0.0D)
                 .add(player.getLookAngle().scale(0.30D));
-        Vec3 to = from.add(player.getLookAngle().scale(RANGE));
+        Vec3 to = from.add(player.getLookAngle().scale(range));
         BlockHitResult hit = level.clip(new ClipContext(from, to,
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         if (hit.getType() != HitResult.Type.MISS) {
             to = hit.getLocation();
         }
-        return new Beam(from, to);
+        return new Beam(from, to, hit);
     }
 
-    /** Un pulso del chorro sobre lo que este tocando. */
-    private static void burn(ServerPlayer player, ServerLevel level, Beam beam, float ramp) {
-        float damage = DAMAGE_LOW + (DAMAGE_HIGH - DAMAGE_LOW) * ramp;
-        DamageSource source = player.damageSources().playerAttack(player);
+    /** Las entidades que el trazo toca este tick. (o_o) */
+    private static List<LivingEntity> touched(ServerLevel level, ServerPlayer player, Beam beam) {
+        List<LivingEntity> out = new ArrayList<>();
         AABB search = new AABB(beam.from(), beam.to()).inflate(BEAM_RADIUS + 1.0D);
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, search)) {
             if (target == player || !target.isAlive() || target.isSpectator()) {
@@ -143,17 +246,90 @@ public final class Colimador {
                     .clip(beam.from(), beam.to()).isEmpty()) {
                 continue;
             }
+            out.add(target);
+        }
+        return out;
+    }
+
+    /**
+     * Un toque del Desfase Astral: primer nivel al primer contacto, y uno mas cada dos segundos y
+     * medio sobre la misma entidad, midiendo la duracion del propio efecto. (o_o)
+     */
+    private static void applyDesfase(LivingEntity target, int deriva) {
+        MobEffectInstance current = target.getEffect(ModEffects.desfaseAstral());
+        if (current == null) {
+            target.addEffect(new MobEffectInstance(ModEffects.desfaseAstral(),
+                    AstralRules.EFFECT_TICKS, 0, false, true));
+            return;
+        }
+        if (AstralRules.promotes(current.getDuration(), deriva)) {
+            int amplifier = AstralRules.promotedAmplifier(current.getAmplifier());
+            target.addEffect(new MobEffectInstance(ModEffects.desfaseAstral(),
+                    AstralRules.EFFECT_TICKS, amplifier, false, true));
+        }
+    }
+
+    /** Un pulso del chorro sobre lo que este tocando. (o_o) */
+    private static void burn(ServerPlayer player, ServerLevel level, Beam beam, float ramp,
+                             List<LivingEntity> touched) {
+        float damage = DAMAGE_LOW + (DAMAGE_HIGH - DAMAGE_LOW) * ramp;
+        DamageSource source = player.damageSources().playerAttack(player);
+        for (LivingEntity target : touched) {
+            if (!target.isAlive()) {
+                continue;
+            }
             // La misma ventana que el haz sonico: el pulso es cada cinco ticks y la inmunidad del
-            // juego son diez, asi que se limpia antes de cada golpe o la mitad no existiria.
+            // juego son diez, asi que se limpia antes de cada golpe. (o_o)
             target.invulnerableTime = 0;
             target.hurt(source, damage);
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
                     target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(),
                     3, 0.25D, 0.25D, 0.25D, 0.02D);
         }
     }
 
-    /** Las particulas del haz: puntos blancos a lo largo y una chispa donde termina. */
+    /**
+     * El taladro: corta el primer bloque y la cruz de su plano, deja Residuo Astral donde mina y
+     * rompe los bloques especiales solo si les apunta directo. (o_o)
+     */
+    private static void mine(ServerLevel level, Beam beam, int cascada) {
+        BlockHitResult hit = beam.hit();
+        if (hit == null || hit.getType() != HitResult.Type.BLOCK) {
+            return;
+        }
+        BlockPos center = hit.getBlockPos();
+        Direction face = hit.getDirection();
+        List<int[]> offsets = AstralRules.crossOffsets(
+                face.getStepX(), face.getStepY(), face.getStepZ(), cascada);
+        for (int[] offset : offsets) {
+            BlockPos pos = center.offset(offset[0], offset[1], offset[2]);
+            BlockState state = level.getBlockState(pos);
+            if (state.isAir() || !state.getFluidState().isEmpty()) {
+                continue;
+            }
+            boolean isCenter = offset[0] == 0 && offset[1] == 0 && offset[2] == 0;
+            if (state.is(ModBlocks.RESIDUO_ASTRAL.get())) {
+                // El rayo sobre residuo lo quita si le apunta de frente. (o_o)
+                if (isCenter) {
+                    level.removeBlock(pos, false);
+                }
+                continue;
+            }
+            if (AstralBehavior.isSpecial(state)) {
+                // Cofres, menas, interactuables y maquinaria no reciben residuo; solo se rompen
+                // si el rayo les apunta directo. (o_o)
+                if (isCenter) {
+                    AstralBehavior.breakWithDrops(level, pos, state);
+                }
+                continue;
+            }
+            if (AstralBehavior.breakWithDrops(level, pos, state)) {
+                level.setBlock(pos, ModBlocks.RESIDUO_ASTRAL.get().defaultBlockState(), 3);
+            }
+        }
+    }
+
+    /** Las particulas del haz: puntos blancos a lo largo y una chispa donde termina. (o_o) */
     private static void light(ServerLevel level, Beam beam) {
         Vec3 delta = beam.to().subtract(beam.from());
         double length = delta.length();
@@ -163,14 +339,36 @@ public final class Colimador {
         Vec3 step = delta.scale(1.0D / length);
         for (double travelled = 0.4D; travelled < length; travelled += 0.8D) {
             Vec3 at = beam.from().add(step.scale(travelled));
-            level.sendParticles(ParticleTypes.END_ROD,
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
                     at.x, at.y, at.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
         }
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
                 beam.to().x, beam.to().y, beam.to().z, 2, 0.12D, 0.12D, 0.12D, 0.01D);
     }
 
-    /** El trazo de este tick. */
-    private record Beam(Vec3 from, Vec3 to) {
+    /** El grosor del haz crece con la rampa: el grosor ES el medidor. (o_o) */
+    private static float widthFor(float ramp) {
+        return 0.08F + 0.12F * Math.max(0.0F, Math.min(1.0F, ramp));
+    }
+
+    private static void sendBeam(ServerPlayer player, Vec3 from, Vec3 to, float width) {
+        ColimadorBeamPayload payload = new ColimadorBeamPayload(player.getId(),
+                from.x, from.y, from.z, to.x, to.y, to.z, width);
+        CombatPackets.sendToPlayersTrackingEntity(player, payload);
+        CombatPackets.sendToPlayer(player, payload);
+    }
+
+    private static void stopBeam(ServerPlayer player, ColimadorState state) {
+        if (!state.firing()) {
+            return;
+        }
+        ColimadorBeamPayload payload = new ColimadorBeamPayload(player.getId(),
+                0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0.0F);
+        CombatPackets.sendToPlayersTrackingEntity(player, payload);
+        CombatPackets.sendToPlayer(player, payload);
+    }
+
+    /** El trazo de este tick, con el golpe de bloque para saber donde minar. (o_o) */
+    private record Beam(Vec3 from, Vec3 to, BlockHitResult hit) {
     }
 }

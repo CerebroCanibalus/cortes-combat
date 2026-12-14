@@ -5,6 +5,7 @@ import net.minecraftforge.registries.RegistryObject;
 import com.cortes.combat.CortesCombat;
 import com.cortes.combat.core.weapon.WeaponMaterial;
 import com.cortes.combat.item.ArcabuzItem;
+import com.cortes.combat.item.ColimadorItem;
 import com.cortes.combat.item.CortesWeaponItem;
 import com.cortes.combat.item.WeaponFamily;
 import net.minecraft.world.item.Item;
@@ -116,9 +117,17 @@ public final class ModItems {
     public static final RegistryObject<Item> DEAD_STAR =
             ITEMS.register("dead_star", () -> new Item(new Item.Properties()));
 
-    /** El Colimador: el mismo item simple, con el modelo placeholder de la amatista. (o_o) */
-    public static final RegistryObject<Item> COLIMADOR =
-            ITEMS.register("colimador", () -> new Item(new Item.Properties()));
+    /** La Larvikita: la piedra magica de los cofres de cueva. (o_o) */
+    public static final RegistryObject<Item> LARVIKITA =
+            ITEMS.register("larvikita", () -> new Item(new Item.Properties()));
+
+    /** La lente de amatista: ochocientos usos; apila y se monta en el Colimador. (o_o) */
+    public static final RegistryObject<Item> LENTE_AMATISTA =
+            ITEMS.register("lente_amatista", () -> new Item(new Item.Properties()));
+
+    /** El Colimador: el mismo item, ahora encantable y con el modelo propio. (o_o) */
+    public static final RegistryObject<ColimadorItem> COLIMADOR =
+            ITEMS.register("colimador", () -> ColimadorItem.of(null));
 
     /**
      * The core of the Warden: the material of the gloves' best tier.

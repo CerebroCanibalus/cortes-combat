@@ -138,6 +138,18 @@ public final class CombatEnchantRules {
     /** Arcabuz -- Mungus: un Firestone enorme que revienta el terreno. */
     public static final String MUNGUS_ID = "mungus";
 
+    /** Colimador -- Cascada: el haz amplia la cruz de minado. (o_o) */
+    public static final String CASCADA_ID = "cascada";
+
+    /** Colimador -- Deriva: el Desfase Astral sube de nivel mas rapido. (o_o) */
+    public static final String DERIVA_ID = "deriva";
+
+    /** Colimador -- Pulido: la lente se gasta mas despacio. (o_o) */
+    public static final String PULIDO_ID = "pulido";
+
+    /** Colimador -- Horizonte: el haz llega mas lejos. (o_o) */
+    public static final String HORIZONTE_ID = "horizonte";
+
     /**
      * Si dos encantamientos no pueden compartir un arcabuz.
      *
@@ -171,7 +183,7 @@ public final class CombatEnchantRules {
             VAMPIRICO_ID, MECHA_CORTA_ID, BARREDOR_ID, ASTILLADORA_ID, MELLA_ID, SEGUNDA_PASADA_ID,
             SANTA_MUERTE_ID, INERCIA_ID, ENSARTE_ID, PALIZA_ID, RETIRADA_ID, SENTENCIA_ID,
             TRABAZON_ID, GRIPA_ID, CORTE_GEMELO_ID, CAPACITOR_ID, REY_DE_LAS_MOSCAS_ID,
-            PALA_ANTIMATERIAL_ID, MUNGUS_ID);
+            PALA_ANTIMATERIAL_ID, MUNGUS_ID, CASCADA_ID, DERIVA_ID, PULIDO_ID, HORIZONTE_ID);
 
     /** Los genericos, que se ponen por clase y no por molde. */
 
@@ -1302,6 +1314,15 @@ public final class CombatEnchantRules {
     public static final int MUNGUS_POWER = 15;
     public static final int MUNGUS_FIRESTONES = 10;
     public static final float MUNGUS_CHARGE_FACTOR = 2.0F;
+
+    // -------------------------------------------------- Colimador: los cuatro encantamientos
+
+    /** Los cuatro niveles maximos viven en {@code AstralRules}, junto con sus numeros. (o_o) */
+    public static final int CASCADA_MAX_LEVEL = com.cortes.combat.special.AstralRules.CASCADA_MAX_LEVEL;
+    public static final int DERIVA_MAX_LEVEL = com.cortes.combat.special.AstralRules.DERIVA_MAX_LEVEL;
+    public static final int PULIDO_MAX_LEVEL = com.cortes.combat.special.AstralRules.PULIDO_MAX_LEVEL;
+    public static final int HORIZONTE_MAX_LEVEL =
+            com.cortes.combat.special.AstralRules.HORIZONTE_MAX_LEVEL;
 
     /** Un nivel dentro de los que el encantamiento tiene.
      *

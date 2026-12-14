@@ -65,6 +65,8 @@ public class CortesItemTagProvider extends net.minecraft.data.tags.ItemTagsProvi
     public void addTags(HolderLookup.Provider registries) {
         materialTags();
         enchantClasses();
+        // Los cuatro encantamientos del Colimador: una clase de un solo item. (o_o)
+        tag(own("enchantable/colimador")).add(ModItems.COLIMADOR.get());
         copperToolsFight();
         profileTags();
         categoryTags();

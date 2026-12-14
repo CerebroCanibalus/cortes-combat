@@ -70,6 +70,8 @@ public final class CortesCombatClient {
         // Ver `ProjectileTrailRenderer`: la estela, el dithering del final y el temblor del
         // aire viven en el shader, una vez por frame. (o_o)
         MinecraftForge.EVENT_BUS.register(ProjectileTrailRenderer.class);
+        // **Y el haz del Colimador**, con su propio shader de cosmos. (o_o)
+        MinecraftForge.EVENT_BUS.register(ColimadorBeamRenderer.class);
         // The weapon tooltips. Registered here rather than through @EventBusSubscriber because
         // this class already is the client's subscription list, and a second list is a second
         // place to forget one.
@@ -98,6 +100,7 @@ public final class CortesCombatClient {
         // el mismo magenta en pantalla.
         modEventBus.addListener(SlashWaveRenderer::onBakingCompleted);
         modEventBus.addListener(ProjectileTrailRenderer::onRegisterShaders);
+        modEventBus.addListener(ColimadorBeamRenderer::onRegisterShaders);
         modEventBus.addListener(CortesCombatClient::registerParticles);
         modEventBus.addListener(CortesCombatClient::registerLayers);
         // **El tinte de la punta y de la gema.** Sin esto el modulo no
@@ -228,6 +231,8 @@ public final class CortesCombatClient {
         // The vignette below everything, like the shared twin: it must not cover the health
         // it warns about.
         event.registerBelowAll("damage_overlay", new DamageOverlayLayer());
+        // La vision astral al pisar el Residuo: capa de pantalla, debajo del HUD. (o_o)
+        event.registerBelowAll("astral_vision", new AstralVisionLayer());
         // No replace on this leg, so vanilla's crosshair is cancelled outright (see below)
         // and ours draws in its place, above the slot where vanilla's lived.
         event.registerAbove(VanillaGuiOverlay.CROSSHAIR.id(), "combat_crosshair",

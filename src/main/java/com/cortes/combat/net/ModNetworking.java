@@ -254,6 +254,15 @@ public final class ModNetworking {
         PayloadRegistrar wardenAggro = registrar.optional();
         wardenAggro.playToClient(WardenAggroPayload.TYPE, WardenAggroPayload.STREAM_CODEC,
                 ModNetworking::handleWardenAggro);
+        // El trazo del haz del Colimador: opcional y al final de la lista. (o_o)
+        PayloadRegistrar colimadorBeam = registrar.optional();
+        colimadorBeam.playToClient(ColimadorBeamPayload.TYPE, ColimadorBeamPayload.STREAM_CODEC,
+                ModNetworking::handleColimadorBeam);
+    }
+
+    /** El trazo del Colimador: el cliente lo guarda por id y el renderer lo dibuja. (o_o) */
+    private static void handleColimadorBeam(ColimadorBeamPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.cortes.combat.client.ColimadorBeamClient.accept(payload));
     }
 
     /** El aggro de la fase 1: el cliente lo guarda por id y el latido lo lee. (o_o) */
