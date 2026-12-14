@@ -38,8 +38,8 @@ public final class ColimadorBeamRenderer {
     /** El id del shader: {@code assets/cortescombat/shaders/core/astral.json}. (o_o) */
     private static final ResourceLocation SHADER = ResourceIds.rl("astral");
 
-    /** La textura que el shader muestrea para el grano. (o_o) */
-    private static final ResourceLocation TEXTURE = ResourceIds.rl("textures/effect/astral_core.png");
+    /** El mapa de estrellas que el shader muestrea en sus capas de profundidad. (o_o) */
+    private static final ResourceLocation TEXTURE = ResourceIds.rl("textures/effect/astral_stars.png");
 
     private static final org.slf4j.Logger LOG =
             org.slf4j.LoggerFactory.getLogger("cortescombat");

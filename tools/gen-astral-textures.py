@@ -147,14 +147,46 @@ def veil():
     return img
 
 
-def core():
-    """Mapa de estrellas que el shader muestrea para el polvo fino: 64x64 en gris. (o_o)"""
-    size = 64
+def stars():
+    """Mapa de estrellas 128x128 para las capas del shader: mitad del 256 del portal del End.
+    Fondo negro con pixeles blancos, bloques 2x2 y halos grises, tileable. (o_o)"""
+    size = 128
     img = Image.new("RGB", (size, size), (0, 0, 0))
     px = img.load()
-    for x, y, _colour, base, _phase, _speed in star_cells(size, 4, 7.1, 0.72):
-        v = int(110 + 145 * base)
-        px[x, y] = (v, v, v)
+
+    def put(x, y, v):
+        x %= size
+        y %= size
+        v = max(0, min(255, int(v)))
+        if v > px[x, y][0]:
+            px[x, y] = (v, v, v)
+
+    # Estrellas principales: ~143 de las 4096 celdas de 2x2 (3.5%), como la densidad de end_portal.png.
+    for cy in range(size // 2):
+        for cx in range(size // 2):
+            if h2(cx, cy, 41.3) > 0.035:
+                continue
+            x = cx * 2 + int(h2(cx, cy, 42.7) * 2)
+            y = cy * 2 + int(h2(cx, cy, 43.9) * 2)
+            v = 140 + 115 * h2(cx, cy, 44.3)
+            put(x, y, v)
+            if h2(cx, cy, 45.1) < 0.08:
+                # Las pocas estrellas grandes son un bloque de 2x2, como en end_portal.png.
+                put(x + 1, y, v * 0.7)
+                put(x, y + 1, v * 0.7)
+                put(x + 1, y + 1, v * 0.5)
+            elif h2(cx, cy, 46.3) < 0.4:
+                # Halo gris tenue en uno a tres pixeles vecinos.
+                for i in range(1 + int(h2(cx, cy, 47.1) * 3)):
+                    ox = int(h2(cx, cy, 48.1 + i) * 3) - 1
+                    oy = int(h2(cx, cy, 49.3 + i) * 3) - 1
+                    if ox != 0 or oy != 0:
+                        put(x + ox, y + oy, v * (0.14 + 0.20 * h2(cx, cy, 50.1 + i)))
+    # Polvo tenue disperso por todo el mapa.
+    for cy in range(size):
+        for cx in range(size):
+            if h2(cx, cy, 61.7) < 0.012:
+                put(cx, cy, 20 + 55 * h2(cx, cy, 62.9))
     return img
 
 
@@ -162,7 +194,10 @@ def main():
     # Bloque y gema: vacio oscuro con estrellas-pixel que parpadean. (o_o)
     write_animated("block/residuo_astral.png", 16, 16, 4, 0.0, 4, 0.55)
     write_animated("item/colimador_gema.png", 16, 16, 3, 2.2, 4, 0.48)
-    save("effect/astral_core.png", core())
+    save("effect/astral_stars.png", stars())
+    old_core = os.path.join(ASSETS, "effect", "astral_core.png")
+    if os.path.isfile(old_core):
+        os.remove(old_core)
     save("gui/astral_veil.png", veil())
     save("item/larvikita.png", crystal_icon())
     save("item/lente_amatista.png", lens_icon())

@@ -30,7 +30,7 @@ public final class ColimadorBeamRenderer {
 
     private static final ResourceLocation SHADER = ResourceIds.rl("astral");
 
-    private static final ResourceLocation TEXTURE = ResourceIds.rl("textures/effect/astral_core.png");
+    private static final ResourceLocation TEXTURE = ResourceIds.rl("textures/effect/astral_stars.png");
 
     private static final org.slf4j.Logger LOG =
             org.slf4j.LoggerFactory.getLogger("cortescombat");

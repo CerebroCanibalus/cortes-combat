@@ -5,77 +5,67 @@ uniform float AstralTime;
 
 in vec4 vertexColor;
 in vec2 texCoord;
+in vec4 texProj0;
 
 out vec4 fragColor;
 
-// Hash sin dependencias: un valor 0..1 por celda. (o_o)
-float hash(vec2 p) {
-    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-    p3 += dot(p3, p3.yzx + 33.33);
-    return fract((p3.x + p3.y) * p3.z);
-}
+// Mismo esquema que el portal del End: una pila de capas de la misma textura de estrellas,
+// cada una rotada, escalada y deslizandose a su velocidad, muestreadas sobre la proyeccion de
+// la pantalla. La suma da profundidad y parallax real al mover la camara. (o_o)
+const int LAYERS = 12;
 
-// Paleta de estrellas: blanco calido, brasa, carmesi y unos pocos azules/violetas. (o_o)
-vec3 starTint(float pick) {
-    if (pick < 0.36) {
-        return vec3(1.00, 0.93, 0.80);
-    }
-    if (pick < 0.62) {
-        return vec3(1.00, 0.45, 0.16);
-    }
-    if (pick < 0.82) {
-        return vec3(0.78, 0.10, 0.12);
-    }
-    if (pick < 0.93) {
-        return vec3(0.58, 0.78, 1.00);
-    }
-    return vec3(0.68, 0.46, 0.98);
-}
+// Cada capa tine sus estrellas distinto: carmesi oscuro, brasa, blanco calido y algun
+// violeta/azul para el guino del portal del End. (o_o)
+const vec3[] COLORS = vec3[](
+    vec3(0.180, 0.028, 0.022),
+    vec3(0.240, 0.048, 0.024),
+    vec3(0.300, 0.070, 0.030),
+    vec3(0.400, 0.110, 0.040),
+    vec3(0.280, 0.055, 0.050),
+    vec3(0.520, 0.170, 0.060),
+    vec3(0.420, 0.300, 0.190),
+    vec3(0.150, 0.120, 0.230),
+    vec3(0.220, 0.170, 0.320),
+    vec3(0.110, 0.170, 0.320),
+    vec3(0.560, 0.400, 0.240),
+    vec3(0.330, 0.260, 0.260)
+);
 
-// Una capa de estrellas-pixel nitidas: la mayoria de las celdas estan vacias. (o_o)
-vec3 starLayer(vec2 uv, float time, float seed, float empty) {
-    vec2 cell = floor(uv);
-    vec2 f = fract(uv);
-    float rnd = hash(cell + seed);
-    if (rnd < empty) {
-        return vec3(0.0);
-    }
-    float px = hash(cell + seed + 7.3);
-    float py = hash(cell + seed + 19.1);
-    vec2 pos = 0.22 + 0.56 * vec2(px, py);
-    float size = mix(0.07, 0.19, hash(cell + seed + 3.7));
-    vec2 d = abs(f - pos);
-    float shape = step(max(d.x, d.y), size);
-    float twinkle = 0.55 + 0.45 * sin(time * (1.1 + 2.6 * px) + rnd * 57.0);
-    float bright = mix(0.35, 1.0, hash(cell + seed + 29.3)) * twinkle;
-    return starTint(hash(cell + seed + 13.7)) * shape * bright;
+const mat4 SCALE_TRANSLATE = mat4(
+    0.5, 0.0, 0.0, 0.25,
+    0.0, 0.5, 0.0, 0.25,
+    0.0, 0.0, 1.0, 0.0,
+    0.0, 0.0, 0.0, 1.0
+);
+
+// La matriz de una capa, calcada de end_portal_layer: escala y rotacion propias por capa, y
+// deriva en Y proporcional a la capa. (o_o)
+mat4 layerMatrix(float layer, float gameTime) {
+    mat4 translate = mat4(
+        1.0, 0.0, 0.0, 17.0 / layer,
+        0.0, 1.0, 0.0, (2.0 + layer / 1.5) * (gameTime * 1.5),
+        0.0, 0.0, 1.0, 0.0,
+        0.0, 0.0, 0.0, 1.0
+    );
+    float angle = radians((layer * layer * 4321.0 + layer * 9.0) * 2.0);
+    mat2 rotate = mat2(cos(angle), -sin(angle), sin(angle), cos(angle));
+    mat2 scale = mat2((4.5 - layer / 4.0) * 2.0);
+    return mat4(scale * rotate) * translate * SCALE_TRANSLATE;
 }
 
 void main() {
-    // **Como el portal del End**: un vacio casi negro con estrellas-pixel dispersas en capas
-    // que se deslizan a distinta velocidad y parpadean; nada de niebla ni ruido. (o_o)
-    float t = AstralTime;
-    vec2 uv = texCoord;
-
-    vec3 stars = vec3(0.0);
-    stars += starLayer(uv * vec2(2.0, 7.0) + vec2(t * 0.008, -t * 0.022), t, 9.0, 0.86) * 1.25;
-    stars += starLayer(uv * vec2(3.0, 11.0) + vec2(t * 0.012, -t * 0.040), t, 1.0, 0.76);
-    stars += starLayer(uv * vec2(5.0, 18.0) + vec2(-t * 0.016, -t * 0.065), t, 5.0, 0.84);
-    stars += starLayer(uv * vec2(8.0, 28.0) + vec2(t * 0.020, -t * 0.090), t, 14.0, 0.80) * 0.55;
-
-    // Polvo fino del mapa de estrellas generado, muy tenue. (o_o)
-    float dust = texture(Sampler0, uv * vec2(2.0, 6.0) + vec2(t * 0.004, -t * 0.010)).r;
-    stars += vec3(dust) * smoothstep(0.55, 0.95, dust) * 0.35;
+    float gameTime = mod(AstralTime, 24000.0) / 24000.0;
+    // El vacio carmesi oscuro de fondo; las capas de estrellas van encima. (o_o)
+    vec3 color = vec3(0.040, 0.010, 0.018);
+    for (int i = 0; i < LAYERS; i++) {
+        float layer = float(i + 1);
+        color += textureProj(Sampler0, texProj0 * layerMatrix(layer, gameTime)).rgb * COLORS[i];
+    }
 
     float edge = 1.0 - abs(texCoord.x * 2.0 - 1.0);
-    // Fondo: casi negro, con un tinte carmesi tenue en el centro del haz. (o_o)
-    vec3 col = vec3(0.012, 0.004, 0.014);
-    col += vec3(0.050, 0.008, 0.016) * smoothstep(0.05, 0.95, edge);
-    col += stars;
-
     float alpha = vertexColor.a * smoothstep(0.0, 0.16, edge);
     if (alpha <= 0.01) {
         discard;
     }
-    fragColor = vec4(col * vertexColor.rgb, alpha);
+    fragColor = vec4(color * vertexColor.rgb, alpha);
 }
