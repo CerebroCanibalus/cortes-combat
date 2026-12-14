@@ -35,8 +35,12 @@ public final class BalanceAnswers {
             return null;
         }
         WeaponStats stats = WeaponStats.of(stack);
+        // **`declaredShotReach` y no `shotReach`.** El accessor cae al cono de melee cuando el arma
+        // no tiene uno, y mandarlo por la red le dice al cliente que CADA arma tiene un segundo
+        // cono con el alcance que tenia en ese instante: el marcador del cliente lo usa antes que
+        // al alcance real y no lo mueve ninguna postura. (o_o)
         return new BalanceSync(itemId, stats.profile(), stats.reach(), stats.charge(),
-                stats.special(), stats.knockback(), stats.shotReach());
+                stats.special(), stats.knockback(), stats.declaredShotReach());
     }
 
     /** The stack with that id, if the player is holding or carrying it. */

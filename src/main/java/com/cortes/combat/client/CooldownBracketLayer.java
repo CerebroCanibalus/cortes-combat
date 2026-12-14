@@ -120,8 +120,8 @@ public class CooldownBracketLayer implements LayeredDraw.Layer {
                                 .stream().map(m -> m.id() + "/" + m.verb()).toList()
                         + " reach=" + stats.reach().distance() + "/"
                         + stats.reach().horizontalAngle()
-                        + " shot=" + stats.shotReach().distance() + "/"
-                        + stats.shotReach().horizontalAngle()
+                        + " shot=" + stats.declaredShotReach().distance() + "/"
+                        + stats.declaredShotReach().horizontalAngle()
                         + " mostrado=" + reach.distance() + "/" + reach.horizontalAngle());
 
         // One geometry, computed once, and the same one the /cc hud diagnostic prints. The bar

@@ -115,6 +115,23 @@ public final class WeaponStats {
         return shotReach == null || shotReach.isNone() ? reach : shotReach;
     }
 
+    /**
+     * El segundo cono <b>declarado</b>, sin el fallback del accessor: {@link ReachProfile#NONE}
+     * cuando el arma no tiene uno. (o_o)
+     *
+     * <p><b>Esto existe porque el fallback de {@link #shotReach()} es correcto para un llamador y
+     * veneno para un mensaje.</b> Un sitio de dibujo que pregunta "donde pega el boton derecho"
+     * quiere una respuesta usable, y por eso el accessor cae al cono de melee. Pero quien
+     * <em>serializa</em> el arma tiene que decir la verdad: mandar el accessor por la red convierte
+     * a cada arma del juego en "tiene un segundo cono" con el alcance de melee de ese instante, y
+     * ese valor no lo mueve ninguna postura. Fue exactamente el reporte del playtest: el marcador
+     * de la alabarda dibujaba 3.36 (el alcance de corte de cuando el cliente pregunto) con el arma
+     * en lanza, que llega a 6.0.</p>
+     */
+    public ReachProfile declaredShotReach() {
+        return shotReach == null ? ReachProfile.NONE : shotReach;
+    }
+
     /** Whether this weapon has a cone of its own for its right button. */
     public boolean hasOwnShotCone() {
         return shotReach != null && !shotReach.isNone();

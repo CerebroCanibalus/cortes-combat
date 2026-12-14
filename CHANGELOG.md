@@ -2377,4 +2377,26 @@ Ahora `ItemStances#resolved` es la unica puerta: normaliza la postura una vez y 
 el verbo y el id que usan los tres consumidores. Y cuando el componente pide un modo que el set no
 tiene, **lo dice** con los dos ids y la lista de modos del set, en vez de degradar en silencio.
 
-**Estado:** 1921 tests verdes (281 suites, 0 fallos), las dos patas compilan.
+## La causa raiz: el mensaje de balance inventaba un segundo cono (2026-12-14)
+
+La puerta unica arreglo una inconsistencia real, pero no era el bug. La linea del cliente lo
+delato en tres numeros:
+
+```
+modo=lanza  verb=THRUST  reach=6.0/24.0  shot=3.36/58.0  mostrado=3.36/58.0
+```
+
+`reach` estaba perfecto. El que mentia era **`shot`**: `WeaponStats#shotReach()` es un accessor
+**con fallback** -- si el arma no tiene cono propio devuelve el de melee, porque un sitio de dibujo
+quiere una respuesta usable -- y `BalanceAnswers` mandaba **ese accessor** por la red. Resultado: el
+cliente recibia un "segundo cono" para *cada* arma, con el alcance que tenia en el instante de la
+pregunta. `displayedReach()` prefiere el segundo cono, y `applyStance` nunca lo toca, asi que el
+marcador de la alabarda se quedaba clavado en el alcance del corte mientras el arma pegaba con el de
+la lanza. Con Barredor encima, el corte lo escalaba a 4.536/78.3: un cono enorme y corto, que es lo
+que se veia en pantalla.
+
+El arreglo es `WeaponStats#declaredShotReach`, que devuelve `NONE` en vez de completar el fallback,
+y `BalanceAnswers` pregunta por ese. Un arma sin segundo cono lo dice; el arcabuz sigue mandando el
+suyo. `BalanceWireTest` guarda las dos mitades por la forma de la fuente.
+
+**Estado:** 1922 tests verdes (282 suites, 0 fallos), las dos patas compilan.
