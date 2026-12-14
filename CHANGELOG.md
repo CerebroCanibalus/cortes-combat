@@ -285,6 +285,11 @@ salvo cofres, menas, interactuables y maquinaria, que el rayo solo rompe si les 
   estrellas-pixel en capas que se mueven a distinta profundidad al mover la camara.
   La gema, el bloque de Residuo y el velo de vision se regeneraron con
   `tools/gen-astral-textures.py` como campos de estrellas que parpadean.
+- **El Residuo Astral se dibuja como el portal del End**: el bloque ahora tiene una
+  entidad vacia y un renderer propio (`ResiduoAstralRenderer`) que dibuja las seis caras con
+  el shader nuevo `astral_block` (el mismo `texProj0` proyectivo del portal, doce capas del
+  mapa de estrellas 128x128). El modelo del bloque queda solo con la particula y el item
+  conserva su cubo con la textura animada.
 
 ---
 

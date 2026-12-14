@@ -1,6 +1,5 @@
 {
-  "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "cortescombat:block/residuo_astral"
+    "particle": "cortescombat:block/residuo_astral"
   }
 }

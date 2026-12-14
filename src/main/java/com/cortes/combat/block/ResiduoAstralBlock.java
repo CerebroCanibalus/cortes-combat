@@ -1,6 +1,7 @@
 package com.cortes.combat.block;
 
 import com.cortes.combat.special.AstralRules;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -12,7 +13,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -27,11 +30,17 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
  * confusion y cobra un corazon cada diez segundos. No tiene item ni loot table: se quita picandolo
  * y no se puede recoger de ninguna manera, Silk Touch incluido. (^_^)</p>
  *
- * <p><b>Sin block entity y con un contador en el estado.</b> El contador es el reloj: cada tick
- * programado avanza el pulso y, al final, retira el bloque. Asi el estado entra en la semilla de
- * los chunks y sobrevive a recargar el mundo sin una entidad que guardar. (o_o)</p>
+ * <p><b>El reloj vive en el estado, no en el block entity.</b> El contador es el reloj: cada
+ * tick programado avanza el pulso y, al final, retira el bloque. Asi el estado entra en la
+ * semilla de los chunks y sobrevive a recargar el mundo sin una entidad que guardar. La entidad
+ * existe solo para que el renderer dibuje el cubo con el shader proyectivo, igual que el portal
+ * del End; el bloque no guarda nada ahi. (o_o)</p>
+ *
+ * <p><b>{@code BaseEntityBlock} devuelve {@code INVISIBLE} por defecto</b>, que es justo lo que
+ * queremos: el modelo del bloque es solo la particula y el cubo lo dibuja el
+ * {@code ResiduoAstralRenderer} con {@code astral_block}. (o_o)</p>
  */
-public class ResiduoAstralBlock extends Block {
+public class ResiduoAstralBlock extends BaseEntityBlock {
 
     /** El pulso actual: de cero al ultimo; el siguiente tick programa el que viene. (o_o) */
     public static final IntegerProperty PULSES =
@@ -40,6 +49,16 @@ public class ResiduoAstralBlock extends Block {
     public ResiduoAstralBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(PULSES, 0));
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return simpleCodec(ResiduoAstralBlock::new);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new ResiduoAstralBlockEntity(pos, state);
     }
 
     @Override

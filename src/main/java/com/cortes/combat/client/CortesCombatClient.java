@@ -100,6 +100,8 @@ public class CortesCombatClient {
         modEventBus.addListener(SlashWaveRenderer::onBakingCompleted);
         modEventBus.addListener(ProjectileTrailRenderer::onRegisterShaders);
         modEventBus.addListener(ColimadorBeamRenderer::onRegisterShaders);
+        // **El shader del bloque de Residuo Astral**, el mismo cosmos proyectado que el haz. (o_o)
+        modEventBus.addListener(ResiduoAstralRenderer::onRegisterShaders);
         modEventBus.addListener(CortesCombatClient::registerParticles);
         modEventBus.addListener(CortesCombatClient::registerLayers);
         // **El tinte de la punta y de la gema.** Sin esto el modulo no
@@ -310,6 +312,10 @@ public class CortesCombatClient {
      */
     private static void registerEntityRenderers(
             net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        // **El cubo del Residuo Astral**, dibujado con el shader proyectivo del portal del End. (o_o)
+        event.registerBlockEntityRenderer(
+                com.cortes.combat.registry.ModBlockEntities.RESIDUO_ASTRAL.get(),
+                ResiduoAstralRenderer::new);
         event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.SLASH_WAVE.get(),
                 SlashWaveRenderer::new);
         // **Y la nube de moscas, aunque su renderer no dibuje nada.**

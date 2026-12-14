@@ -2,6 +2,7 @@ package com.cortes.combat.registry;
 
 import com.cortes.combat.CortesCombat;
 import com.cortes.combat.block.NetherReactorBlockEntity;
+import com.cortes.combat.block.ResiduoAstralBlockEntity;
 import com.cortes.combat.platform.ResourceIds;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -48,6 +49,15 @@ public final class ModBlockEntities {
                     () -> BlockEntityType.Builder.of(
                             NetherReactorBlockEntity::new,
                             ModBlocks.NETHER_REACTOR.get()).build(null));
+
+    /**
+     * El Residuo Astral: entidad vacia para el renderer del portal; el reloj vive en el estado. (o_o)
+     */
+    public static final RegistryObject<BlockEntityType<ResiduoAstralBlockEntity>>
+            RESIDUO_ASTRAL = BLOCK_ENTITIES.register("residuo_astral",
+                    () -> BlockEntityType.Builder.of(
+                            ResiduoAstralBlockEntity::new,
+                            ModBlocks.RESIDUO_ASTRAL.get()).build(null));
 
     private ModBlockEntities() {
     }

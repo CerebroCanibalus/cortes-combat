@@ -504,12 +504,15 @@ private boolean handDrawn(ResourceLocation id) {
                         .json(ResourceIds.rl("firestone_block")));
     }
 
-    /** {@code models/block/residuo_astral.json}: un cubo con una textura animada. (o_o) */
+    /**
+     * {@code models/block/residuo_astral.json}: sin cubo, solo la particula, como el portal del
+     * End. El cubo lo dibuja {@code ResiduoAstralRenderer} con el shader proyectivo; si el
+     * modelo tuviera elementos, z-fightearia contra el renderer. (o_o)
+     */
     private CompletableFuture<?> writeResidueModel(CachedOutput cached) {
         JsonObject json = new JsonObject();
-        json.addProperty("parent", "minecraft:block/cube_all");
         JsonObject textures = new JsonObject();
-        textures.addProperty("all", CortesCombat.MODID + ":block/residuo_astral");
+        textures.addProperty("particle", CortesCombat.MODID + ":block/residuo_astral");
         json.add("textures", textures);
         return DataProvider.saveStable(cached, json,
                 output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "models/block")
@@ -532,10 +535,16 @@ private boolean handDrawn(ResourceLocation id) {
                         .json(ResourceIds.rl("residuo_astral")));
     }
 
-    /** {@code models/item/residuo_astral.json}: el item que expone el bloque en creativo. (o_o) */
+    /**
+     * {@code models/item/residuo_astral.json}: el item que expone el bloque en creativo, con su
+     * propio cubo y la textura animada (el modelo del bloque ya no tiene geometria). (o_o)
+     */
     private CompletableFuture<?> writeResidueItem(CachedOutput cached) {
         JsonObject json = new JsonObject();
-        json.addProperty("parent", CortesCombat.MODID + ":block/residuo_astral");
+        json.addProperty("parent", "minecraft:block/cube_all");
+        JsonObject textures = new JsonObject();
+        textures.addProperty("all", CortesCombat.MODID + ":block/residuo_astral");
+        json.add("textures", textures);
         return DataProvider.saveStable(cached, json,
                 output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "models/item")
                         .json(ResourceIds.rl("residuo_astral")));
