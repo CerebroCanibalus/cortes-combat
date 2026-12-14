@@ -50,7 +50,7 @@ final class ReachTrace {
      */
     static void note(String where, String detail) {
         int calls = CALLS.merge(where, 1, Integer::sum);
-        if (calls % 40 != 0) {
+        if (calls != 1 && calls % 40 != 0) {
             return;
         }
         com.cortes.combat.CortesCombat.LOGGER.info("[cono] {} llamada#{} {}", where, calls, detail);

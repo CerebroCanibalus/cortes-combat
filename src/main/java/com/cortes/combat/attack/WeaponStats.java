@@ -278,18 +278,9 @@ public final class WeaponStats {
 
     /** La stance resuelta del stack, o {@code null} si el arma no tiene modos. (o_o) */
     private static StanceSpec activeSpec(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) {
-            return null;
-        }
-        StanceSet set = ItemStances.of(stack);
-        if (set.isEmpty()) {
-            return null;
-        }
-        ActiveStance active = WeaponData.activeStance(stack);
-        if (active == null) {
-            active = set.start();
-        }
-        return active == null ? null : set.spec(active.modeId(), active.stanceId());
+        // **Una sola puerta.** Ver `ItemStances#resolved`: los numeros, el verbo y el marcador
+        // resuelven el mismo estado, asi que no pueden discrepar. (o_o)
+        return com.cortes.combat.platform.ItemStances.spec(stack);
     }
 
     /**

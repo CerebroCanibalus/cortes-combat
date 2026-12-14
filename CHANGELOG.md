@@ -2359,3 +2359,22 @@ apagada costo esta ronda entera.
 
 **Estado:** 1921 tests verdes (281 suites, 0 fallos), las dos patas compilan. **Falta:** playtest del
 marcador nuevo (que el cono del corte sea mas ancho y mas corto que el de la lanza).
+
+## La postura, con una sola puerta (2026-12-14)
+
+El playtest siguiente reporto que la distancia "golpeable" del crosshair no cambiaba entre posturas
+y no coincidia con el cono. La instrumentacion dio el numero exacto: en lanza el sitio de dibujo
+resolvia `3.36/58` (el corte) mientras el viewmodel resolvia `6.0/24`.
+
+La causa no era el transporte ni el componente: eran **tres lecturas del mismo estado por tres
+puertas distintas**. `WeaponStats` pedia el `StanceSpec`; `ItemStances#verb` pedia el verbo por el
+id crudo; y el marcador preguntaba el verbo otra vez. Con un id que el set no tiene, `StanceSet#spec`
+cae a la postura de nacimiento **en silencio** y `StanceSet#verb` cae a `THRUST` -- asi que un lado
+dibujaba los numeros del corte y el otro decia "no barre", que es exactamente un cono de corte sin el
+x1.35 del barrido.
+
+Ahora `ItemStances#resolved` es la unica puerta: normaliza la postura una vez y de ahi salen el spec,
+el verbo y el id que usan los tres consumidores. Y cuando el componente pide un modo que el set no
+tiene, **lo dice** con los dos ids y la lista de modos del set, en vez de degradar en silencio.
+
+**Estado:** 1921 tests verdes (281 suites, 0 fallos), las dos patas compilan.
