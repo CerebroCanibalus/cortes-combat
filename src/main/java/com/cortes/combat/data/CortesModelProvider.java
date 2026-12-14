@@ -545,6 +545,9 @@ private boolean handDrawn(ResourceLocation id) {
         JsonObject textures = new JsonObject();
         textures.addProperty("all", CortesCombat.MODID + ":block/residuo_astral");
         json.add("textures", textures);
+        // **El ítem de la hotbar usa el shader del portal**, no la textura plana: el tipo
+        // nombrado `cortescombat:astral` se registra en el cliente. (o_o)
+        json.addProperty("render_type", CortesCombat.MODID + ":astral");
         return DataProvider.saveStable(cached, json,
                 output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "models/item")
                         .json(ResourceIds.rl("residuo_astral")));

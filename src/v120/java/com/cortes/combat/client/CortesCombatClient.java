@@ -103,6 +103,10 @@ public final class CortesCombatClient {
         modEventBus.addListener(ColimadorBeamRenderer::onRegisterShaders);
         // **El shader del bloque de Residuo Astral**, el mismo cosmos proyectado que el haz. (o_o)
         modEventBus.addListener(ResiduoAstralRenderer::onRegisterShaders);
+        // **El tipo de RenderType nombrado para los modelos de item** (hotbar del Residuo y
+        // cristal del Colimador) y el cargador `cortescombat:composite` del arma. (o_o)
+        modEventBus.addListener(CortesCombatClient::registerNamedRenderTypes);
+        modEventBus.addListener(CortesCombatClient::registerGeometryLoaders);
         modEventBus.addListener(CortesCombatClient::registerParticles);
         modEventBus.addListener(CortesCombatClient::registerLayers);
         // **El tinte de la punta y de la gema.** Sin esto el modulo no
@@ -149,6 +153,19 @@ public final class CortesCombatClient {
      * particle's textures come from, and the slice out of the vertical strip is done by the
      * particle itself. One type covers every weapon because the sprite travels in the payload.</p>
      */
+    /** Registra el tipo nombrado {@code cortescombat:astral} para los modelos de item. (o_o) */
+    public static void registerNamedRenderTypes(
+            net.minecraftforge.client.event.RegisterNamedRenderTypesEvent event) {
+        event.register("astral", net.minecraft.client.renderer.RenderType.cutout(),
+                AstralRenderTypes.item(), AstralRenderTypes.item());
+    }
+
+    /** Alias `cortescombat:composite` para el `forge:composite` de la otra pata. (o_o) */
+    public static void registerGeometryLoaders(
+            net.minecraftforge.client.event.ModelEvent.RegisterGeometryLoaders event) {
+        event.register("composite", net.minecraftforge.client.model.CompositeModel.Loader.INSTANCE);
+    }
+
     private static void registerParticles(RegisterParticleProvidersEvent event) {
         // The particle binds its own sprite, and the two lines after it are why.
         //

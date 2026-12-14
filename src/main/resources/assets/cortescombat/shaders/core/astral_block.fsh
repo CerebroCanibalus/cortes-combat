@@ -52,12 +52,33 @@ mat4 layerMatrix(float layer, float gameTime) {
     return mat4(scale * rotate) * translate * SCALE_TRANSLATE;
 }
 
+// **Distorsion en espiral sutil**: el uv proyectivo gira alrededor del centro de la pantalla en
+// funcion del radio (espiral) y el angulo respira con el tiempo. Se aplica antes de las capas
+// para que todo el cosmos se arremoline junto, como si mirara por un remolino. (o_o)
+vec4 spiralProjection(vec4 proj, float ticks) {
+    vec2 uv = proj.xy / proj.w;
+    vec2 p = uv * 2.0 - 1.0;
+    float r = length(p);
+    float ramp = smoothstep(0.02, 1.05, r);
+    float angle = (0.38 * r + 0.15 * sin(ticks * 0.06 + r * 4.5) + ticks * 0.018) * ramp;
+    float c = cos(angle);
+    float s = sin(angle);
+    p = mat2(c, -s, s, c) * p;
+    // Latido radial muy leve para que no sea solo una rotacion. (o_o)
+    p *= 1.0 + 0.02 * sin(ticks * 0.09 + r * 3.0) * ramp;
+    vec2 warped = p * 0.5 + 0.5;
+    return vec4(warped * proj.w, proj.zw);
+}
+
 void main() {
-    // GameTime ya viene normalizado por ShaderInstance como en el portal del End. (o_o)
+    // GameTime ya viene normalizado por ShaderInstance como en el portal del End; en ticks
+    // vuelve a ser el reloj de juego para la espiral. (o_o)
+    float ticks = GameTime * 24000.0;
+    vec4 base = spiralProjection(texProj0, ticks);
     vec3 color = vec3(0.040, 0.010, 0.018);
     for (int i = 0; i < LAYERS; i++) {
         float layer = float(i + 1);
-        color += textureProj(Sampler0, texProj0 * layerMatrix(layer, GameTime)).rgb * COLORS[i];
+        color += textureProj(Sampler0, base * layerMatrix(layer, GameTime)).rgb * COLORS[i];
     }
     fragColor = vec4(color, 1.0);
 }

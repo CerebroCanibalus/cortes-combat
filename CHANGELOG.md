@@ -288,8 +288,20 @@ salvo cofres, menas, interactuables y maquinaria, que el rayo solo rompe si les 
 - **El Residuo Astral se dibuja como el portal del End**: el bloque ahora tiene una
   entidad vacia y un renderer propio (`ResiduoAstralRenderer`) que dibuja las seis caras con
   el shader nuevo `astral_block` (el mismo `texProj0` proyectivo del portal, doce capas del
-  mapa de estrellas 128x128). El modelo del bloque queda solo con la particula y el item
-  conserva su cubo con la textura animada.
+  mapa de estrellas 128x128). El modelo del bloque queda solo con la particula.
+
+- **El cosmos en espiral, en la hotbar y en el cristal**: `astral_block` suma una distorsion
+  en espiral sutil (el uv proyectivo gira segun el radio y respira con el tiempo). El item del
+  Residuo (hotbar y mano) usa el shader por el tipo nombrado `cortescombat:astral`, y el
+  modelo del Colimador se parte en un composite (`body` normal + `crystal` con el shader).
+  El ítem ya no usa la textura plana.
+- **El haz sale del lente**: en primera persona el cliente toma el frame del arma en
+  `ItemInHandRendererMixin`, le aplica el display del modelo y calcula la punta del cuadro
+  `lente`; el rayo se dibuja desde ahi hasta el destino de la mira.
+- **Sonido del haz rehecho**: `colimador_beam.ogg` sintetizado de nuevo con
+  `tools/gen-colimador-sound.py` (drone sub-grave, viento de vacio, voces alienigenas con
+  portamento y anillo, susurros de radio y pulsos), loop de 6 s a volumen normal (-12 dB de
+  media, antes -30.7 dB); los chimes de cebado e instalacion suben de volumen.
 
 ---
 

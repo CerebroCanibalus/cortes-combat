@@ -34,14 +34,24 @@ public final class ResiduoAstralRenderer
     private static final ResourceLocation SHADER = ResourceIds.rl("astral_block");
 
     /** El mapa de estrellas 128x128 que el shader muestrea en sus doce capas. (o_o) */
-    private static final ResourceLocation TEXTURE =
+    static final ResourceLocation TEXTURE =
             ResourceIds.rl("textures/effect/astral_stars.png");
 
     private static final org.slf4j.Logger LOG =
             org.slf4j.LoggerFactory.getLogger("cortescombat");
 
     private static ShaderInstance shader;
+    /** El mismo shader para modelos de item: formato NEW_ENTITY en vez de solo POSITION. (o_o) */
+    private static ShaderInstance itemShader;
     private static RenderType renderType;
+
+    /**
+     * El shader cargado con el formato de vertice de los items (NEW_ENTITY): lo usa el
+     * RenderType nombrado {@code cortescombat:astral}. (o_o)
+     */
+    public static ShaderInstance itemShader() {
+        return itemShader;
+    }
 
     public ResiduoAstralRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -61,6 +71,10 @@ public final class ResiduoAstralRenderer
                                         TEXTURE, false, false))
                                 .createCompositeState(false));
             });
+            // **La copia para modelos de item** (hotbar del Residuo y cristal del arma): el
+            // mismo GLSL, pero con el formato NEW_ENTITY que usan los items. (o_o)
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), SHADER,
+                    DefaultVertexFormat.NEW_ENTITY), loaded -> itemShader = loaded);
         } catch (IOException broken) {
             LOG.error("[colimador] no se pudo cargar el shader cortescombat:astral_block",
                     broken);

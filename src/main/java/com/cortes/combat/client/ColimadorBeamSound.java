@@ -22,7 +22,8 @@ public final class ColimadorBeamSound extends AbstractTickableSoundInstance {
         super(soundEvent, SoundSource.PLAYERS, RandomSource.create(0L));
         this.follow = follow;
         this.pitch = pitch;
-        this.volume = 0.85F;
+        // El ogg ya esta masterizado a volumen normal: 1.0 a pleno, como cualquier arma. (o_o)
+        this.volume = 1.0F;
         this.looping = true;
         this.attenuation = SoundInstance.Attenuation.LINEAR;
     }

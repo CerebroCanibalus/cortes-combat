@@ -125,6 +125,8 @@ public abstract class ItemInHandRendererMixin {
         // el viewmodel se aplicaba a la mano equivocada y el guardia lo rechazaba entero --
         // con la mano principal izquierda, el viewmodel no se dibujaba nunca.
         ItemViewModel.applyInHand(pose, hand);
+        // **El lente del Colimador en el frame del arma**: de ahi sale el haz del cliente. (o_o)
+        com.cortes.combat.client.ColimadorLens.capture(pose, stack, hand);
     }
 
     /**

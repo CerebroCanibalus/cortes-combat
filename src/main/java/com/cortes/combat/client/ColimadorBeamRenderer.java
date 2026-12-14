@@ -91,7 +91,21 @@ public final class ColimadorBeamRenderer {
         pose.pushPose();
         pose.translate(-cam.x, -cam.y, -cam.z);
         for (ColimadorBeamClient.Beam beam : beams) {
-            prism(buffer, pose, beam, now);
+            Vec3 from = new Vec3(beam.fx(), beam.fy(), beam.fz());
+            Vec3 to = new Vec3(beam.tx(), beam.ty(), beam.tz());
+            // **El haz del dueno sale del lente del arma**, no del ojo: el destino sigue siendo
+            // el que mando el servidor (la mira). Solo en primera persona. (o_o)
+            if (minecraft.player != null && beam.owner() == minecraft.player.getId()
+                    && minecraft.options.getCameraType().isFirstPerson()) {
+                org.joml.Vector3f viewLens = ColimadorLens.viewPoint();
+                if (viewLens != null) {
+                    org.joml.Vector3f worldLens =
+                            new org.joml.Vector3f(viewLens).rotate(camera.rotation());
+                    from = new Vec3(cam.x + worldLens.x, cam.y + worldLens.y,
+                            cam.z + worldLens.z);
+                }
+            }
+            prism(buffer, pose, from, to, beam.width(), now);
         }
         pose.popPose();
         MeshData mesh = buffer.build();
@@ -120,9 +134,7 @@ public final class ColimadorBeamRenderer {
      * Un tubo de seccion cuadrada a lo largo del trazo, girado sobre su eje como el beacon. (o_o)
      */
     private static void prism(BufferBuilder out, PoseStack pose,
-                              ColimadorBeamClient.Beam beam, double now) {
-        Vec3 from = new Vec3(beam.fx(), beam.fy(), beam.fz());
-        Vec3 to = new Vec3(beam.tx(), beam.ty(), beam.tz());
+                              Vec3 from, Vec3 to, float width, double now) {
         Vec3 dir = to.subtract(from);
         double length = dir.length();
         if (length < 1.0E-4D) {
@@ -142,7 +154,7 @@ public final class ColimadorBeamRenderer {
         double sa = Math.sin(angle);
         Vec3 ru = u.scale(ca).add(v.scale(sa));
         Vec3 rv = v.scale(ca).subtract(u.scale(sa));
-        float half = Math.max(0.02F, beam.width());
+        float half = Math.max(0.02F, width);
         Vec3[] corners = new Vec3[]{
                 ru.add(rv).scale(half),
                 ru.subtract(rv).scale(half),

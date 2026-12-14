@@ -1,5 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
+  "render_type": "cortescombat:astral",
   "textures": {
     "all": "cortescombat:block/residuo_astral"
   }

@@ -145,9 +145,9 @@ public final class Colimador {
         }
         CombatState.setColimador(player, next);
         if (previous.charging() && next.firing()) {
-            // El cebado termino: el cristal canta. (o_o)
+            // El cebado termino: el cristal canta, mas fuerte que antes. (o_o)
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.4F);
+                    SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.4F, 1.4F);
         }
         Beam beam = beam(player, level, AstralRules.beamRange(horizonte));
         List<LivingEntity> touched = touched(level, player, beam);
@@ -222,7 +222,7 @@ public final class Colimador {
             WeaponData.setColimadorLens(colimador, AstralRules.LENS_USES);
             candidate.shrink(1);
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                    SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9F, 0.8F);
+                    SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, 0.8F);
             return true;
         }
         return false;
