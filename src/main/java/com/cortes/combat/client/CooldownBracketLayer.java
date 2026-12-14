@@ -66,8 +66,7 @@ public class CooldownBracketLayer implements LayeredDraw.Layer {
         // Latido del widget: cuantas veces se llamo y con que visibilidad. Ver ReachTrace#note:
         // una sola linea de `alcance` no distingue "el numero no cambia" de "esto no se dibuja". (o_o)
         ReachTrace.note("hud", "visibilidad=" + visibility
-                + " hideGui=" + Minecraft.getInstance().options.hideGui);
-        if (visibility <= 0.0F) {
+                + " hideGui=" + Minecraft.getInstance().options.hideGui);        if (visibility <= 0.0F) {
             // El jugador dejo de pelear: los brackets se van con las barras.
             return;
         }
@@ -108,6 +107,22 @@ public class CooldownBracketLayer implements LayeredDraw.Layer {
         // del HUD no sigue la postura, esta linea dice si el numero llego mal aca o si el numero
         // esta bien y el problema es de pixeles. (o_o)
         ReachTrace.log("hud", reach);
+        // Y el desglose, para la pregunta "por que este widget resuelve un spec y el viewmodel
+        // otro": el canal que dibuja usa `displayedReach`, y el fallback silencioso de
+        // `StanceSet#normalize` devuelve la postura de nacimiento cuando no encuentra el modo. Los
+        // cuatro terminos juntos dicen cual de las dos cosas paso. (o_o)
+        net.minecraft.world.item.ItemStack drawn = player.getMainHandItem();
+        ReachTrace.note("hud-detalle",
+                "modo=" + com.cortes.combat.platform.ItemStances.modeId(drawn)
+                        + " comp=" + com.cortes.combat.platform.WeaponData.activeStance(drawn)
+                        + " verb=" + com.cortes.combat.platform.ItemStances.verb(drawn)
+                        + " modos=" + com.cortes.combat.platform.ItemStances.of(drawn).modes()
+                                .stream().map(m -> m.id() + "/" + m.verb()).toList()
+                        + " reach=" + stats.reach().distance() + "/"
+                        + stats.reach().horizontalAngle()
+                        + " shot=" + stats.shotReach().distance() + "/"
+                        + stats.shotReach().horizontalAngle()
+                        + " mostrado=" + reach.distance() + "/" + reach.horizontalAngle());
 
         // One geometry, computed once, and the same one the /cc hud diagnostic prints. The bar
         // and the brackets both measure from it, and a second copy of it is a second chance to
