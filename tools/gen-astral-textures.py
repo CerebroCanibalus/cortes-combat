@@ -1,8 +1,9 @@
 """Genera las texturas del cosmos astral: gema, residuo, haz, velo, iconos. (o_o)
 
-Es el equivalente en textura del shader `astral`: ruido de senos que se derrite y
-paleta de negro a rojo. Se corre con `python tools/gen-astral-textures.py` desde
-la raiz del repo y pisa las salidas de forma determinista. (^_^)
+Es el equivalente en textura del shader `astral`: un vacio casi negro con estrellas-pixel
+dispersas, como el bloque del portal del End, en la paleta astral (blanco calido, brasa,
+carmesi y algun azul/violeta). Se corre con `python tools/gen-astral-textures.py` desde la
+raiz del repo y pisa las salidas de forma determinista. (^_^)
 """
 import math
 import os
@@ -13,55 +14,74 @@ from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "cortescombat", "textures")
 
+# Paleta de estrellas: (color, techo acumulado). (o_o)
+STAR_TINTS = [
+    ((255, 236, 204), 0.36),   # blanco calido
+    ((255, 120, 45), 0.62),    # brasa
+    ((205, 30, 36), 0.82),     # carmesi
+    ((150, 200, 255), 0.93),   # azul palido
+    ((176, 124, 250), 1.00),   # violeta
+]
 
-def cosmos(x, y, size, t, seed=0.0):
-    """Un valor 0..1 del cosmos que se derrite, periodico para tilear. (o_o)"""
-    u = x / size * math.tau
-    v = y / size * math.tau
-    a = math.sin(2.0 * u + 1.7 * t + seed) * math.cos(3.0 * v - 0.9 * t)
-    b = math.sin(5.0 * u - 2.0 * v + 1.3 * t + seed * 0.7) * 0.5
-    c = math.cos(4.0 * v + 2.0 * u - 1.1 * t + seed * 1.3) * 0.35
-    d = math.sin(7.0 * v + 3.0 * u + 2.1 * t + seed * 2.1) * 0.18
-    n = 0.5 + 0.5 * (a + b + c + d) / 1.4
-    return max(0.0, min(1.0, n))
-
-
-def palette(n):
-    """Negro -> carmesi -> brasa. (o_o)"""
-    black = (4, 0, 3)
-    crimson = (132, 8, 16)
-    ember = (255, 82, 30)
-    if n < 0.62:
-        k = n / 0.62
-        return tuple(int(black[i] + (crimson[i] - black[i]) * k) for i in range(3))
-    k = (n - 0.62) / 0.38
-    return tuple(int(crimson[i] + (ember[i] - crimson[i]) * k) for i in range(3))
+VOID = (5, 2, 7)
 
 
-def frame(size, t, seed=0.0):
-    img = Image.new("RGB", (size, size))
+def h2(x, y, seed=0.0):
+    """Hash determinista 0..1 por celda. (o_o)"""
+    n = math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453
+    return n - math.floor(n)
+
+
+def star_tint(pick):
+    for colour, ceiling in STAR_TINTS:
+        if pick <= ceiling:
+            return colour
+    return STAR_TINTS[-1][0]
+
+
+def star_cells(size, cell, seed, threshold):
+    """Las celdas con estrella: (x, y, color, brillo, fase, velocidad). (o_o)"""
+    cells = []
+    cols = max(1, size // cell)
+    for cy in range(cols):
+        for cx in range(cols):
+            if h2(cx, cy, seed) > threshold:
+                continue
+            x = cx * cell + int(h2(cx, cy, seed + 1.7) * cell)
+            y = cy * cell + int(h2(cx, cy, seed + 2.3) * cell)
+            colour = star_tint(h2(cx, cy, seed + 3.1))
+            base = 0.35 + 0.65 * h2(cx, cy, seed + 4.9)
+            phase = h2(cx, cy, seed + 5.7) * math.tau
+            speed = 1.0 if h2(cx, cy, seed + 6.3) > 0.5 else 2.0
+            cells.append((x % size, y % size, colour, base, phase, speed))
+    return cells
+
+
+def star_frame(size, t, frames, seed, cell, threshold, background=VOID):
+    """Un cuadro del campo de estrellas con parpadeo periodico. (o_o)"""
+    img = Image.new("RGB", (size, size), background)
     px = img.load()
-    for y in range(size):
-        for x in range(size):
-            n = cosmos(x, y, size, t, seed)
-            # Algunas chispas que viajan con el tiempo. (o_o)
-            if math.sin(x * 12.9898 + y * 78.233 + t * 3.1 + seed) > 0.995:
-                n = min(1.0, n + 0.35)
-            px[x, y] = palette(n)
+    for x, y, colour, base, phase, speed in star_cells(size, cell, seed, threshold):
+        wave = 0.5 + 0.5 * math.sin(phase + t * math.tau * speed / frames)
+        bright = base * (0.30 + 0.70 * wave)
+        if bright < 0.16:
+            px[x, y] = background
+            continue
+        px[x, y] = tuple(int(c * bright) for c in colour)
     return img
 
 
-def strip(size, frames, seed=0.0):
+def star_strip(size, frames, seed, cell, threshold):
     out = Image.new("RGB", (size, size * frames))
     for f in range(frames):
-        out.paste(frame(size, f * 0.85, seed), (0, f * size))
+        out.paste(star_frame(size, f, frames, seed, cell, threshold), (0, f * size))
     return out
 
 
-def write_animated(rel_path, size, frames, frametime, seed=0.0):
+def write_animated(rel_path, size, frames, frametime, seed, cell, threshold):
     path = os.path.join(ASSETS, rel_path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    strip(size, frames, seed).save(path)
+    star_strip(size, frames, seed, cell, threshold).save(path)
     with open(path + ".mcmeta", "w", encoding="utf-8") as handle:
         handle.write('{\n  "animation": {\n    "frametime": %d,\n    "interpolate": true\n  }\n}\n'
                      % frametime)
@@ -111,35 +131,37 @@ def effect_icon():
 
 
 def veil():
-    """Velo de vision: 64x64 tileable, blanco con alfa, para tintar en pantalla. (o_o)"""
-    size = 64
-    img = Image.new("RGBA", (size, size))
+    """Velo de vision: 256x256, estrellas blancas con alfa sobre un tinte tenue. (o_o)"""
+    size = 256
+    img = Image.new("RGBA", (size, size), (255, 255, 255, 22))
     px = img.load()
-    for y in range(size):
-        for x in range(size):
-            n = cosmos(x, y, size, 0.6, 3.7)
-            a = int(max(0.0, min(1.0, (n - 0.25) / 0.75)) * 235)
-            bright = int(170 + 85 * n)
-            px[x, y] = (bright, bright, bright, a)
+    for x, y, _colour, base, phase, _speed in star_cells(size, 10, 3.7, 0.80):
+        wave = 0.5 + 0.5 * math.sin(phase)
+        bright = base * (0.45 + 0.55 * wave)
+        alpha = int(min(255, 120 + 135 * bright))
+        px[x, y] = (255, 255, 255, alpha)
+        # Una segunda capa tenue alrededor para que la estrella se lea en pantalla. (o_o)
+        for dx, dy in ((1, 0), (0, 1)):
+            if x + dx < size and y + dy < size:
+                px[x + dx, y + dy] = (255, 255, 255, max(px[x + dx, y + dy][3], alpha // 3))
     return img
 
 
 def core():
-    """Grano del haz que muestrea el shader: 32x32 en gris. (o_o)"""
-    size = 32
-    img = Image.new("RGB", (size, size))
+    """Mapa de estrellas que el shader muestrea para el polvo fino: 64x64 en gris. (o_o)"""
+    size = 64
+    img = Image.new("RGB", (size, size), (0, 0, 0))
     px = img.load()
-    for y in range(size):
-        for x in range(size):
-            n = cosmos(x, y, size, 1.4, 7.1)
-            g = int(60 + 195 * n)
-            px[x, y] = (g, g, g)
+    for x, y, _colour, base, _phase, _speed in star_cells(size, 4, 7.1, 0.72):
+        v = int(110 + 145 * base)
+        px[x, y] = (v, v, v)
     return img
 
 
 def main():
-    write_animated("block/residuo_astral.png", 16, 16, 4, 0.0)
-    write_animated("item/colimador_gema.png", 16, 16, 3, 2.2)
+    # Bloque y gema: vacio oscuro con estrellas-pixel que parpadean. (o_o)
+    write_animated("block/residuo_astral.png", 16, 16, 4, 0.0, 4, 0.55)
+    write_animated("item/colimador_gema.png", 16, 16, 3, 2.2, 4, 0.48)
     save("effect/astral_core.png", core())
     save("gui/astral_veil.png", veil())
     save("item/larvikita.png", crystal_icon())

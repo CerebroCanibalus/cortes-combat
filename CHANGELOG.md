@@ -277,6 +277,12 @@ salvo cofres, menas, interactuables y maquinaria, que el rayo solo rompe si les 
 - **Haz rectangular como el beacon**: tubo de seccion cuadrada (cuatro caras) que gira sobre su
   eje, en vez de dos quads cruzados.
 
+- **Shader `astral` rehecho estilo portal del End**: se fue el fbm ruidoso; ahora es un
+  vacio casi negro con estrellas-pixel nitidas en cuatro capas de parallax que se deslizan y
+  parpadean, en la paleta astral (blanco calido, brasa, carmesi y unos pocos azules/violetas).
+  La gema, el bloque de Residuo, el mapa de polvo (`astral_core`) y el velo de vision se
+  regeneraron con `tools/gen-astral-textures.py` como campos de estrellas que parpadean.
+
 ---
 
 ## Cerrada: el parry contra jugadores
