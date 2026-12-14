@@ -1,12 +1,13 @@
-"""Pasa el modelo del Colimador a un composite: cuerpo normal y cristal/lente con shader. (o_o)
+"""Pasa el modelo del Colimador a un composite: cuerpo normal y cristal con shader. (o_o)
 
 El JSON exportado de Blockbench tiene un solo modelo con dos texturas: el cuerpo (`item/colimador`)
-y el cristal (`item/colimador_gema`). El cuerpo se dibuja con su textura normal, pero el cristal y
-la lente tienen que usar el shader astral (`cortescombat:astral`) como el bloque del Residuo.
-Como el `render_type` es por modelo entero, el modelo se parte en dos hijos de un composite:
+y el cristal (`item/colimador_gema`). El cuerpo se dibuja con su textura normal, pero el cristal
+tiene que usar el shader astral (`cortescombat:astral`) como el bloque del Residuo. La lente del
+frente NO lleva shader: se queda en el cuerpo con su textura de amatista. Como el `render_type`
+es por modelo entero, el modelo se parte en dos hijos de un composite:
 
-  body     -> los 14 cubos del cuerpo con `item/colimador`
-  crystal  -> el cubo `gema` y el cuadro `lente` con `render_type: cortescombat:astral`
+  body     -> los 15 cubos del cuerpo (lente incluida) con `item/colimador`
+  crystal  -> solo el cubo `gema` con `render_type: cortescombat:astral`
 
 El loader `cortescombat:composite` es un alias registrado en el cliente de las dos patas sobre
 `neoforge:composite` (1.21.1) / `forge:composite` (1.20.1).
@@ -23,10 +24,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODEL = os.path.join(ROOT, "src", "main", "resources", "assets", "cortescombat", "models",
                      "weapon", "colimador.json")
 
-# Las cajas de las piezas que llevan el shader, en unidades de modelo (las del .bbmodel). (o_o)
+# La caja de la pieza que lleva el shader, en unidades de modelo (la del .bbmodel). (o_o)
+# Solo la "gema" (el cristal); la "lente" del frente se queda en el cuerpo con su textura.
 SHADER_BOXES = (
     ([7.5, 4, 0.5], [8.5, 5, 3.5]),    # "gema": el cristal del cuerpo del arma
-    ([6, 2.5, -1], [10, 6.5, -1]),     # "lente": el cuadro de amatista del frente
 )
 
 
@@ -66,7 +67,7 @@ def main():
         else:
             body.append(element)
     if not shader_parts:
-        print("no se encontraron el cristal (gema) ni la lente en %s" % MODEL)
+        print("no se encontro el cristal (gema) en %s" % MODEL)
         return 1
 
     # Las piezas del shader ignoran la UV, pero el modelo necesita caras validas. (o_o)

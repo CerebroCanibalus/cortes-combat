@@ -1135,15 +1135,7 @@
 							"texture": "#0"
 						}
 					}
-				}
-			]
-		},
-		"crystal": {
-			"textures": {
-				"0": "cortescombat:item/colimador_gema",
-				"particle": "cortescombat:item/colimador_gema"
-			},
-			"elements": [
+				},
 				{
 					"name": "lente",
 					"from": [
@@ -1168,10 +1160,10 @@
 					"faces": {
 						"north": {
 							"uv": [
-								0,
-								0,
-								16,
-								16
+								4.5,
+								1.75,
+								5.5,
+								2.75
 							],
 							"texture": "#0"
 						},
@@ -1179,17 +1171,17 @@
 							"uv": [
 								0,
 								0,
-								16,
-								16
+								0,
+								1
 							],
 							"texture": "#0"
 						},
 						"south": {
 							"uv": [
-								0,
-								0,
-								16,
-								16
+								1.25,
+								5,
+								2.25,
+								6
 							],
 							"texture": "#0"
 						},
@@ -1197,8 +1189,8 @@
 							"uv": [
 								0,
 								0,
-								16,
-								16
+								0,
+								1
 							],
 							"texture": "#0"
 						},
@@ -1206,8 +1198,8 @@
 							"uv": [
 								0,
 								0,
-								16,
-								16
+								1,
+								0
 							],
 							"texture": "#0"
 						},
@@ -1215,13 +1207,21 @@
 							"uv": [
 								0,
 								0,
-								16,
-								16
+								1,
+								0
 							],
 							"texture": "#0"
 						}
 					}
-				},
+				}
+			]
+		},
+		"crystal": {
+			"textures": {
+				"0": "cortescombat:item/colimador_gema",
+				"particle": "cortescombat:item/colimador_gema"
+			},
+			"elements": [
 				{
 					"name": "gema",
 					"from": [

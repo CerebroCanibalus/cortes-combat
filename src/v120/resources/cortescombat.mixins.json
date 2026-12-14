@@ -29,6 +29,7 @@
     "WardenDeathMixin"
   ],
   "client": [
+    "PostChainAccessor",
     "MinecraftAttackMixin",
     "ItemInHandRendererMixin",
     "PlayerModelMixin",

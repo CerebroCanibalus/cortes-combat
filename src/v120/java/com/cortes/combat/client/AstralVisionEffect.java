@@ -1,0 +1,82 @@
+package com.cortes.combat.client;
+
+import com.cortes.combat.mixin.PostChainAccessor;
+import com.cortes.combat.platform.ResourceIds;
+import com.cortes.combat.registry.ModBlocks;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.PostChain;
+import net.minecraft.client.renderer.PostPass;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+
+/**
+ * Gemelo 1.20.1 de la vision astral: mismo PostChain y mismo shader. (o_o)
+ *
+ * <p>1.20.1 no tiene {@code PostChain.setUniform(nombre, valor)}: el reloj se escribe a mano
+ * sobre los pases con el accessor {@link PostChainAccessor}, que es la puerta que el Mixin le
+ * abre al campo privado. El resto (cargar, apagar, uniform) es el mismo cuerpo que la 1.21.1.</p>
+ */
+public final class AstralVisionEffect {
+
+    private static final ResourceLocation EFFECT =
+            ResourceIds.rl("shaders/post/astral_vision.json");
+
+    private static boolean active;
+
+    private AstralVisionEffect() {
+    }
+
+    @SubscribeEvent
+    public static void onRenderStage(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        GameRenderer renderer = mc.gameRenderer;
+        if (mc.level == null || mc.player == null) {
+            if (active) {
+                stopIfOurs(renderer);
+                active = false;
+            }
+            return;
+        }
+        if (!standingOnResidue(mc, mc.player)) {
+            if (active) {
+                stopIfOurs(renderer);
+                active = false;
+            }
+            return;
+        }
+        PostChain current = renderer.currentEffect();
+        if (!active || current == null || !EFFECT.toString().equals(current.getName())) {
+            renderer.loadEffect(EFFECT);
+            active = true;
+            current = renderer.currentEffect();
+        }
+        if (current != null) {
+            float partial = event.getPartialTick();
+            setUniform(current, "AstralTime",
+                    (float) ((mc.level.getGameTime() + partial) / 20.0D));
+        }
+    }
+
+    private static void setUniform(PostChain chain, String name, float value) {
+        for (PostPass pass : ((PostChainAccessor) (Object) chain).cortescombat$passes()) {
+            pass.getEffect().safeGetUniform(name).set(value);
+        }
+    }
+
+    private static void stopIfOurs(GameRenderer renderer) {
+        PostChain current = renderer.currentEffect();
+        if (current == null || EFFECT.toString().equals(current.getName())) {
+            renderer.shutdownEffect();
+        }
+    }
+
+    static boolean standingOnResidue(Minecraft mc, LocalPlayer player) {
+        return mc.level.getBlockState(player.getOnPos()).is(ModBlocks.RESIDUO_ASTRAL.get());
+    }
+}

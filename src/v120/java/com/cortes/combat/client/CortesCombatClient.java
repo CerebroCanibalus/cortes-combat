@@ -72,6 +72,8 @@ public final class CortesCombatClient {
         MinecraftForge.EVENT_BUS.register(ProjectileTrailRenderer.class);
         // **Y el haz del Colimador**, con su propio shader de cosmos. (o_o)
         MinecraftForge.EVENT_BUS.register(ColimadorBeamRenderer.class);
+        // **Y la vision astral al pisar el Residuo**: post-proceso de toda la camara. (o_o)
+        MinecraftForge.EVENT_BUS.register(AstralVisionEffect.class);
         // The weapon tooltips. Registered here rather than through @EventBusSubscriber because
         // this class already is the client's subscription list, and a second list is a second
         // place to forget one.
@@ -257,8 +259,7 @@ public final class CortesCombatClient {
         // The vignette below everything, like the shared twin: it must not cover the health
         // it warns about.
         event.registerBelowAll("damage_overlay", new DamageOverlayLayer());
-        // La vision astral al pisar el Residuo: capa de pantalla, debajo del HUD. (o_o)
-        event.registerBelowAll("astral_vision", new AstralVisionLayer());
+        // La vision astral ya no es una capa de pantalla: es un PostChain en `AstralVisionEffect`. (o_o)
         // No replace on this leg, so vanilla's crosshair is cancelled outright (see below)
         // and ours draws in its place, above the slot where vanilla's lived.
         event.registerAbove(VanillaGuiOverlay.CROSSHAIR.id(), "combat_crosshair",

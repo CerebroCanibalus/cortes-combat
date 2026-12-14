@@ -665,7 +665,7 @@ if (!mc121) {
                 'com/cortes/combat/net/ColimadorBeamPayload.java',
                 'com/cortes/combat/net/ColimadorTriggerPayload.java',
                 'com/cortes/combat/client/ColimadorBeamRenderer.java',
-                'com/cortes/combat/client/AstralVisionLayer.java',
+                'com/cortes/combat/client/AstralVisionEffect.java',
                 // El Residuo Astral es BaseEntityBlock y el codec() del bloque no existe en
                 // 1.20.1; su renderer tambien cambia la API de vertice. (o_o)
                 'com/cortes/combat/block/ResiduoAstralBlock.java',

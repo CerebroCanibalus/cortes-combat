@@ -66,6 +66,8 @@ public class CortesCombatClient {
         NeoForge.EVENT_BUS.register(ProjectileTrailRenderer.class);
         // **Y el haz del Colimador**, con su propio shader de cosmos. (o_o)
         NeoForge.EVENT_BUS.register(ColimadorBeamRenderer.class);
+        // **Y la vision astral al pisar el Residuo**: post-proceso de toda la camara. (o_o)
+        NeoForge.EVENT_BUS.register(AstralVisionEffect.class);
         // **Y el estado de pantalla se tira al cerrar el mundo.** Las tres `clear()` existian y
         // nadie las llamaba: ver `ClientWorldCleanup`. (⌒‿⌒)
         NeoForge.EVENT_BUS.addListener(ClientWorldCleanup::onLevelUnload);
@@ -252,8 +254,7 @@ public class CortesCombatClient {
     private static void registerLayers(RegisterGuiLayersEvent event) {
         event.registerBelowAll(ResourceIds.rl("damage_overlay"),
                 new DamageOverlayLayer());
-        // La vision astral al pisar el Residuo: capa de pantalla, debajo del HUD. (o_o)
-        event.registerBelowAll(ResourceIds.rl("astral_vision"), new AstralVisionLayer());
+        // La vision astral ya no es una capa de pantalla: es un PostChain en `AstralVisionEffect`. (o_o)
         // **Envuelta y no reemplazada, y ese cambio es una llave de config.**
         // `replaceLayer` tiraba la capa de vanilla para siempre: con `hud.combatCrosshair`
         // apagada quedaba la pantalla sin mira, que es lo contrario de lo que el comentario de la

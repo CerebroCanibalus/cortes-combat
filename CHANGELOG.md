@@ -294,7 +294,8 @@ salvo cofres, menas, interactuables y maquinaria, que el rayo solo rompe si les 
   en espiral sutil (el uv proyectivo gira segun el radio y respira con el tiempo). El item del
   Residuo (hotbar y mano) usa el shader por el tipo nombrado `cortescombat:astral`, y el
   modelo del Colimador se parte en un composite (`body` normal + `crystal` con el shader).
-  El ítem ya no usa la textura plana.
+  Solo el cristal (`gema`) lleva el shader; la lente del frente conserva su textura de
+  amatista. El ítem ya no usa la textura plana.
 - **El haz sale del lente**: en primera persona el cliente toma el frame del arma en
   `ItemInHandRendererMixin`, le aplica el display del modelo y calcula la punta del cuadro
   `lente`; el rayo se dibuja desde ahi hasta el destino de la mira.
@@ -302,6 +303,12 @@ salvo cofres, menas, interactuables y maquinaria, que el rayo solo rompe si les 
   `tools/gen-colimador-sound.py` (drone sub-grave, viento de vacio, voces alienigenas con
   portamento y anillo, susurros de radio y pulsos), loop de 6 s a volumen normal (-12 dB de
   media, antes -30.7 dB); los chimes de cebado e instalacion suben de volumen.
+- **Vision astral como post-proceso**: parado sobre Residuo Astral la camara entera pasa por
+  un PostChain (`shaders/post/astral_vision.json` + `shaders/program/astral_vision.*`):
+  espiral viva, ondulacion liquida, pulso radial, aberracion cromatica severa que gira y late,
+  vineta y tinte astral. Reemplaza la vieja capa de pantalla (`AstralVisionLayer`); el reloj
+  viaja por el uniform `AstralTime` en segundos, asi que no usa el `Time` de vanilla que se
+  repite cada segundo.
 
 ---
 

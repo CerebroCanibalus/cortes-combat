@@ -1,0 +1,83 @@
+package com.cortes.combat.client;
+
+import com.cortes.combat.platform.ResourceIds;
+import com.cortes.combat.registry.ModBlocks;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.PostChain;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+
+/**
+ * La vision astral al pisar Residuo Astral: un post-proceso de toda la camara. (o_o)
+ *
+ * <p>No es una capa de pantalla encima del mundo: es un <b>PostChain</b> que agarra el frame
+ * renderizado y lo devuelve distorsionado (espiral, ondulacion, pulso radial y aberracion
+ * cromatica severa). Se carga cuando estos parado sobre el bloque y se apaga cuando no; el
+ * reloj para la animacion viaja por el uniform {@code AstralTime} (gameTime en segundos), asi
+ * que el efecto no depende del {@code Time} de vanilla que se repite cada segundo. (^_^)</p>
+ */
+public final class AstralVisionEffect {
+
+    private static final ResourceLocation EFFECT =
+            ResourceIds.rl("shaders/post/astral_vision.json");
+
+    private static boolean active;
+
+    private AstralVisionEffect() {
+    }
+
+    /**
+     * Se corre en cada frame antes de que el GameRenderer procese el post-effect. (o_o)
+     * La etapa elegida es la misma que usa el haz del Colimador: una vez por frame y todavia
+     * dentro del render del nivel.
+     */
+    @SubscribeEvent
+    public static void onRenderStage(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        GameRenderer renderer = mc.gameRenderer;
+        if (mc.level == null || mc.player == null) {
+            if (active) {
+                stopIfOurs(renderer);
+                active = false;
+            }
+            return;
+        }
+        if (!standingOnResidue(mc, mc.player)) {
+            if (active) {
+                stopIfOurs(renderer);
+                active = false;
+            }
+            return;
+        }
+        PostChain current = renderer.currentEffect();
+        if (!active || current == null || !EFFECT.toString().equals(current.getName())) {
+            // Un F3+T deja postEffect en null; el siguiente frame lo vuelve a cargar. (o_o)
+            renderer.loadEffect(EFFECT);
+            active = true;
+            current = renderer.currentEffect();
+        }
+        if (current != null) {
+            float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+            current.setUniform("AstralTime",
+                    (float) ((mc.level.getGameTime() + partial) / 20.0D));
+        }
+    }
+
+    /** Apaga el efecto solo si el que corre es el nuestro, para no pisar otro. (o_o) */
+    private static void stopIfOurs(GameRenderer renderer) {
+        PostChain current = renderer.currentEffect();
+        if (current == null || EFFECT.toString().equals(current.getName())) {
+            renderer.shutdownEffect();
+        }
+    }
+
+    static boolean standingOnResidue(Minecraft mc, LocalPlayer player) {
+        return mc.level.getBlockState(player.getOnPos()).is(ModBlocks.RESIDUO_ASTRAL.get());
+    }
+}
