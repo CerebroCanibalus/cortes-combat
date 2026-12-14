@@ -293,7 +293,7 @@ staging, y en un checkout limpio el guard pasa.
 
 ### Pendiente
 
-- **Rework de oro/cobre** (diseno cerrado, ver seccion propia): sin implementar.
+- **Rework de oro/cobre**: cerrado en la ronda siguiente ("Ronda del cobre", 2026-10-07).
 - **Feedback por objetivo del arcabuz**, y el flash a 1,7 m.
 - **Paso 11: supervivencia (`FoodData`)**.
 ---

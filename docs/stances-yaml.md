@@ -138,19 +138,18 @@ alabarda: `corte` = barrido que **cruza de lado a lado**; `lanza` = estocada rec
 
 ## 12. Plan por fases
 
-1. **Modelo puro**: `StanceVerb`, `StanceSpec`/`StanceModeSpec`, resolución de números y verbo. Tests.
-2. **Componente + stats**: `stance` en `ModComponents`/`WeaponData`, `WeaponStats` lee la stance e
-   `AttackCooldown` usa su `interval`. (2 patas.)
-3. **Cambiador**: input (aire), intent, handler server, predicción. (2 patas.)
-4. **Motor**: despacho del verbo; `sweep_on_charge` reusa `HalberdSweep` + Debilidad.
-5. **Animaciones/poses por modo** (1ª y 3ª): barrido que cruza, estocada; `pose`/`slash` por modo.
-6. **Config**: loader del bloque `modes`/`stances` + validación + mensajes; sin `modes` intacto.
-7. **Alabarda**: su YAML, tuning y playtest.
+1. **Modelo puro** — HECHO (`StanceVerb`, `StanceSpec`, resolución de números y verbo).
+2. **Componente + stats** — HECHO (2 patas; `AttackCooldown` usa el `interval` de la stance).
+3. **Cambiador** — HECHO (2 patas; input, intent, handler server, predicción).
+4. **Motor** — HECHO (`sweep_on_charge` reusa `HalberdSweep` + Debilidad).
+5. **Animaciones/poses por modo** (1ª y 3ª) — **por resource pack** (`pose`/`slash`); no se autora en el repo.
+6. **Config** — HECHO (loader de `modes`/`stances`; sin `modes` intacto).
+7. **Alabarda** — HECHO (su YAML, tuning y el marcador honesto por verbo); playtest pendiente.
 
-## 13. Abierto (para decidir antes de la fase 5/6)
+## 13. Decisiones (resueltas en código)
 
-- ¿El daño y el knockback son **por stance** o quedan a nivel arma? (Hoy propuestos por stance.)
-- ¿El ciclo del cambiador es **por modo** (cambia stance y, al agotarlas, pasa al otro modo) o
-  **plano** (recorre todas las stances de todos los modos en orden)? Propuesto: por modo.
-- ¿Las animaciones se autoran **inline** en `config/` o solo como `pose` de resource pack? (Hoy:
-  `pose` de resource pack; inline opcional.)
+- **Daño y knockback**: a nivel arma en la alabarda (`HalberdStances.spec` los deja en `null`); el
+  `Stance` del YAML los admite para un arma que los quiera por stance.
+- **Ciclo del cambiador**: **por modo** — recorre las stances del modo actual y después pasa al
+  siguiente (`StanceSet#next`).
+- **Animaciones**: por `pose` de **resource pack**; no se autoran inline en `config/`.
