@@ -2400,3 +2400,26 @@ y `BalanceAnswers` pregunta por ese. Un arma sin segundo cono lo dice; el arcabu
 suyo. `BalanceWireTest` guarda las dos mitades por la forma de la fuente.
 
 **Estado:** 1922 tests verdes (282 suites, 0 fallos), las dos patas compilan.
+
+## El cono del disparo se resuelve, no se hornea (2026-12-14)
+
+La auditoria de la clase de bug del marcador encontro la misma forma, pero en el diseno: un valor
+con dos duenios donde uno gana sin decirlo. La cascada declarada es **componente > pack > tabla**, y
+para `reach`, `charge`, `special` y `knockback` se cumple. Para `shot` no:
+
+1. `tagArcabuz` horneaba `SHOT_REACH` con una copia de `WeaponTables` -- una tercera copia de los
+   mismos numeros.
+2. El facade de 1.20.1, `WeaponData#shotReach`, devolvia la tabla directo para el arcabuz.
+
+En los dos casos el item ganaba antes de que `WeaponStats.of` consultara el pack, asi que la clave
+`shot:` de `balance_arcabuz.yaml` (y de cualquier pack) se leia como decoracion. El bloque del pack
+en `WeaponStats.of` era codigo muerto para el unico arma que tiene segundo cono. El javadoc de
+`ArcabuzItem` ya decia la regla correcta ("reach, cone, charge y knockback NO son componentes: hay
+una sola tabla"); el bloque de `properties()` la contradecia.
+
+El arreglo quita la copia: `tagArcabuz` ya no hornea el cono y el facade de 1.20.1 devuelve `null`.
+El componente `SHOT_REACH` sigue registrado para un arma que de verdad declare un canon propio. El
+resultado de hoy es identico (tabla y YAML dicen 6.5/32/24), pero `shot:` pasa a mandar como las
+demas claves. Lo guarda `ShotConeLayerTest`, que mira la forma de los dos cuerpos.
+
+**Estado:** 1924 tests verdes, las dos patas compilan.

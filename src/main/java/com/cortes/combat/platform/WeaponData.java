@@ -111,12 +111,13 @@ public final class WeaponData {
     }
 
     public static Item.Properties tagArcabuz(Item.Properties properties) {
+        // **El cono del disparo NO se hornea.** El componente `SHOT_REACH` existe para un arma
+        // que de verdad declare un canon propio; horneando una copia de la tabla el item ganaba
+        // sobre el pack y la clave `shot:` del YAML se leia como decoracion. Sin la copia la
+        // cascada es la de todos los numeros: componente declarado > pack > tabla. (o_o)
         return properties
                 .component(ModComponents.WEAPON_PROFILE.get(),
                         com.cortes.combat.core.weapon.WeaponProfile.ARCABUZ)
-                .component(ModComponents.SHOT_REACH.get(),
-                        com.cortes.combat.item.WeaponTables.shotReach(
-                                com.cortes.combat.core.weapon.WeaponProfile.ARCABUZ))
                 .component(ModComponents.GUARD_PROFILE.get(),
                         com.cortes.combat.core.weapon.GuardProfile.NONE);
     }

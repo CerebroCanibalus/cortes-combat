@@ -5,7 +5,6 @@ import com.cortes.combat.core.weapon.GuardProfile;
 import com.cortes.combat.core.weapon.KnockbackProfile;
 import com.cortes.combat.core.weapon.ReachProfile;
 import com.cortes.combat.core.weapon.WeaponProfile;
-import com.cortes.combat.item.WeaponTables;
 import com.cortes.combat.item.ArcabuzItem;
 import com.cortes.combat.item.CortesWeaponItem;
 import com.cortes.combat.item.WeaponFamily;
@@ -66,9 +65,9 @@ public final class WeaponData {
     }
 
     public static ReachProfile shotReach(ItemStack stack) {
-        if (stack.getItem() instanceof ArcabuzItem) {
-            return WeaponTables.shotReach(WeaponProfile.ARCABUZ);
-        }
+        // **Declara, no resuelve.** El cono del disparo lo resuelve `WeaponStats.of` (pack >
+        // tabla); devolver la tabla aca la hacia ganar sobre el pack y el `shot:` del YAML nunca
+        // se leia. Ninguna arma nuestra lo declara por item, asi que no hay nada que contestar. (o_o)
         return null;
     }
 
