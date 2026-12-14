@@ -63,18 +63,6 @@ public final class ParryHandler {
         Entity direct = event.getSource().getDirectEntity();
         boolean throughTheAir = ParrySource.cameThroughTheAir(direct != null, direct == attacker);
 
-        // **The three numbers that decide why a parry does not answer.** See the shared twin:
-        // who attacked, from where, and how much arrived. One line at debug, only on the tick
-        // a parry is open, which is at most six lines per press.
-        org.slf4j.LoggerFactory.getLogger("cortescombat").debug(
-                "[parry] golpe={} atacante={} posicion={} cantidad={} bloqueando={} porElAire={}",
-                event.getSource().getMsgId(),
-                attacker.getName().getString(),
-                event.getSource().getSourcePosition(),
-                amount,
-                player.isBlocking(),
-                throughTheAir);
-
         event.setCanceled(true);
         CombatState.setParry(player, state.consume());
         // Parrear un ataque rompe el control mental: la defensa perfecta tambien libera. (o_o)

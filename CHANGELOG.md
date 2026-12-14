@@ -223,9 +223,12 @@ e no hacía falta pensarlo.
 
 ---
 
-## Abierta, con el log puesto
+## Cerrada: el parry contra jugadores
 
-**El parry contra jugadores.** `"NINGÚN ARMA PARREA. Todas pasan totalmente. Solo parrea daños de
+**Cerrada (2026-12-14): verificado en multijugador, funciona.** El diagnóstico de abajo se conserva
+como historia; el log y la sospecha ya no hacen falta.
+
+**El reporte original.** `"NINGÚN ARMA PARREA. Todas pasan totalmente. Solo parrea daños de
 mobs, explosiones. Pero lo del jugador queda totalmente a segundo plano."` Playtest 2026-10-04.
 
 Descartado **con motivo**: clase de entidad (`Player` **es** `LivingEntity`, el `instanceof` pasa);
@@ -241,7 +244,7 @@ Sospechoso, marcado como hipótesis: `LivingEntity#hurt` **L1153** emite `onEnti
 parry escucha ahí), **L1164** corre `onDamageBlock`/`isDamageSourceBlocked`, y
 `isDamageSourceBlocked:1362` decide "¿viene DE FRENTE?" con `damageSource.getSourcePosition()`.
 
-**El log**: `[parry] golpe=<msgId> atacante=<nombre> posicion=<Vec3> cantidad=<float>
+**El log (retirado al cerrar la ronda)**: `[parry] golpe=<msgId> atacante=<nombre> posicion=<Vec3> cantidad=<float>
 bloqueando=<bool>`, sólo en el tick con ventana abierta. Recoger con compa, `/cc trace`, parreando a
 un jugador. **Sin compa no se cierra, y no se debe escribir el fix a ciegas.**
 ---
