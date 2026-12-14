@@ -250,6 +250,31 @@ public final class ViewModelMotion {
     /** The same, a tick ago. */
     private float shootPrev;
 
+    // --- El Colimador: cebado, haz y los dos one-shots del cristal. (o_o) ---
+
+    /** El cebado actual, y el objetivo que manda el cliente. (o_o) */
+    private float ignite;
+    private float ignitePrev;
+    private float igniteTarget;
+
+    /** El haz actual (rampa de cuarenta ticks) y su objetivo. (o_o) */
+    private float beam;
+    private float beamPrev;
+    private float beamTarget;
+
+    /** Ticks desde que el cristal se rompio, o -1 si no hay rotura viva. (o_o) */
+    private int shatterAge = -1;
+
+    /** Ticks desde que se monto una lente, o -1. (o_o) */
+    private int installAge = -1;
+
+    /** Lo que dura cada golpe del Colimador, en ticks. (o_o) */
+    public static final int SHATTER_TICKS = 10;
+    public static final int INSTALL_TICKS = 10;
+
+    /** Cuanto avanza por tick la caida del cebado y del haz: cinco ticks de vuelta al reposo. (o_o) */
+    private static final float COLIMADOR_RAMP = 1.0F / 5.0F;
+
     /**
      * The whole length of the shot, in ticks, as the server last reported it.
      *
@@ -1371,6 +1396,91 @@ public final class ViewModelMotion {
             shootAge--;
         }
         shootPrev = shootBefore;
+
+        // **El Colimador: dos rampas y dos golpes de un solo tiro.** El cebado y el haz suben
+        // con su propio reloj desde el cliente, y la caida al soltar se suaviza en cinco ticks
+        // para que el arma baje en vez de teletransportarse. Los dos one-shots se leen por edad,
+        // como el impacto. (o_o)
+        ignitePrev = ignite;
+        beamPrev = beam;
+        ignite = approach(ignite, igniteTarget, COLIMADOR_RAMP);
+        beam = approach(beam, beamTarget, COLIMADOR_RAMP);
+        if (shatterAge >= 0 && ++shatterAge > SHATTER_TICKS) {
+            shatterAge = -1;
+        }
+        if (installAge >= 0 && ++installAge > INSTALL_TICKS) {
+            installAge = -1;
+        }
+    }
+
+    /** Mueve un canal hacia su objetivo sin pasarlo, para que una caida tenga tiempo. (o_o) */
+    private static float approach(float current, float target, float step) {
+        if (current < target) {
+            return Math.min(target, current + step);
+        }
+        if (current > target) {
+            return Math.max(target, current - step);
+        }
+        return current;
+    }
+
+    /** La forma de un one-shot del Colimador: lleno en el golpe y cayendo al cuadrado. (o_o) */
+    private float colimadorBump(int age, int duration, float offset) {
+        if (age < 0 || duration <= 0) {
+            return 0.0F;
+        }
+        float phase = (age + clamp01(offset)) / (float) duration;
+        if (phase >= 1.0F) {
+            return 0.0F;
+        }
+        float remaining = 1.0F - phase;
+        return remaining * remaining;
+    }
+
+    /** El cebado y el haz que manda el cliente, una vez por tick. (o_o) */
+    public void observeColimador(float ignite, float beam) {
+        igniteTarget = clamp01(ignite);
+        beamTarget = clamp01(beam);
+    }
+
+    /** El cristal se rompio: arranca el golpe. (o_o) */
+    public void onColimadorShatter() {
+        shatterAge = 0;
+    }
+
+    /** Se monto una lente nueva: arranca el gesto. (o_o) */
+    public void onColimadorInstall() {
+        installAge = 0;
+    }
+
+    /** El arma en la mano no es el Colimador: los cuatro canales vuelven a cero. (o_o) */
+    public void clearColimador() {
+        igniteTarget = 0.0F;
+        beamTarget = 0.0F;
+        ignite = 0.0F;
+        ignitePrev = 0.0F;
+        beam = 0.0F;
+        beamPrev = 0.0F;
+        shatterAge = -1;
+        installAge = -1;
+    }
+
+    public float igniteAt(float offset) {
+        float t = clamp01(offset);
+        return ignitePrev + (ignite - ignitePrev) * t;
+    }
+
+    public float beamAt(float offset) {
+        float t = clamp01(offset);
+        return beamPrev + (beam - beamPrev) * t;
+    }
+
+    public float shatterAt(float offset) {
+        return colimadorBump(shatterAge, SHATTER_TICKS, offset);
+    }
+
+    public float installAt(float offset) {
+        return colimadorBump(installAge, INSTALL_TICKS, offset);
     }
 
     /**
@@ -1442,7 +1552,11 @@ public final class ViewModelMotion {
                 shootAt(offset),
                 holding,
                 (ticks + offset) / 20.0F,
-                seed);
+                seed,
+                igniteAt(offset),
+                beamAt(offset),
+                shatterAt(offset),
+                installAt(offset));
     }
 
     /** How far the guard is up, part way through a frame. */
@@ -1646,5 +1760,6 @@ public final class ViewModelMotion {
         seed = 1;
         ticks = 0;
         holding = false;
+        clearColimador();
     }
 }

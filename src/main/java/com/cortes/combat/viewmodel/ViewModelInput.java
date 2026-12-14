@@ -41,12 +41,36 @@ public record ViewModelInput(float windup, float strike, float recover,
                              float cooldown, float guard, float guardBreak,
                              float parry, float lunge, float sweep, float chop,
                              float held, float reload, float shoot,
-                             boolean holding, float time, int seed) {
+                             boolean holding, float time, int seed,
+                             float ignite, float beam, float shatter, float install) {
+
+    /**
+     * El constructor de siempre, con los cuatro canales del Colimador en cero. (o_o)
+     *
+     * <p>Existe para que las decenas de frames de test escritos antes del Colimador no tengan
+     * que repetir cuatro ceros, y para que la firma vieja siga significando "sin Colimador".</p>
+     */
+    public ViewModelInput(float windup, float strike, float recover,
+                          float cooldown, float guard, float guardBreak,
+                          float parry, float lunge, float sweep, float chop,
+                          float held, float reload, float shoot,
+                          boolean holding, float time, int seed) {
+        this(windup, strike, recover, cooldown, guard, guardBreak,
+                parry, lunge, sweep, chop, held, reload, shoot,
+                holding, time, seed, 0.0F, 0.0F, 0.0F, 0.0F);
+    }
 
     /** At rest: nothing happening, no cooldown running, guard down, blade up, feet planted. */
     public static final ViewModelInput RESTING =
             new ViewModelInput(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F,
                     0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, false, 0.0F, 0);
+
+    /** Un frame del Colimador: cebado, haz, rotura del cristal o lente nueva. (o_o) */
+    public static ViewModelInput colimador(float ignite, float beam, float shatter, float install) {
+        return new ViewModelInput(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F,
+                0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, false, 0.0F, 1,
+                ignite, beam, shatter, install);
+    }
 
     /** One line to build a frame for a test that does not care about the follow-through. */
     public static ViewModelInput of(float windup, float strike) {

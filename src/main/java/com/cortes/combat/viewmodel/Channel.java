@@ -231,7 +231,36 @@ public enum Channel {
      *
      * <p>Va al final, como todo lo que se agrega, para que ningún ordinal ya guardado se mueva.</p>
      */
-    IMPACT;
+    IMPACT,
+
+    /**
+     * El cebado del Colimador, 0..1, y se queda en uno mientras el haz sale. (o_o)
+     *
+     * <p><b>Un canal nuevo y no {@link #WINDUP}.</b> El viento del golpe es "cuanto esta
+     * atrasada el arma para pegar", y el Colimador no pega con el izquierdo: su boton derecho
+     * sostiene un cebado que no se descarga al terminar, se encadena con el haz.</p>
+     */
+    IGNITE,
+
+    /**
+     * El haz del Colimador, 0..1: la rampa de cuarenta ticks encima del cebado. (o_o)
+     *
+     * <p>Llega despues de {@link #IGNITE}, que sigue en uno, para que el paso del cebado al
+     * disparo no tenga un salto en la pose.</p>
+     */
+    BEAM,
+
+    /**
+     * El cristal del Colimador se rompio: la lente se agoto y el haz se apago en seco. (o_o)
+     * Un golpe de un solo tiro que baja desde uno, como el impacto.</p>
+     */
+    SHATTER,
+
+    /**
+     * Se monto una lente nueva en el Colimador. (o_o)
+     * Un gesto corto de un solo tiro: el arma se ladea para encajar el cristal.</p>
+     */
+    INSTALL;
 
     public static final Codec<Channel> CODEC = Codec.STRING.xmap(Channel::valueOf, Enum::name);
 
@@ -254,6 +283,10 @@ public enum Channel {
             case SHOOT -> in.shoot();
             // El impacto no viaja en el frame: lo suma el viewmodel con impactAt(...).
             case IMPACT -> 0.0F;
+            case IGNITE -> in.ignite();
+            case BEAM -> in.beam();
+            case SHATTER -> in.shatter();
+            case INSTALL -> in.install();
         };
     }
 }

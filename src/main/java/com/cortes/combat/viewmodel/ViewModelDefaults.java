@@ -893,6 +893,50 @@ public final class ViewModelDefaults {
     }
 
     /**
+     * El Colimador: cebado, haz, rotura del cristal y lente nueva. (o_o)
+     *
+     * <p><b>No entra en {@link #TABLE} porque no tiene molde de arma.</b> Su verbo es el boton
+     * derecho sostenido y el perfil se cuelga del item por el componente (1.21.1) o por la fachada
+     * (1.20.1); meterlo en la tabla por {@code WeaponProfile.NONE} le habria dado este perfil a
+     * toda herramienta sin molde del juego. (^_^)</p>
+     *
+     * <p><b>Los cuatro canales son los de {@link Channel#IGNITE}, {@link Channel#BEAM},
+     * {@link Channel#SHATTER} e {@link Channel#INSTALL}.</b> El cebado levanta el arma y la echa
+     * atras con un temblor que crece; el haz la empuja al frente y la hace vibrar mientras la rampa
+     * sube; la rotura del cristal es una sacudida seca hacia atras y abajo; y la lente nueva es el
+     * gesto corto de ladeo para encajarla. Los numeros son escritos, no jugados: se ajustan en el
+     * playtest. (o_o)</p>
+     */
+    public static ViewModelProfile colimador() {
+        return ViewModelProfile.heldAs(
+                // El modelo 3D ya trae su transform de primera persona de Blockbench; la pose de
+                // reposo es la vanilla y todo lo demas son tracks encima. (o_o)
+                Offset.ZERO,
+                false,
+                // El cebado: el arma se echa hacia atras y levanta la boca, con un temblor que
+                // arranca suave y se vuelve inconfundible cuando falta poco para el haz. (^_^)
+                Track.of(Channel.IGNITE, Curve.SMOOTH,
+                        new Offset(-0.03, 0.04, 0.08, 6.0, -2.0, 0.0)),
+                Track.shaking(Channel.IGNITE, Curve.LINEAR, Offset.ZERO,
+                        new Offset(0.0, 0.0, 0.008, 1.2, 0.5, 0.7),
+                        16.0F, Curve.EXPO),
+                // El haz: la rampa empuja el arma hacia adelante y la nivela sobre la mira; el
+                // temblor sostenido es la vibracion del rayo y crece con la misma rampa. (o_o)
+                Track.of(Channel.BEAM, Curve.LINEAR,
+                        new Offset(0.0, -0.02, -0.24, 10.0, 0.0, 0.0)),
+                Track.shaking(Channel.BEAM, Curve.LINEAR, Offset.ZERO,
+                        new Offset(0.0, 0.0, 0.010, 1.4, 0.7, 0.9),
+                        22.0F, Curve.LINEAR),
+                // La rotura del cristal: hacia atras, abajo y con vuelco, como si el estallido
+                // empujara la mano. Un solo golpe de diez ticks. (o_o)
+                Track.of(Channel.SHATTER, Curve.LINEAR,
+                        new Offset(0.05, -0.10, 0.16, -18.0, 6.0, -14.0)),
+                // La lente nueva: el arma se ladea y baja para encajar el cristal. (o_o)
+                Track.of(Channel.INSTALL, Curve.SMOOTH,
+                        new Offset(0.06, -0.14, 0.10, -12.0, 0.0, 16.0)));
+    }
+
+    /**
      * The maza: the heaviest motion in the game, and the only one that comes from above.
      *
      * <p><b>A smash, not a swing, and the difference is where it starts.</b> Every other chop in

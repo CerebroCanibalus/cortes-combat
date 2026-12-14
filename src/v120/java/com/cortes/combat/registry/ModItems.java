@@ -127,7 +127,7 @@ public final class ModItems {
 
     /** El Colimador: el mismo item, ahora encantable y con el modelo propio. (o_o) */
     public static final RegistryObject<ColimadorItem> COLIMADOR =
-            ITEMS.register("colimador", () -> ColimadorItem.of(null));
+            ITEMS.register("colimador", () -> ColimadorItem.of(new Item.Properties()));
 
     /**
      * The core of the Warden: the material of the gloves' best tier.

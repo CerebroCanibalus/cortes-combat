@@ -82,6 +82,11 @@ public final class WeaponData {
     }
 
     public static com.cortes.combat.viewmodel.ViewModelProfile viewmodelProfile(ItemStack stack) {
+        // **El Colimador se contesta por su clase**, como el arcabuz: este item no tiene molde de
+        // arma (no hay fila de `WeaponProfile`) y su pose es propia. (o_o)
+        if (stack.getItem() instanceof com.cortes.combat.item.ColimadorItem) {
+            return com.cortes.combat.viewmodel.ViewModelDefaults.colimador();
+        }
         return null;
     }
 

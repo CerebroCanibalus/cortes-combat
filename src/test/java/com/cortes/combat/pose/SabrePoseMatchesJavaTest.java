@@ -112,7 +112,9 @@ class SabrePoseMatchesJavaTest {
             case RELOAD -> rest.reloading(1.0F);
             case SHOOT -> rest.shooting(1.0F);
             // El impacto no vive en el frame: se aplica aparte con impactAt(...).
+            // Los cuatro del Colimador tampoco son del sabre: se dibujan con `colimador(...)`. (o_o)
             case IMPACT, COOLDOWN, HOLD -> rest;
+            case IGNITE, BEAM, SHATTER, INSTALL -> rest;
         };
     }
 

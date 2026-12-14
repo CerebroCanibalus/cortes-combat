@@ -135,7 +135,9 @@ public final class ModItems {
      * mina y dana a la vez. El item solo aporta la encantabilidad. (^_^)</p>
      */
     public static final DeferredItem<ColimadorItem> COLIMADOR =
-            ITEMS.registerItem("colimador", ColimadorItem::of);
+            ITEMS.registerItem("colimador", properties -> ColimadorItem.of(properties
+                    .component(ModComponents.VIEWMODEL_PROFILE.get(),
+                            com.cortes.combat.viewmodel.ViewModelDefaults.colimador())));
 
     /**
      * The core of the Warden: the material of the gloves' best tier, and the only thing in the

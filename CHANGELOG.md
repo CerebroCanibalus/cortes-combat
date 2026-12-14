@@ -250,7 +250,8 @@ salvo cofres, menas, interactuables y maquinaria, que el rayo solo rompe si les 
 - **Shader `astral`**: cosmos negro y rojizo que se derrite; se aplica al haz
   (`ColimadorBeamRenderer`, payload opcional `colimador_beam`), a la gema del modelo (textura
   animada) y al velo de vision (`AstralVisionLayer`).
-- **Datos**: 1.21.1 **1939 tests verdes** (15 nuevos en `AstralRulesTest`), ambas patas compilan;
+- **Animaciones del arma (viewmodel propio)**: el Colimador se cuelga su perfil de viewmodel en el item (componente en 1.21.1, fachada en 1.20.1) y anima cuatro momentos: **cebado** (el arma se echa atras y tiembla cada vez mas), **haz** (la rampa la empuja al frente y la hace vibrar), **rotura del cristal** (sacudida seca atras y abajo cuando la lente llega a cero) y **lente nueva** (ladeo corto al instalarla agachado). El cliente predice el boton en `ColimadorClient` y los bordes del cristal se leen del saldo del stack, sin paquete nuevo.
+- **Datos**: 1.21.1 **1969 tests verdes** (22 nuevos en `ColimadorViewModelTest`), ambas patas compilan;
   servers 1.21.1 y 1.20.1 arrancan con 0 `Caused by`; `astral` y el modelo cargan en el cliente
   dev sin errores.
 

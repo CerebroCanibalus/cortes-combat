@@ -23,10 +23,12 @@ public final class ColimadorItem extends Item {
     /**
      * La unica forma de construir uno, con durabilidad. (o_o)
      * <b>Sin {@code stacksTo}: en 1.20.1 lanza si el item tiene dano</b>, y durabilidad ya
-     * deja la pila en uno en las dos patas. (^_^)
+     * deja la pila en uno en las dos patas. Las propiedades llegan del registro para que la
+     * pata 1.21.1 pueda colgarles el componente del viewmodel. (^_^)
      */
-    public static ColimadorItem of(Item.Properties ignored) {
-        return new ColimadorItem(new Item.Properties().durability(USES));
+    public static ColimadorItem of(Item.Properties properties) {
+        Item.Properties base = properties == null ? new Item.Properties() : properties;
+        return new ColimadorItem(base.durability(USES));
     }
 
     @Override
