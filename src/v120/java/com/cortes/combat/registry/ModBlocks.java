@@ -117,13 +117,18 @@ public final class ModBlocks {
             ITEMS.register("nether_reactor",
                     () -> new BlockItem(NETHER_REACTOR.get(), new Item.Properties()));
 
-    /** El Residuo Astral: sin item y sin loot table, no se recoge; se quita picandolo. (o_o) */
+    /** El Residuo Astral: bloque con item para creativo; sin loot table no cae al picarlo. (o_o) */
     public static final RegistryObject<ResiduoAstralBlock> RESIDUO_ASTRAL =
             BLOCKS.register("residuo_astral", () -> new ResiduoAstralBlock(
                     BlockBehaviour.Properties.of()
                             .strength(0.4F, 0.4F)
                             .lightLevel(state -> 6)
                             .sound(SoundType.SCULK)));
+
+    /** El item que expone el Residuo Astral en creativo y lo permite colocar. (o_o) */
+    public static final RegistryObject<BlockItem> RESIDUO_ASTRAL_ITEM =
+            ITEMS.register("residuo_astral",
+                    () -> new BlockItem(RESIDUO_ASTRAL.get(), new Item.Properties()));
 
     /** Hands both registers to the mod bus. Called from the mod's constructor. */
     public static void register(IEventBus bus) {

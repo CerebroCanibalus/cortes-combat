@@ -48,9 +48,8 @@ public final class ModNetworking {
                         // abajo tiene que enterarse: la pala carga el orbe asi. Que esto viva en el
                         // handler del arcabuz es historia, no diseño.
                         com.cortes.combat.special.SpecialCharges.setHeld(sp, payload.held());
-                        // **Y el tercero: el Colimador.** Un solo boton derecho, tres armas que lo
-                        // escuchan, y ninguna de ellas pregunta por la otra. (o_o)
-                        com.cortes.combat.special.Colimador.setHeld(sp, payload.held());
+                        // **El Colimador ya no escucha el boton derecho**: dispara con el izquierdo
+                        // por `ColimadorTriggerPayload`, para no abrir cofres por accidente. (o_o)
                     }
                 });
         registrar.playToClient(CombatStatePayload.TYPE, CombatStatePayload.STREAM_CODEC,
@@ -258,6 +257,15 @@ public final class ModNetworking {
         PayloadRegistrar colimadorBeam = registrar.optional();
         colimadorBeam.playToClient(ColimadorBeamPayload.TYPE, ColimadorBeamPayload.STREAM_CODEC,
                 ModNetworking::handleColimadorBeam);
+        // **Y el gatillo**: el boton izquierdo con el Colimador en la mano, opcional y al final
+        // de la lista para no mover ningun id. (o_o)
+        PayloadRegistrar colimadorTrigger = registrar.optional();
+        colimadorTrigger.playToServer(ColimadorTriggerPayload.TYPE,
+                ColimadorTriggerPayload.STREAM_CODEC, (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer sp) {
+                        com.cortes.combat.special.Colimador.setHeld(sp, payload.held());
+                    }
+                });
     }
 
     /** El trazo del Colimador: el cliente lo guarda por id y el renderer lo dibuja. (o_o) */

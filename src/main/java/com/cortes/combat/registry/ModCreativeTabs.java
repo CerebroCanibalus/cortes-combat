@@ -64,6 +64,8 @@ public final class ModCreativeTabs {
                         // the block made of nine of them because the progression reads the same
                         // way: the powder, the block, and then the machine that burns it.
                         output.accept(ModBlocks.NETHER_REACTOR_ITEM.get());
+                        // El residuo que deja el Colimador: se expone como bloque en creativo. (o_o)
+                        output.accept(ModBlocks.RESIDUO_ASTRAL_ITEM.get());
                         output.accept(ModItems.DEAD_STAR.get());
                         output.accept(ModItems.COPPER_NUGGET.get());
                         // **Los seis kits de mejora, uno por variante.** El item es uno, pero la

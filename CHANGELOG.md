@@ -257,6 +257,28 @@ salvo cofres, menas, interactuables y maquinaria, que el rayo solo rompe si les 
 
 ---
 
+
+**Segunda vuelta del Colimador (2026-12-14):**
+
+- **Dispara con el boton izquierdo**, no con el derecho: es un arma de mineria y el click
+  derecho abria cofres por accidente. El gatillo viaja por un payload nuevo
+  (`ColimadorTriggerPayload`); la instalacion de la lente pasa a agachado + click izquierdo.
+  El click izquierdo del Colimador queda tomado por el mod: no mina con vanilla a la vez.
+- **Tooltip**: muestra `Lente: N / 800` en aqua o `Sin lente` en rojo.
+- **Residuo Astral** mucho mas escaso: 5% por bloque roto (antes cada bloque minado dejaba uno)
+  y aparece **alrededor** de la cruz, en una celda vecina del mismo plano, nunca en la celda
+  rota. Ahora tiene item y se expone en la pestana de creativo (sin loot table: no cae al
+  picarlo).
+- **Sonido y temblor**: zumbido en loop (`colimador_beam.ogg`, sintetizado con ffmpeg) pegado
+  al tirador mientras el haz sale, e impulsos de camara (`ShakeKind.COLIMADOR_BEAM`, 1.1 grados
+  cada 6 ticks).
+- **Particula nueva** `colimador_spark`: pixeles que oscilan entre rojo y negro, se atraen al
+  rayo y en sus ultimos ticks "caen" hacia arriba y desaparecen. Reemplaza las END_ROD.
+- **Haz rectangular como el beacon**: tubo de seccion cuadrada (cuatro caras) que gira sobre su
+  eje, en vez de dos quads cruzados.
+
+---
+
 ## Cerrada: el parry contra jugadores
 
 **Cerrada (2026-12-14): verificado en multijugador, funciona.** El diagnóstico de abajo se conserva

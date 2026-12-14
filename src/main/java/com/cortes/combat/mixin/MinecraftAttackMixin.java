@@ -68,7 +68,7 @@ public abstract class MinecraftAttackMixin {
         if (!ModGameRules.combatRework(Minecraft.getInstance().level)) {
             return;
         }
-        if (SwingInputHandler.holding()) {
+        if (SwingInputHandler.holding() || SwingInputHandler.colimadorInHand()) {
             ci.cancel();
         }
     }

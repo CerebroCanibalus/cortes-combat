@@ -102,7 +102,14 @@ public enum ShakeKind {
      * <p><b>Su alcance es el comun y no mas.</b> El jefe muere donde el jugador esta peleando: el
      * que lo mato lo siente en la cara y el que mira desde lejos no tiene por que marearse. (o_o)</p>
      */
-    WARDEN_DEATH(3.2F, 18, 40.0F);
+    WARDEN_DEATH(3.2F, 18, 40.0F),
+
+    /**
+     * El haz del Colimador: como el rayo sonico, es un estado y no un golpe, y se manda en
+     * impulsos cortos mientras el haz sale. Mas chico que {@link #SONIC_BEAM} porque el Colimador
+     * es un arma que se sostiene: un temblor fuerte todo el rato marea. (o_o)
+     */
+    COLIMADOR_BEAM(1.1F, 6, 40.0F);
 
     /**
      * El alcance de todo lo que no sea la nuke.

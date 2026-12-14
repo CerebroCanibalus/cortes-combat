@@ -120,6 +120,16 @@ public final class ModParticleTypes {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SONIC_BEAM =
             PARTICLE_TYPES.register("sonic_beam", () -> new SimpleParticleType(false));
 
+    /**
+     * El pixel astral del haz del Colimador: oscila entre rojo y negro, se atrae al rayo y al
+     * morir sube y se apaga. (o_o)
+     *
+     * <p>Sin parametros, como la sangre: el sprite es uno y la atraccion la resuelve la particula
+     * contra los haces vivos del cliente ({@code ColimadorBeamClient}).</p>
+     */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> COLIMADOR_SPARK =
+            PARTICLE_TYPES.register("colimador_spark", () -> new SimpleParticleType(false));
+
     private ModParticleTypes() {
     }
 }

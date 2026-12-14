@@ -132,6 +132,13 @@ public final class CombatTooltipHandler {
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
+        // **El Colimador dice si tiene lente.** Va antes del perfil porque su perfil es NONE y la
+        // pregunta del tooltip de arma no tiene nada que decir de el. (o_o)
+        if (com.cortes.combat.item.tooltip.ColimadorTooltip.handles(stack)) {
+            event.getToolTip().addAll(
+                    com.cortes.combat.item.tooltip.ColimadorTooltip.lines(stack));
+            return;
+        }
         // **La ballesta no es un arma de mele, y su tooltip tambien lo sabe.** Va antes de la
         // pregunta del perfil porque una ballesta contesta NONE y el perfil no tiene nada
         // que decir de ella; lo que hay que decir es el modulo y la maldicion. (o_o)

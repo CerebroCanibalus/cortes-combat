@@ -99,17 +99,21 @@ class ColimadorViewModelTest {
         assertTrue(v120Data.contains("instanceofcom.cortes.combat.item.ColimadorItem")
                         && v120Data.contains("ViewModelDefaults.colimador()"),
                 "1.20.1: la fachada no contesta el perfil del Colimador");
-        String viewModel = code("src/main/java/com/cortes/combat/client/ItemViewModel.java");
-        assertTrue(viewModel.contains("ColimadorClient.tick(Minecraft.getInstance())"),
-                "ItemViewModel no avanza el reloj del Colimador");
-        assertTrue(viewModel.contains("profile.reads(Channel.IGNITE)")
-                        && viewModel.contains("profile.reads(Channel.SHATTER)"),
-                "el reloj del Colimador no esta gateado por perfil");
+        for (String leg : new String[]{"main", "v120"}) {
+            String viewModel = code("src/" + leg
+                    + "/java/com/cortes/combat/client/ItemViewModel.java");
+            assertTrue(viewModel.contains("ColimadorClient.tick(Minecraft.getInstance())"),
+                    leg + ": ItemViewModel no avanza el reloj del Colimador");
+            assertTrue(viewModel.contains("profile.reads(Channel.IGNITE)")
+                            && viewModel.contains("profile.reads(Channel.SHATTER)"),
+                    leg + ": el reloj del Colimador no esta gateado por perfil");
+        }
         String client = code("src/main/java/com/cortes/combat/client/ColimadorClient.java");
         assertTrue(client.contains("WeaponData.colimadorLens(stack)")
                         && client.contains("isShiftKeyDown()")
-                        && client.contains("UseInput.isDown()"),
-                "el cliente no predice el boton ni distingue agachado (instalar lente)");
+                        && client.contains("attackDown(mc)")
+                        && client.contains("ColimadorTriggerPayload"),
+                "el cliente no dispara con el boton izquierdo ni distingue agachado (instalar lente)");
     }
 
     private static String code(String path) {

@@ -336,6 +336,9 @@ public class CortesLanguageProvider extends LanguageProvider {
                 "Escala con cada golpe seguido; la racha dura %s s");
         add("tooltip.cortescombat.mechanic.arcabuz",
                 "Gasta una Firestone del inventario: click derecho recarga, click izquierdo dispara");
+        // El Colimador: si tiene lente y cuanta le queda. (o_o)
+        add("tooltip.cortescombat.colimador.lens", "Lente: %s / %s");
+        add("tooltip.cortescombat.colimador.no_lens", "Sin lente");
         add("tooltip.cortescombat.arcabuz.reload", "Recarga: %s s");
         add("tooltip.cortescombat.arcabuz.shot", "Disparo: %s de daño");
 
@@ -434,6 +437,9 @@ public class CortesLanguageProvider extends LanguageProvider {
                 "Escalates with each consecutive hit; the streak lasts %s s");
         add("tooltip.cortescombat.mechanic.arcabuz",
                 "Spends a Firestone from the inventory: right click reloads, left click fires");
+        // El Colimador: si tiene lente y cuanta le queda. (o_o)
+        add("tooltip.cortescombat.colimador.lens", "Lens: %s / %s");
+        add("tooltip.cortescombat.colimador.no_lens", "No lens");
         add("tooltip.cortescombat.arcabuz.reload", "Reload: %s s");
         add("tooltip.cortescombat.arcabuz.shot", "Shot: %s damage");
 

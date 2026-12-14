@@ -110,6 +110,10 @@ public final class ModParticleTypes {
     public static final RegistryObject<SimpleParticleType> SONIC_BEAM =
             PARTICLE_TYPES.register("sonic_beam", () -> new SimpleParticleType(false));
 
+    /** El pixel astral del haz del Colimador. (o_o) */
+    public static final RegistryObject<SimpleParticleType> COLIMADOR_SPARK =
+            PARTICLE_TYPES.register("colimador_spark", () -> new SimpleParticleType(false));
+
     private ModParticleTypes() {
     }
 }

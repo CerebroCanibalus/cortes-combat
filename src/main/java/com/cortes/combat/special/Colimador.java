@@ -34,10 +34,11 @@ import java.util.List;
  *
  * <h2>El verbo</h2>
  *
- * <p>Mantener el boton derecho ceba un segundo y despues deja salir el haz mientras el boton siga
- * abajo. El haz <b>duele mas cuanto mas tiempo lleva encendido</b>, mina una cruz de cinco bloques
- * en el plano de la cara golpeada y aplica el <b>Desfase Astral</b>: un nivel al primer toque y
- * otro cada dos segundos y medio sobre la misma entidad, hasta cinco niveles de dano extra. (^_^)</p>
+ * <p><b>Mantener el boton IZQUIERDO</b> ceba un segundo y despues deja salir el haz mientras el
+ * boton siga abajo: es un arma de mineria y el boton derecho abriria cofres por accidente. El haz
+ * <b>duele mas cuanto mas tiempo lleva encendido</b>, mina una cruz de cinco bloques en el plano
+ * de la cara golpeada y aplica el <b>Desfase Astral</b>: un nivel al primer toque y otro cada dos
+ * segundos y medio sobre la misma entidad, hasta cinco niveles de dano extra. (^_^)</p>
  *
  * <h2>La lente</h2>
  *
@@ -46,8 +47,8 @@ import java.util.List;
  * componente se escribe al soltar, no cada tick</b>, por la misma razon que el arcabuz guarda el
  * tick de fin: escribir el stack de la mano reemplaza el ItemStack del cliente y mueve el arma. (o_o)</p>
  *
- * <p><b>Se instala agachado y con boton derecho</b>, desde el inventario: el primer item lente que
- * encuentre, con la durabilidad que le quede. (^_^)</p>
+ * <p><b>Se instala agachado y con el boton izquierdo</b>, desde el inventario: el primer item lente
+ * que encuentre. (^_^)</p>
  */
 public final class Colimador {
 
@@ -63,12 +64,12 @@ public final class Colimador {
     private Colimador() {
     }
 
-    /** El boton derecho, desde {@code SpecialHeldPayload}. El servidor reconcilia el borde. (o_o) */
+    /** El boton izquierdo, desde {@code ColimadorTriggerPayload}. El servidor reconcilia el borde. (o_o) */
     public static void setHeld(ServerPlayer player, boolean held) {
         ColimadorState state = CombatState.colimador(player);
         ItemStack stack = player.getMainHandItem();
         if (held && isColimador(stack) && player.isShiftKeyDown()) {
-            // Agachado: el boton derecho carga una lente nueva en vez de disparar. (o_o)
+            // Agachado: el boton izquierdo carga una lente nueva en vez de disparar. (o_o)
             stopBeam(player, state);
             CombatState.setColimador(player, ColimadorState.OFF);
             installLens(player, stack);
@@ -160,6 +161,12 @@ public final class Colimador {
             mine(level, beam, cascada);
         }
         light(level, beam);
+        // **El temblor del rayo**: impulsos cortos y repetidos mientras el haz sale, como el del
+        // Guardian; el que lo dispara lo siente en la camara. (o_o)
+        if (elapsed % AstralRules.SHAKE_EVERY_TICKS == 0) {
+            com.cortes.combat.fx.Shake.to(player, player.getX(), player.getY() + 1.0D,
+                    player.getZ(), com.cortes.combat.fx.ShakeKind.COLIMADOR_BEAM);
+        }
         sendBeam(player, beam.from(), beam.to(), widthFor(next.ramp()));
     }
 
@@ -289,8 +296,12 @@ public final class Colimador {
     }
 
     /**
-     * El taladro: corta el primer bloque y la cruz de su plano, deja Residuo Astral donde mina y
-     * rompe los bloques especiales solo si les apunta directo. (o_o)
+     * El taladro: corta el primer bloque y la cruz de su plano y rompe los bloques especiales
+     * solo si les apunta directo. (o_o)
+     *
+     * <p><b>El residuo ya no ocupa la celda rota.</b> Cada bloque roto tiene una probabilidad
+     * baja de dejar un Residuo Astral, y ese residuo aparece <b>alrededor</b> de la cruz, en una
+     * celda vecina del mismo plano. (^_^)</p>
      */
     private static void mine(ServerLevel level, Beam beam, int cascada) {
         BlockHitResult hit = beam.hit();
@@ -299,8 +310,11 @@ public final class Colimador {
         }
         BlockPos center = hit.getBlockPos();
         Direction face = hit.getDirection();
-        List<int[]> offsets = AstralRules.crossOffsets(
-                face.getStepX(), face.getStepY(), face.getStepZ(), cascada);
+        int nx = face.getStepX();
+        int ny = face.getStepY();
+        int nz = face.getStepZ();
+        List<int[]> offsets = AstralRules.crossOffsets(nx, ny, nz, cascada);
+        List<int[]> ring = null;
         for (int[] offset : offsets) {
             BlockPos pos = center.offset(offset[0], offset[1], offset[2]);
             BlockState state = level.getBlockState(pos);
@@ -323,13 +337,42 @@ public final class Colimador {
                 }
                 continue;
             }
-            if (AstralBehavior.breakWithDrops(level, pos, state)) {
-                level.setBlock(pos, ModBlocks.RESIDUO_ASTRAL.get().defaultBlockState(), 3);
+            if (AstralBehavior.breakWithDrops(level, pos, state)
+                    && level.random.nextFloat() < AstralRules.residueBlockChance()) {
+                if (ring == null) {
+                    ring = AstralRules.ringOffsets(nx, ny, nz, cascada);
+                }
+                scatterResidue(level, center, ring);
             }
         }
     }
 
-    /** Las particulas del haz: puntos blancos a lo largo y una chispa donde termina. (o_o) */
+    /**
+     * Planta un Residuo Astral en una celda de la corona alrededor de la cruz. (o_o)
+     * Salta aire, fluidos, residuo ya puesto y bloques especiales; se convierte el primer bloque
+     * comun que encuentre a partir de un punto al azar de la corona. (^_^)
+     */
+    private static void scatterResidue(ServerLevel level, BlockPos center, List<int[]> ring) {
+        if (ring.isEmpty()) {
+            return;
+        }
+        int start = level.random.nextInt(ring.size());
+        for (int i = 0; i < ring.size(); i++) {
+            int[] o = ring.get((start + i) % ring.size());
+            BlockPos target = center.offset(o[0], o[1], o[2]);
+            BlockState state = level.getBlockState(target);
+            if (state.isAir() || !state.getFluidState().isEmpty()
+                    || state.is(ModBlocks.RESIDUO_ASTRAL.get())
+                    || AstralBehavior.isSpecial(state)
+                    || state.getDestroySpeed(level, target) < 0.0F) {
+                continue;
+            }
+            level.setBlock(target, ModBlocks.RESIDUO_ASTRAL.get().defaultBlockState(), 3);
+            return;
+        }
+    }
+
+    /** Las particulas del haz: los pixeles astrales, que se atraen al rayo. (o_o) */
     private static void light(ServerLevel level, Beam beam) {
         Vec3 delta = beam.to().subtract(beam.from());
         double length = delta.length();
@@ -337,13 +380,14 @@ public final class Colimador {
             return;
         }
         Vec3 step = delta.scale(1.0D / length);
-        for (double travelled = 0.4D; travelled < length; travelled += 0.8D) {
+        net.minecraft.core.particles.SimpleParticleType spark =
+                com.cortes.combat.registry.ModParticleTypes.COLIMADOR_SPARK.get();
+        for (double travelled = 0.5D; travelled < length; travelled += 1.0D) {
             Vec3 at = beam.from().add(step.scale(travelled));
-            level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
-                    at.x, at.y, at.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+            level.sendParticles(spark, at.x, at.y, at.z, 1, 0.18D, 0.18D, 0.18D, 0.04D);
         }
-        level.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
-                beam.to().x, beam.to().y, beam.to().z, 2, 0.12D, 0.12D, 0.12D, 0.01D);
+        level.sendParticles(spark, beam.to().x, beam.to().y, beam.to().z,
+                2, 0.12D, 0.12D, 0.12D, 0.05D);
     }
 
     /** El grosor del haz crece con la rampa: el grosor ES el medidor. (o_o) */

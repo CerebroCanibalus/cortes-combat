@@ -309,7 +309,12 @@ public final class SwingInputHandler {
         // "it is not a weapon" is the more useful of the two when both are true.
         com.cortes.combat.core.weapon.WeaponProfile held =
                 com.cortes.combat.attack.WeaponStats.of(player.getMainHandItem()).profile();
-        if (!com.cortes.combat.item.WeaponKinds.fights(held)) {
+        // **El Colimador pasa por la pregunta del arma sin serlo**: dispara con el boton
+        // izquierdo y su rama vive abajo, despues de las puertas que devuelven el click a vanilla.
+        // (o_o)
+        boolean colimador = player.getMainHandItem().getItem()
+                instanceof com.cortes.combat.item.ColimadorItem;
+        if (!com.cortes.combat.item.WeaponKinds.fights(held) && !colimador) {
             debug("press NO NUESTRO: " + held + " no es un arma");
             return;
         }
@@ -369,6 +374,14 @@ public final class SwingInputHandler {
             Entity pointedEntity = pointed.getEntity();
             debug("press NO NUESTRO: entidad sin vida bajo la mira ("
                     + pointedEntity.getClass().getSimpleName() + ")");
+            return;
+        }
+        // **El Colimador dispara con el boton IZQUIERDO.** El click se lo queda este mod para que
+        // vanilla no rompa el bloque a la vez que el rayo lo mina; el gatillo viaja por su propio
+        // paquete desde `ColimadorClient` y el servidor resuelve el cebado y el haz. Va despues de
+        // la puerta de entidades sin vida: un cuadro o un marco siguen siendo de vanilla. (o_o)
+        if (colimador) {
+            claim = Claim.OURS;
             return;
         }
         // Covered, so no swing. Read from the local prediction rather than the synced flag,
@@ -949,7 +962,7 @@ public final class SwingInputHandler {
         if (!SyncedSettings.combatRework()) {
             return false;
         }
-        return attackHeld && !holding && buttonStillDown();
+        return attackHeld && !holding && buttonStillDown() && !colimadorInHand();
     }
 
     /** Si el boton de ESTE swing sigue abajo: el izquierdo o el de usar, segun quien lo abrio. */
@@ -996,6 +1009,17 @@ public final class SwingInputHandler {
     }
 
     // --- For /cc input. These read the fields the gates read and recompute nothing. ---
+
+    /**
+     * Si el Colimador esta en la mano: su boton izquierdo enciende el rayo y no la mineria de
+     * vanilla. (o_o)
+     */
+    public static boolean colimadorInHand() {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        return mc.player != null
+                && mc.player.getMainHandItem().getItem()
+                        instanceof com.cortes.combat.item.ColimadorItem;
+    }
 
     /** Whether the client's own latch has expired, which is half of the cooldown gate. */
     public static boolean readyAtTickPassed() {

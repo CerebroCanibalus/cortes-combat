@@ -23,9 +23,8 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * Gemelo 1.20.1 del haz del Colimador: mismo shader, mismo prisma, otra API de vertice. (o_o)
- * El mesh se cierra con {@code getBuilder/begin/end} y cada vertice con
- * {@code vertex/color/uv/endVertex}, como el rastro. (^_^)
+ * Gemelo 1.20.1 del haz del Colimador: <b>mismo tubo rectangular que el beacon</b>, misma
+ * rotacion sobre el eje y otra API de vertice. (o_o)
  */
 public final class ColimadorBeamRenderer {
 
@@ -37,6 +36,9 @@ public final class ColimadorBeamRenderer {
             org.slf4j.LoggerFactory.getLogger("cortescombat");
 
     private static ShaderInstance shader;
+
+    /** Giro del tubo sobre su propio eje, en radianes por tick. (o_o) */
+    private static final double SPIN_PER_TICK = 0.07D;
 
     private ColimadorBeamRenderer() {
     }
@@ -72,15 +74,13 @@ public final class ColimadorBeamRenderer {
         }
         double now = (double) level.getGameTime() + event.getPartialTick();
         Vec3 cam = camera.getPosition();
-        Vec3 left = new Vec3(camera.getLeftVector().x, camera.getLeftVector().y,
-                camera.getLeftVector().z);
 
         BufferBuilder buffer = Tesselator.getInstance().getBuilder();
         buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         pose.pushPose();
         pose.translate(-cam.x, -cam.y, -cam.z);
         for (ColimadorBeamClient.Beam beam : beams) {
-            prism(buffer, pose, cam, left, beam);
+            prism(buffer, pose, beam, now);
         }
         pose.popPose();
         BufferBuilder.RenderedBuffer mesh = buffer.end();
@@ -105,8 +105,8 @@ public final class ColimadorBeamRenderer {
         RenderSystem.defaultBlendFunc();
     }
 
-    private static void prism(BufferBuilder out, PoseStack pose, Vec3 cam, Vec3 fallbackLeft,
-                              ColimadorBeamClient.Beam beam) {
+    private static void prism(BufferBuilder out, PoseStack pose,
+                              ColimadorBeamClient.Beam beam, double now) {
         Vec3 from = new Vec3(beam.fx(), beam.fy(), beam.fz());
         Vec3 to = new Vec3(beam.tx(), beam.ty(), beam.tz());
         Vec3 dir = to.subtract(from);
@@ -115,53 +115,35 @@ public final class ColimadorBeamRenderer {
             return;
         }
         Vec3 d = dir.scale(1.0D / length);
-        Vec3 mid = from.add(to).scale(0.5D);
-        Vec3 view = cam.subtract(mid);
-        double[] side = new double[3];
-        cross(d, view, side);
-        if (!normalize(side)) {
-            side[0] = fallbackLeft.x;
-            side[1] = fallbackLeft.y;
-            side[2] = fallbackLeft.z;
-            normalize(side);
-        }
-        Vec3 s1 = new Vec3(side[0], side[1], side[2]);
-        Vec3 s2 = normalized(crossOf(d, s1));
-        if (s2 == null) {
+        Vec3 helper = Math.abs(d.x) < 0.9D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
+        Vec3 u = normalized(d.cross(helper));
+        Vec3 v = normalized(d.cross(u));
+        if (u == null || v == null) {
             return;
         }
+        double angle = now * SPIN_PER_TICK;
+        double ca = Math.cos(angle);
+        double sa = Math.sin(angle);
+        Vec3 ru = u.scale(ca).add(v.scale(sa));
+        Vec3 rv = v.scale(ca).subtract(u.scale(sa));
         float half = Math.max(0.02F, beam.width());
-        for (Vec3 sideVec : new Vec3[]{s1, s2}) {
-            Vec3 a0 = from.subtract(sideVec.scale(half));
-            Vec3 a1 = from.add(sideVec.scale(half));
-            Vec3 b0 = to.subtract(sideVec.scale(half));
-            Vec3 b1 = to.add(sideVec.scale(half));
-            vertex(out, pose, a0.x, a0.y, a0.z, 0.0F, 0.0F);
-            vertex(out, pose, a1.x, a1.y, a1.z, 1.0F, 0.0F);
-            vertex(out, pose, b1.x, b1.y, b1.z, 1.0F, 1.0F);
-            vertex(out, pose, b0.x, b0.y, b0.z, 0.0F, 1.0F);
+        Vec3[] corners = new Vec3[]{
+                ru.add(rv).scale(half),
+                ru.subtract(rv).scale(half),
+                ru.add(rv).scale(-half),
+                rv.subtract(ru).scale(half)};
+        for (int i = 0; i < 4; i++) {
+            Vec3 a = corners[i];
+            Vec3 b = corners[(i + 1) % 4];
+            Vec3 a0 = from.add(a);
+            Vec3 b0 = from.add(b);
+            Vec3 b1 = to.add(b);
+            Vec3 a1 = to.add(a);
+            vertex(out, pose, a0, 0.0F, 0.0F);
+            vertex(out, pose, b0, 1.0F, 0.0F);
+            vertex(out, pose, b1, 1.0F, 1.0F);
+            vertex(out, pose, a1, 0.0F, 1.0F);
         }
-    }
-
-    private static void cross(Vec3 a, Vec3 b, double[] out) {
-        out[0] = a.y * b.z - a.z * b.y;
-        out[1] = a.z * b.x - a.x * b.z;
-        out[2] = a.x * b.y - a.y * b.x;
-    }
-
-    private static Vec3 crossOf(Vec3 a, Vec3 b) {
-        return new Vec3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
-    }
-
-    private static boolean normalize(double[] v) {
-        double len = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
-        if (len < 1.0E-5D) {
-            return false;
-        }
-        v[0] /= len;
-        v[1] /= len;
-        v[2] /= len;
-        return true;
     }
 
     private static Vec3 normalized(Vec3 v) {
@@ -173,8 +155,8 @@ public final class ColimadorBeamRenderer {
     }
 
     private static void vertex(BufferBuilder out, PoseStack pose,
-                               double x, double y, double z, float u, float v) {
-        out.vertex(pose.last().pose(), (float) x, (float) y, (float) z)
+                               Vec3 at, float u, float v) {
+        out.vertex(pose.last().pose(), (float) at.x, (float) at.y, (float) at.z)
                 .color(1.0F, 1.0F, 1.0F, 0.92F)
                 .uv(u, v)
                 .endVertex();

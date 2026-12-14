@@ -168,6 +168,16 @@ public final class ItemViewModel {
         } else {
             clearArcabuz();
         }
+        // **Y el Colimador, con el mismo gate por perfil.** Sus cuatro canales son del arma que
+        // los nombra: cambiar a una espada a mitad del haz no puede dejar a la espada vibrando ni
+        // con el golpe de rotura pendiente. (o_o)
+        boolean laser = profile.reads(Channel.IGNITE) || profile.reads(Channel.BEAM)
+                || profile.reads(Channel.SHATTER) || profile.reads(Channel.INSTALL);
+        if (laser) {
+            tickColimador();
+        } else {
+            clearColimador();
+        }
         if (guarding != lastGuarding) {
             trace("guardia " + (guarding ? "ARRIBA" : "abajo")
                     + " stamina=" + ClientCombatState.guardStamina()
@@ -327,6 +337,27 @@ public final class ItemViewModel {
         MOTION.clearHeld();
         ArcabuzFuseState.clear();
         ClientArcabuzShot.clear();
+    }
+
+    /**
+     * El reloj del Colimador, una vez por tick: la prediccion del cebado y el haz, y los dos
+     * bordes del cristal. (o_o)
+     */
+    public static void tickColimador() {
+        ColimadorClient.tick(Minecraft.getInstance());
+        MOTION.observeColimador(ColimadorClient.ignite(), ColimadorClient.beam());
+        if (ColimadorClient.consumeShatter()) {
+            MOTION.onColimadorShatter();
+        }
+        if (ColimadorClient.consumeInstall()) {
+            MOTION.onColimadorInstall();
+        }
+    }
+
+    /** El arma en la mano no es el Colimador: el reloj y los canales vuelven a cero. (o_o) */
+    public static void clearColimador() {
+        MOTION.clearColimador();
+        ColimadorClient.clear();
     }
 
     /** The swing was abandoned: released, cancelled, or the item changed under us. */

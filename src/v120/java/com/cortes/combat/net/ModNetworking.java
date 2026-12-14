@@ -172,6 +172,10 @@ public final class ModNetworking {
         CHANNEL.messageBuilder(ColimadorBeamPayload.class, id++)
                 .encoder(ColimadorBeamPayload::encode).decoder(ColimadorBeamPayload::decode)
                 .consumerMainThread(ModNetworking::handleColimadorBeam).add();
+        // Y el gatillo del boton izquierdo, el ultimo de todos. (o_o)
+        CHANNEL.messageBuilder(ColimadorTriggerPayload.class, id++)
+                .encoder(ColimadorTriggerPayload::encode).decoder(ColimadorTriggerPayload::decode)
+                .consumerMainThread(ModNetworking::handleColimadorTrigger).add();
     }
 
     /** El trazo del Colimador: el cliente lo guarda por id y el renderer lo dibuja. (o_o) */
@@ -179,6 +183,19 @@ public final class ModNetworking {
             java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
         net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
         context.enqueueWork(() -> com.cortes.combat.client.ColimadorBeamClient.accept(payload));
+        context.setPacketHandled(true);
+    }
+
+    /** El gatillo del Colimador: el servidor reconcilia el borde del boton izquierdo. (o_o) */
+    private static void handleColimadorTrigger(ColimadorTriggerPayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> {
+            ServerPlayer player = context.getSender();
+            if (player != null) {
+                com.cortes.combat.special.Colimador.setHeld(player, payload.held());
+            }
+        });
         context.setPacketHandled(true);
     }
 
@@ -471,7 +488,7 @@ public final class ModNetworking {
             if (player != null) {
                 com.cortes.combat.special.Arcabuz.setHeld(player, payload.held());
                 com.cortes.combat.special.SpecialCharges.setHeld(player, payload.held());
-                com.cortes.combat.special.Colimador.setHeld(player, payload.held());
+                // El Colimador dispara con el boton izquierdo: su paquete es `ColimadorTriggerPayload`. (o_o)
             }
         });
         context.setPacketHandled(true);

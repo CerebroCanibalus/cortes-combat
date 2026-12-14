@@ -108,6 +108,7 @@
   "nuclear_explosion": { "sounds": [ { "name": "cortescombat:block/nuclear_explosion" } ] },
 
   "sonic_beam": { "sounds": [ { "name": "cortescombat:weapons/sonic_beam", "attenuation_distance": 48 } ] },
+  "colimador_beam": { "sounds": [ { "name": "cortescombat:weapons/colimador_beam" } ] },
 
 
   "guante_hit": { "sounds": [ { "name": "cortescombat:weapons/guante_hit" } ] },

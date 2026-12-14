@@ -196,6 +196,8 @@
   "tooltip.cortescombat.category.tool": "Tool",
   "tooltip.cortescombat.charged_damage": "%s Charged Damage",
   "tooltip.cortescombat.charged_knockback": "Charged Knockback: %s",
+  "tooltip.cortescombat.colimador.lens": "Lens: %s / %s",
+  "tooltip.cortescombat.colimador.no_lens": "No lens",
   "tooltip.cortescombat.crossbow_cursed": "⊘ Takes no enchantments",
   "tooltip.cortescombat.damage": "%s Damage",
   "tooltip.cortescombat.durability": "Durability: %s",

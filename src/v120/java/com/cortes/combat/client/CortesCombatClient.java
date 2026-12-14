@@ -211,6 +211,13 @@ public final class CortesCombatClient {
                         new com.cortes.combat.particle.SonicBeamParticle(
                                 level, x, y, z, dx, dy, dz, sprites));
 
+        // **El pixel astral del Colimador.** Se tira hacia el rayo, oscila entre rojo y negro y
+        // al morir sube y se apaga. (o_o)
+        event.registerSpriteSet(com.cortes.combat.registry.ModParticleTypes.COLIMADOR_SPARK.get(),
+                sprites -> (options, level, x, y, z, dx, dy, dz) ->
+                        new com.cortes.combat.particle.ColimadorSparkParticle(
+                                level, x, y, z, dx, dy, dz, sprites));
+
         // **La lectura de un golpe.** El proveedor recibe las opciones, y de ahi salen las dos
         // cosas que el punto necesita: el color del split y cual de las DOS texturas usar. El
         // sprite se elige por indice dentro de la particula, no por edad -- ver HurtParticle.

@@ -1,6 +1,7 @@
 package com.cortes.combat.special;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -56,6 +57,18 @@ public final class AstralRules {
 
     /** Cada cuantos ticks de haz se mina la cruz: rapido pero no un agujero por tick. (o_o) */
     public static final int MINE_INTERVAL_TICKS = 2;
+
+    /** Cada cuantos ticks de haz se manda un impulso de temblor de camara. (o_o) */
+    public static final int SHAKE_EVERY_TICKS = 6;
+
+    /**
+     * Probabilidad de que un bloque roto deje un Residuo Astral, y <b>el residuo no ocupa la
+     * celda rota: aparece alrededor de la cruz</b>. Es baja a proposito: la cruz se rompe cada dos
+     * ticks y con una probabilidad alta el mundo se llenaba de residuo. (o_o)
+     */
+    public static float residueBlockChance() {
+        return 0.05F;
+    }
 
     // ------------------------------------------------------------ El haz
 
@@ -188,18 +201,8 @@ public final class AstralRules {
      * adentro, en el sentido contrario a la normal. (^_^)
      */
     public static List<int[]> crossOffsets(int nx, int ny, int nz, int cascadaLevel) {
-        int[] u;
-        int[] v;
-        if (nx != 0) {
-            u = new int[]{0, 1, 0};
-            v = new int[]{0, 0, 1};
-        } else if (ny != 0) {
-            u = new int[]{1, 0, 0};
-            v = new int[]{0, 0, 1};
-        } else {
-            u = new int[]{1, 0, 0};
-            v = new int[]{0, 1, 0};
-        }
+        int[] u = planeU(nx, ny, nz);
+        int[] v = planeV(nx, ny, nz);
         List<int[]> out = new ArrayList<>();
         int base = cascadaLevel >= 2 ? 5 : 0;
         out.add(new int[]{0, 0, 0});
@@ -218,6 +221,62 @@ public final class AstralRules {
             out.add(new int[]{first[0] - nx, first[1] - ny, first[2] - nz});
         }
         return out;
+    }
+
+    /**
+     * Las celdas de la corona que rodea a la cruz, en el mismo plano de la cara. (o_o)
+     *
+     * <p><b>Son los vecinos de las celdas de la cruz que no son de la cruz.</b> Para la cruz de
+     * cinco da las dieciseis celdas del anillo del 5x5 sin las esquinas exteriores; con Cascada la
+     * corona sigue a la cruz mas ancha. El residuo se planta ahi, nunca en la celda rota. (^_^)</p>
+     */
+    public static List<int[]> ringOffsets(int nx, int ny, int nz, int cascadaLevel) {
+        int[] u = planeU(nx, ny, nz);
+        int[] v = planeV(nx, ny, nz);
+        List<int[]> cross = crossOffsets(nx, ny, nz, cascadaLevel);
+        Set<String> taken = new HashSet<>();
+        for (int[] c : cross) {
+            taken.add(c[0] + "," + c[1] + "," + c[2]);
+        }
+        List<int[]> out = new ArrayList<>();
+        for (int[] c : cross) {
+            int a = c[0] * u[0] + c[1] * u[1] + c[2] * u[2];
+            int b = c[0] * v[0] + c[1] * v[1] + c[2] * v[2];
+            for (int da = -1; da <= 1; da++) {
+                for (int db = -1; db <= 1; db++) {
+                    if (da == 0 && db == 0) {
+                        continue;
+                    }
+                    int oa = a + da;
+                    int ob = b + db;
+                    int[] off = new int[]{
+                            u[0] * oa + v[0] * ob,
+                            u[1] * oa + v[1] * ob,
+                            u[2] * oa + v[2] * ob};
+                    String key = off[0] + "," + off[1] + "," + off[2];
+                    if (taken.add(key)) {
+                        out.add(off);
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Primer eje del plano perpendicular a la cara. (o_o) */
+    private static int[] planeU(int nx, int ny, int nz) {
+        if (nx != 0) {
+            return new int[]{0, 1, 0};
+        }
+        return new int[]{1, 0, 0};
+    }
+
+    /** Segundo eje del plano perpendicular a la cara. (o_o) */
+    private static int[] planeV(int nx, int ny, int nz) {
+        if (nz != 0) {
+            return new int[]{0, 1, 0};
+        }
+        return new int[]{0, 0, 1};
     }
 
     private static void add(List<int[]> out, int[] axis, int sign) {

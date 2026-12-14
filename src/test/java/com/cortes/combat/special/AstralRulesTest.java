@@ -87,6 +87,27 @@ class AstralRulesTest {
         assertEquals(0, offsets.get(0)[0] + offsets.get(0)[1] + offsets.get(0)[2],
                 "el centro siempre es la primera celda");
 
+        // El residuo va alrededor de la cruz, nunca en sus celdas, y la probabilidad es baja. (o_o)
+        List<int[]> ring = AstralRules.ringOffsets(nx, ny, nz, cascada);
+        if (cascada == 0) {
+            assertEquals(16, ring.size(), "la corona de la cruz de cinco tiene dieciseis celdas");
+        }
+        Set<String> crossKeys = new HashSet<>();
+        for (int[] o : offsets) {
+            crossKeys.add(o[0] + "," + o[1] + "," + o[2]);
+        }
+        Set<String> ringKeys = new HashSet<>();
+        for (int[] o : ring) {
+            String key = o[0] + "," + o[1] + "," + o[2];
+            assertFalse(crossKeys.contains(key), "el anillo no puede ocupar una celda de la cruz");
+            assertTrue(ringKeys.add(key), "celda repetida en el anillo " + key);
+            int depth = o[0] * nx + o[1] * ny + o[2] * nz;
+            assertTrue(depth <= 0 && depth >= -1,
+                    "la corona vive en el plano de la cara o en la capa de Cascada");
+        }
+        assertTrue(AstralRules.residueBlockChance() > 0.0F
+                && AstralRules.residueBlockChance() < 0.15F, "la probabilidad de residuo es baja");
+
         assertTrue(AstralRules.isSpecialBlockPath("diamond_ore"), "una mena es especial");
         assertTrue(AstralRules.isSpecialBlockPath("oak_chest"), "un cofre es especial por su BE");
         assertTrue(AstralRules.isSpecialBlockPath("crafting_table"), "un interactuable es especial");

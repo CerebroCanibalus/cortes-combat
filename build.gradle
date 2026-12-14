@@ -663,6 +663,7 @@ if (!mc121) {
                 // gemelo porque el evento, la red y el vertice cambian entre patas. (o_o)
                 'com/cortes/combat/effect/DesfaseAstralHandler.java',
                 'com/cortes/combat/net/ColimadorBeamPayload.java',
+                'com/cortes/combat/net/ColimadorTriggerPayload.java',
                 'com/cortes/combat/client/ColimadorBeamRenderer.java',
                 'com/cortes/combat/client/AstralVisionLayer.java',
                 'com/cortes/combat/enchant/AdrenalinaHandler.java',

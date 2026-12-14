@@ -115,8 +115,8 @@ public final class ModBlocks {
             ITEMS.registerSimpleBlockItem("nether_reactor", NETHER_REACTOR);
 
     /**
-     * El Residuo Astral: lo que deja el rayo del Colimador donde mina. (o_o)
-     * Sin item y sin loot table: no se puede recoger, ni con Silk Touch; se quita picandolo. (^_^)
+     * El Residuo Astral: lo que deja el rayo del Colimador alrededor de la cruz. (o_o)
+     * Tiene item para poder verse y ponerse en creativo; sin loot table no cae al picarlo. (^_^)
      */
     public static final DeferredBlock<ResiduoAstralBlock> RESIDUO_ASTRAL =
             BLOCKS.register("residuo_astral", () -> new ResiduoAstralBlock(
@@ -124,6 +124,10 @@ public final class ModBlocks {
                             .strength(0.4F, 0.4F)
                             .lightLevel(state -> 6)
                             .sound(SoundType.SCULK)));
+
+    /** El item que expone el Residuo Astral en creativo y lo permite colocar. (o_o) */
+    public static final DeferredItem<BlockItem> RESIDUO_ASTRAL_ITEM =
+            ITEMS.registerSimpleBlockItem("residuo_astral", RESIDUO_ASTRAL);
 
     /** Hands both registers to the mod bus. Called from the mod's constructor. */
     public static void register(IEventBus bus) {
