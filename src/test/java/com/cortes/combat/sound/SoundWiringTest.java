@@ -52,6 +52,7 @@ class SoundWiringTest {
             "colimador_hit, colimador_hit2.ogg",
             "colimador_shatter, colimador_shatter.ogg",
             "colimador_install, colimador_install.ogg",
+            "desfase_mark, desfase_mark.ogg",
     })
     @DisplayName("cada sonido nuevo esta declarado y su archivo esta en el disco")
     void everyNewSoundIsDeclaredAndPresent(String key, String file) throws Exception {

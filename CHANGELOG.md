@@ -323,6 +323,12 @@ salvo cofres, menas, interactuables y maquinaria, que el rayo solo rompe si les 
 - **Ambiente del Residuo Astral**: `residuo_loop.ogg` (loop de 8 s, drone sub opresivo, presion
   de ruido marron, gemidos lejanos y latidos) se prende con `ResiduoAmbience` mientras la
   misma condicion de la vision astral es verdadera y se corta al salir.
+- **Desfase Astral terminado**: el bono de +10% por nivel se aplica en `LivingDamageEvent.Pre`
+  (1.21.1) / `LivingDamageEvent` (1.20.1), **despues de armadura y resistencia**. Antes corria en
+  el evento entrante y la reduccion se comia la mayor parte del bono. Ademas el cuerpo marcado
+  ahora se ve: `DesfaseAura` (cliente, las dos patas) tira los pixeles astrales del haz
+  alrededor del cuerpo, con mas intensidad por nivel y End Rod desde el nivel 3; el primer
+  contacto y la subida al nivel maximo suenan `desfase_mark`.
 
 ---
 

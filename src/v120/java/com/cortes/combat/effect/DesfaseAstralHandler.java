@@ -4,12 +4,16 @@ import com.cortes.combat.registry.ModEffects;
 import com.cortes.combat.special.AstralRules;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /**
  * La pata 1.20.1 del bono del Desfase Astral. (o_o)
- * Mismo numero y mismo momento; el evento de dano tiene otro nombre. (^_^)
+ *
+ * <p>Mismo numero y mismo <b>momento</b>: {@code LivingDamageEvent} corre despues de armadura,
+ * resistencia y encantamientos, igual que {@code LivingDamageEvent.Pre} en 1.21.1. El
+ * {@code LivingHurtEvent} que estaba antes corria sobre el golpe crudo y la armadura se comia el
+ * bono. (^_^)</p>
  */
 public final class DesfaseAstralHandler {
 
@@ -17,7 +21,7 @@ public final class DesfaseAstralHandler {
     }
 
     @SubscribeEvent
-    public static void onHurt(LivingHurtEvent event) {
+    public static void onDamage(LivingDamageEvent event) {
         LivingEntity victim = event.getEntity();
         MobEffectInstance effect = victim.getEffect(ModEffects.desfaseAstral());
         if (effect == null) {

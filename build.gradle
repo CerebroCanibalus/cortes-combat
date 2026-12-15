@@ -666,6 +666,9 @@ if (!mc121) {
                 'com/cortes/combat/net/ColimadorTriggerPayload.java',
                 'com/cortes/combat/client/ColimadorBeamRenderer.java',
                 'com/cortes/combat/client/AstralVisionEffect.java',
+                // El efecto es el mismo; la busqueda del efecto cambia de Holder (1.21.1) a
+                // MobEffect (1.20.1). (o_o)
+                'com/cortes/combat/client/DesfaseAura.java',
                 // El Residuo Astral es BaseEntityBlock y el codec() del bloque no existe en
                 // 1.20.1; su renderer tambien cambia la API de vertice. (o_o)
                 'com/cortes/combat/block/ResiduoAstralBlock.java',

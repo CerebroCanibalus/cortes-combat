@@ -164,7 +164,7 @@ public final class Colimador {
         Beam beam = beam(player, level, AstralRules.beamRange(horizonte));
         List<LivingEntity> touched = touched(level, player, beam);
         for (LivingEntity target : touched) {
-            applyDesfase(target, deriva);
+            applyDesfase(level, target, deriva);
         }
         if (next.pulsesThisTick()) {
             burn(player, level, beam, next.ramp(), touched);
@@ -275,18 +275,30 @@ public final class Colimador {
     /**
      * Un toque del Desfase Astral: primer nivel al primer contacto, y uno mas cada dos segundos y
      * medio sobre la misma entidad, midiendo la duracion del propio efecto. (o_o)
+     *
+     * <p><b>La marca se oye.</b> El primer contacto deja un `desfase_mark` corto en el cuerpo y
+     * la subida al nivel maximo deja otro mas agudo: el efecto existia desde la ronda anterior y
+     * solo se veia en el HUD del que lo tenia, que en un enemigo no lo ve nadie. (^_^)</p>
      */
-    private static void applyDesfase(LivingEntity target, int deriva) {
+    private static void applyDesfase(ServerLevel level, LivingEntity target, int deriva) {
         MobEffectInstance current = target.getEffect(ModEffects.desfaseAstral());
+        double y = target.getY() + target.getBbHeight() * 0.5D;
         if (current == null) {
             target.addEffect(new MobEffectInstance(ModEffects.desfaseAstral(),
                     AstralRules.EFFECT_TICKS, 0, false, true));
+            soundAt(level, target.getX(), y, target.getZ(), "cortescombat:desfase_mark",
+                    0.9F, 0.9F + level.random.nextFloat() * 0.2F);
             return;
         }
         if (AstralRules.promotes(current.getDuration(), deriva)) {
             int amplifier = AstralRules.promotedAmplifier(current.getAmplifier());
             target.addEffect(new MobEffectInstance(ModEffects.desfaseAstral(),
                     AstralRules.EFFECT_TICKS, amplifier, false, true));
+            if (amplifier == AstralRules.MAX_AMPLIFIER
+                    && current.getAmplifier() < AstralRules.MAX_AMPLIFIER) {
+                soundAt(level, target.getX(), y, target.getZ(), "cortescombat:desfase_mark",
+                        1.0F, 1.15F);
+            }
         }
     }
 

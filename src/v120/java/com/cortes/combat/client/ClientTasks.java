@@ -44,6 +44,8 @@ public final class ClientTasks {
         WardenMindClient.tick(Minecraft.getInstance());
         // **Y la salida de la tierra de los infestados**, con el mismo reloj que la otra pata. (o_o)
         ClientEmerging.tick(Minecraft.getInstance());
+        // **Y la marca visible del Desfase Astral**, con el mismo enjambre. (o_o)
+        DesfaseAura.tick(Minecraft.getInstance());
         // **Y las animaciones por entidad de la libreria**, con el mismo reloj. (o_o)
         EntityAnimationClient.tick(Minecraft.getInstance());
         // **Every other player's clock, once per game tick.**

@@ -118,6 +118,7 @@
     ]
   },
   "colimador_shatter": { "sounds": [ { "name": "cortescombat:weapons/colimador_shatter" } ] },
+  "desfase_mark": { "sounds": [ { "name": "cortescombat:weapons/desfase_mark" } ] },
   "colimador_install": { "sounds": [ { "name": "cortescombat:weapons/colimador_install" } ] },
   "residuo_loop": { "sounds": [ { "name": "cortescombat:block/residuo_loop" } ] },
 

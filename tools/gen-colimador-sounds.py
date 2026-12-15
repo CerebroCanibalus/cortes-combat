@@ -235,6 +235,31 @@ def synthesize_hit(seed, variation):
     return fade_edges(normalize(mix, -15.0, -2.0), 0.004)
 
 
+def synthesize_mark():
+    duration = 0.55
+    n = int(duration * SR)
+    t = np.arange(n) / SR
+    rng = np.random.default_rng(707)
+    rise = t / duration
+
+    # Campana ascendente desafinada: la marca se clava. (o_o)
+    f = 420.0 * (1.0 + 2.1 * rise)
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    bell = np.sin(phase + 2.0 * np.sin(2 * np.pi * 9.0 * t))
+    bell *= np.exp(-t / 0.28) * np.clip(t / 0.02, 0.0, 1.0)
+    twin = np.sin(phase * 1.013 + 1.7 * np.sin(2 * np.pi * 5.3 * t))
+    twin *= np.exp(-t / 0.22) * 0.35
+
+    # Clic sub que la dispara. (o_o)
+    click = bandpass_noise(rng, n, 500.0, 3600.0) * np.exp(-t / 0.018)
+    sub = np.sin(2 * np.pi * 150.0 * t) * np.exp(-t / 0.07)
+
+    mix = 0.55 * bell + 0.3 * twin + 0.5 * click + 0.45 * sub
+    mix = np.tanh(mix * 1.2)
+    mix *= np.clip((duration - t) / 0.12, 0.0, 1.0)
+    return fade_edges(normalize(mix, -15.0, -2.5), 0.004)
+
+
 def synthesize_shatter():
     duration = 1.4
     n = int(duration * SR)
@@ -392,6 +417,8 @@ def main():
              "colimador_hit2")
     save_ogg(synthesize_shatter(), os.path.join("weapons", "colimador_shatter.ogg"),
              "colimador_shatter")
+    save_ogg(synthesize_mark(), os.path.join("weapons", "desfase_mark.ogg"),
+             "desfase_mark")
     save_ogg(synthesize_install(), os.path.join("weapons", "colimador_install.ogg"),
              "colimador_install")
     save_ogg(synthesize_residue_loop(), os.path.join("block", "residuo_loop.ogg"),
