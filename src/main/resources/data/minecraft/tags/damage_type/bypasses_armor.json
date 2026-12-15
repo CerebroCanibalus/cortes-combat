@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "cortescombat:warhammer_ignored_armour"
+    "cortescombat:warhammer_ignored_armour",
+    "cortescombat:manyfold"
   ]
 }

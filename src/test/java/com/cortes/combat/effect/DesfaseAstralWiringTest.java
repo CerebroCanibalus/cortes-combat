@@ -10,15 +10,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * El Desfase Astral aplica el bono despues de la armadura y se ve en el cuerpo marcado. (o_o)
+ * El Desfase Astral acumula el bono y lo cobra al apagarse en capas que colapsan, y la marca se ve
+ * en el cuerpo. (o_o)
  *
- * <p><b>Las dos mitades son mudas si se rompen.</b> Un evento de dano temprano multiplica el
- * golpe crudo y la armadura se come el bono sin un error en el log; una marca que solo vive en el
- * HUD del que la tiene no la ve nadie mas en el juego. Por eso el guard mira la forma de los dos
- * cuerpos y la pata 1.20.1 ademas del 1.21.1. (^_^)</p>
+ * <p><b>Las dos mitades son mudas si se rompen.</b> Un evento de dano que reescribiera el golpe
+ * en vez de acumular volveria a esconder el bono en la armadura; una marca que solo vive en el
+ * HUD no la ve nadie mas; y un colapso sin evento de tick nunca entrega las capas. Por eso el
+ * guard mira la forma de los dos cuerpos y las dos patas. (^_^)</p>
  */
 class DesfaseAstralWiringTest {
 
@@ -30,19 +32,28 @@ class DesfaseAstralWiringTest {
 
     @ParameterizedTest
     @CsvSource({
-            "src/main/java, LivingDamageEvent.Pre, getNewDamage, setNewDamage",
-            "src/v120/java, LivingDamageEvent, getAmount, setAmount",
+            "src/main/java, LivingDamageEvent.Pre, getNewDamage, setNewDamage, EntityTickEvent.Pre",
+            "src/v120/java, LivingDamageEvent, getAmount, setAmount, LivingTickEvent",
     })
-    @DisplayName("el bono se aplica sobre el dano que ya paso armadura y resistencia")
-    void theBonusLandsAfterTheArmour(String leg, String event, String getter, String setter) {
+    @DisplayName("el bono se acumula tras armadura y se cobra al final, no en el golpe")
+    void theBonusIsDeferredAndPaidAtTheEnd(String leg, String event, String getter,
+                                          String setter, String tickEvent) {
         String handler = source(Path.of(leg, "com", "cortes", "combat", "effect",
                 "DesfaseAstralHandler.java"));
         assertTrue(handler.contains(event),
                 leg + ": el handler no escucha " + event + " (el bono se diluye en la armadura)");
-        assertTrue(handler.contains(getter) && handler.contains(setter),
-                leg + ": el handler no lee/escribe el dano final del evento");
-        assertTrue(handler.contains("AstralRules.damageMultiplier"),
-                leg + ": el numero no sale de AstralRules");
+        assertTrue(handler.contains(getter),
+                leg + ": el handler no lee el dano final del evento");
+        assertFalse(handler.contains(setter),
+                leg + ": el handler reescribe el golpe en el acto en vez de acumularlo y cobrarlo al final");
+        assertTrue(handler.contains("AstralRules.collapseLayers"),
+                leg + ": los niveles del colapso no salen de AstralRules");
+        assertTrue(handler.contains("release()"),
+                leg + ": el handler no libera la deuda cuando el efecto se apaga");
+        assertTrue(handler.contains("state.hit()") && handler.contains("state.tick()"),
+                leg + ": las capas no se entregan en sucesion");
+        assertTrue(handler.contains(tickEvent),
+                leg + ": falta el evento de tick que entrega las capas (necesita " + tickEvent + ")");
     }
 
     @ParameterizedTest
@@ -50,7 +61,7 @@ class DesfaseAstralWiringTest {
             "src/main/java",
             "src/v120/java",
     })
-    @DisplayName("la marca visible se tickea en el cliente y tira los pixeles astrales")
+    @DisplayName("la marca visible se tickea en el cliente y se ve desde el nivel uno")
     void theMarkIsDrawnOnTheBody(String leg) {
         String tasks = source(Path.of(leg, "com", "cortes", "combat", "client", "ClientTasks.java"));
         assertTrue(tasks.contains("DesfaseAura.tick("),
@@ -61,16 +72,26 @@ class DesfaseAstralWiringTest {
                 leg + ": la marca no busca el efecto en los cuerpos");
         assertTrue(aura.contains("COLIMADOR_SPARK"),
                 leg + ": la marca no usa el pixel astral del haz");
+        assertTrue(aura.contains("1 + level_ * 2"),
+                leg + ": la marca vuelve a tirar un solo pixel en nivel uno y no se ve");
         assertTrue(aura.contains("END_ROD"),
                 leg + ": la marca no crece con el nivel (falta el End Rod)");
     }
 
     @Test
-    @DisplayName("la marca suena y el archivo esta declarado en sounds.json")
+    @DisplayName("la marca suena, el colapso estalla y el archivo esta declarado en sounds.json")
     void theMarkIsHeard() {
         String colimador = source(MAIN.resolve("special/Colimador.java"));
         assertTrue(colimador.contains("cortescombat:desfase_mark"),
                 "applyDesfase no reproduce la marca de primer contacto o de nivel maximo");
+        for (String leg : new String[]{"src/main/java", "src/v120/java"}) {
+            String handler = source(Path.of(leg, "com", "cortes", "combat", "effect",
+                    "DesfaseAstralHandler.java"));
+            assertTrue(handler.contains("cortescombat:desfase_mark"),
+                    leg + ": el colapso de las capas no suena");
+            assertTrue(handler.contains("COLIMADOR_SPARK") && handler.contains("END_ROD"),
+                    leg + ": el colapso de las capas no estalla en pixeles");
+        }
         String json;
         try {
             json = Files.readString(Path.of("src", "main", "resources", "assets", "cortescombat",

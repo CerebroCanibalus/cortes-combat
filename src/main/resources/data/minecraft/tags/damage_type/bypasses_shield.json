@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "cortescombat:warhammer_partial"
+    "cortescombat:warhammer_partial",
+    "cortescombat:manyfold"
   ]
 }

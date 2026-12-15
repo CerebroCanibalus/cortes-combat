@@ -119,6 +119,13 @@ public final class Colimador {
         }
         ColimadorState next = state.tick();
         ColimadorState previous = state;
+        // **El cebado suena en el borde y ANTES de la puerta del haz.** La comprobacion vivia
+        // despues del `return` que sale mientras todavia no hay haz, asi que no se ejecutaba
+        // nunca: el arma cargaba en silencio. (o_o)
+        if (previous.ticks() == 0 && next.charging()) {
+            soundAt(level, player.getX(), player.getY() + 1.0D, player.getZ(),
+                    "cortescombat:colimador_charge", 1.0F, 1.0F);
+        }
         if (!next.firing()) {
             CombatState.setColimador(player, next);
             return;
@@ -147,13 +154,7 @@ public final class Colimador {
             return;
         }
         CombatState.setColimador(player, next);
-        // **Los bordes del sonido del arma**: `setHeld` deja el estado en ticks=0, asi que el
-        // primer tick del cebado es `previous.ticks()==0`; el disparo (la constelacion entera)
-        // sale al terminar el cebado. (o_o)
-        if (previous.ticks() == 0 && next.charging()) {
-            soundAt(level, player.getX(), player.getY() + 1.0D, player.getZ(),
-                    "cortescombat:colimador_charge", 1.0F, 1.0F);
-        }
+        // **El borde del disparo**: el cebado termino y la constelacion entera sale. (o_o)
         if (previous.charging() && next.firing()) {
             // El cebado termino: la constelacion se dispara y el cristal canta detras. (o_o)
             soundAt(level, player.getX(), player.getY() + 1.0D, player.getZ(),

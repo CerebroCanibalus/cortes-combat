@@ -238,5 +238,7 @@
   "tooltip.cortescombat.special.slam": "Click derecho: golpe en el suelo",
   "tooltip.cortescombat.special.sweep": "Click derecho: barrido por el suelo",
   "tooltip.cortescombat.special.throw": "Click derecho: lanzamiento",
-  "tooltip.cortescombat.targets": "Objetivos: %s"
+  "tooltip.cortescombat.targets": "Objetivos: %s",
+  "death.attack.cortescombat.manyfold": "%1$s dejó de ser alguien, el Manyfold lo ha reclamado.",
+  "death.attack.cortescombat.manyfold.player": "%1$s dejó de ser alguien, el Manyfold lo ha reclamado."
 }

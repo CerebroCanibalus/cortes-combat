@@ -42,6 +42,11 @@ public final class ModDamageTypes {
             Registries.DAMAGE_TYPE,
             ResourceIds.rl("warden_maul"));
 
+    /** El Manyfold: el Residuo Astral que reclama al cuerpo totalmente hundido. (o_o) */
+    public static final ResourceKey<DamageType> MANYFOLD = ResourceKey.create(
+            Registries.DAMAGE_TYPE,
+            ResourceIds.rl("manyfold"));
+
     private ModDamageTypes() {
     }
 
@@ -66,6 +71,11 @@ public final class ModDamageTypes {
     /** El golpe basico del Warden: el bicho como causante y como directo. (o_o) */
     public static DamageSource wardenMaul(net.minecraft.world.entity.LivingEntity from) {
         return new DamageSource(holderFor(from, WARDEN_MAUL), from, from);
+    }
+
+    /** La fuente del Manyfold: sin atacante, con el tipo sin armadura. (o_o) */
+    public static DamageSource manyfold(net.minecraft.world.entity.LivingEntity victim) {
+        return new DamageSource(holderFor(victim, MANYFOLD));
     }
 
     private static net.minecraft.core.Holder<DamageType> holderFor(

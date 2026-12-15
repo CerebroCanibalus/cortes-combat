@@ -41,6 +41,27 @@ public final class AstralRules {
 
     public static final int DERIVA_MAX_LEVEL = 2;
 
+    /** Tick entre golpe y golpe de las capas que colapsan cuando el efecto se apaga. (o_o) */
+    public static final int COLLAPSE_INTERVAL_TICKS = 3;
+
+    /**
+     * Las capas que golpean al apagarse el efecto: una por nivel, con el piso y el tope. (o_o)
+     */
+    public static int collapseLayers(int amplifier) {
+        return Math.max(1, Math.min(MAX_LEVEL, amplifier + 1));
+    }
+
+    /**
+     * La parte amplificada de un golpe: diez puntos por nivel, sobre lo que ya paso armadura. (o_o)
+     * No se cobra en el momento: se acumula y se cobra al final, en una capa por nivel. (^_^)
+     */
+    public static double amplifiedShare(float damage, int layers) {
+        if (damage <= 0.0F || layers <= 0) {
+            return 0.0D;
+        }
+        return damage * BONUS_PER_LEVEL * Math.min(MAX_LEVEL, layers);
+    }
+
     // ------------------------------------------------------------ La lente
 
     /** Ochocientos usos: cuarenta segundos a rampa maxima. (o_o) */
@@ -112,6 +133,21 @@ public final class AstralRules {
 
     /** Lo que dura la conmocion visual refrescada por tick al pisarlo. (o_o) */
     public static final int RESIDUE_CONFUSION_TICKS = 60;
+
+    /** Camara lenta dentro del residuo: factor horizontal de velocidad. (o_o) */
+    public static final double RESIDUE_SLOW_XZ = 0.45D;
+
+    /** Camara lenta dentro del residuo: factor vertical; la gravedad sigue, el descenso es lento. (o_o) */
+    public static final double RESIDUE_SLOW_Y = 0.12D;
+
+    /**
+     * El dano del Manyfold: totalmente hundido en dos capas de residuo, ignora armadura y mata
+     * en el acto. (o_o)
+     */
+    public static final float MANYFOLD_DAMAGE = 1000.0F;
+
+    /** Las dos capas de residuo que tienen que cubrir el cuerpo entero. (o_o) */
+    public static final int MANYFOLD_LAYERS = 2;
 
     /**
      * Bloques que el rayo no convierte en residuo: cofres, menas, interactuables y maquinaria.

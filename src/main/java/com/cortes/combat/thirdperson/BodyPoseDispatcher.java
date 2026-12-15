@@ -171,6 +171,11 @@ public final class BodyPoseDispatcher {
         // which meant a hundred lines of gating no test could reach and the only verification was
         // a playtest. The parry was already missed once exactly that way, and a gate left out of
         // a rewrite renders a weapon whose arm does not move without failing anything.
+        // **La segunda mano sale de la misma tabla que el resto de las manos.** El Colimador
+        // no tiene perfil de arma, asi que la pregunta va por la clase de item (Hands.policyOf)
+        // y no por el molde. (o_o)
+        boolean twoHanded = com.cortes.combat.core.weapon.HandRules.isTwoHanded(
+                com.cortes.combat.hands.Hands.policyOf(stack));
         BodyPose main = PoseSolver.body(new PoseState(
                 stats.profile(),
                 stats.charge(),
@@ -180,7 +185,8 @@ public final class BodyPoseDispatcher {
                 // La pose del pack si el arma en mano nombra una que exista; si no, el
                 // perfil del molde. Misma puerta que la primera persona, para que la mano
                 // y el brazo no cuenten dos historias distintas. (⌒‿⌒)
-                viewmodel));
+                viewmodel,
+                twoHanded));
         // **El golpe sonico REEMPLAZA la pose del cuerpo.** Los dos punos al pecho y los brazos
         // abiertos usan las dos manos y el torso: sumarlos a la pose del arma (que en los guantes
         // es un puno normal) daria un cuerpo con dos intenciones a la vez. Misma regla que el

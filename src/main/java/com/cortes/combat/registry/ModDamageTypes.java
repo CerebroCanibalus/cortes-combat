@@ -81,6 +81,17 @@ public final class ModDamageTypes {
             Registries.DAMAGE_TYPE,
             ResourceIds.rl("warden_maul"));
 
+    /**
+     * El Manyfold: el Residuo Astral que reclama al cuerpo totalmente hundido. (o_o)
+     *
+     * <p><b>Esta en {@code bypasses_armor} y {@code bypasses_shield} a proposito</b>: el jugador
+     * que quedo cubierto por dos capas de residuo no se salva con una armadura ni con un escudo.
+     * El mensaje de muerte es propio y sale de {@code message_id}. (^_^)</p>
+     */
+    public static final ResourceKey<DamageType> MANYFOLD = ResourceKey.create(
+            Registries.DAMAGE_TYPE,
+            ResourceIds.rl("manyfold"));
+
     private ModDamageTypes() {
     }
 
@@ -144,5 +155,10 @@ public final class ModDamageTypes {
      */
     public static DamageSource wardenMaul(net.minecraft.world.entity.LivingEntity from) {
         return from.damageSources().source(WARDEN_MAUL, from);
+    }
+
+    /** La fuente del Manyfold: sin atacante, con el tipo sin armadura. (o_o) */
+    public static DamageSource manyfold(net.minecraft.world.entity.LivingEntity victim) {
+        return victim.damageSources().source(MANYFOLD);
     }
 }

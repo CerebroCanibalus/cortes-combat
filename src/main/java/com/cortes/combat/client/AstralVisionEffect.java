@@ -82,6 +82,10 @@ public final class AstralVisionEffect {
     }
 
     static boolean standingOnResidue(Minecraft mc, LocalPlayer player) {
-        return mc.level.getBlockState(player.getOnPos()).is(ModBlocks.RESIDUO_ASTRAL.get());
+        // **Dentro del bloque tambien cuenta.** El residuo se atraviesa: el jugador cae a
+        // traves de el y getOnPos() puede devolver el bloque de abajo, asi que se mira la
+        // celda del cuerpo tambien. (o_o)
+        return mc.level.getBlockState(player.getOnPos()).is(ModBlocks.RESIDUO_ASTRAL.get())
+                || mc.level.getBlockState(player.blockPosition()).is(ModBlocks.RESIDUO_ASTRAL.get());
     }
 }

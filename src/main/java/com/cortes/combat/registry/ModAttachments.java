@@ -5,6 +5,7 @@ import com.cortes.combat.attack.PressBuffer;
 import com.cortes.combat.state.ArcabuzState;
 import com.cortes.combat.state.ChargeState;
 import com.cortes.combat.state.ColimadorState;
+import com.cortes.combat.state.DesfaseCollapse;
 import com.cortes.combat.state.CooldownState;
 import com.cortes.combat.state.ContragolpeWindow;
 import com.cortes.combat.state.GuardFree;
@@ -153,6 +154,17 @@ public final class ModAttachments {
             ATTACHMENT_TYPES.register("colimador", () -> AttachmentType.builder(() -> ColimadorState.OFF)
                     .serialize(ColimadorState.CODEC)
                     .build());
+
+    /**
+     * La deuda del Desfase Astral: lo amplificado que se cobra en capas al apagarse el efecto. (o_o)
+     *
+     * <p><b>Sin codec.</b> Un colapso dura decimas de segundo y no sobrevive a guardar el mundo:
+     * lo que no tiene que sobrevivir a la sesion no se escribe en el NBT, como el contragolpe.
+     * (^_^)</p>
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<DesfaseCollapse>> DESFASE_COLLAPSE =
+            ATTACHMENT_TYPES.register("desfase_collapse",
+                    () -> AttachmentType.builder(() -> DesfaseCollapse.NONE).build());
 
     /** Sabre parry window and its 5s cooldown. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ParryState>> PARRY =

@@ -310,6 +310,13 @@ public class CortesLanguageProvider extends LanguageProvider {
         // inventario, y el mensaje lo dice para que el jugador no lo busque.
         add("message.cortescombat.two_handed",
                 "%1$s se lleva las dos manos: tu %2$s pasó al inventario.");
+        // El Manyfold: el mensaje de muerte del cuerpo hundido en dos capas de Residuo Astral.
+        // Se agrega tambien la variante .player porque si el jugador recibio un golpe antes de
+        // morir, el juego elige esa clave con dos argumentos. (o_o)
+        add("death.attack.cortescombat.manyfold",
+                "%1$s dejó de ser alguien, el Manyfold lo ha reclamado.");
+        add("death.attack.cortescombat.manyfold.player",
+                "%1$s dejó de ser alguien, el Manyfold lo ha reclamado.");
         add("tooltip.cortescombat.charged_damage", "%s de daño cargado");
         add("tooltip.cortescombat.attack_speed", "%s golpes por segundo");
         add("tooltip.cortescombat.range", "%s de alcance");
@@ -414,6 +421,10 @@ public class CortesLanguageProvider extends LanguageProvider {
         add("tooltip.cortescombat.damage", "%s Damage");
         add("message.cortescombat.two_handed",
                 "%1$s takes both hands: your %2$s went to your inventory.");
+        add("death.attack.cortescombat.manyfold",
+                "%1$s stopped being someone; the Manyfold has claimed them.");
+        add("death.attack.cortescombat.manyfold.player",
+                "%1$s stopped being someone; the Manyfold has claimed them.");
         add("tooltip.cortescombat.charged_damage", "%s Charged Damage");
         add("tooltip.cortescombat.attack_speed", "%s Attacks per Second");
         add("tooltip.cortescombat.range", "%s Reach");

@@ -2535,3 +2535,31 @@ resultado de hoy es identico (tabla y YAML dicen 6.5/32/24), pero `shot:` pasa a
 demas claves. Lo guarda `ShotConeLayerTest`, que mira la forma de los dos cuerpos.
 
 **Estado:** 1924 tests verdes, las dos patas compilan.
+
+## Ronda del Manyfold (2026-12-15)
+
+- **El cebado del Colimador suena**: la comprobacion de `colimador_charge` vivia despues del
+  `return` que sale mientras el arma todavia carga, asi que nunca se ejecutaba. Ahora el borde
+  suena antes de la puerta del haz.
+- **Desfase Astral al final y visible**: la parte amplificada (+10 %/nivel) ya no se multiplica
+  en el golpe. Se acumula por cuerpo (`DesfaseCollapse`: attachment en 1.21.1, bolsa de
+  capacidades en 1.20.1) y, al apagarse el efecto, se cobra en **una capa por nivel y en
+  sucesion** (un golpe cada 3 ticks) con estallido de pixeles y `desfase_mark`. La marca del
+  cuerpo (`DesfaseAura`) paso de un pixel por pasada en nivel I a `1 + 2*nivel` pixeles y End
+  Rod desde el nivel II. Verificado en cliente: golem 100 -> 50.125 por el haz y, al expirar el
+  efecto, dos capas que sumaron exactamente 7.238 de deuda (100 -> 42.887).
+- **El Colimador es de dos manos** (`HandRules.COLIMADOR`, `Hands.policyOf`): la offhand se
+  vacia al inventario con el aviso (y el aviso ya nombra el item, no "Air"); en tercera persona
+  el brazo izquierdo agarra el astil (`PoseState.twoHanded` + `BodyPoses.onTheHaft()`).
+- **El Residuo Astral se atraviesa**: `noCollission`; dentro frena en camara lenta
+  (`makeStuckInBlock` 0.45/0.12) y mantiene confusion + dano cada 10 s; la vision astral y su
+  ambiente miran tambien la celda que ocupa el cuerpo. **Totalmente hundido en 2 capas** recibe
+  el dano del Manyfold (1000, tipo `cortescombat:manyfold` en `bypasses_armor` y
+  `bypasses_shield`, sin inmunidad) y el mensaje de muerte propio:
+  `<jugador> dejo de ser alguien, el Manyfold lo ha reclamado.` Verificado en cliente: caida
+  lenta de -49 a -50.74 en ~3 s y muerte al quedar cubierto.
+- **Libro con pluma en el Residuo**: al caer como item dentro del bloque se convierte en un
+  libro escrito (16 paginas: el primer codigo del Manyfold en todas y el segundo al final de la
+  ultima; titulo y autor `Manyfold`).
+- `docs/colimador-rework.md` al dia; **1994 tests verdes**, ambas patas compilan, jars 1.7.0
+  redesplegados.

@@ -46,14 +46,24 @@ public final class DesfaseAura {
             }
             int level_ = Math.min(5, effect.getAmplifier() + 1);
             double height = entity.getBbHeight();
-            double y = entity.getY() + 0.15D + entity.getRandom().nextDouble() * height;
-            double angle = entity.getRandom().nextDouble() * Math.PI * 2.0D;
-            double radius = 0.35D + 0.06D * level_;
-            double x = entity.getX() + Math.cos(angle) * radius;
-            double z = entity.getZ() + Math.sin(angle) * radius;
-            level.addParticle(ModParticleTypes.COLIMADOR_SPARK.get(), x, y, z, 0.0D, 0.015D, 0.0D);
-            if (level_ >= 3 && entity.getRandom().nextFloat() < 0.5F) {
-                level.addParticle(ParticleTypes.END_ROD, x, y, z, 0.0D, 0.01D, 0.0D);
+            // **Un enjambre que se ve desde el nivel uno.** Antes el nivel uno tiraba un solo
+            // pixel cada cuatro ticks y en un cuerpo no se distinguia de nada; ahora cada capa
+            // suma dos pixeles, y desde el nivel dos asoman las agujas de End Rod. (o_o)
+            int sparks = 1 + level_ * 2;
+            for (int i = 0; i < sparks; i++) {
+                double y = entity.getY() + 0.1D + entity.getRandom().nextDouble() * height;
+                double angle = entity.getRandom().nextDouble() * Math.PI * 2.0D;
+                double radius = 0.35D + 0.06D * level_;
+                double x = entity.getX() + Math.cos(angle) * radius;
+                double z = entity.getZ() + Math.sin(angle) * radius;
+                level.addParticle(ModParticleTypes.COLIMADOR_SPARK.get(), x, y, z, 0.0D, 0.02D, 0.0D);
+            }
+            if (level_ >= 2 && entity.getRandom().nextFloat() < 0.5F) {
+                double y = entity.getY() + 0.1D + entity.getRandom().nextDouble() * height;
+                double angle = entity.getRandom().nextDouble() * Math.PI * 2.0D;
+                double radius = 0.4D + 0.06D * level_;
+                level.addParticle(ParticleTypes.END_ROD, entity.getX() + Math.cos(angle) * radius,
+                        y, entity.getZ() + Math.sin(angle) * radius, 0.0D, 0.012D, 0.0D);
             }
         }
     }

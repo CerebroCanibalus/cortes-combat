@@ -6,6 +6,7 @@ import com.cortes.combat.guard.GuardStamp;
 import com.cortes.combat.state.Adrenalina;
 import com.cortes.combat.state.ChargeState;
 import com.cortes.combat.state.ColimadorState;
+import com.cortes.combat.state.DesfaseCollapse;
 import com.cortes.combat.state.ContragolpeWindow;
 import com.cortes.combat.state.CooldownState;
 import com.cortes.combat.state.CorteGemelo;
@@ -310,6 +311,15 @@ public final class CombatState {
         bag(entity).colimador = state;
     }
 
+    /** La deuda del Desfase Astral, en la bolsa de capacidades. (o_o) */
+    public static DesfaseCollapse desfaseCollapse(Entity entity) {
+        return bag(entity).desfaseCollapse;
+    }
+
+    public static void setDesfaseCollapse(Entity entity, DesfaseCollapse state) {
+        bag(entity).desfaseCollapse = state;
+    }
+
     public static StreakState palizaStreak(Entity entity) {
         return bag(entity).palizaStreak;
     }
@@ -447,6 +457,7 @@ public final class CombatState {
         GloveCombo gloveCombo = GloveCombo.EMPTY;
         WardenSonic wardenSonic = WardenSonic.IDLE;
         ColimadorState colimador = ColimadorState.OFF;
+        DesfaseCollapse desfaseCollapse = DesfaseCollapse.NONE;
 
         @Override
         public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {

@@ -123,6 +123,10 @@ public final class ModBlocks {
                     BlockBehaviour.Properties.of()
                             .strength(0.4F, 0.4F)
                             .lightLevel(state -> 6)
+                            // **Se atraviesa, no se pisa.** Sin colision el jugador cae dentro
+                            // y el residuo lo frena en camara lenta. (o_o)
+                            .noCollission()
+                            .noOcclusion()
                             .sound(SoundType.SCULK)));
 
     /** El item que expone el Residuo Astral en creativo y lo permite colocar. (o_o) */

@@ -37,6 +37,11 @@ public final class Hands {
         if (stack != null && stack.getItem() instanceof net.minecraft.world.item.BowItem) {
             return HandRules.BOW;
         }
+        // **El Colimador, tambien por clase de item.** No tiene perfil porque su verbo no es un
+        // golpe; pero el taladro se maneja con las dos manos, y esa es una pregunta de manos. (o_o)
+        if (stack != null && stack.getItem() instanceof com.cortes.combat.item.ColimadorItem) {
+            return HandRules.COLIMADOR;
+        }
         if (stack == null || stack.isEmpty()) {
             // **Una mano vacia no es "un arma de una mano": es una mano.** La respuesta la da la
             // tabla, que a un perfil que no existe le responde lo que no le quita una mano a
@@ -135,6 +140,9 @@ public final class Hands {
         }
         if (HandRules.offhandOccupied(mainPolicy(player))) {
             // La main se llevo las dos manos: lo que hay en la offhand sale.
+            // **El nombre se guarda ANTES de `give`**: `Inventory#add` consume el stack que
+            // entra y el mensaje decia "tu Air" en vez del item que se movio. (o_o)
+            var offName = off.getHoverName();
             player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
             give(player, off);
             // **Y el jugador se entera.** Un item que desaparece sin decir nada es la peor
@@ -143,7 +151,7 @@ public final class Hands {
             // esta a salvo -- porque las dos son la misma noticia.
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
                     "message.cortescombat.two_handed",
-                    player.getMainHandItem().getHoverName(), off.getHoverName()), false);
+                    player.getMainHandItem().getHoverName(), offName), false);
         }
     }
 

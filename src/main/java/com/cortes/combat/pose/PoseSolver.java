@@ -138,7 +138,9 @@ public final class PoseSolver {
         // otro brazo (-52) y la guardia tambien lo mueve (-10): esas son el brazo del astil en
         // otra posicion, y el astil dice donde esta la mano. Sumados dan la pose del astil,
         // que es lo que un jugador ve de espaldas.</p>
-        if (com.cortes.combat.core.weapon.HandRules.isTwoHanded(state.weapon())) {
+        // **El Colimador no tiene perfil, asi que las dos manos llegan por el estado.** El
+        // taladro se sostiene igual que el arcabuz: el brazo izquierdo en el astil. (o_o)
+        if (com.cortes.combat.core.weapon.HandRules.isTwoHanded(state.weapon()) || state.twoHanded()) {
             pose = pose.plus(BodyPoses.onTheHaft());
         }
 

@@ -238,5 +238,7 @@
   "tooltip.cortescombat.special.slam": "Right Click: ground slam",
   "tooltip.cortescombat.special.sweep": "Right Click: ground sweep",
   "tooltip.cortescombat.special.throw": "Right Click: throw",
-  "tooltip.cortescombat.targets": "Targets: %s"
+  "tooltip.cortescombat.targets": "Targets: %s",
+  "death.attack.cortescombat.manyfold": "%1$s stopped being someone; the Manyfold has claimed them.",
+  "death.attack.cortescombat.manyfold.player": "%1$s stopped being someone; the Manyfold has claimed them."
 }

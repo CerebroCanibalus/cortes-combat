@@ -51,7 +51,14 @@ public record PoseState(WeaponProfile weapon,
                         GuardProfile guard,
                         boolean vanillaShield,
                         ViewModelInput channels,
-                        ViewModelProfile viewmodel) {
+                        ViewModelProfile viewmodel,
+                        boolean twoHanded) {
+
+    /** La firma de siempre, sin el dato de las dos manos: false. (o_o) */
+    public PoseState(WeaponProfile weapon, ChargeProfile charge, GuardProfile guard,
+                     boolean vanillaShield, ViewModelInput channels, ViewModelProfile viewmodel) {
+        this(weapon, charge, guard, vanillaShield, channels, viewmodel, false);
+    }
 
     /**
      * Nobody doing anything: no weapon, no channels, no pose.
@@ -63,7 +70,7 @@ public record PoseState(WeaponProfile weapon,
      */
     public static final PoseState STILL = new PoseState(
             WeaponProfile.NONE, null, null, false,
-            ViewModelInput.RESTING, ViewModelProfile.NONE);
+            ViewModelInput.RESTING, ViewModelProfile.NONE, false);
 
     public PoseState {
         // **Nulls are normalised in the constructor and not checked at each read.** `charge` and
@@ -79,12 +86,12 @@ public record PoseState(WeaponProfile weapon,
 
     /** The same player, one frame later. */
     public PoseState withChannels(ViewModelInput next) {
-        return new PoseState(weapon, charge, guard, vanillaShield, next, viewmodel);
+        return new PoseState(weapon, charge, guard, vanillaShield, next, viewmodel, twoHanded);
     }
 
     /** The same player holding something else. */
     public PoseState withWeapon(WeaponProfile next, ChargeProfile nextCharge) {
-        return new PoseState(next, nextCharge, guard, vanillaShield, channels, viewmodel);
+        return new PoseState(next, nextCharge, guard, vanillaShield, channels, viewmodel, twoHanded);
     }
 
     /**

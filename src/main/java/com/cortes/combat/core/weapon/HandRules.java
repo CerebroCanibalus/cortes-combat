@@ -73,6 +73,14 @@ public final class HandRules {
      */
     public static final HandPolicy BOW = HandPolicy.TWO_HANDED;
 
+    /**
+     * El Colimador: <b>dos manos</b>, como el arcabuz, y por la misma razon -- no tiene perfil
+     * de arma, asi que su politica vive al lado de la tabla y {@code Hands} la consulta por
+     * clase de item. El taladro se sostiene con las dos manos y el brazo izquierdo va en el
+     * astil. (o_o)
+     */
+    public static final HandPolicy COLIMADOR = HandPolicy.TWO_HANDED;
+
     private static final Map<WeaponProfile, HandPolicy> POLICIES = policies();
 
     private static Map<WeaponProfile, HandPolicy> policies() {

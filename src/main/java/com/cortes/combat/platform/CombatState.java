@@ -7,6 +7,7 @@ import com.cortes.combat.state.Adrenalina;
 import com.cortes.combat.state.ChargeState;
 import com.cortes.combat.state.ContragolpeWindow;
 import com.cortes.combat.state.ColimadorState;
+import com.cortes.combat.state.DesfaseCollapse;
 import com.cortes.combat.state.CooldownState;
 import com.cortes.combat.state.CorteGemelo;
 import com.cortes.combat.state.FallDeferral;
@@ -270,6 +271,15 @@ public final class CombatState {
 
     public static void setColimador(Entity entity, ColimadorState state) {
         entity.setData(ModAttachments.COLIMADOR.get(), state);
+    }
+
+    /** La deuda del Desfase Astral: ver {@link DesfaseCollapse}. (o_o) */
+    public static DesfaseCollapse desfaseCollapse(Entity entity) {
+        return entity.getData(ModAttachments.DESFASE_COLLAPSE.get());
+    }
+
+    public static void setDesfaseCollapse(Entity entity, DesfaseCollapse state) {
+        entity.setData(ModAttachments.DESFASE_COLLAPSE.get(), state);
     }
 
     /** La serie de la pala. The same record as the hammer's, on its own clock. */
