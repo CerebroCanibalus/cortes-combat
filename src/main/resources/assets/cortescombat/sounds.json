@@ -109,6 +109,17 @@
 
   "sonic_beam": { "sounds": [ { "name": "cortescombat:weapons/sonic_beam", "attenuation_distance": 48 } ] },
   "colimador_beam": { "sounds": [ { "name": "cortescombat:weapons/colimador_beam" } ] },
+  "colimador_charge": { "sounds": [ { "name": "cortescombat:weapons/colimador_charge" } ] },
+  "colimador_fire": { "sounds": [ { "name": "cortescombat:weapons/colimador_fire", "attenuation_distance": 48 } ] },
+  "colimador_hit": {
+    "sounds": [
+      { "name": "cortescombat:weapons/colimador_hit1", "weight": 1 },
+      { "name": "cortescombat:weapons/colimador_hit2", "weight": 1 }
+    ]
+  },
+  "colimador_shatter": { "sounds": [ { "name": "cortescombat:weapons/colimador_shatter" } ] },
+  "colimador_install": { "sounds": [ { "name": "cortescombat:weapons/colimador_install" } ] },
+  "residuo_loop": { "sounds": [ { "name": "cortescombat:block/residuo_loop" } ] },
 
 
   "guante_hit": { "sounds": [ { "name": "cortescombat:weapons/guante_hit" } ] },

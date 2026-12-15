@@ -2,6 +2,7 @@ package com.cortes.combat.client;
 
 import com.cortes.combat.item.ColimadorItem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.model.BakedModel;
@@ -9,6 +10,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
@@ -21,6 +24,13 @@ import org.joml.Vector3f;
  * El resultado es la punta del cuadro {@code lente} del modelo {@code weapon/colimador}. El haz
  * se dibuja desde ahi hasta el destino que mando el servidor, asi que nace en el cristal y
  * termina en la mira. (^_^)</p>
+ *
+ * <p><b>Y el frame de la mano trae la camara adentro.</b> {@code GameRenderer#renderItemInHand}
+ * arma el {@code PoseStack} de las manos con la rotacion <em>inversa</em> de la camara a la
+ * izquierda; el renderer la cancela con el modelview. Leer la matriz tal cual y volver a rotarla
+ * por la camara en el renderer aplica la rotacion dos veces: el lente queda fijo al mundo en vez
+ * de pegado al arma y el haz se dispara desde el costado cuando giras. Por eso aca se le saca
+ * esa rotacion antes de transformar el punto. (o_o)</p>
  */
 public final class ColimadorLens {
 
@@ -58,8 +68,13 @@ public final class ColimadorLens {
                 ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
                 : ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
         BakedModel model = mc.getItemRenderer().getModel(stack, player.level(), player, 0);
+        Camera camera = mc.gameRenderer.getMainCamera();
         PoseStack local = new PoseStack();
-        local.last().pose().set(pose.last().pose());
+        // **Se saca la rotacion de camara que el poseStack de la mano trae a la izquierda**:
+        // `rot(q_conj) * (rot(q) * T)` = T, el frame de la vista de verdad. (o_o)
+        local.last().pose()
+                .set(new Matrix4f().rotation(camera.rotation().conjugate(new Quaternionf())))
+                .mul(pose.last().pose());
         model.getTransforms().getTransform(context).apply(!right, local);
         local.translate(-0.5F, -0.5F, -0.5F);
         VIEW.set(LENS_X, LENS_Y, LENS_Z);

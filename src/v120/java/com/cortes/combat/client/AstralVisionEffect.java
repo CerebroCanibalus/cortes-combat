@@ -37,13 +37,17 @@ public final class AstralVisionEffect {
         Minecraft mc = Minecraft.getInstance();
         GameRenderer renderer = mc.gameRenderer;
         if (mc.level == null || mc.player == null) {
+            // Sin mundo no hay Residuo: el ambiente opresivo se corta con la vision. (o_o)
+            ResiduoAmbience.update(mc, false);
             if (active) {
                 stopIfOurs(renderer);
                 active = false;
             }
             return;
         }
-        if (!standingOnResidue(mc, mc.player)) {
+        boolean onResidue = standingOnResidue(mc, mc.player);
+        ResiduoAmbience.update(mc, onResidue);
+        if (!onResidue) {
             if (active) {
                 stopIfOurs(renderer);
                 active = false;

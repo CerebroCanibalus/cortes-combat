@@ -309,6 +309,20 @@ salvo cofres, menas, interactuables y maquinaria, que el rayo solo rompe si les 
   vineta y tinte astral. Reemplaza la vieja capa de pantalla (`AstralVisionLayer`); el reloj
   viaja por el uniform `AstralTime` en segundos, asi que no usa el `Time` de vanilla que se
   repite cada segundo.
+- **El haz ya no se despega del arma**: el `PoseStack` de la mano que entrega
+  `GameRenderer#renderItemInHand` trae la rotacion inversa de la camara a la izquierda; leerlo
+  asi y rotarlo otra vez en el renderer aplicaba la rotacion dos veces y el lente quedaba fijo
+  al mundo (el haz salia del costado al girar). `ColimadorLens` ahora le saca esa rotacion
+  antes de transformar el punto.
+- **Sonidos del Colimador**: `colimador_charge` (cebado), `colimador_fire` (el disparo de la
+  constelacion), `colimador_hit` (dos tomas, impacto en enemigo), `colimador_shatter` (se
+  rompe la lente) y `colimador_install` (lente nueva), sintetizados por
+  `tools/gen-colimador-sounds.py`. El impacto de cada pulso ahora tambien suena y estalla en
+  pixeles astrales + End Rod + chispas en el punto de contacto; el cuerpo bajo el haz lleva su
+  propio enjambre de chispas cada tick.
+- **Ambiente del Residuo Astral**: `residuo_loop.ogg` (loop de 8 s, drone sub opresivo, presion
+  de ruido marron, gemidos lejanos y latidos) se prende con `ResiduoAmbience` mientras la
+  misma condicion de la vision astral es verdadera y se corta al salir.
 
 ---
 

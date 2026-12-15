@@ -2,6 +2,7 @@ package com.cortes.combat.special;
 
 import com.cortes.combat.enchant.CombatEnchantments;
 import com.cortes.combat.net.ColimadorBeamPayload;
+import com.cortes.combat.sound.CombatSounds;
 import com.cortes.combat.platform.CombatPackets;
 import com.cortes.combat.platform.CombatState;
 import com.cortes.combat.platform.WeaponData;
@@ -139,15 +140,26 @@ public final class Colimador {
         if (AstralRules.lensBurn(0, elapsed, pulido) >= lens) {
             // La lente se acabo: se guarda el cero una vez y el haz se apaga. (o_o)
             WeaponData.setColimadorLens(stack, 0);
+            soundAt(level, player.getX(), player.getY() + 1.0D, player.getZ(),
+                    "cortescombat:colimador_shatter", 1.0F, 1.0F);
             stopBeam(player, state);
             CombatState.setColimador(player, ColimadorState.OFF);
             return;
         }
         CombatState.setColimador(player, next);
+        // **Los bordes del sonido del arma**: `setHeld` deja el estado en ticks=0, asi que el
+        // primer tick del cebado es `previous.ticks()==0`; el disparo (la constelacion entera)
+        // sale al terminar el cebado. (o_o)
+        if (previous.ticks() == 0 && next.charging()) {
+            soundAt(level, player.getX(), player.getY() + 1.0D, player.getZ(),
+                    "cortescombat:colimador_charge", 1.0F, 1.0F);
+        }
         if (previous.charging() && next.firing()) {
-            // El cebado termino: el cristal canta, mas fuerte que antes. (o_o)
+            // El cebado termino: la constelacion se dispara y el cristal canta detras. (o_o)
+            soundAt(level, player.getX(), player.getY() + 1.0D, player.getZ(),
+                    "cortescombat:colimador_fire", 1.0F, 1.0F);
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.4F, 1.4F);
+                    SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 1.5F);
         }
         Beam beam = beam(player, level, AstralRules.beamRange(horizonte));
         List<LivingEntity> touched = touched(level, player, beam);
@@ -160,7 +172,7 @@ public final class Colimador {
         if (elapsed % AstralRules.MINE_INTERVAL_TICKS == 0) {
             mine(level, beam, cascada);
         }
-        light(level, beam);
+        light(level, beam, touched);
         // **El temblor del rayo**: impulsos cortos y repetidos mientras el haz sale, como el del
         // Guardian; el que lo dispara lo siente en la camara. (o_o)
         if (elapsed % AstralRules.SHAKE_EVERY_TICKS == 0) {
@@ -221,8 +233,10 @@ public final class Colimador {
             }
             WeaponData.setColimadorLens(colimador, AstralRules.LENS_USES);
             candidate.shrink(1);
-            player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                    SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, 0.8F);
+            if (player.level() instanceof ServerLevel installLevel) {
+                soundAt(installLevel, player.getX(), player.getY() + 1.0D, player.getZ(),
+                        "cortescombat:colimador_install", 1.0F, 1.0F);
+            }
             return true;
         }
         return false;
@@ -276,11 +290,21 @@ public final class Colimador {
         }
     }
 
-    /** Un pulso del chorro sobre lo que este tocando. (o_o) */
+    /**
+     * Un pulso del chorro sobre lo que este tocando. (o_o)
+     *
+     * <p><b>El impacto se ve y se oye.</b> En cada pulso el cuerpo tocado recibe un estallido de
+     * pixeles astrales en el punto exacto donde el haz lo atraviesa (no en el centro del cuerpo a
+     * ciegas), agujas de End Rod que salen despedidas y chispas electricas; y el pulso que
+     * conecta con al menos un cuerpo suena una vez con una toma al azar. Antes eran tres chispas
+     * azules y ningun sonido: el rayo daba dano sin decir donde pegaba. (^_^)</p>
+     */
     private static void burn(ServerPlayer player, ServerLevel level, Beam beam, float ramp,
                              List<LivingEntity> touched) {
         float damage = DAMAGE_LOW + (DAMAGE_HIGH - DAMAGE_LOW) * ramp;
         DamageSource source = player.damageSources().playerAttack(player);
+        LivingEntity lastHit = null;
+        Vec3 lastContact = null;
         for (LivingEntity target : touched) {
             if (!target.isAlive()) {
                 continue;
@@ -289,9 +313,42 @@ public final class Colimador {
             // juego son diez, asi que se limpia antes de cada golpe. (o_o)
             target.invulnerableTime = 0;
             target.hurt(source, damage);
+            Vec3 contact = contactPoint(target, beam);
+            level.sendParticles(com.cortes.combat.registry.ModParticleTypes.COLIMADOR_SPARK.get(),
+                    contact.x, contact.y, contact.z, 8, 0.22D, 0.22D, 0.22D, 0.07D);
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
+                    contact.x, contact.y, contact.z, 4, 0.16D, 0.16D, 0.16D, 0.05D);
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
-                    target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(),
-                    3, 0.25D, 0.25D, 0.25D, 0.02D);
+                    contact.x, contact.y, contact.z, 4, 0.22D, 0.22D, 0.22D, 0.03D);
+            lastHit = target;
+            lastContact = contact;
+        }
+        if (lastHit != null && lastContact != null) {
+            float pitch = 0.92F + level.random.nextFloat() * 0.18F;
+            soundAt(level, lastContact.x, lastContact.y, lastContact.z,
+                    "cortescombat:colimador_hit", 0.85F + 0.15F * ramp, pitch);
+        }
+    }
+
+    /** El punto del trazo mas cercano al centro del cuerpo: donde el rayo lo atraviesa. (o_o) */
+    private static Vec3 contactPoint(LivingEntity target, Beam beam) {
+        Vec3 centre = target.getBoundingBox().getCenter();
+        Vec3 ab = beam.to().subtract(beam.from());
+        double lengthSqr = ab.lengthSqr();
+        if (lengthSqr < 1.0E-6D) {
+            return centre;
+        }
+        double t = Math.max(0.0D, Math.min(1.0D,
+                centre.subtract(beam.from()).dot(ab) / lengthSqr));
+        return beam.from().add(ab.scale(t));
+    }
+
+    /** Un sonido del arma en un punto del mundo, con volumen y pitch. (o_o) */
+    private static void soundAt(ServerLevel level, double x, double y, double z,
+                                String name, float volume, float pitch) {
+        net.minecraft.sounds.SoundEvent event = CombatSounds.event(name);
+        if (event != null) {
+            level.playSound(null, x, y, z, event, SoundSource.PLAYERS, volume, pitch);
         }
     }
 
@@ -372,22 +429,33 @@ public final class Colimador {
         }
     }
 
-    /** Las particulas del haz: los pixeles astrales, que se atraen al rayo. (o_o) */
-    private static void light(ServerLevel level, Beam beam) {
+    /**
+     * Las particulas del haz: los pixeles astrales, que se atraen al rayo. (o_o)
+     * <p>Ademas de la linea, cada cuerpo tocado tiene su propio enjambre en el punto de
+     * contacto, asi que un enemigo bajo el haz se ve encendido desde el primer tick. (^_^)</p>
+     */
+    private static void light(ServerLevel level, Beam beam, List<LivingEntity> touched) {
         Vec3 delta = beam.to().subtract(beam.from());
         double length = delta.length();
-        if (length < 0.2D) {
-            return;
-        }
-        Vec3 step = delta.scale(1.0D / length);
         net.minecraft.core.particles.SimpleParticleType spark =
                 com.cortes.combat.registry.ModParticleTypes.COLIMADOR_SPARK.get();
-        for (double travelled = 0.5D; travelled < length; travelled += 1.0D) {
-            Vec3 at = beam.from().add(step.scale(travelled));
-            level.sendParticles(spark, at.x, at.y, at.z, 1, 0.18D, 0.18D, 0.18D, 0.04D);
+        if (length >= 0.2D) {
+            Vec3 step = delta.scale(1.0D / length);
+            for (double travelled = 0.5D; travelled < length; travelled += 1.0D) {
+                Vec3 at = beam.from().add(step.scale(travelled));
+                level.sendParticles(spark, at.x, at.y, at.z, 1, 0.18D, 0.18D, 0.18D, 0.04D);
+            }
+            level.sendParticles(spark, beam.to().x, beam.to().y, beam.to().z,
+                    2, 0.12D, 0.12D, 0.12D, 0.05D);
         }
-        level.sendParticles(spark, beam.to().x, beam.to().y, beam.to().z,
-                2, 0.12D, 0.12D, 0.12D, 0.05D);
+        for (LivingEntity target : touched) {
+            if (!target.isAlive()) {
+                continue;
+            }
+            Vec3 contact = contactPoint(target, beam);
+            level.sendParticles(spark, contact.x, contact.y, contact.z,
+                    2, 0.14D, 0.14D, 0.14D, 0.05D);
+        }
     }
 
     /** El grosor del haz crece con la rampa: el grosor ES el medidor. (o_o) */

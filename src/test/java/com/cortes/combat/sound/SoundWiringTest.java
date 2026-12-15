@@ -45,6 +45,13 @@ class SoundWiringTest {
             "sculk_spit, sculk_spit.ogg",
             "sculk_gob_fly, sculk_gob_fly.ogg",
             "sculk_gob_impact, sculk_gob_impact.ogg",
+            "colimador_beam, colimador_beam.ogg",
+            "colimador_charge, colimador_charge.ogg",
+            "colimador_fire, colimador_fire.ogg",
+            "colimador_hit, colimador_hit1.ogg",
+            "colimador_hit, colimador_hit2.ogg",
+            "colimador_shatter, colimador_shatter.ogg",
+            "colimador_install, colimador_install.ogg",
     })
     @DisplayName("cada sonido nuevo esta declarado y su archivo esta en el disco")
     void everyNewSoundIsDeclaredAndPresent(String key, String file) throws Exception {
