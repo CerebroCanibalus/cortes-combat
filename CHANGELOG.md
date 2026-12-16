@@ -2575,7 +2575,7 @@ demas claves. Lo guarda `ShotConeLayerTest`, que mira la forma de los dos cuerpo
   vez por segundo, y manda borrar al apagarse; el aura y el renderer leen de ahi.
 - **El modelo se replica por nivel** (`DesfaseEcho` + `LivingEntityRenderMixin`): una copia por
   nivel a los lados del cuerpo, alternando lado y alejandose con la capa, cada una mas oscura
-  (rojo 0.95 -> 0.38) y mas transparente (alpha 0.55 -> 0.16), dibujada con
+  (rojo 0.95 -> 0.38) y mas transparente (alpha 0.32 -> 0.07), dibujada con
   `RenderType.entityTranslucent` y la textura del modelo original. Se ve sobre el golem en los
   niveles 1, 3 y 5.
 - **Particulas violentas al acumular dano**: cada golpe sobre un cuerpo marcado estalla con las

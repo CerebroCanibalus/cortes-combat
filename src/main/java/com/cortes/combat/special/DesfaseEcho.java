@@ -57,9 +57,9 @@ public final class DesfaseEcho {
         return 0.22F - 0.18F * depth(layer);
     }
 
-    /** Alpha de la capa: baja de 0.55 a 0.16, cada capa mas transparente. (o_o) */
+    /** Alpha de la capa: baja de 0.32 a 0.07, cada capa mas transparente como un desfasado. (o_o) */
     public static float alpha(int layer) {
-        return 0.55F - 0.39F * depth(layer);
+        return 0.32F - 0.25F * depth(layer);
     }
 
     /** El color ARGB que pide {@code renderToBuffer} en 1.21.1. (o_o) */

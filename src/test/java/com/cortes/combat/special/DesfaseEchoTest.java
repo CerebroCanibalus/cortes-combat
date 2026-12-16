@@ -26,7 +26,7 @@ class DesfaseEchoTest {
 
     @ParameterizedTest
     @CsvSource({
-            "1,0.55", "2,0.4525", "3,0.355", "4,0.2575", "5,0.16"
+            "1,0.32", "2,0.2575", "3,0.195", "4,0.1325", "5,0.07"
     })
     @DisplayName("cada capa es mas transparente y mas oscura que la anterior")
     void eachLayerIsDarkerAndMoreTransparent(int layer, float alpha) {
