@@ -90,6 +90,15 @@ public final class RemotePoseStates {
         private BodyPose current = BodyPose.NONE;
         private boolean hadAny;
 
+        /** El id de entidad con el que se busca al jugador para leerle la mirada. (o_o) */
+        private int entityId = -1;
+
+        /** La postura activa del arma en la main, o null si no tiene modos. (o_o) */
+        private String stanceMode;
+
+        /** Si el item de la main ocupa las dos manos. (o_o) */
+        private boolean twoHanded;
+
         /** The state this player last described themselves with. */
         private PlayerCombatState state = PlayerCombatState.STILL;
 
@@ -199,10 +208,19 @@ public final class RemotePoseStates {
         // receiver can look up. The shield flag is the one that is a question rather than a lookup,
         // and `BodyPoseDispatcher` asks it the same way for the local player.
         ItemStack hand = player.getMainHandItem();
+        remote.entityId = state.entityId();
         remote.charge = WeaponStats.of(hand).charge();
         remote.guard = GuardStats.best(player).profile();
         remote.vanillaShield = hand.is(Items.SHIELD);
-        remote.viewmodel = PackPose.profileFor(hand, state.weapon());
+        // **La postura activa manda tambien para los demas.** El componente de viewmodel del item
+        // devolveria siempre la silueta de corte; la postura se lee del stack, igual que el
+        // dispatcher local. (o_o)
+        remote.stanceMode = com.cortes.combat.platform.ItemStances.modeId(hand);
+        remote.twoHanded = com.cortes.combat.core.weapon.HandRules.isTwoHanded(
+                com.cortes.combat.hands.Hands.policyOf(hand));
+        remote.viewmodel = remote.stanceMode != null
+                ? ViewModelDefaults.halberdFor(remote.stanceMode)
+                : PackPose.profileFor(hand, state.weapon());
         remote.cooldownRatio = state.cooldownRatio();
         remote.hadAny = true;
     }
@@ -211,7 +229,9 @@ public final class RemotePoseStates {
     public static void strike(int entityId, float charge, int durationTicks) {
         RemoteMotion remote = CLOCKS.get(entityId);
         if (remote != null) {
-            remote.offhandMotion.onStrike(charge, durationTicks);
+            // **El reloj de la main y no el de la offhand.** Un error de copia hacia que el golpe
+            // de la mano principal moviera el brazo izquierdo y el seed de la main no avanzara. (o_o)
+            remote.motion.onStrike(charge, durationTicks);
         }
     }
 
@@ -238,6 +258,7 @@ public final class RemotePoseStates {
      */
     public static void acceptOffhand(OffhandCombatState state, AbstractClientPlayer player) {
         RemoteMotion remote = CLOCKS.computeIfAbsent(state.entityId(), id -> new RemoteMotion());
+        remote.entityId = state.entityId();
         remote.offhandState = state;
         // **El perfil de carga se lee del item que el cliente ya tiene en la offhand**, por la
         // misma razon que el de la main: es un componente de datos, no un numero que viaje.
@@ -346,8 +367,18 @@ public final class RemotePoseStates {
                 classifiedCharge(offState.holding(), offState.holdTicks(), remote.offhandCharge),
                 false, 0.0F, false, false);
 
-        BodyPose main = PoseSolver.body(stateFor(remote, state, profile));
-        BodyPose offhand = PoseSolver.body(offhandStateFor(remote, offState, offProfile));
+        // **La mirada del jugador remoto se lee de la entidad**, que es lo unico que el cliente ya
+        // tiene sincronizado sin cambiar el protocolo. (o_o)
+        float lookPitch = 0.0F;
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc != null && mc.level != null) {
+            net.minecraft.world.entity.Entity entity = mc.level.getEntity(remote.entityId);
+            if (entity != null) {
+                lookPitch = entity.getXRot();
+            }
+        }
+        BodyPose main = PoseSolver.body(stateFor(remote, state, profile, lookPitch));
+        BodyPose offhand = PoseSolver.body(offhandStateFor(remote, offState, offProfile, lookPitch));
         // **El brazo izquierdo es del arma de la izquierda.** Y se REEMPLAZA, no se suma: la
         // pose de la main escribe en ese brazo su contribucion de "el otro brazo" (unos -52
         // grados de un brazo que no esta haciendo nada), y en un duelo ese brazo tiene un arma
@@ -397,13 +428,14 @@ public final class RemotePoseStates {
 
     /** The pose state, with the three fields the payload does not carry. */
     private static PoseState stateFor(RemoteMotion remote, PlayerCombatState state,
-                                      ViewModelProfile profile) {
+                                      ViewModelProfile profile, float lookPitch) {
         // **The snapshot is taken at zero partial tick.** `BodyPoseDispatcher` interpolates between
         // two of these per frame, and interpolating the clock *and* the pose would smooth the same
         // motion twice -- which is what a twenty-hertz animation inside a sixty-hertz renderer
         // looks like when nobody notices and everybody can feel it.
         return new PoseState(state.weapon(), remote.charge, remote.guard, remote.vanillaShield,
-                remote.motion.snapshot(0.0F, 1.0F - remote.cooldownRatio), profile);
+                remote.motion.snapshot(0.0F, 1.0F - remote.cooldownRatio), profile,
+                remote.twoHanded, lookPitch, remote.stanceMode);
     }
 
     /**
@@ -415,8 +447,8 @@ public final class RemotePoseStates {
      * nada que no pueda preguntar.</p>
      */
     private static PoseState offhandStateFor(RemoteMotion remote, OffhandCombatState state,
-                                              ViewModelProfile profile) {
+                                              ViewModelProfile profile, float lookPitch) {
         return new PoseState(state.weapon(), remote.offhandCharge, null, false,
-                remote.offhandMotion.snapshot(0.0F, 1.0F), profile);
+                remote.offhandMotion.snapshot(0.0F, 1.0F), profile, false, lookPitch, null);
     }
 }

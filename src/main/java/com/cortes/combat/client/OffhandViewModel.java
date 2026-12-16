@@ -246,7 +246,7 @@ public final class OffhandViewModel {
         PoseState state = new PoseState(off, WeaponStats.of(stack).charge(), null, false,
                 MOTION.snapshot(ItemViewModel.partialTick(),
                         1.0F - ClientCombatState.offhandCooldownRatio()),
-                profile);
+                profile).withLookPitch(player.getXRot());
         return PoseSolver.body(state);
     }
 

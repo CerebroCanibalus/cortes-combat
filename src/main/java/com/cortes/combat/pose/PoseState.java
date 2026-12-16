@@ -52,12 +52,28 @@ public record PoseState(WeaponProfile weapon,
                         boolean vanillaShield,
                         ViewModelInput channels,
                         ViewModelProfile viewmodel,
-                        boolean twoHanded) {
+                        boolean twoHanded,
+                        float lookPitch,
+                        String stanceMode) {
 
     /** La firma de siempre, sin el dato de las dos manos: false. (o_o) */
     public PoseState(WeaponProfile weapon, ChargeProfile charge, GuardProfile guard,
                      boolean vanillaShield, ViewModelInput channels, ViewModelProfile viewmodel) {
-        this(weapon, charge, guard, vanillaShield, channels, viewmodel, false);
+        this(weapon, charge, guard, vanillaShield, channels, viewmodel, false, 0.0F, null);
+    }
+
+    /** La firma con las dos manos, sin pitch de mirada ni postura: los dos a cero. (o_o) */
+    public PoseState(WeaponProfile weapon, ChargeProfile charge, GuardProfile guard,
+                     boolean vanillaShield, ViewModelInput channels, ViewModelProfile viewmodel,
+                     boolean twoHanded) {
+        this(weapon, charge, guard, vanillaShield, channels, viewmodel, twoHanded, 0.0F, null);
+    }
+
+    /** Con el pitch de la mirada y la postura a un lado. (o_o) */
+    public PoseState(WeaponProfile weapon, ChargeProfile charge, GuardProfile guard,
+                     boolean vanillaShield, ViewModelInput channels, ViewModelProfile viewmodel,
+                     boolean twoHanded, float lookPitch) {
+        this(weapon, charge, guard, vanillaShield, channels, viewmodel, twoHanded, lookPitch, null);
     }
 
     /**
@@ -70,7 +86,7 @@ public record PoseState(WeaponProfile weapon,
      */
     public static final PoseState STILL = new PoseState(
             WeaponProfile.NONE, null, null, false,
-            ViewModelInput.RESTING, ViewModelProfile.NONE, false);
+            ViewModelInput.RESTING, ViewModelProfile.NONE, false, 0.0F, null);
 
     public PoseState {
         // **Nulls are normalised in the constructor and not checked at each read.** `charge` and
@@ -82,16 +98,40 @@ public record PoseState(WeaponProfile weapon,
         // would surface as a pose that is subtly wrong rather than as an error.
         channels = channels == null ? ViewModelInput.RESTING : channels;
         viewmodel = viewmodel == null ? ViewModelProfile.NONE : viewmodel;
+        // **El pitch de la mirada se normaliza aca y no en el solver.** NaN no puede llegar a un
+        // angulo de brazo (es el modelo entero sin dibujar) y fuera de +-90 no hay mirada posible.
+        // (o_o)
+        if (Float.isNaN(lookPitch)) {
+            lookPitch = 0.0F;
+        } else if (lookPitch > 90.0F) {
+            lookPitch = 90.0F;
+        } else if (lookPitch < -90.0F) {
+            lookPitch = -90.0F;
+        }
     }
 
     /** The same player, one frame later. */
     public PoseState withChannels(ViewModelInput next) {
-        return new PoseState(weapon, charge, guard, vanillaShield, next, viewmodel, twoHanded);
+        return new PoseState(weapon, charge, guard, vanillaShield, next, viewmodel, twoHanded,
+                lookPitch, stanceMode);
     }
 
     /** The same player holding something else. */
     public PoseState withWeapon(WeaponProfile next, ChargeProfile nextCharge) {
-        return new PoseState(next, nextCharge, guard, vanillaShield, channels, viewmodel, twoHanded);
+        return new PoseState(next, nextCharge, guard, vanillaShield, channels, viewmodel, twoHanded,
+                lookPitch, stanceMode);
+    }
+
+    /** El mismo jugador con otra mirada, para los constructores de siempre. (o_o) */
+    public PoseState withLookPitch(float next) {
+        return new PoseState(weapon, charge, guard, vanillaShield, channels, viewmodel, twoHanded,
+                next, stanceMode);
+    }
+
+    /** El mismo jugador con otra postura activa, o null si el arma no tiene modos. (o_o) */
+    public PoseState withStance(String next) {
+        return new PoseState(weapon, charge, guard, vanillaShield, channels, viewmodel, twoHanded,
+                lookPitch, next);
     }
 
     /**

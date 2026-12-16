@@ -186,7 +186,9 @@ public final class BodyPoseDispatcher {
                 // perfil del molde. Misma puerta que la primera persona, para que la mano
                 // y el brazo no cuenten dos historias distintas. (⌒‿⌒)
                 viewmodel,
-                twoHanded));
+                twoHanded,
+                local.getXRot(),
+                stanceMode));
         // **El golpe sonico REEMPLAZA la pose del cuerpo.** Los dos punos al pecho y los brazos
         // abiertos usan las dos manos y el torso: sumarlos a la pose del arma (que en los guantes
         // es un puno normal) daria un cuerpo con dos intenciones a la vez. Misma regla que el

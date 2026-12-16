@@ -159,6 +159,13 @@ public final class BodyPoses {
 
     private static final float HAFT_OFF_ARM_YAW = 20.0F;
 
+    /** El agarre centrado de un arma melee de dos manos: mismo pitch y yaw espejado. (o_o) */
+    private static final float GRIP_ARM_PITCH = -38.0F;
+
+    private static final float GRIP_ARM_YAW = 16.0F;
+
+    private static final float GRIP_ARM_ROLL = 6.0F;
+
     /**
      * The sabre's parry, which is the guard's height and none of the guard's stillness.
      *
@@ -258,13 +265,54 @@ public final class BodyPoses {
      * the bump lifts the arm and drops it, and the drop is the chop.</p>
      */
     public static BodyPose striking(float howFar) {
+        return striking(howFar, 1);
+    }
+
+    /**
+     * The strike, with a variant. The three are the same bump in different directions: the
+     * baseline is a diagonal cut from the right, the zero crosses from the left and the two is
+     * heavier and more vertical. (o_o)
+     *
+     * <p><b>The variant is an index and not a random draw.</b> A random angle would differ
+     * between two clients watching the same player; the seed travels in the frame and both ends
+     * compute the same one.</p>
+     */
+    public static BodyPose striking(float howFar, int variant) {
         float how = clamp01(howFar);
         if (how <= 0.0F) {
             return BodyPose.NONE;
         }
+        float pitch;
+        float yaw;
+        float roll;
+        float offPitch;
+        float offYaw;
+        switch (Math.floorMod(variant, 3)) {
+            case 0 -> {
+                pitch = -98.0F;
+                yaw = 20.0F;
+                roll = -38.0F;
+                offPitch = -22.0F;
+                offYaw = -8.0F;
+            }
+            case 2 -> {
+                pitch = -112.0F;
+                yaw = -4.0F;
+                roll = -8.0F;
+                offPitch = -42.0F;
+                offYaw = 6.0F;
+            }
+            default -> {
+                pitch = STRIKE_ARM_PITCH;
+                yaw = -18.0F;
+                roll = STRIKE_ARM_ROLL;
+                offPitch = STRIKE_OFF_ARM_PITCH;
+                offYaw = 10.0F;
+            }
+        }
         return new BodyPose(
-                STRIKE_ARM_PITCH * how, 0.0F, STRIKE_ARM_ROLL * how,
-                STRIKE_OFF_ARM_PITCH * how, 0.0F, 0.0F,
+                pitch * how, yaw * how, roll * how,
+                offPitch * how, offYaw * how, 0.0F,
                 0.0F, 0.0F);
     }
 
@@ -283,12 +331,40 @@ public final class BodyPoses {
      * position -- the two things that were asked for by name.</p>
      */
     public static BodyPose chopping(float howHigh) {
+        return chopping(howHigh, 1);
+    }
+
+    /**
+     * El tajo con variante: la base cae en diagonal, la cero barre de costado y la dos es un
+     * hachazo vertical mas largo. Las tres bajan desde arriba y terminan en reposo. (o_o)
+     */
+    public static BodyPose chopping(float howHigh, int variant) {
         float how = clamp01(howHigh);
         if (how <= 0.0F) {
             return BodyPose.NONE;
         }
+        float pitch;
+        float yaw;
+        float roll;
+        switch (Math.floorMod(variant, 3)) {
+            case 0 -> {
+                pitch = -118.0F;
+                yaw = -46.0F;
+                roll = -12.0F;
+            }
+            case 2 -> {
+                pitch = -146.0F;
+                yaw = 4.0F;
+                roll = -6.0F;
+            }
+            default -> {
+                pitch = CHOP_ARM_PITCH;
+                yaw = -10.0F;
+                roll = CHOP_ARM_ROLL;
+            }
+        }
         return new BodyPose(
-                CHOP_ARM_PITCH * how, 0.0F, CHOP_ARM_ROLL * how,
+                pitch * how, yaw * how, roll * how,
                 CHOP_OFF_ARM_PITCH * how, 0.0F, 0.0F,
                 0.0F, 0.0F);
     }
@@ -301,13 +377,46 @@ public final class BodyPoses {
      * {@code striking}, pero la pose no: aca el brazo va al frente y no arriba.</p>
      */
     public static BodyPose thrusting(float howFar) {
+        return thrusting(howFar, 1);
+    }
+
+    /** La estocada con variante: la base recta, la cero sesgada y la dos mas alta y rigida. (o_o) */
+    public static BodyPose thrusting(float howFar, int variant) {
         float how = clamp01(howFar);
         if (how <= 0.0F) {
             return BodyPose.NONE;
         }
+        float pitch;
+        float yaw;
+        float roll;
+        float offPitch;
+        float offYaw;
+        switch (Math.floorMod(variant, 3)) {
+            case 0 -> {
+                pitch = -58.0F;
+                yaw = 8.0F;
+                roll = -12.0F;
+                offPitch = -14.0F;
+                offYaw = -4.0F;
+            }
+            case 2 -> {
+                pitch = -64.0F;
+                yaw = -6.0F;
+                roll = -6.0F;
+                offPitch = -22.0F;
+                offYaw = 4.0F;
+            }
+            default -> {
+                pitch = TROM_ARM_PITCH;
+                yaw = 0.0F;
+                roll = TROM_ARM_ROLL;
+                offPitch = TROM_OFF_ARM_PITCH;
+                offYaw = 0.0F;
+            }
+        }
         return new BodyPose(
-                TROM_ARM_PITCH * how, 0.0F, TROM_ARM_ROLL * how,
-                TROM_OFF_ARM_PITCH * how, 0.0F, 0.0F,
+                pitch * how, yaw * how, roll * how,
+                offPitch * how, offYaw * how, 0.0F,
                 0.0F, 0.0F);
     }
 
@@ -469,9 +578,60 @@ public final class BodyPoses {
      * respuesta.</p>
      */
     public static BodyPose onTheHaft() {
+        // **Las dos manos al centro del mango, no una adelante.** El pitch es igual en los dos
+        // brazos y los yaws cruzan hacia el centro con signo opuesto; asi las manos se juntan
+        // delante del pecho como en la referencia del playtest. (o_o)
+        return new BodyPose(
+                GRIP_ARM_PITCH, -GRIP_ARM_YAW, -GRIP_ARM_ROLL,
+                GRIP_ARM_PITCH, GRIP_ARM_YAW, GRIP_ARM_ROLL,
+                0.0F, 0.0F);
+    }
+
+    /** La segunda mano de un arma al hombro (arcabuz, ballesta, Colimador): solo el brazo libre. (o_o) */
+    public static BodyPose supportingHaft() {
         return new BodyPose(
                 0.0F, 0.0F, 0.0F,
                 HAFT_OFF_ARM_PITCH, HAFT_OFF_ARM_YAW, 0.0F,
+                0.0F, 0.0F);
+    }
+
+    /** Cuanto del pitch de la mirada sigue el brazo de un arma al hombro: casi todo. (o_o) */
+    public static final float AIM_LOOK_WEIGHT = 0.8F;
+
+    /** Cuanto sigue un arma melee: poco, para que la mirada incline sin romper la pose. (o_o) */
+    public static final float MELEE_LOOK_WEIGHT = 0.22F;
+
+    /** Cuanto se conserva de un golpe cuando las dos manos ya estan en el centro del mango. (o_o) */
+    public static final float GRIP_SWING_SCALE = 0.68F;
+
+    /** Los dos brazos siguen la mirada: positivo es mirar abajo y bajar el brazo. (o_o) */
+    public static BodyPose looking(float lookPitch, float weight) {
+        if (Float.isNaN(lookPitch) || Float.isNaN(weight)) {
+            return BodyPose.NONE;
+        }
+        float clamped = Math.max(-80.0F, Math.min(80.0F, lookPitch));
+        float amount = clamped * weight;
+        if (amount == 0.0F) {
+            return BodyPose.NONE;
+        }
+        return new BodyPose(
+                amount, 0.0F, 0.0F,
+                amount, 0.0F, 0.0F,
+                0.0F, 0.0F);
+    }
+
+    /** La postura de la alabarda en tercera persona: el corte la lleva alta y la lanza al frente. (o_o) */
+    public static BodyPose halberdStance(String modeId) {
+        boolean lance = "lanza".equalsIgnoreCase(modeId) || "lance".equalsIgnoreCase(modeId);
+        if (lance) {
+            return new BodyPose(
+                    0.0F, 6.0F, 2.0F,
+                    -10.0F, -18.0F, -4.0F,
+                    0.0F, 0.0F);
+        }
+        return new BodyPose(
+                -18.0F, -8.0F, -10.0F,
+                -8.0F, 4.0F, 2.0F,
                 0.0F, 0.0F);
     }
 

@@ -2612,3 +2612,25 @@ demas claves. Lo guarda `ShotConeLayerTest`, que mira la forma de los dos cuerpo
   intermitente.
 - **Residuo Astral**: `residuo_place` y `residuo_break` se tocan al colocar y al desaparecer
   (roto a mano, por el rayo o al caducar) en las dos patas.
+- **PackPose resuelve primero el componente del item**: `BodyPoseDispatcher` recibia `NONE` para el
+  Colimador (no tiene fila en la tabla de perfiles), asi que en tercera persona los brazos seguian
+  cayendo; ahora `PackPose.profileFor` lee `WeaponData.viewmodelProfile` antes que la pose del pack.
+
+## Ronda de animaciones en tercera persona (2026-12-16)
+
+- **La mirada mueve los brazos**: `PoseState` lleva `lookPitch` (el `XRot` de la camara) y
+  `stanceMode`. `BodyPoses.looking` lo suma a los dos brazos con peso `0.8` en armas al hombro
+  (arcabuz, Colimador) y `0.22` en melee; `BodyPoseDispatcher` lo pasa, `OffhandViewModel` tambien
+  y `RemotePoseStates` lee la mirada directamente de la entidad remota.
+- **Golpes melee con variantes**: `BodyPoses.striking/chopping/thrusting` toman un indice 0..2 y el
+  `seed` del `ViewModelInput` elige la variante de cada golpe (diagonal, cruzado, vertical). La
+  variante base conserva los numeros probados (`-104`, `-140`, un brazo en el tajo).
+- **Agarre de dos manos centrado**: `BodyPoses.onTheHaft` junta las dos manos en el mango (pitch
+  `-38`, yaw `+-16`, roll `+-6`) y los golpes melee de dos manos se escalan por `0.68`; las armas
+  al hombro conservan `supportingHaft`, que solo mueve el brazo libre.
+- **Postura de la alabarda en tercera persona**: `BodyPoses.halberdStance` distingue corte (alta)
+  y lanza (al frente) en reposo; `RemotePoseStates` lee `ItemStances.modeId` y resuelve con
+  `ViewModelDefaults.halberdFor` para que la postura se vea tambien en otros jugadores.
+- **Fix de red**: `RemotePoseStates.strike` manda el golpe de la main a `remote.motion` (antes lo
+  hacia a `offhandMotion`, dejando la main sin reloj ni seed).
+- **2037 tests verdes**; ambas patas compilan. (o_o)

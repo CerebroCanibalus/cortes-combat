@@ -114,19 +114,33 @@ public final class PoseSolver {
         // **Two swings, and the profile decides which one.** The strike is a bump -- up and back --
         // which suits a thrust. On everything else it was reported twice as starting from below and
         // going up. So the chop exists, it only falls, and the gate is reads(CHOP).
+        //
+        // **Cada golpe lleva una de tres variantes por el seed del frame.** El seed avanza en cada
+        // golpe, asi que dos tajos seguidos no caen igual; los dos extremos leen el mismo frame y
+        // dibujan la misma. (o_o)
+        int variant = Math.floorMod(in.seed(), 3);
         BodyPose swing;
         if (state.reads(Channel.CHOP)) {
-            swing = BodyPoses.chopping(in.chop());
+            swing = BodyPoses.chopping(in.chop(), variant);
         } else if (state.weapon() == com.cortes.combat.core.weapon.WeaponProfile.HALBERD
                 && state.reads(Channel.STRIKE)) {
             // **La lanza de la alabarda empuja en linea, no baja la hoja.** Solo la alabarda:
             // las otras armas con STRIKE (ropera, daga) conservan su bump. (o_o)
-            swing = BodyPoses.thrusting(in.strike());
+            swing = BodyPoses.thrusting(in.strike(), variant);
         } else if (shouldered) {
             // **The poke, and not the sword's strike.** See the arithmetic above.
             swing = BodyPoses.bayonet(in.strike());
         } else {
-            swing = BodyPoses.striking(in.strike());
+            swing = BodyPoses.striking(in.strike(), variant);
+        }
+        boolean meleeTwoHanded = !shouldered
+                && (com.cortes.combat.core.weapon.HandRules.isTwoHanded(state.weapon())
+                        || state.twoHanded());
+        if (meleeTwoHanded) {
+            // **El agarre centrado ya suma -38 a los dos brazos.** El golpe se escala para que la
+            // suma siga dentro de la vertical y se lea como un arma larga y no como un tajo de
+            // espada corta. (o_o)
+            swing = swing.times(BodyPoses.GRIP_SWING_SCALE);
         }
         pose = pose.plus(swing);
 
@@ -145,13 +159,29 @@ public final class PoseSolver {
         // **El Colimador no tiene perfil, asi que las dos manos llegan por el estado.** El
         // taladro se sostiene igual que el arcabuz: el brazo izquierdo en el astil. (o_o)
         if (com.cortes.combat.core.weapon.HandRules.isTwoHanded(state.weapon()) || state.twoHanded()) {
-            pose = pose.plus(BodyPoses.onTheHaft());
+            if (shouldered) {
+                // Las armas al hombro ya tienen los dos brazos puestos por `aiming`: aca solo va
+                // el apoyo de siempre. (o_o)
+                pose = pose.plus(BodyPoses.supportingHaft());
+            } else {
+                pose = pose.plus(BodyPoses.onTheHaft());
+            }
+        }
+        // **La postura activa de la alabarda se ve tambien de espaldas.** El corte la levanta y la
+        // lanza la empuja al frente; solo cuando el estado dice que hay una postura. (o_o)
+        if (state.weapon() == com.cortes.combat.core.weapon.WeaponProfile.HALBERD
+                && state.stanceMode() != null) {
+            pose = pose.plus(BodyPoses.halberdStance(state.stanceMode()));
         }
         // **El Colimador es el arcabuz un poco mas bajo.** El mismo hombro y la misma segunda
         // mano, con ocho grados de descenso en los dos brazos. (o_o)
         if (state.twoHanded() && state.reads(Channel.IGNITE)) {
             pose = pose.plus(BodyPoses.loweredForColimador());
         }
+        // **La mirada inclina los brazos.** Las armas al hombro siguen casi todo el pitch de la
+        // camara; las melee solo una fraccion para que se vean naturales. (o_o)
+        pose = pose.plus(BodyPoses.looking(state.lookPitch(),
+                shouldered ? BodyPoses.AIM_LOOK_WEIGHT : BodyPoses.MELEE_LOOK_WEIGHT));
 
         // **The parry, which was in the viewmodel and missing from the body.** The playtest said
         // "the shotel has no animation for when it parries", and it was true from behind: the
