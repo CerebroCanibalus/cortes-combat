@@ -158,21 +158,23 @@ public final class ItemViewModel {
         if (!sweepWeapon) {
             MOTION.clearSweep();
         }
+        // **El Colimador lee HELD ahora (por la lente), asi que su gate va primero.** Si no, el
+        // tick del arcabuz le pisa el canal y el pack del archabuz manda sobre el taladro. (o_o)
+        boolean laser = profile.reads(Channel.IGNITE) || profile.reads(Channel.BEAM)
+                || profile.reads(Channel.SHATTER) || profile.reads(Channel.INSTALL);
         // Fourth gate. These three are the only channels whose state belongs to an ITEM rather than
         // to the player, so they are the ones where a leftover is most visible: switch from a loaded
         // gun to a sword and the sword is drawn with its flintlock down.
-        boolean gun = profile.reads(Channel.HELD) || profile.reads(Channel.RELOAD)
-                || profile.reads(Channel.SHOOT);
+        boolean gun = !laser && (profile.reads(Channel.HELD)
+                || profile.reads(Channel.RELOAD) || profile.reads(Channel.SHOOT));
         if (gun) {
             tickArcabuz();
-        } else {
+        } else if (!laser) {
             clearArcabuz();
         }
         // **Y el Colimador, con el mismo gate por perfil.** Sus cuatro canales son del arma que
         // los nombra: cambiar a una espada a mitad del haz no puede dejar a la espada vibrando ni
         // con el golpe de rotura pendiente. (o_o)
-        boolean laser = profile.reads(Channel.IGNITE) || profile.reads(Channel.BEAM)
-                || profile.reads(Channel.SHATTER) || profile.reads(Channel.INSTALL);
         if (laser) {
             tickColimador();
         } else {
@@ -345,6 +347,13 @@ public final class ItemViewModel {
      */
     public static void tickColimador() {
         ColimadorClient.tick(Minecraft.getInstance());
+        // **La lente decide si el arma se ve baja o apunta al frente.** Mismo canal HELD que el
+        // arcabuz cargado; el cliente lee el saldo del stack que tiene en la mano. (o_o)
+        Minecraft mc = Minecraft.getInstance();
+        boolean lens = mc != null && mc.player != null
+                && com.cortes.combat.platform.WeaponData.colimadorLens(
+                        mc.player.getMainHandItem()) > 0;
+        MOTION.observeLoaded(lens);
         MOTION.observeColimador(ColimadorClient.ignite(), ColimadorClient.beam());
         if (ColimadorClient.consumeShatter()) {
             MOTION.onColimadorShatter();

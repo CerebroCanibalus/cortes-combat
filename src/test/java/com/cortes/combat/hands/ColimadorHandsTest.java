@@ -35,6 +35,17 @@ class ColimadorHandsTest {
                 "thirdperson", "BodyPoseDispatcher.java"));
         assertTrue(dispatcher.contains("Hands.policyOf(stack)"),
                 "el dispatcher no pregunta por las manos del item en la main");
+        assertTrue(solver.contains("BodyPoses.aiming(1.0F)")
+                        && solver.contains("state.reads(Channel.IGNITE)"),
+                "en tercera persona el Colimador no se lleva al hombro como el arcabuz");
+        assertTrue(solver.contains("BodyPoses.loweredForColimador()"),
+                "el porte del Colimador no queda un poco mas bajo que el del arcabuz");
+        for (String leg : new String[]{"src/main/java", "src/v120/java"}) {
+            String mixin = SourceCode.strip(Path.of(leg, "com", "cortes", "combat", "mixin",
+                    "PlayerModelMixin.java"));
+            assertTrue(mixin.contains("IDLE_ARM_PITCH") && mixin.contains("weaponArm.xRot ="),
+                    leg + ": una pose activa no cancela el vaiven de los brazos al caminar");
+        }
     }
 
     @Test

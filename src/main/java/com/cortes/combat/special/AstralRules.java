@@ -30,8 +30,8 @@ public final class AstralRules {
     /** Cinco segundos de efecto por defecto. (o_o) */
     public static final int EFFECT_TICKS = 100;
 
-    /** El rayo sube un nivel cada 2,5 segundos sobre la misma entidad. (o_o) */
-    public static final int PROMOTE_TICKS = 50;
+    /** El rayo sube un nivel cada 2 segundos sobre la misma entidad. (o_o) */
+    public static final int PROMOTE_TICKS = 40;
 
     /** Deriva: cada nivel adelanta la subida diez ticks. (o_o) */
     public static final int DERIVA_STEP_TICKS = 10;

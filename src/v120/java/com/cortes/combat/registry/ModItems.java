@@ -6,6 +6,7 @@ import com.cortes.combat.CortesCombat;
 import com.cortes.combat.core.weapon.WeaponMaterial;
 import com.cortes.combat.item.ArcabuzItem;
 import com.cortes.combat.item.ColimadorItem;
+import com.cortes.combat.item.LarvikitaItem;
 import com.cortes.combat.item.CortesWeaponItem;
 import com.cortes.combat.item.WeaponFamily;
 import net.minecraft.world.item.Item;
@@ -118,8 +119,8 @@ public final class ModItems {
             ITEMS.register("dead_star", () -> new Item(new Item.Properties()));
 
     /** La Larvikita: la piedra magica de los cofres de cueva. (o_o) */
-    public static final RegistryObject<Item> LARVIKITA =
-            ITEMS.register("larvikita", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<LarvikitaItem> LARVIKITA =
+            ITEMS.register("larvikita", () -> LarvikitaItem.of(new Item.Properties()));
 
     /** La lente de amatista: ochocientos usos; apila y se monta en el Colimador. (o_o) */
     public static final RegistryObject<Item> LENTE_AMATISTA =

@@ -1,5 +1,8 @@
 package com.cortes.combat.item;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -40,4 +43,13 @@ public final class ColimadorItem extends Item {
     public int getEnchantmentValue() {
         return 12;
     }
+
+    /** El nombre del arma en su propio magenta astral: un color que no usa ningun otro item. (o_o) */
+    @Override
+    public Component getName(ItemStack stack) {
+        return Component.translatable(getDescriptionId()).withStyle(COLIMADOR_NAME);
+    }
+
+    private static final Style COLIMADOR_NAME =
+            Style.EMPTY.withColor(TextColor.fromRgb(0xFFD14EE6));
 }

@@ -113,6 +113,8 @@ public class CortesCombatClient {
         // **El tinte de la punta y de la gema.** Sin esto el modulo no
         // tiene color: el modelo pregunta por la capa uno y nadie contesta. (o_o)
         modEventBus.addListener(CrossbowColors::register);
+        // La linea de la lente del Colimador con su sprite. (o_o)
+        modEventBus.addListener(ColimadorLensTooltipClient::register);
         modEventBus.addListener(CortesCombatClient::onClientSetup);
         modEventBus.addListener(CortesCombatClient::registerEntityRenderers);
         // **La capa del modelo del zarcillo.** Sin esto el renderer pide una capa que nadie
@@ -405,6 +407,8 @@ public class CortesCombatClient {
         // baking happens after client setup -- so this is the window, which is where vanilla's
         // fishing rod puts its own `cast` property too.
         event.enqueueWork(ArcabuzModelProperties::register);
+        // **El modelo sin lente del Colimador**: la misma ventana que el arcabuz. (o_o)
+        event.enqueueWork(ColimadorModelProperties::register);
 
         Minecraft mc = Minecraft.getInstance();
         if (mc.options == null) {

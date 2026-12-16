@@ -1,3 +1,11 @@
 {
-  "parent": "cortescombat:weapon/colimador"
+  "parent": "cortescombat:weapon/colimador",
+  "overrides": [
+    {
+      "predicate": {
+        "cortescombat:empty": 1
+      },
+      "model": "cortescombat:item/colimador_nolente"
+    }
+  ]
 }

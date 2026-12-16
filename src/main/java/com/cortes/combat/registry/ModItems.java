@@ -4,6 +4,7 @@ import com.cortes.combat.CortesCombat;
 import com.cortes.combat.core.weapon.WeaponMaterial;
 import com.cortes.combat.item.ArcabuzItem;
 import com.cortes.combat.item.ColimadorItem;
+import com.cortes.combat.item.LarvikitaItem;
 import com.cortes.combat.item.CrossbowModuleItem;
 import com.cortes.combat.item.CortesWeaponItem;
 import com.cortes.combat.item.WeaponFamily;
@@ -116,8 +117,8 @@ public final class ModItems {
             ITEMS.registerSimpleItem("dead_star", new Item.Properties());
 
     /** La Larvikita: la piedra magica que aparece en los cofres de cueva. (o_o) */
-    public static final DeferredItem<Item> LARVIKITA =
-            ITEMS.registerSimpleItem("larvikita", new Item.Properties());
+    public static final DeferredItem<LarvikitaItem> LARVIKITA =
+            ITEMS.registerItem("larvikita", LarvikitaItem::of);
 
     /**
      * La lente de amatista: se monta en el Colimador y rinde ochocientos usos. (o_o)

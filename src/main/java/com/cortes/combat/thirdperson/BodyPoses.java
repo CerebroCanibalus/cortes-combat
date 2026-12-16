@@ -476,6 +476,22 @@ public final class BodyPoses {
     }
 
     /**
+     * El hombro del Colimador, un poco mas bajo que el del arcabuz. (o_o)
+     *
+     * <p><b>Positivo porque en este archivo bajar el brazo es restar angulo.</b> El porte del
+     * arcabuz deja los brazos a la altura de la mira; el playtest pidio el mismo agarre "solo
+     * que un poco mas bajo", y ocho grados bajan las dos manos sin sacarlas del hombro. (^_^)</p>
+     */
+    private static final float COLIMADOR_LOWER_PITCH = 8.0F;
+
+    public static BodyPose loweredForColimador() {
+        return new BodyPose(
+                COLIMADOR_LOWER_PITCH, 0.0F, 0.0F,
+                COLIMADOR_LOWER_PITCH, 0.0F, 0.0F,
+                0.0F, 0.0F);
+    }
+
+    /**
      * The body holding a shouldered weapon: both arms out, level, like a charged crossbow.
      *
      * @param howFar 0..1, and the arcabuz passes one -- this is a posture, not a motion

@@ -28,17 +28,18 @@ public final class ColimadorTooltip {
         return stack != null && stack.getItem() instanceof ColimadorItem;
     }
 
-    /** Las lineas del tooltip, en orden: el estado de la lente. (o_o) */
+    /**
+     * Las lineas de texto del tooltip: solo el aviso de que no hay lente. (o_o)
+     *
+     * <p><b>Con lente la linea es un componente con el sprite del item</b>
+     * ({@code ColimadorLensTooltip}), que se agrega en {@code GatherComponents}; por eso aca no
+     * sale nada cuando el saldo es positivo. (^_^)</p>
+     */
     public static List<Component> lines(ItemStack stack) {
         List<Component> lines = new ArrayList<>(1);
-        int lens = WeaponData.colimadorLens(stack);
-        if (lens <= 0) {
+        if (WeaponData.colimadorLens(stack) <= 0) {
             lines.add(Component.translatable("tooltip.cortescombat.colimador.no_lens")
                     .withStyle(ChatFormatting.RED));
-        } else {
-            lines.add(Component.translatable("tooltip.cortescombat.colimador.lens",
-                            lens, AstralRules.LENS_USES)
-                    .withStyle(ChatFormatting.AQUA));
         }
         return lines;
     }

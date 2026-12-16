@@ -167,6 +167,15 @@ public abstract class PlayerModelMixin {
         ModelPart weaponSleeve = main == HumanoidArm.RIGHT ? self.rightSleeve : self.leftSleeve;
         ModelPart offSleeve = main == HumanoidArm.RIGHT ? self.leftSleeve : self.rightSleeve;
 
+        // **Una pose activa manda sobre el caminar.** Vanilla ya escribio el vaiven de los
+        // brazos en xRot; sumar la pose encima hace que el arma tiembla a cada paso. Se parte de
+        // la postura quieta del brazo (ITEM en la mano = -PI/10; mano vacia = 0), igual que la
+        // ballesta cargada, que no se sacude al caminar. (o_o)
+        float weaponRest = player.getMainHandItem().isEmpty() ? 0.0F : IDLE_ARM_PITCH;
+        float offRest = player.getOffhandItem().isEmpty() ? 0.0F : IDLE_ARM_PITCH;
+        weaponArm.xRot = weaponRest;
+        offArm.xRot = offRest;
+
         apply(weaponArm, pose, replaceWeaponArm);
         applyOff(offArm, pose);
         weaponSleeve.copyFrom(weaponArm);
@@ -215,4 +224,7 @@ public abstract class PlayerModelMixin {
     }
 
     private static final float DEGREES_TO_RADIANS = (float) (Math.PI / 180.0D);
+
+    /** El reposo de un brazo que sostiene un item (pose ITEM de vanilla): -PI/10. (o_o) */
+    private static final float IDLE_ARM_PITCH = -(float) (Math.PI / 10.0D);
 }

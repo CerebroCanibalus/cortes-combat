@@ -32,7 +32,7 @@ class ColimadorViewModelTest {
             "IGNITE,true", "BEAM,true", "SHATTER,true", "INSTALL,true",
             "WINDUP,false", "STRIKE,false", "RECOVER,false", "CHOP,false",
             "GUARD,false", "PARRY,false", "LUNGE,false", "SWEEP,false",
-            "HELD,false", "RELOAD,false", "SHOOT,false", "IMPACT,false"
+            "HELD,true", "RELOAD,false", "SHOOT,false", "IMPACT,false"
     })
     @DisplayName("el perfil del Colimador lee solo sus cuatro canales")
     void theProfileOnlyReadsTheLaserChannels(Channel channel, boolean expected) {
@@ -47,8 +47,13 @@ class ColimadorViewModelTest {
     @DisplayName("cada canal del Colimador mueve el arma y en reposo no mueve nada")
     void everyChannelMovesTheWeapon(String name, float ignite, float beam,
                                     float shatter, float install) {
-        assertTrue(profile().evaluate(ViewModelInput.RESTING).isZero(),
-                "en reposo el Colimador queda en la pose de la mano");
+        assertEquals(profile().rest(), profile().evaluate(ViewModelInput.RESTING),
+                "en reposo el Colimador conserva el porte de dos manos");
+        assertTrue(profile().rest().pitch() <= -14.0F,
+                "sin lente el arma se lleva baja, con la punta hacia abajo");
+        assertTrue(profile().evaluate(ViewModelInput.loaded(1.0F)).pitch()
+                        > profile().rest().pitch(),
+                "con lente el arma sube y apunta al frente, como el arcabuz cargado");
         Offset moved = profile().evaluate(
                 ViewModelInput.colimador(ignite, beam, shatter, install));
         assertFalse(moved.isZero(), name + " no mueve el arma");

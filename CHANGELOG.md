@@ -2582,3 +2582,33 @@ demas claves. Lo guarda `ShotConeLayerTest`, que mira la forma de los dos cuerpo
   particulas del rayo (`colimador_spark` + END_ROD + ELECTRIC_SPARK) creciendo con el nivel, y
   el colapso en capas suma un estallido mayor por capa.
 - **2010 tests verdes**; ambas patas compilan; jars 1.7.0 redesplegados.
+
+## Ajuste del Colimador y de la Larvikita (2026-12-16)
+
+- **El rayo pega un 30 % menos**: `DAMAGE_LOW` 1.5 -> 1.05 y `DAMAGE_HIGH` 3.75 -> 2.625.
+- **El Desfase sube un 20 % mas rapido**: `PROMOTE_TICKS` 50 -> 40 (un nivel cada 2 s; Deriva
+  sigue adelantando 10 ticks por nivel, piso 20).
+- **Sin lente no hay sonido de cebado**: el tick del Colimador mira el saldo de la lente antes de
+  tocar el reloj y del aviso de carga, y `setHeld` ni arranca la pose; con el cristal roto el
+  boton de disparo queda mudo.
+- **Modelo sin lente**: `models/item/colimador.json` usa el override `cortescombat:empty` (1
+  cuando `colimadorLens <= 0`) y cae en `item/colimador_nolente`, el modelo que aporto el usuario
+  con la textura corregida. `ColimadorModelProperties` registra el predicado en las dos patas.
+- **Agarre de primera persona**: el porte en reposo es el del arcabuz (bajo, punta abajo) y la
+  lente es el canal `HELD`: sin lente se ve bajo, con lente sube y apunta al frente. El modelo
+  usa los `display` del arcabuz (primera y tercera persona). `tickColimador` alimenta `HELD` con
+  `colimadorLens > 0` y el gate del arcabuz deja paso al `laser`.
+- **Tercera persona**: el Colimador va al hombro como el arcabuz/ballesta (`BodyPoses.aiming` +
+  `onTheHaft`) y `BodyPoses.loweredForColimador` lo baja 8 grados. `PlayerModelMixin` (las dos
+  patas) parte los brazos de su reposo quieto cuando hay una pose activa, asi el vaiven de
+  caminar ya no sacude armas poseidas como la ballesta cargada.
+- **Tooltip**: el nombre del Colimador va en magenta astral (`0xD14EE6`) y la linea de la lente
+  es un `ColimadorLensTooltip` con el sprite de la lente de amatista 16x16 al lado del texto
+  (`ColimadorLensTooltipClient`, fabrica registrada en el bus del mod); sin lente sigue el texto
+  "Sin lente" en rojo.
+- **Larvikita animada**: `LarvikitaName` (`DARK_GRAY` / `RED` / `ORANGE`, ciclo de 1,8 s, fase
+  por letra, pulso de brillo) pinta el nombre caracter por caracter; `LarvikitaItem` lo
+  recalcula al pedir el nombre, asi que el tooltip y la barra del item se mueven suave e
+  intermitente.
+- **Residuo Astral**: `residuo_place` y `residuo_break` se tocan al colocar y al desaparecer
+  (roto a mano, por el rayo o al caducar) en las dos patas.

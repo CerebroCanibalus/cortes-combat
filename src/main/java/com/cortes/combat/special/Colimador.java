@@ -39,7 +39,7 @@ import java.util.List;
  * boton siga abajo: es un arma de mineria y el boton derecho abriria cofres por accidente. El haz
  * <b>duele mas cuanto mas tiempo lleva encendido</b>, mina una cruz de cinco bloques en el plano
  * de la cara golpeada y aplica el <b>Desfase Astral</b>: un nivel al primer toque y otro cada dos
- * segundos y medio sobre la misma entidad, hasta cinco niveles de dano extra. (^_^)</p>
+ * segundos sobre la misma entidad, hasta cinco niveles de dano extra. (^_^)</p>
  *
  * <h2>La lente</h2>
  *
@@ -57,10 +57,10 @@ public final class Colimador {
     private static final double BEAM_RADIUS = 0.55D;
 
     /** Dano por pulso a rampa cero. (o_o) */
-    private static final float DAMAGE_LOW = 1.5F;
+    private static final float DAMAGE_LOW = 1.05F;
 
     /** Dano por pulso a rampa plena: dos veces y media. (o_o) */
-    private static final float DAMAGE_HIGH = 3.75F;
+    private static final float DAMAGE_HIGH = 2.625F;
 
     private Colimador() {
     }
@@ -95,6 +95,17 @@ public final class Colimador {
             }
             return;
         }
+        // **Sin lente ni siquiera se arranca el reloj del cebado**: apretar el gatillo con el
+        // cristal roto no debe sonar ni prender la pose de carga. (o_o)
+        if (WeaponData.colimadorLens(stack) <= 0) {
+            if (state.firing()) {
+                stopBeam(player, state);
+            }
+            if (!state.equals(ColimadorState.OFF)) {
+                CombatState.setColimador(player, ColimadorState.OFF);
+            }
+            return;
+        }
         ColimadorState next = state.withHeld(true);
         if (!next.equals(state)) {
             CombatState.setColimador(player, next);
@@ -117,6 +128,17 @@ public final class Colimador {
             CombatState.setColimador(player, ColimadorState.OFF);
             return;
         }
+        // **La lente se mira ANTES de tocar el reloj y del sonido de carga**: con el cristal roto
+        // el boton no ceba ni suena. Antes el aviso se disparaba en el mismo tick en que el
+        // `return` posterior lo apagaba, asi que el arma sonaba aunque no pudiera disparar. (o_o)
+        int lens = WeaponData.colimadorLens(stack);
+        if (lens <= 0) {
+            stopBeam(player, state);
+            if (!state.equals(ColimadorState.OFF)) {
+                CombatState.setColimador(player, ColimadorState.OFF);
+            }
+            return;
+        }
         ColimadorState next = state.tick();
         ColimadorState previous = state;
         // **El cebado suena en el borde y ANTES de la puerta del haz.** La comprobacion vivia
@@ -128,13 +150,6 @@ public final class Colimador {
         }
         if (!next.firing()) {
             CombatState.setColimador(player, next);
-            return;
-        }
-        int lens = WeaponData.colimadorLens(stack);
-        if (lens <= 0) {
-            // Sin lente no sale haz: se apaga en seco. (o_o)
-            stopBeam(player, state);
-            CombatState.setColimador(player, ColimadorState.OFF);
             return;
         }
         var access = player.level().registryAccess();

@@ -909,10 +909,16 @@ public final class ViewModelDefaults {
      */
     public static ViewModelProfile colimador() {
         return ViewModelProfile.heldAs(
-                // El modelo 3D ya trae su transform de primera persona de Blockbench; la pose de
-                // reposo es la vanilla y todo lo demas son tracks encima. (o_o)
-                Offset.ZERO,
+                // **El mismo porte que el arcabuz**: arma larga llevada cruzada y con la punta
+                // baja (pitch -20). Antes el reposo era cero y por eso se veia como un item
+                // normal en la mano; la postura de dos manos empieza en esta linea. (o_o)
+                new Offset(0.0, -0.06, 0.10, -20.0, 0.0, 0.0),
                 false,
+                // **La lente es el estado del arma en primera persona.** Sin lente se queda en
+                // el reposo bajo; con lente sube y apunta al frente, igual que el arcabuz
+                // cargado. (o_o)
+                Track.of(Channel.HELD, Curve.LINEAR,
+                        new Offset(0.0, -0.05, -0.06, 18.0, 0.0, 0.0)),
                 // El cebado: el arma se echa hacia atras y levanta la boca, con un temblor que
                 // arranca suave y se vuelve inconfundible cuando falta poco para el haz. (^_^)
                 Track.of(Channel.IGNITE, Curve.SMOOTH,
@@ -922,8 +928,9 @@ public final class ViewModelDefaults {
                         16.0F, Curve.EXPO),
                 // El haz: la rampa empuja el arma hacia adelante y la nivela sobre la mira; el
                 // temblor sostenido es la vibracion del rayo y crece con la misma rampa. (o_o)
+                // El haz nivela la punta sobre la mira: parte del porte a -20 y sube 18. (o_o)
                 Track.of(Channel.BEAM, Curve.LINEAR,
-                        new Offset(0.0, -0.02, -0.24, 10.0, 0.0, 0.0)),
+                        new Offset(0.0, -0.02, -0.24, 18.0, 0.0, 0.0)),
                 Track.shaking(Channel.BEAM, Curve.LINEAR, Offset.ZERO,
                         new Offset(0.0, 0.0, 0.010, 1.4, 0.7, 0.9),
                         22.0F, Curve.LINEAR),

@@ -5,6 +5,7 @@ import com.cortes.combat.attack.AttackTiming;
 import com.cortes.combat.attack.WeaponStats;
 import com.cortes.combat.core.weapon.WeaponProfile;
 import com.cortes.combat.client.BalanceAsk;
+import com.cortes.combat.item.tooltip.ColimadorLensTooltip;
 import com.cortes.combat.item.tooltip.TooltipColor;
 import com.cortes.combat.item.tooltip.TooltipLine;
 import com.cortes.combat.item.tooltip.WeaponTooltip;
@@ -20,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.GatherSkippedAttributeTooltipsEvent;
+import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.List;
@@ -189,6 +191,22 @@ public final class CombatTooltipHandler {
             tooltip.add(Component.translatable(line.key(), line.args().toArray())
                     .withStyle(formatFor(line.color())));
         }
+    }
+
+    /** La linea de la lente con su sprite: el componente visual se agrega al final del tooltip. (o_o) */
+    @SubscribeEvent
+    public static void onGatherTooltipComponents(RenderTooltipEvent.GatherComponents event) {
+        ItemStack stack = event.getItemStack();
+        if (!com.cortes.combat.item.tooltip.ColimadorTooltip.handles(stack)) {
+            return;
+        }
+        int lens = com.cortes.combat.platform.WeaponData.colimadorLens(stack);
+        if (lens <= 0) {
+            return;
+        }
+        event.getTooltipElements().add(com.mojang.datafixers.util.Either.right(
+                new ColimadorLensTooltip(lens,
+                        com.cortes.combat.special.AstralRules.LENS_USES)));
     }
 
     /**

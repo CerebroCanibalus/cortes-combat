@@ -28,12 +28,12 @@ class AstralRulesTest {
 
     @ParameterizedTest
     @CsvSource({
-            "0,50,50,51",
-            "1,40,60,61",
-            "2,30,70,71",
-            "9,30,70,71"
+            "0,40,60,61",
+            "1,30,70,71",
+            "2,20,80,81",
+            "9,20,80,81"
     })
-    @DisplayName("el efecto sube un nivel cada 2,5 s y Deriva lo adelanta")
+    @DisplayName("el efecto sube un nivel cada 2 s y Deriva lo adelanta")
     void theEffectPromotesOnSchedule(int deriva, int ticks, int promotesAt, int notYet) {
         assertEquals(ticks, AstralRules.promoteTicks(deriva));
         assertTrue(AstralRules.promotes(promotesAt, deriva),

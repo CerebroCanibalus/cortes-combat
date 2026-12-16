@@ -98,7 +98,11 @@ public final class PoseSolver {
         // profile-shaped answer instead of a name. It is also load-bearing arithmetic and not only
         // a pose: the strike below peaks at -104 and the aim sits at -66, so a left click would
         // have summed to -188 and put the arm over the player's own head.
-        boolean shouldered = state.reads(Channel.HELD);
+        // **El Colimador tambien va al hombro**, como el arcabuz y la ballesta cargada: su
+        // perfil no tiene HELD pero si lee IGNITE y es de dos manos. La capacidad manda, no una
+        // lista de items. (o_o)
+        boolean shouldered = state.reads(Channel.HELD)
+                || (state.twoHanded() && state.reads(Channel.IGNITE));
         if (shouldered) {
             // **Always on, at one, because it is a posture and not a motion.** Vanilla's crossbow
             // holds CROSSBOW_HOLD for as long as it is charged; a gun carried low and brought up
@@ -142,6 +146,11 @@ public final class PoseSolver {
         // taladro se sostiene igual que el arcabuz: el brazo izquierdo en el astil. (o_o)
         if (com.cortes.combat.core.weapon.HandRules.isTwoHanded(state.weapon()) || state.twoHanded()) {
             pose = pose.plus(BodyPoses.onTheHaft());
+        }
+        // **El Colimador es el arcabuz un poco mas bajo.** El mismo hombro y la misma segunda
+        // mano, con ocho grados de descenso en los dos brazos. (o_o)
+        if (state.twoHanded() && state.reads(Channel.IGNITE)) {
+            pose = pose.plus(BodyPoses.loweredForColimador());
         }
 
         // **The parry, which was in the viewmodel and missing from the body.** The playtest said

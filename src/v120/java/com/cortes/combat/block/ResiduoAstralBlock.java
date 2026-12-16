@@ -64,6 +64,27 @@ public class ResiduoAstralBlock extends BaseEntityBlock {
         // residuos en un segundo y no queremos que todos pulse a la vez. (o_o)
         if (!level.isClientSide && !oldState.is(this)) {
             level.scheduleTick(pos, this, AstralRules.RESIDUE_PULSE_TICKS);
+            // El residuo se planta (el Colimador o la corona de un bloque roto). (o_o)
+            soundAt(level, pos, "cortescombat:residuo_place", 0.8F, 1.0F);
+        }
+    }
+
+    /** Cuando el residuo desaparece -- roto a mano, por el rayo o al caducar -- suena su rotura. (o_o) */
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState,
+                         boolean movedByPiston) {
+        if (!level.isClientSide && state.is(this) && !newState.is(this)) {
+            soundAt(level, pos, "cortescombat:residuo_break", 0.8F, 1.0F);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    /** Un sonido del bloque en el centro de la celda, si el evento existe. (o_o) */
+    private static void soundAt(Level level, BlockPos pos, String name, float volume, float pitch) {
+        var event = com.cortes.combat.sound.CombatSounds.event(name);
+        if (event != null) {
+            level.playSound(null, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D,
+                    event, SoundSource.BLOCKS, volume, pitch);
         }
     }
 
