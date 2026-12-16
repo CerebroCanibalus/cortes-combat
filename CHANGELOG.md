@@ -2661,3 +2661,19 @@ demas claves. Lo guarda `ShotConeLayerTest`, que mira la forma de los dos cuerpo
 - **Tests**: 2041 verdes (`ThirdPersonSwingTest` nueva, 4 metodos; `ThirdPersonAimVariantsTest`
   actualizado al apuntado exacto; `HandRulesTest` y `ColimadorHandsTest` al dia). Ambas patas
   compilan.
+
+
+## Ronda del estado en Combate y las animaciones vanilla (2026-12-16)
+
+- **Estado "en Combate" unificado**: `CrosshairPresence.inCombat()` usa el mismo reloj que la
+  mira reactiva (mirar un objetivo, atacar, minar, golpe de combate; reloj corto o largo) y
+  enciende en el acto. Los punos (viewmodel `chargingFist`, cuerpo `fistsRest`/`fistsSwing`)
+  solo se activan ahi: sin armas y fuera de combate las manos son vanilla, y al golpear toman la
+  postura de pelea hasta que la mira se oculta.
+- **Minar e interactuar son vanilla**: `PlayerModelMixin` (las dos patas) solo cancela el
+  `attackTime` del modelo cuando `BodyPoseDispatcher.drawingOwnSwing` confirma que el golpe es
+  nuestro, y no pisa la pose si el swing vanilla sigue vivo. `ItemViewModel` (las dos patas)
+  saltea el perfil cuando `getAttackAnim` esta activo y no es nuestro golpe, y deja la mano
+  vacia fuera de combate en la pose original.
+- **2044 tests verdes** (`CombatStateAndVanillaSwingsTest` nueva, 3 metodos); ambas patas
+  compilan.

@@ -523,6 +523,22 @@ public final class ItemViewModel {
         if (bareHand != mainHandEmpty) {
             return;
         }
+        // **Fuera de combate la mano vacia es vanilla.** El estado "en Combate" es el mismo reloj
+        // de la mira reactiva (mirar un objetivo, atacar, minar, un golpe): recien ahi los punos
+        // toman la postura y las animaciones de pelea, como el guantelete. (o_o)
+        if (mainHandEmpty && !CrosshairPresence.inCombat()) {
+            return;
+        }
+        // **Minar e interactuar son animaciones de vanilla.** Si el swing de vanilla del jugador
+        // esta vivo y no es nuestro golpe, el perfil no se aplica: el arco y el vaiven del brazo
+        // quedan exactamente como los originales. (^_^)
+        float partial = PARTIAL_TICK.get();
+        ViewModelInput frame = input(partial);
+        boolean ownSwing = frame.bodySwinging()
+                || frame.strike() > 0.0F || frame.chop() > 0.0F;
+        if (!ownSwing && player.getAttackAnim(partial) > 0.0F) {
+            return;
+        }
         ViewModelProfile profile = resolve(player.getMainHandItem());
         if (profile.isEmpty()) {
             return;
@@ -536,7 +552,6 @@ public final class ItemViewModel {
             switchTicks = SWITCH_BLEND_TICKS;
         }
         lastProfile = profile;
-        ViewModelInput frame = input(PARTIAL_TICK.get());
         Offset offset = profile.evaluate(frame);
         if (switchFrom != null && switchTicks > 0) {
             Offset before = switchFrom.evaluate(frame);

@@ -2,9 +2,11 @@ package com.cortes.combat.thirdperson;
 
 import com.cortes.combat.attack.WeaponStats;
 import com.cortes.combat.guard.GuardStats;
+import com.cortes.combat.client.CrosshairPresence;
 import com.cortes.combat.client.ItemViewModel;
 import com.cortes.combat.client.RemotePoseStates;
 import com.cortes.combat.client.PackPose;
+import com.cortes.combat.viewmodel.ViewModelInput;
 import com.cortes.combat.pose.PoseSolver;
 import com.cortes.combat.pose.PoseState;
 import java.util.HashMap;
@@ -106,6 +108,26 @@ public final class BodyPoseDispatcher {
     }
 
     /**
+     * Si el arma en la mano esta dibujando AHORA su propio golpe (el reloj del cuerpo o los
+     * canales viejos). (o_o)
+     *
+     * <p><b>Solo entonces se cancela el golpe vanilla del modelo.</b> Antes se cancelaba para
+     * toda arma con perfil, y eso se llevaba tambien la animacion vanilla de minar un bloque y
+     * de interactuar: el brazo quedaba quieto en tercera persona aunque el servidor mandara el
+     * swing. Cuando el golpe vanilla viene de minar o de usar algo, se deja pasar tal cual. (^_^)</p>
+     */
+    public static boolean drawingOwnSwing(AbstractClientPlayer player) {
+        if (player == null || !ownsSwing(player)) {
+            return false;
+        }
+        if (player != Minecraft.getInstance().player) {
+            return RemotePoseStates.drawingOwnSwing(player.getId());
+        }
+        ViewModelInput frame = ItemViewModel.frame();
+        return frame.bodySwinging() || frame.strike() > 0.0F || frame.chop() > 0.0F;
+    }
+
+    /**
      * How far the guard is up, 0..1, for the mixin to know whether to write the arm or add to it.
      *
      * <p>Zero for a shield: vanilla's raised shield already has an arm and we leave it entirely
@@ -190,7 +212,8 @@ public final class BodyPoseDispatcher {
                 local.getXRot(),
                 net.minecraft.util.Mth.wrapDegrees(
                         local.getYRot() - local.yBodyRot),
-                stanceMode));
+                stanceMode,
+                CrosshairPresence.inCombat()));
         // **El golpe sonico REEMPLAZA la pose del cuerpo.** Los dos punos al pecho y los brazos
         // abiertos usan las dos manos y el torso: sumarlos a la pose del arma (que en los guantes
         // es un puno normal) daria un cuerpo con dos intenciones a la vez. Misma regla que el

@@ -120,6 +120,19 @@ public final class CrosshairPresence {
         return shown;
     }
 
+    /**
+     * El estado <b>"en Combate"</b>: un solo reloj para todos los sistemas reactivos. (o_o)
+     *
+     * <p>Se enciende con los mismos criterios que la mira reactiva (mirar un objetivo, atacar,
+     * minar, dar o recibir un golpe de combate) y dura lo mismo: el reloj corto o el largo. La
+     * postura de los punos y cualquier otra animacion que dependa de "estar peleando" pregunta
+     * aca y no lleva su propio contador. Devuelve true en el mismo instante en que se enciende,
+     * sin esperar al siguiente tick de la mira. (^_^)</p>
+     */
+    public static boolean inCombat() {
+        return shown || remaining > 0;
+    }
+
     static int remaining() {
         return remaining;
     }

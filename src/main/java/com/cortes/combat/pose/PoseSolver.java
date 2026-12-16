@@ -86,6 +86,12 @@ public final class PoseSolver {
      * an animation, so a pose on top moves the arm the shield is held in.</p>
      */
     public static BodyPose body(PoseState state) {
+        // **Fuera de combate la mano vacia se mueve como en vanilla.** El mismo reloj que la
+        // mira reactiva decide si el jugador esta peleando; solo entonces los punos toman la
+        // postura de pelea (el estilo del guantelete). (o_o)
+        if (state.weapon() == WeaponProfile.UNARMED && !state.inCombat()) {
+            return BodyPose.NONE;
+        }
         ViewModelInput in = state.channels();
 
         // **A weapon carried on the shoulder, and the gate is the profile's own HELD track.**

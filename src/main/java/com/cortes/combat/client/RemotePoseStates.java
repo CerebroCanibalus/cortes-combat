@@ -183,6 +183,21 @@ public final class RemotePoseStates {
     }
 
     /**
+     * Si este jugador remoto esta dibujando su propio golpe (reloj del cuerpo o canales). (o_o)
+     *
+     * <p>El modelo usa esta respuesta para no cancelar el swing vanilla de un jugador que esta
+     * minando o interactuando, y si para tapar el eco del servidor cuando el golpe es nuestro. (^_^)</p>
+     */
+    public static boolean drawingOwnSwing(int entityId) {
+        RemoteMotion remote = CLOCKS.get(entityId);
+        if (remote == null) {
+            return false;
+        }
+        ViewModelInput frame = remote.motion.snapshot(0.0F, 1.0F - remote.cooldownRatio);
+        return frame.bodySwinging() || frame.strike() > 0.0F || frame.chop() > 0.0F;
+    }
+
+    /**
      * A state arrived. The pose becomes the far end of an interpolation and the clock is armed.
      *
      * <p><b>The clock does not step here.</b> {@link #tick} steps it, once per game tick, the same
@@ -439,9 +454,13 @@ public final class RemotePoseStates {
         // two of these per frame, and interpolating the clock *and* the pose would smooth the same
         // motion twice -- which is what a twenty-hertz animation inside a sixty-hertz renderer
         // looks like when nobody notices and everybody can feel it.
+        ViewModelInput frame = remote.motion.snapshot(0.0F, 1.0F - remote.cooldownRatio);
+        // **El estado "en Combate" del remoto sale de lo que este enviando**: sostener el boton
+        // o tener el reloj del golpe vivo. Fuera de eso su mano vacia tambien es vanilla. (o_o)
+        boolean inCombat = state.holding() || frame.bodySwinging()
+                || frame.windup() > 0.0F || frame.strike() > 0.0F || frame.chop() > 0.0F;
         return new PoseState(state.weapon(), remote.charge, remote.guard, remote.vanillaShield,
-                remote.motion.snapshot(0.0F, 1.0F - remote.cooldownRatio), profile,
-                remote.twoHanded, lookPitch, lookYaw, remote.stanceMode);
+                frame, profile, remote.twoHanded, lookPitch, lookYaw, remote.stanceMode, inCombat);
     }
 
     /**

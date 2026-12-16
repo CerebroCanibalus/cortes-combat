@@ -55,12 +55,13 @@ public record PoseState(WeaponProfile weapon,
                         boolean twoHanded,
                         float lookPitch,
                         float lookYaw,
-                        String stanceMode) {
+                        String stanceMode,
+                        boolean inCombat) {
 
     /** La firma de siempre, sin el dato de las dos manos: false. (o_o) */
     public PoseState(WeaponProfile weapon, ChargeProfile charge, GuardProfile guard,
                      boolean vanillaShield, ViewModelInput channels, ViewModelProfile viewmodel) {
-        this(weapon, charge, guard, vanillaShield, channels, viewmodel, false, 0.0F, 0.0F, null);
+        this(weapon, charge, guard, vanillaShield, channels, viewmodel, false, 0.0F, 0.0F, null, true);
     }
 
     /** La firma con las dos manos, sin mirada ni postura: todo a cero. (o_o) */
@@ -68,7 +69,7 @@ public record PoseState(WeaponProfile weapon,
                      boolean vanillaShield, ViewModelInput channels, ViewModelProfile viewmodel,
                      boolean twoHanded) {
         this(weapon, charge, guard, vanillaShield, channels, viewmodel, twoHanded,
-                0.0F, 0.0F, null);
+                0.0F, 0.0F, null, true);
     }
 
     /** Con el pitch de la mirada y la postura a un lado. (o_o) */
@@ -76,7 +77,7 @@ public record PoseState(WeaponProfile weapon,
                      boolean vanillaShield, ViewModelInput channels, ViewModelProfile viewmodel,
                      boolean twoHanded, float lookPitch) {
         this(weapon, charge, guard, vanillaShield, channels, viewmodel, twoHanded,
-                lookPitch, 0.0F, null);
+                lookPitch, 0.0F, null, true);
     }
 
     /** La firma anterior a {@code lookYaw}. (o_o) */
@@ -84,7 +85,20 @@ public record PoseState(WeaponProfile weapon,
                      boolean vanillaShield, ViewModelInput channels, ViewModelProfile viewmodel,
                      boolean twoHanded, float lookPitch, String stanceMode) {
         this(weapon, charge, guard, vanillaShield, channels, viewmodel, twoHanded,
-                lookPitch, 0.0F, stanceMode);
+                lookPitch, 0.0F, stanceMode, true);
+    }
+
+    /**
+     * La firma anterior al estado "en Combate": por defecto en combate. (o_o)
+     *
+     * <p>Se conserva para que los tests y los llamadores viejos no cambien; el despachador de
+     * tercera persona y el remoto pasan el valor real que sale de {@code CrosshairPresence}. (^_^)</p>
+     */
+    public PoseState(WeaponProfile weapon, ChargeProfile charge, GuardProfile guard,
+                     boolean vanillaShield, ViewModelInput channels, ViewModelProfile viewmodel,
+                     boolean twoHanded, float lookPitch, float lookYaw, String stanceMode) {
+        this(weapon, charge, guard, vanillaShield, channels, viewmodel, twoHanded,
+                lookPitch, lookYaw, stanceMode, true);
     }
 
     /**
@@ -97,7 +111,7 @@ public record PoseState(WeaponProfile weapon,
      */
     public static final PoseState STILL = new PoseState(
             WeaponProfile.NONE, null, null, false,
-            ViewModelInput.RESTING, ViewModelProfile.NONE, false, 0.0F, 0.0F, null);
+            ViewModelInput.RESTING, ViewModelProfile.NONE, false, 0.0F, 0.0F, null, true);
 
     public PoseState {
         // **Nulls are normalised in the constructor and not checked at each read.** `charge` and
@@ -130,31 +144,37 @@ public record PoseState(WeaponProfile weapon,
     /** The same player, one frame later. */
     public PoseState withChannels(ViewModelInput next) {
         return new PoseState(weapon, charge, guard, vanillaShield, next, viewmodel, twoHanded,
-                lookPitch, lookYaw, stanceMode);
+                lookPitch, lookYaw, stanceMode, inCombat);
     }
 
     /** The same player holding something else. */
     public PoseState withWeapon(WeaponProfile next, ChargeProfile nextCharge) {
         return new PoseState(next, nextCharge, guard, vanillaShield, channels, viewmodel, twoHanded,
-                lookPitch, lookYaw, stanceMode);
+                lookPitch, lookYaw, stanceMode, inCombat);
     }
 
     /** El mismo jugador con otra mirada, para los constructores de siempre. (o_o) */
     public PoseState withLookPitch(float next) {
         return new PoseState(weapon, charge, guard, vanillaShield, channels, viewmodel, twoHanded,
-                next, lookYaw, stanceMode);
+                next, lookYaw, stanceMode, inCombat);
     }
 
     /** El mismo jugador con pitch y yaw de mirada. (o_o) */
     public PoseState withLook(float pitch, float yaw) {
         return new PoseState(weapon, charge, guard, vanillaShield, channels, viewmodel, twoHanded,
-                pitch, yaw, stanceMode);
+                pitch, yaw, stanceMode, inCombat);
     }
 
     /** El mismo jugador con otra postura activa, o null si el arma no tiene modos. (o_o) */
     public PoseState withStance(String next) {
         return new PoseState(weapon, charge, guard, vanillaShield, channels, viewmodel, twoHanded,
-                lookPitch, lookYaw, next);
+                lookPitch, lookYaw, next, inCombat);
+    }
+
+    /** El mismo jugador dentro o fuera del estado "en Combate". (o_o) */
+    public PoseState withInCombat(boolean next) {
+        return new PoseState(weapon, charge, guard, vanillaShield, channels, viewmodel, twoHanded,
+                lookPitch, lookYaw, stanceMode, next);
     }
 
     /**

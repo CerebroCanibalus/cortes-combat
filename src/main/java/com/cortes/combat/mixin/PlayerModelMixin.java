@@ -93,7 +93,10 @@ public abstract class PlayerModelMixin {
         // `ownsSwing` is the gate and not "is this the local player": the local player's swing is
         // synced by the SERVER's `player.swing`, so a vanilla axe with no viewmodel profile still
         // arrives here swinging, and it must keep swinging.
-        if (BodyPoseDispatcher.ownsSwing(player)) {
+        // **Solo se tapa el eco de NUESTRO golpe.** Minar un bloque e interactuar tambien llaman
+        // a `player.swing`, y esa animacion es de vanilla: se deja pasar entera. (o_o)
+        if (BodyPoseDispatcher.ownsSwing(player)
+                && BodyPoseDispatcher.drawingOwnSwing(player)) {
             ((net.minecraft.client.model.EntityModel<?>) (Object) this).attackTime = 0.0F;
         }
     }
@@ -125,6 +128,12 @@ public abstract class PlayerModelMixin {
         BodyPose pose = BodyPoseDispatcher.snapshot(player,
                 net.minecraft.client.Minecraft.getInstance().getTimer()
                         .getGameTimeDeltaPartialTick(false));
+        // **Minar un bloque o interactuar son animaciones de vanilla.** Si el golpe vanilla del
+        // modelo sigue vivo despues del HEAD (no era el nuestro), la pose no lo pisa: se deja la
+        // animacion original del brazo. (o_o)
+        if (((net.minecraft.client.model.EntityModel<?>) (Object) this).attackTime > 0.0F) {
+            return;
+        }
         if (pose.isZero()) {
             return;
         }
