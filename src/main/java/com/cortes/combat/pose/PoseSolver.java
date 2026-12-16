@@ -1,5 +1,7 @@
 package com.cortes.combat.pose;
 
+import com.cortes.combat.core.weapon.HandRules;
+import com.cortes.combat.core.weapon.WeaponProfile;
 import com.cortes.combat.thirdperson.BodyPose;
 import com.cortes.combat.thirdperson.BodyPoses;
 import com.cortes.combat.viewmodel.Channel;
@@ -86,12 +88,6 @@ public final class PoseSolver {
     public static BodyPose body(PoseState state) {
         ViewModelInput in = state.channels();
 
-        // **The chop takes the arm away from the wind-up rather than sitting on top of it.**
-        float chop = in.chop();
-        BodyPose pose = chop > 0.0F
-                ? BodyPose.NONE
-                : BodyPoses.charging(state.weapon(), state.charge(), in.windup());
-
         // **A weapon carried on the shoulder, and the gate is the profile's own HELD track.**
         //
         // The arcabuz is the only profile with one, so "can this weapon be shouldered" has a
@@ -103,46 +99,75 @@ public final class PoseSolver {
         // lista de items. (o_o)
         boolean shouldered = state.reads(Channel.HELD)
                 || (state.twoHanded() && state.reads(Channel.IGNITE));
+        boolean bodyClock = in.bodySwinging();
+
+        // **The chop takes the arm away from the wind-up rather than sitting on top of it.**
+        // Con el reloj de cuerpo encendido el viejo golpe de los canales no escribe: manda el
+        // reloj con inercia. (o_o)
+        float chop = in.chop();
+        BodyPose pose;
+        if (bodyClock || chop > 0.0F) {
+            pose = BodyPose.NONE;
+        } else if (shouldered) {
+            // El arma al hombro ya tiene su postura fija en `aiming`; el viejo charging sigue
+            // solo para no cambiar el caso de apuntar mientras se mantiene el boton. (o_o)
+            pose = BodyPoses.charging(state.weapon(), state.charge(), in.windup());
+        } else if (in.windup() > 0.0F) {
+            // **La carga del cuerpo usa la MISMA pose base que el golpe.** Antes el boton
+            // levantaba los brazos genericos y al soltar el cuerpo saltaba a la pose nueva; ahora
+            // la carga se ve como el amague de cada arma y el tajo continua desde ahi. El seed
+            // que se usa es el del proximo golpe, para que las variantes no cambien al soltar.
+            // (o_o)
+            pose = meleeBodySwing(state, in, in.windup(), 0.0F, nextStrikeSeed(in.seed()));
+        } else {
+            pose = BodyPose.NONE;
+        }
+
         if (shouldered) {
-            // **Always on, at one, because it is a posture and not a motion.** Vanilla's crossbow
-            // holds CROSSBOW_HOLD for as long as it is charged; a gun carried low and brought up
-            // when it is loaded is a different weapon.
-            pose = pose.plus(BodyPoses.aiming(1.0F));
+            // **Hombro exacto de la ballesta**, con el head pitch y el head yaw sumados a los dos
+            // brazos. Antes el yaw de la mirada no entraba y la mano libre estaba dieciocho grados
+            // baja; ahora los dos siguen a la camara como en vanilla. (o_o)
+            pose = pose.plus(BodyPoses.aiming(1.0F, state.lookPitch(), state.lookYaw()));
             pose = pose.plus(BodyPoses.reloading(in.reload()));
         }
 
-        // **Two swings, and the profile decides which one.** The strike is a bump -- up and back --
-        // which suits a thrust. On everything else it was reported twice as starting from below and
-        // going up. So the chop exists, it only falls, and the gate is reads(CHOP).
-        //
-        // **Cada golpe lleva una de tres variantes por el seed del frame.** El seed avanza en cada
-        // golpe, asi que dos tajos seguidos no caen igual; los dos extremos leen el mismo frame y
-        // dibujan la misma. (o_o)
-        int variant = Math.floorMod(in.seed(), 3);
-        BodyPose swing;
-        if (state.reads(Channel.CHOP)) {
-            swing = BodyPoses.chopping(in.chop(), variant);
-        } else if (state.weapon() == com.cortes.combat.core.weapon.WeaponProfile.HALBERD
-                && state.reads(Channel.STRIKE)) {
-            // **La lanza de la alabarda empuja en linea, no baja la hoja.** Solo la alabarda:
-            // las otras armas con STRIKE (ropera, daga) conservan su bump. (o_o)
-            swing = BodyPoses.thrusting(in.strike(), variant);
-        } else if (shouldered) {
-            // **The poke, and not the sword's strike.** See the arithmetic above.
-            swing = BodyPoses.bayonet(in.strike());
+        if (bodyClock) {
+            // **Golpe con inercia: carga rapida y tajo por pose, desacoplado del golpe real.** (o_o)
+            if (shouldered) {
+                pose = pose.plus(BodyPoses.bayonet(in.bodyStrike()));
+            } else {
+                pose = pose.plus(meleeBodySwing(state, in, in.bodyWindup(),
+                        in.bodyStrike(), in.seed()));
+            }
         } else {
-            swing = BodyPoses.striking(in.strike(), variant);
+            // **Two swings, and the profile decides which one.** The strike is a bump -- up and
+            // back -- which suits a thrust. On everything else it was reported twice as starting
+            // from below and going up. So the chop exists, it only falls, and the gate is
+            // reads(CHOP). (Camino viejo, para los frames sin reloj de cuerpo y los tests.) (o_o)
+            int variant = Math.floorMod(in.seed(), 3);
+            BodyPose swing;
+            if (state.reads(Channel.CHOP)) {
+                swing = BodyPoses.chopping(in.chop(), variant);
+            } else if (state.weapon() == WeaponProfile.HALBERD
+                    && state.reads(Channel.STRIKE)) {
+                // **La lanza de la alabarda empuja en linea, no baja la hoja.** Solo la alabarda:
+                // las otras armas con STRIKE (ropera, daga) conservan su bump. (o_o)
+                swing = BodyPoses.thrusting(in.strike(), variant);
+            } else if (shouldered) {
+                // **The poke, and not the sword's strike.** See the arithmetic above.
+                swing = BodyPoses.bayonet(in.strike());
+            } else {
+                swing = BodyPoses.striking(in.strike(), variant);
+            }
+            boolean meleeTwoHanded = !shouldered
+                    && (HandRules.isTwoHanded(state.weapon()) || state.twoHanded());
+            if (meleeTwoHanded) {
+                // **El agarre centrado ya suma -38 a los dos brazos.** El golpe se escala para que
+                // la suma siga dentro de la vertical. (o_o)
+                swing = swing.times(BodyPoses.GRIP_SWING_SCALE);
+            }
+            pose = pose.plus(swing);
         }
-        boolean meleeTwoHanded = !shouldered
-                && (com.cortes.combat.core.weapon.HandRules.isTwoHanded(state.weapon())
-                        || state.twoHanded());
-        if (meleeTwoHanded) {
-            // **El agarre centrado ya suma -38 a los dos brazos.** El golpe se escala para que la
-            // suma siga dentro de la vertical y se lea como un arma larga y no como un tajo de
-            // espada corta. (o_o)
-            swing = swing.times(BodyPoses.GRIP_SWING_SCALE);
-        }
-        pose = pose.plus(swing);
 
         if (!state.vanillaShield()) {
             pose = pose.plus(BodyPoses.guarding(state.guard(), in.guard()));
@@ -151,37 +176,32 @@ public final class PoseSolver {
         // **El astil, y solo si el arma es de dos manos.** La tabla de manos es la unica que
         // sabe que armas las hay, y la pregunta es la del perfil y no la del arma: "es de dos
         // manos" sale de la politica, que sale del perfil, que es el molde.
-        //
-        // <p><b>Y va SUMADO, porque es el mismo brazo.</b> El wind-up de dos manos ya sube el
-        // otro brazo (-52) y la guardia tambien lo mueve (-10): esas son el brazo del astil en
-        // otra posicion, y el astil dice donde esta la mano. Sumados dan la pose del astil,
-        // que es lo que un jugador ve de espaldas.</p>
-        // **El Colimador no tiene perfil, asi que las dos manos llegan por el estado.** El
-        // taladro se sostiene igual que el arcabuz: el brazo izquierdo en el astil. (o_o)
-        if (com.cortes.combat.core.weapon.HandRules.isTwoHanded(state.weapon()) || state.twoHanded()) {
-            if (shouldered) {
-                // Las armas al hombro ya tienen los dos brazos puestos por `aiming`: aca solo va
-                // el apoyo de siempre. (o_o)
-                pose = pose.plus(BodyPoses.supportingHaft());
-            } else {
-                pose = pose.plus(BodyPoses.onTheHaft());
+        // **La lanza y el tridente usan la misma postura al frente**, y la hoz tambien va con las
+        // dos manos desde esta ronda. (o_o)
+        boolean pikeStance = state.weapon() == WeaponProfile.TRIDENT
+                || (state.weapon() == WeaponProfile.HALBERD && isLance(state.stanceMode()));
+        boolean twoHandedMelee = !shouldered
+                && (HandRules.isTwoHanded(state.weapon()) || state.twoHanded());
+        if (pikeStance) {
+            pose = pose.plus(BodyPoses.pikeStance());
+        } else if (twoHandedMelee) {
+            pose = pose.plus(BodyPoses.onTheHaft());
+            // **La postura activa de la alabarda se ve tambien de espaldas.** El corte la levanta;
+            // la lanza ya se fue por `pikeStance`. (o_o)
+            if (state.weapon() == WeaponProfile.HALBERD && state.stanceMode() != null) {
+                pose = pose.plus(BodyPoses.halberdStance(state.stanceMode()));
             }
         }
-        // **La postura activa de la alabarda se ve tambien de espaldas.** El corte la levanta y la
-        // lanza la empuja al frente; solo cuando el estado dice que hay una postura. (o_o)
-        if (state.weapon() == com.cortes.combat.core.weapon.WeaponProfile.HALBERD
-                && state.stanceMode() != null) {
-            pose = pose.plus(BodyPoses.halberdStance(state.stanceMode()));
+        if (state.weapon() == WeaponProfile.UNARMED) {
+            pose = pose.plus(BodyPoses.fistsRest());
         }
-        // **El Colimador es el arcabuz un poco mas bajo.** El mismo hombro y la misma segunda
-        // mano, con ocho grados de descenso en los dos brazos. (o_o)
-        if (state.twoHanded() && state.reads(Channel.IGNITE)) {
-            pose = pose.plus(BodyPoses.loweredForColimador());
+
+        // **La mirada inclina los brazos melee un poco**, solo una fraccion para que se vea
+        // natural; las armas al hombro ya la llevan exacta en `aiming`. (o_o)
+        if (!shouldered && !state.vanillaShield()) {
+            pose = pose.plus(BodyPoses.looking(state.lookPitch(), state.lookYaw(),
+                    BodyPoses.MELEE_LOOK_WEIGHT));
         }
-        // **La mirada inclina los brazos.** Las armas al hombro siguen casi todo el pitch de la
-        // camara; las melee solo una fraccion para que se vean naturales. (o_o)
-        pose = pose.plus(BodyPoses.looking(state.lookPitch(),
-                shouldered ? BodyPoses.AIM_LOOK_WEIGHT : BodyPoses.MELEE_LOOK_WEIGHT));
 
         // **The parry, which was in the viewmodel and missing from the body.** The playtest said
         // "the shotel has no animation for when it parries", and it was true from behind: the
@@ -202,6 +222,42 @@ public final class PoseSolver {
             pose = pose.plus(BodyPoses.sweeping(in.sweep()));
         }
         return pose;
+    }
+
+    /** El mismo seed que producira el proximo `onStrike` del reloj. (o_o) */
+    private static int nextStrikeSeed(int seed) {
+        return seed * 1664525 + 1013904223;
+    }
+
+    /** El golpe melee del reloj de cuerpo, uno por arma y los genericos. (o_o) */
+    private static BodyPose meleeBodySwing(PoseState state, ViewModelInput in,
+                                           float windup, float strike, int seed) {
+        int variant = Math.floorMod(seed, 3);
+        WeaponProfile weapon = state.weapon();
+        if (weapon == WeaponProfile.UNARMED) {
+            return BodyPoses.fistsSwing(seed, windup, strike);
+        }
+        if (weapon == WeaponProfile.DAGGER) {
+            return BodyPoses.daggerSwing(variant, windup, strike);
+        }
+        if (weapon == WeaponProfile.TRIDENT
+                || (weapon == WeaponProfile.HALBERD && isLance(state.stanceMode()))) {
+            return BodyPoses.pikeSwing(windup, strike);
+        }
+        if (weapon == WeaponProfile.HALBERD) {
+            return BodyPoses.halberdCutSwing(windup, strike);
+        }
+        if (weapon == WeaponProfile.HOE) {
+            return BodyPoses.hoeSwing(seed, windup, strike);
+        }
+        if (state.viewmodel().reads(Channel.CHOP)) {
+            return BodyPoses.genericChopSwing(variant, windup, strike);
+        }
+        return BodyPoses.genericStrikeSwing(variant, windup, strike);
+    }
+
+    private static boolean isLance(String modeId) {
+        return "lanza".equalsIgnoreCase(modeId) || "lance".equalsIgnoreCase(modeId);
     }
 
     /**

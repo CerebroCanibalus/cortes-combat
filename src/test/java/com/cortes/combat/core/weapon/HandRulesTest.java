@@ -64,7 +64,7 @@ class HandRulesTest {
         assertEquals(HandPolicy.SINGLE, HandRules.policyOf(WeaponProfile.NONE));
         assertEquals(HandPolicy.SINGLE, HandRules.policyOf(WeaponProfile.PICKAXE));
         assertEquals(HandPolicy.SINGLE, HandRules.policyOf(WeaponProfile.SHOVEL));
-        assertEquals(HandPolicy.SINGLE, HandRules.policyOf(WeaponProfile.HOE));
+        assertEquals(HandPolicy.TWO_HANDED, HandRules.policyOf(WeaponProfile.HOE));
         assertEquals(HandPolicy.SINGLE, HandRules.policyOf(WeaponProfile.TRIDENT));
     }
 

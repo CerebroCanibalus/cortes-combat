@@ -188,6 +188,8 @@ public final class BodyPoseDispatcher {
                 viewmodel,
                 twoHanded,
                 local.getXRot(),
+                net.minecraft.util.Mth.wrapDegrees(
+                        local.getYRot() - local.yBodyRot),
                 stanceMode));
         // **El golpe sonico REEMPLAZA la pose del cuerpo.** Los dos punos al pecho y los brazos
         // abiertos usan las dos manos y el torso: sumarlos a la pose del arma (que en los guantes

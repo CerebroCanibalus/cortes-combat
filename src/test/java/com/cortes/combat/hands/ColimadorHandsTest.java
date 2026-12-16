@@ -35,11 +35,12 @@ class ColimadorHandsTest {
                 "thirdperson", "BodyPoseDispatcher.java"));
         assertTrue(dispatcher.contains("Hands.policyOf(stack)"),
                 "el dispatcher no pregunta por las manos del item en la main");
-        assertTrue(solver.contains("BodyPoses.aiming(1.0F)")
+        assertTrue(solver.contains("BodyPoses.aiming(1.0F, state.lookPitch(), state.lookYaw())")
                         && solver.contains("state.reads(Channel.IGNITE)"),
-                "en tercera persona el Colimador no se lleva al hombro como el arcabuz");
-        assertTrue(solver.contains("BodyPoses.loweredForColimador()"),
-                "el porte del Colimador no queda un poco mas bajo que el del arcabuz");
+                "en tercera persona el Colimador no sigue la mirada con el hombro exacto de la ballesta");
+        assertTrue(!solver.contains("BodyPoses.loweredForColimador()")
+                        && !solver.contains("BodyPoses.supportingHaft()"),
+                "el Colimador no puede bajar el hombro ni mover solo la mano libre: el apuntado tiene que ser el de la ballesta");
         for (String leg : new String[]{"src/main/java", "src/v120/java"}) {
             String mixin = SourceCode.strip(Path.of(leg, "com", "cortes", "combat", "mixin",
                     "PlayerModelMixin.java"));

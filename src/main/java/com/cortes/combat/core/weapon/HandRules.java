@@ -55,9 +55,11 @@ public final class HandRules {
      *   <li><b>Dual:</b> the sword, the sabre, the warhammer and the axe. These are the ones
      *       that can be fought with in either hand.</li>
      *   <li><b>Everything else is single:</b> the bare fist, the dagger, the pickaxe, the
-     *       shovel, the hoe and the trident. The dagger is the interesting one: it is fast
+     *       shovel and the trident. The dagger is the interesting one: it is fast
      *       and light, and it stays single because the dual mode is not "light weapons",
-     *       it is "one weapon in each hand".</li>
+     *       it is "one weapon in each hand". <b>La hoz (HOE) se paso a las de dos manos</b>:
+     *       su slash horizontal alterna de lado con las dos manos, asi que ocupa la offhand
+     *       como la alabarda. (o_o)</li>
      * </ul>
      */
     /**
@@ -109,7 +111,9 @@ public final class HandRules {
         map.put(WeaponProfile.UNARMED, HandPolicy.SINGLE);
         map.put(WeaponProfile.PICKAXE, HandPolicy.SINGLE);
         map.put(WeaponProfile.SHOVEL, HandPolicy.SINGLE);
-        map.put(WeaponProfile.HOE, HandPolicy.SINGLE);
+        // **La hoz ahora se maneja con las dos manos.** Su slash horizontal alterna de lado y
+        // el diseno la paso a arma de dos manos: ocupa la offhand igual que la alabarda. (o_o)
+        map.put(WeaponProfile.HOE, HandPolicy.TWO_HANDED);
         map.put(WeaponProfile.TRIDENT, HandPolicy.SINGLE);
         map.put(WeaponProfile.DAGGER, HandPolicy.SINGLE);
         return map;

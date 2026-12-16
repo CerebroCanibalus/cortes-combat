@@ -2634,3 +2634,30 @@ demas claves. Lo guarda `ShotConeLayerTest`, que mira la forma de los dos cuerpo
 - **Fix de red**: `RemotePoseStates.strike` manda el golpe de la main a `remote.motion` (antes lo
   hacia a `offhandMotion`, dejando la main sin reloj ni seed).
 - **2037 tests verdes**; ambas patas compilan. (o_o)
+
+## Ronda de inercia, apuntado exacto y golpes propios (2026-12-16)
+
+- **Apuntado como la ballesta**: `BodyPoses.aiming` usa los numeros exactos de
+  `AnimationUtils.animateCrossbowHold` (`-PI/2 + head.xRot + 0.1`, `-1.5 + head.xRot`,
+  `-0.3/0.6 + head.yRot`) y `BodyPoses.aiming(how, lookPitch, lookYaw)` suma pitch y yaw de la
+  mirada enteros. `PoseState` gana `lookYaw`; `PlayerModelMixin` arranca el brazo libre desde el
+  reposo de item (`-PI/10`) cuando hay algo en la main; se quitaron `supportingHaft` y
+  `loweredForColimador` del hombro. En tercera persona el arcabuz/Colimador se orientan a la
+  direccion de la mirada desde `GloveInHandLayerMixin` (`ItemDisplayContext.NONE` + marco de
+  brazo + cuaternion de la cabeza).
+- **Reloj de cuerpo con inercia**: `ViewModelMotion` agrega `bodyWindup`, `bodyStrike` y
+  `bodySwinging` (campos al final de `ViewModelInput` con constructores viejos compatibles): un
+  tap carga en `BODY_WINDUP_TICKS` (2 ticks), el tajo acelera y frena con smoothstep y vuelve
+  suave; el golpe real no manda el tiempo. La carga del boton usa la misma pose de amague y el
+  seed del proximo golpe para empalmar sin salto.
+- **Golpes unicos por arma (tercera persona)**: tridente y alabarda `lanza` comparten
+  `BodyPoses.pikeStance`/`pikeSwing` con el brazo al frente y el cuerpo acompasando; la lanza
+  en reposo apunta horizontal. El tridente y la lanza se dibujan en `GloveInHandLayerMixin`
+  sobre el eje del brazo, alargandose mas alla de la mano. Los punos tienen `fistsRest` (brazos
+  algo al frente) y `fistsSwing` en ganchos que alternan por paridad del seed. El cuchillo usa
+  `daggerSwing` (puñalada/tajo segun variante, siempre al frente). La alabarda en corte usa
+  `halberdCutSwing` con las dos manos. La hoz (`HOE`) pasa a `HandPolicy.TWO_HANDED` y usa
+  `hoeSwing`: slash horizontal con las dos manos que alterna izquierda/derecha por paridad.
+- **Tests**: 2041 verdes (`ThirdPersonSwingTest` nueva, 4 metodos; `ThirdPersonAimVariantsTest`
+  actualizado al apuntado exacto; `HandRulesTest` y `ColimadorHandsTest` al dia). Ambas patas
+  compilan.

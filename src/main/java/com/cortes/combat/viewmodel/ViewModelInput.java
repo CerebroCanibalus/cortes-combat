@@ -42,7 +42,8 @@ public record ViewModelInput(float windup, float strike, float recover,
                              float parry, float lunge, float sweep, float chop,
                              float held, float reload, float shoot,
                              boolean holding, float time, int seed,
-                             float ignite, float beam, float shatter, float install) {
+                             float ignite, float beam, float shatter, float install,
+                             float bodyWindup, float bodyStrike, boolean bodySwinging) {
 
     /**
      * El constructor de siempre, con los cuatro canales del Colimador en cero. (o_o)
@@ -57,7 +58,28 @@ public record ViewModelInput(float windup, float strike, float recover,
                           boolean holding, float time, int seed) {
         this(windup, strike, recover, cooldown, guard, guardBreak,
                 parry, lunge, sweep, chop, held, reload, shoot,
-                holding, time, seed, 0.0F, 0.0F, 0.0F, 0.0F);
+                holding, time, seed, 0.0F, 0.0F, 0.0F, 0.0F,
+                0.0F, 0.0F, false);
+    }
+
+    /** La firma de veinte campos de siempre, sin el reloj de cuerpo. (o_o) */
+    public ViewModelInput(float windup, float strike, float recover,
+                          float cooldown, float guard, float guardBreak,
+                          float parry, float lunge, float sweep, float chop,
+                          float held, float reload, float shoot,
+                          boolean holding, float time, int seed,
+                          float ignite, float beam, float shatter, float install) {
+        this(windup, strike, recover, cooldown, guard, guardBreak,
+                parry, lunge, sweep, chop, held, reload, shoot,
+                holding, time, seed, ignite, beam, shatter, install,
+                0.0F, 0.0F, false);
+    }
+
+    /** Un frame de golpe de cuerpo: la carga rapida y el tajo, con el reloj de cuerpo activo. (o_o) */
+    public static ViewModelInput bodySwing(float windup, float strike) {
+        return new ViewModelInput(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F,
+                0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, false, 0.0F, 1,
+                0.0F, 0.0F, 0.0F, 0.0F, windup, strike, true);
     }
 
     /** At rest: nothing happening, no cooldown running, guard down, blade up, feet planted. */

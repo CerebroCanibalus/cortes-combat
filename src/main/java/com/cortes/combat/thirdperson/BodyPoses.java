@@ -521,10 +521,10 @@ public final class BodyPoses {
      * <p>The yaws need no correction: vanilla''s rest yaw for an item is zero, so adding it and
      * writing it are the same number.</p>
      */
-    private static final float AIM_ARM_PITCH = -66.0F;
-    private static final float AIM_ARM_YAW = -17.0F;
-    private static final float AIM_OFF_ARM_PITCH = -68.0F;
-    private static final float AIM_OFF_ARM_YAW = 34.0F;
+    private static final float AIM_ARM_PITCH = -66.27042F;
+    private static final float AIM_ARM_YAW = -17.18873F;
+    private static final float AIM_OFF_ARM_PITCH = -67.94367F;
+    private static final float AIM_OFF_ARM_YAW = 34.37747F;
 
     /**
      * The reload, and it only ever lowers the weapon.
@@ -595,8 +595,8 @@ public final class BodyPoses {
                 0.0F, 0.0F);
     }
 
-    /** Cuanto del pitch de la mirada sigue el brazo de un arma al hombro: casi todo. (o_o) */
-    public static final float AIM_LOOK_WEIGHT = 0.8F;
+    /** El arma al hombro sigue la mirada entera, como la ballesta de vanilla. (o_o) */
+    public static final float AIM_LOOK_WEIGHT = 1.0F;
 
     /** Cuanto sigue un arma melee: poco, para que la mirada incline sin romper la pose. (o_o) */
     public static final float MELEE_LOOK_WEIGHT = 0.22F;
@@ -606,17 +606,24 @@ public final class BodyPoses {
 
     /** Los dos brazos siguen la mirada: positivo es mirar abajo y bajar el brazo. (o_o) */
     public static BodyPose looking(float lookPitch, float weight) {
-        if (Float.isNaN(lookPitch) || Float.isNaN(weight)) {
+        return looking(lookPitch, 0.0F, weight);
+    }
+
+    /** La mirada entera en pitch y yaw, escalada por el peso del arma. (o_o) */
+    public static BodyPose looking(float lookPitch, float lookYaw, float weight) {
+        if (Float.isNaN(lookPitch) || Float.isNaN(lookYaw) || Float.isNaN(weight)) {
             return BodyPose.NONE;
         }
-        float clamped = Math.max(-80.0F, Math.min(80.0F, lookPitch));
-        float amount = clamped * weight;
-        if (amount == 0.0F) {
+        float clampedPitch = Math.max(-80.0F, Math.min(80.0F, lookPitch));
+        float wrappedYaw = ((lookYaw % 360.0F) + 540.0F) % 360.0F - 180.0F;
+        float amountPitch = clampedPitch * weight;
+        float amountYaw = wrappedYaw * weight;
+        if (amountPitch == 0.0F && amountYaw == 0.0F) {
             return BodyPose.NONE;
         }
         return new BodyPose(
-                amount, 0.0F, 0.0F,
-                amount, 0.0F, 0.0F,
+                amountPitch, amountYaw, 0.0F,
+                amountPitch, amountYaw, 0.0F,
                 0.0F, 0.0F);
     }
 
@@ -656,13 +663,28 @@ public final class BodyPoses {
      *
      * @param howFar 0..1, and the arcabuz passes one -- this is a posture, not a motion
      */
-    public static BodyPose aiming(float howFar) {        float how = clamp01(howFar);
+    public static BodyPose aiming(float howFar) {
+        return aiming(howFar, 0.0F, 0.0F);
+    }
+
+    /**
+     * El hombro exacto de la ballesta de vanilla, con la mirada sumada a los dos brazos. (o_o)
+     *
+     * <p>{@code animateCrossbowHold} escribe {@code -PI/2 + head.xRot + 0.1} en el brazo del arma
+     * y {@code -1.5 + head.xRot} en el otro, con {@code -0.3}/{@code 0.6} de yaw y el head.yRot
+     * en los dos. Como aca se suma al reposo de un item (-PI/10 = -18), los offsets son los de
+     * vanilla menos ese reposo. (o_o)</p>
+     */
+    public static BodyPose aiming(float howFar, float lookPitch, float lookYaw) {
+        float how = clamp01(howFar);
         if (how <= 0.0F) {
             return BodyPose.NONE;
         }
+        float pitch = Float.isNaN(lookPitch) ? 0.0F : lookPitch;
+        float yaw = Float.isNaN(lookYaw) ? 0.0F : lookYaw;
         return new BodyPose(
-                AIM_ARM_PITCH * how, AIM_ARM_YAW * how, 0.0F,
-                AIM_OFF_ARM_PITCH * how, AIM_OFF_ARM_YAW * how, 0.0F,
+                (AIM_ARM_PITCH + pitch) * how, (AIM_ARM_YAW + yaw) * how, 0.0F,
+                (AIM_OFF_ARM_PITCH + pitch) * how, (AIM_OFF_ARM_YAW + yaw) * how, 0.0F,
                 0.0F, 0.0F);
     }
 
@@ -763,5 +785,234 @@ public final class BodyPoses {
                 WARDEN_FIST_PITCH * k, -WARDEN_FIST_ARM_YAW * k, 0.0F,
                 WARDEN_FIST_PITCH * k, WARDEN_FIST_ARM_YAW * k, 0.0F,
                 0.0F, 0.0F);
+    }
+
+    // ---------------------------------------------------------------- poses propias (2026-12-16)
+
+    /** El reposo de los punos: los dos brazos un poco al frente en vez de colgando. (o_o) */
+    public static BodyPose fistsRest() {
+        return new BodyPose(
+                -26.0F, -6.0F, 0.0F,
+                -26.0F, 6.0F, 0.0F,
+                0.0F, 0.0F);
+    }
+
+    /** La lanza y el tridente: la mano del arma apunta al frente y la otra sostiene el asta. (o_o) */
+    public static BodyPose pikeStance() {
+        return new BodyPose(
+                -72.0F, -12.0F, -4.0F,
+                -54.0F, 26.0F, -2.0F,
+                0.0F, 0.0F);
+    }
+
+    private static BodyPose lerpPose(BodyPose a, BodyPose b, float amount) {
+        float k = clamp01(amount);
+        if (k <= 0.0F) {
+            return a;
+        }
+        if (k >= 1.0F) {
+            return b;
+        }
+        return a.lerp(b, k);
+    }
+
+    private static BodyPose weighted(BodyPose pose, float amount) {
+        float k = clamp01(amount);
+        return k <= 0.0F ? BodyPose.NONE : pose.times(k);
+    }
+
+    /** Un golpe de cuerpo: la carga rapida y el tajo con inercia sobre dos poses base. (o_o) */
+    private static BodyPose bodySwing(BodyPose cocked, BodyPose extended,
+                                      float windup, float strike) {
+        float w = clamp01(windup);
+        float s = clamp01(strike);
+        if (w <= 0.0F && s <= 0.0F) {
+            return BodyPose.NONE;
+        }
+        return weighted(cocked, w).plus(weighted(extended, s));
+    }
+
+    /** Ganchos al frente: alternan la mano por la paridad del seed y cruzan en arco. (o_o) */
+    public static BodyPose fistsSwing(int seed, float windup, float strike) {
+        boolean left = (seed & 1) != 0;
+        BodyPose cocked;
+        BodyPose extended;
+        if (left) {
+            cocked = new BodyPose(
+                    -4.0F, -4.0F, 0.0F,
+                    10.0F, -36.0F, -10.0F,
+                    0.0F, -8.0F);
+            extended = new BodyPose(
+                    -10.0F, -6.0F, 0.0F,
+                    -58.0F, 44.0F, 22.0F,
+                    6.0F, 12.0F);
+        } else {
+            cocked = new BodyPose(
+                    10.0F, 36.0F, 10.0F,
+                    -4.0F, 4.0F, 0.0F,
+                    0.0F, 8.0F);
+            extended = new BodyPose(
+                    -58.0F, -44.0F, -22.0F,
+                    -10.0F, 6.0F, 0.0F,
+                    6.0F, -12.0F);
+        }
+        return bodySwing(cocked, extended, windup, strike);
+    }
+
+    /** El cuchillo: puñalada o tajo al frente segun la variante, siempre desde atras. (o_o) */
+    public static BodyPose daggerSwing(int variant, float windup, float strike) {
+        BodyPose cocked;
+        BodyPose extended;
+        switch (Math.floorMod(variant, 3)) {
+            case 1 -> {
+                cocked = new BodyPose(
+                        -55.0F, 34.0F, 12.0F,
+                        -10.0F, 6.0F, 0.0F,
+                        0.0F, 10.0F);
+                extended = new BodyPose(
+                        -80.0F, -32.0F, -28.0F,
+                        -16.0F, -8.0F, 0.0F,
+                        4.0F, -10.0F);
+            }
+            case 2 -> {
+                cocked = new BodyPose(
+                        8.0F, -10.0F, -6.0F,
+                        -6.0F, 4.0F, 0.0F,
+                        0.0F, -4.0F);
+                extended = new BodyPose(
+                        -68.0F, 8.0F, 8.0F,
+                        -10.0F, -4.0F, 0.0F,
+                        6.0F, 6.0F);
+            }
+            default -> {
+                cocked = new BodyPose(
+                        10.0F, 14.0F, 6.0F,
+                        -8.0F, -4.0F, 0.0F,
+                        0.0F, 6.0F);
+                extended = new BodyPose(
+                        -74.0F, -4.0F, -4.0F,
+                        -12.0F, 4.0F, 0.0F,
+                        5.0F, -6.0F);
+            }
+        }
+        return bodySwing(cocked, extended, windup, strike);
+    }
+
+    /** La estocada del tridente y de la lanza: el arma sale al frente y el cuerpo acompana. (o_o) */
+    public static BodyPose pikeSwing(float windup, float strike) {
+        BodyPose cocked = new BodyPose(
+                24.0F, 8.0F, 4.0F,
+                12.0F, 8.0F, 2.0F,
+                -5.0F, 4.0F);
+        BodyPose extended = new BodyPose(
+                -10.0F, -2.0F, 0.0F,
+                -14.0F, -6.0F, 0.0F,
+                12.0F, -4.0F);
+        return bodySwing(cocked, extended, windup, strike);
+    }
+
+    /** El tajo grande de la alabarda en corte: las dos manos suben y bajan al frente. (o_o) */
+    public static BodyPose halberdCutSwing(float windup, float strike) {
+        BodyPose cocked = new BodyPose(
+                -66.0F, 16.0F, 10.0F,
+                -54.0F, -14.0F, -8.0F,
+                -4.0F, 10.0F);
+        BodyPose extended = new BodyPose(
+                36.0F, -30.0F, -22.0F,
+                24.0F, 22.0F, 14.0F,
+                8.0F, -14.0F);
+        return bodySwing(cocked, extended, windup, strike);
+    }
+
+    /** El slash horizontal de la hoz con las dos manos, alternando el lado por paridad. (o_o) */
+    public static BodyPose hoeSwing(int seed, float windup, float strike) {
+        float dir = (seed & 1) == 0 ? 1.0F : -1.0F;
+        BodyPose cocked = new BodyPose(
+                -34.0F, dir * 24.0F, dir * 6.0F,
+                -34.0F, dir * 24.0F, dir * 6.0F,
+                0.0F, dir * 18.0F);
+        BodyPose extended = new BodyPose(
+                -40.0F, -dir * 34.0F, -dir * 12.0F,
+                -40.0F, -dir * 34.0F, -dir * 12.0F,
+                2.0F, -dir * 26.0F);
+        return bodySwing(cocked, extended, windup, strike);
+    }
+
+    /** El golpe generico con CHOP: sube el arma con la carga rapida y cae al frente. (o_o) */
+    public static BodyPose genericChopSwing(int variant, float windup, float strike) {
+        BodyPose cocked;
+        BodyPose extended;
+        switch (Math.floorMod(variant, 3)) {
+            case 0 -> {
+                cocked = new BodyPose(
+                        -122.0F, 22.0F, -26.0F,
+                        -54.0F, -8.0F, 0.0F,
+                        0.0F, 4.0F);
+                extended = new BodyPose(
+                        -38.0F, 24.0F, -18.0F,
+                        -12.0F, -4.0F, 0.0F,
+                        4.0F, 8.0F);
+            }
+            case 2 -> {
+                cocked = new BodyPose(
+                        -136.0F, 4.0F, -8.0F,
+                        -56.0F, 0.0F, 0.0F,
+                        0.0F, 0.0F);
+                extended = new BodyPose(
+                        -44.0F, -2.0F, -8.0F,
+                        -18.0F, 0.0F, 0.0F,
+                        6.0F, 0.0F);
+            }
+            default -> {
+                cocked = new BodyPose(
+                        -130.0F, -10.0F, -40.0F,
+                        -48.0F, 6.0F, 0.0F,
+                        0.0F, -4.0F);
+                extended = new BodyPose(
+                        -34.0F, 18.0F, -14.0F,
+                        -14.0F, -2.0F, 0.0F,
+                        4.0F, 6.0F);
+            }
+        }
+        return bodySwing(cocked, extended, windup, strike);
+    }
+
+    /** El golpe generico con STRIKE: carga atras y empuja al frente con el torso. (o_o) */
+    public static BodyPose genericStrikeSwing(int variant, float windup, float strike) {
+        BodyPose cocked;
+        BodyPose extended;
+        switch (Math.floorMod(variant, 3)) {
+            case 0 -> {
+                cocked = new BodyPose(
+                        -94.0F, 22.0F, 10.0F,
+                        -40.0F, -8.0F, 0.0F,
+                        0.0F, 8.0F);
+                extended = new BodyPose(
+                        -72.0F, -18.0F, -14.0F,
+                        -26.0F, 10.0F, 0.0F,
+                        5.0F, -8.0F);
+            }
+            case 2 -> {
+                cocked = new BodyPose(
+                        -108.0F, 4.0F, 0.0F,
+                        -50.0F, 0.0F, 0.0F,
+                        0.0F, 0.0F);
+                extended = new BodyPose(
+                        -76.0F, 0.0F, -4.0F,
+                        -28.0F, 0.0F, 0.0F,
+                        7.0F, 0.0F);
+            }
+            default -> {
+                cocked = new BodyPose(
+                        -100.0F, 14.0F, 6.0F,
+                        -45.0F, -6.0F, 0.0F,
+                        0.0F, 4.0F);
+                extended = new BodyPose(
+                        -70.0F, -8.0F, -8.0F,
+                        -24.0F, 4.0F, 0.0F,
+                        6.0F, -4.0F);
+            }
+        }
+        return bodySwing(cocked, extended, windup, strike);
     }
 }

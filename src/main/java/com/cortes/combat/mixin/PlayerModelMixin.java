@@ -171,8 +171,14 @@ public abstract class PlayerModelMixin {
         // brazos en xRot; sumar la pose encima hace que el arma tiembla a cada paso. Se parte de
         // la postura quieta del brazo (ITEM en la mano = -PI/10; mano vacia = 0), igual que la
         // ballesta cargada, que no se sacude al caminar. (o_o)
-        float weaponRest = player.getMainHandItem().isEmpty() ? 0.0F : IDLE_ARM_PITCH;
-        float offRest = player.getOffhandItem().isEmpty() ? 0.0F : IDLE_ARM_PITCH;
+        // **Con algo en la main, el brazo libre tambien parte del reposo de item.** Antes la
+        // offhand vacia arrancaba en 0 y la pose de hombro quedaba 18 grados baja de un lado; el
+        // `animateCrossbowHold` de vanilla escribe los dos brazos absolutos, asi que el nuestro
+        // tiene que partir del mismo reposo (-PI/10) en las dos manos. (o_o)
+        boolean mainHeld = !player.getMainHandItem().isEmpty();
+        float weaponRest = mainHeld ? IDLE_ARM_PITCH : 0.0F;
+        float offRest = mainHeld || !player.getOffhandItem().isEmpty()
+                ? IDLE_ARM_PITCH : 0.0F;
         weaponArm.xRot = weaponRest;
         offArm.xRot = offRest;
 

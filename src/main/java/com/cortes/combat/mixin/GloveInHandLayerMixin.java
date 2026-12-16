@@ -1,10 +1,23 @@
 package com.cortes.combat.mixin;
 
+import com.cortes.combat.item.ArcabuzItem;
+import com.cortes.combat.item.ColimadorItem;
 import com.cortes.combat.item.GloveItem;
+import com.cortes.combat.platform.ResourceIds;
+import com.cortes.combat.thirdperson.BodyPose;
+import com.cortes.combat.thirdperson.BodyPoseDispatcher;
+import com.cortes.combat.client.ItemViewModel;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
+import org.joml.Quaternionf;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
@@ -96,7 +109,87 @@ public abstract class GloveInHandLayerMixin {
             if (leftHand) {
                 pose.mulPose(Axis.YP.rotationDegrees(180.0F));
             }
+        } else if (context != ItemDisplayContext.GUI
+                && entity instanceof AbstractClientPlayer player
+                && cortescombat$shouldered(player, leftHand, stack)) {
+            // **El arma al hombro apunta exactamente a donde mira el jugador**, como la ballesta
+            // de vanilla: se toma el angulo real del brazo de la pose y la direccion de la cabeza,
+            // se deshace el marco del brazo y se orienta el modelo con la mirada. (o_o)
+            cortescombat$toArmFrame(pose, leftHand);
+            pose.translate(leftHand ? 1.0F / 16.0F : -1.0F / 16.0F, 9.0F / 16.0F, 0.0F);
+            BodyPose bodyPose = BodyPoseDispatcher.snapshot(player, ItemViewModel.partialTick());
+            float armPitch = -(float) Math.PI / 10.0F + (float) Math.toRadians(bodyPose.rightArmPitch());
+            float armYaw = (float) Math.toRadians(bodyPose.rightArmYaw());
+            float armRoll = (float) Math.toRadians(bodyPose.rightArmRoll());
+            Quaternionf armRot = new Quaternionf().rotationZYX(armRoll, armYaw, armPitch);
+            pose.mulPose(armRot.conjugate());
+            float lookPitch = (float) Math.toRadians(player.getXRot());
+            float lookYaw = (float) Math.toRadians(
+                    Mth.wrapDegrees(player.getYRot() - player.yBodyRot));
+            Quaternionf lookRot = new Quaternionf().rotationY(lookYaw)
+                    .mul(new Quaternionf().rotationX(lookPitch));
+            pose.mulPose(lookRot);
+            pose.mulPose(Axis.XP.rotationDegrees(180.0F));
+            renderer.renderItem(entity, stack, ItemDisplayContext.NONE, leftHand,
+                    pose, buffer, light);
+            return;
+        } else if (context != ItemDisplayContext.GUI
+                && cortescombat$isPike(entity, stack)) {
+            // **La lanza y el tridente apuntan al frente y se alargan mas alla de la mano.** El
+            // marco de vanilla los deja colgando del puno aunque el brazo vaya horizontal; se
+            // deshace ese marco hasta el del brazo, se pone el arma sobre el eje del brazo con el
+            // mango en la mano y se dibuja con el contexto sin transformar. (o_o)
+            cortescombat$toArmFrame(pose, leftHand);
+            boolean trident = stack.is(net.minecraft.world.item.Items.TRIDENT);
+            pose.translate(leftHand ? 1.0F / 16.0F : -1.0F / 16.0F,
+                    9.0F / 16.0F + (trident ? 0.18F : 0.72F), 0.0F);
+            // El plano del sprite queda vertical contra la camara y el eje largo sigue al brazo. (o_o)
+            pose.mulPose(Axis.YP.rotationDegrees(90.0F));
+            if (trident) {
+                pose.scale(0.55F, 0.55F, 0.55F);
+            } else {
+                pose.scale(2.0F, 2.0F, 1.0F);
+            }
+            renderer.renderItem(entity, stack, ItemDisplayContext.NONE, leftHand,
+                    pose, buffer, light);
+            return;
         }
         renderer.renderItem(entity, stack, context, leftHand, pose, buffer, light);
     }
+
+    /** Deshace el marco del item de vanilla y deja el origen del hombro con +Y a lo largo del brazo. (o_o) */
+    private static void cortescombat$toArmFrame(PoseStack pose, boolean leftHand) {
+        pose.translate(leftHand ? 1.0F / 16.0F : -1.0F / 16.0F, -0.125F, 0.625F);
+        pose.mulPose(Axis.YP.rotationDegrees(-180.0F));
+        pose.mulPose(Axis.XP.rotationDegrees(90.0F));
+    }
+
+    /** Si el item de la mano se lleva al hombro (nuestros arcabuces y el Colimador). (o_o) */
+    private static boolean cortescombat$shouldered(AbstractClientPlayer player, boolean leftHand,
+                                                  ItemStack stack) {
+        boolean main = (player.getMainArm() == HumanoidArm.RIGHT) != leftHand;
+        if (!main) {
+            return false;
+        }
+        Item item = stack.getItem();
+        return item instanceof ArcabuzItem || item instanceof ColimadorItem;
+    }
+
+    /** El tridente y la lanza comparten herramienta de tercera persona: apuntan al frente. (o_o) */
+    private static boolean cortescombat$isPike(LivingEntity entity, ItemStack stack) {
+        if (!(entity instanceof AbstractClientPlayer)) {
+            return false;
+        }
+        if (stack.is(net.minecraft.world.item.Items.TRIDENT)) {
+            return true;
+        }
+        if (!stack.is(HALBERD_TAG)) {
+            return false;
+        }
+        String mode = com.cortes.combat.platform.ItemStances.modeId(stack);
+        return "lanza".equalsIgnoreCase(mode) || "lance".equalsIgnoreCase(mode);
+    }
+
+    private static final TagKey<Item> HALBERD_TAG = ItemTags.create(
+            com.cortes.combat.platform.ResourceIds.rl("profile/halberd"));
 }

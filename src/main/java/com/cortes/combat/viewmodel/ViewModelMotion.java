@@ -331,6 +331,57 @@ public final class ViewModelMotion {
         impactAge = -1;
     }
 
+    // --- El golpe del CUERPO: una carga rapida y un tajo con inercia, desacoplados del golpe real. (o_o) ---
+
+    /** Ticks que dura la carga rapida de un tap, en ticks. (o_o) */
+    public static final int BODY_WINDUP_TICKS = 2;
+
+    /** Edad del reloj de cuerpo, o -1 cuando no hay golpe de cuerpo vivo. (o_o) */
+    private int bodyAge = -1;
+
+    /** Reparto del reloj de cuerpo: carga, tajo y vuelta. (o_o) */
+    private int bodyChargeTicks;
+    private int bodyCutTicks = 3;
+    private int bodyRecoverTicks = 3;
+
+    /** La carga rapida del cuerpo: sube en la anticipacion, baja durante el tajo. (o_o) */
+    private float bodyWindupAt(float offset) {
+        if (bodyAge < 0) {
+            return 0.0F;
+        }
+        float t = bodyAge + clamp01(offset);
+        if (t < bodyChargeTicks) {
+            float u = bodyChargeTicks <= 0 ? 1.0F : t / (float) bodyChargeTicks;
+            float ease = 1.0F - (1.0F - u) * (1.0F - u);
+            return classified + (1.0F - classified) * ease;
+        }
+        if (t < bodyChargeTicks + bodyCutTicks) {
+            float u = (t - bodyChargeTicks) / (float) bodyCutTicks;
+            return 1.0F - (u * u * (3.0F - 2.0F * u));
+        }
+        return 0.0F;
+    }
+
+    /** El tajo del cuerpo: sale con inercia y vuelve suave al reposo. (o_o) */
+    private float bodyStrikeAt(float offset) {
+        if (bodyAge < 0) {
+            return 0.0F;
+        }
+        float t = bodyAge + clamp01(offset);
+        if (t < bodyChargeTicks) {
+            return 0.0F;
+        }
+        if (t < bodyChargeTicks + bodyCutTicks) {
+            float u = (t - bodyChargeTicks) / (float) bodyCutTicks;
+            return u * u * (3.0F - 2.0F * u);
+        }
+        float u = (t - bodyChargeTicks - bodyCutTicks) / (float) bodyRecoverTicks;
+        if (u >= 1.0F) {
+            return 0.0F;
+        }
+        return 1.0F - (u * u * (3.0F - 2.0F * u));
+    }
+
     /**
      * El impacto, part way through a frame: <b>lleno en el frame del golpe y bajando</b>. (o_o)
      *
@@ -1080,6 +1131,12 @@ public final class ViewModelMotion {
         // shipped itself into the field of view.
         classified = clamp01(charge);
         strikeTicks = Math.max(MIN_STRIKE_TICKS, Math.min(MAX_STRIKE_TICKS, durationTicks));
+        // El reloj del cuerpo: el tap carga en dos ticks y el tajo sale con inercia; una carga
+        // llena ya viene recogida del boton y arranca el tajo sin pausa. (o_o)
+        bodyChargeTicks = Math.round(BODY_WINDUP_TICKS * (1.0F - classified));
+        bodyCutTicks = Math.max(2, strikeTicks / 2);
+        bodyRecoverTicks = Math.max(2, strikeTicks - bodyCutTicks);
+        bodyAge = 0;
         pendingStrike = true;
         // An integer LCG rather than Random: one multiply and one add, no shared global state,
         // and the only thing asked of it is that consecutive swings differ while the same swing
@@ -1098,6 +1155,7 @@ public final class ViewModelMotion {
         pendingStrike = false;
         released = 0.0F;
         chopAge = -1;
+        bodyAge = -1;
         classified = 0.0F;
     }
 
@@ -1158,6 +1216,7 @@ public final class ViewModelMotion {
             pendingStrike = false;
             released = 0.0F;
             chopAge = -1;
+            bodyAge = -1;
             classified = 0.0F;
         } else if (pendingStrike) {
             strikeAge = 0;
@@ -1331,6 +1390,12 @@ public final class ViewModelMotion {
         chopPrev = chopBefore;
         if (chopAge >= 0 && ++chopAge > CHOP_BUILDUP_TICKS + CHOP_FALL_TICKS) {
             chopAge = -1;
+        }
+        // El reloj del cuerpo corre por su cuenta para que la animacion tenga inercia aunque
+        // el golpe real ya se haya resuelto. (o_o)
+        if (bodyAge >= 0 && ++bodyAge
+                > bodyChargeTicks + bodyCutTicks + bodyRecoverTicks) {
+            bodyAge = -1;
         }
         // El impacto no guarda valor: su forma la da `impactAt(offset)` con esta edad. Sólo hay
         // que avanzarla y apagarla cuando se acaba, como cualquier one-shot de aquí. (o_o)
@@ -1556,7 +1621,10 @@ public final class ViewModelMotion {
                 igniteAt(offset),
                 beamAt(offset),
                 shatterAt(offset),
-                installAt(offset));
+                installAt(offset),
+                bodyWindupAt(offset),
+                bodyStrikeAt(offset),
+                bodyAge >= 0);
     }
 
     /** How far the guard is up, part way through a frame. */
@@ -1756,6 +1824,7 @@ public final class ViewModelMotion {
         guarding = false;
         released = 0.0F;
         chopAge = -1;
+        bodyAge = -1;
         classified = 0.0F;
         seed = 1;
         ticks = 0;

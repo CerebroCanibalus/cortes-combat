@@ -370,15 +370,21 @@ public final class RemotePoseStates {
         // **La mirada del jugador remoto se lee de la entidad**, que es lo unico que el cliente ya
         // tiene sincronizado sin cambiar el protocolo. (o_o)
         float lookPitch = 0.0F;
+        float lookYaw = 0.0F;
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         if (mc != null && mc.level != null) {
             net.minecraft.world.entity.Entity entity = mc.level.getEntity(remote.entityId);
             if (entity != null) {
                 lookPitch = entity.getXRot();
+                if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
+                    lookYaw = net.minecraft.util.Mth.wrapDegrees(
+                            living.getYHeadRot() - living.yBodyRot);
+                }
             }
         }
-        BodyPose main = PoseSolver.body(stateFor(remote, state, profile, lookPitch));
-        BodyPose offhand = PoseSolver.body(offhandStateFor(remote, offState, offProfile, lookPitch));
+        BodyPose main = PoseSolver.body(stateFor(remote, state, profile, lookPitch, lookYaw));
+        BodyPose offhand = PoseSolver.body(
+                offhandStateFor(remote, offState, offProfile, lookPitch, lookYaw));
         // **El brazo izquierdo es del arma de la izquierda.** Y se REEMPLAZA, no se suma: la
         // pose de la main escribe en ese brazo su contribucion de "el otro brazo" (unos -52
         // grados de un brazo que no esta haciendo nada), y en un duelo ese brazo tiene un arma
@@ -428,14 +434,14 @@ public final class RemotePoseStates {
 
     /** The pose state, with the three fields the payload does not carry. */
     private static PoseState stateFor(RemoteMotion remote, PlayerCombatState state,
-                                      ViewModelProfile profile, float lookPitch) {
+                                      ViewModelProfile profile, float lookPitch, float lookYaw) {
         // **The snapshot is taken at zero partial tick.** `BodyPoseDispatcher` interpolates between
         // two of these per frame, and interpolating the clock *and* the pose would smooth the same
         // motion twice -- which is what a twenty-hertz animation inside a sixty-hertz renderer
         // looks like when nobody notices and everybody can feel it.
         return new PoseState(state.weapon(), remote.charge, remote.guard, remote.vanillaShield,
                 remote.motion.snapshot(0.0F, 1.0F - remote.cooldownRatio), profile,
-                remote.twoHanded, lookPitch, remote.stanceMode);
+                remote.twoHanded, lookPitch, lookYaw, remote.stanceMode);
     }
 
     /**
@@ -447,8 +453,10 @@ public final class RemotePoseStates {
      * nada que no pueda preguntar.</p>
      */
     private static PoseState offhandStateFor(RemoteMotion remote, OffhandCombatState state,
-                                              ViewModelProfile profile, float lookPitch) {
+                                              ViewModelProfile profile, float lookPitch,
+                                              float lookYaw) {
         return new PoseState(state.weapon(), remote.offhandCharge, null, false,
-                remote.offhandMotion.snapshot(0.0F, 1.0F), profile, false, lookPitch, null);
+                remote.offhandMotion.snapshot(0.0F, 1.0F), profile, false,
+                lookPitch, lookYaw, null);
     }
 }

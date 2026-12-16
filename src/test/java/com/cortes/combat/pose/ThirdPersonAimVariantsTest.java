@@ -46,7 +46,7 @@ class ThirdPersonAimVariantsTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"SWORD,8.8", "DAGGER,8.8", "HALBERD,8.8", "ARCABUZ,32.0", "COLIMADOR,32.0"})
+    @CsvSource({"SWORD,8.8", "DAGGER,8.8", "HALBERD,8.8", "ARCABUZ,40.0", "COLIMADOR,40.0"})
     @DisplayName("la mirada mueve los brazos, mucho en lo al hombro y poco en melee")
     void theLookPitchMovesTheArms(String name, float expectedDelta) {
         boolean colimador = "COLIMADOR".equals(name);
