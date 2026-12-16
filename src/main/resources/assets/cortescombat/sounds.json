@@ -121,6 +121,8 @@
   "desfase_mark": { "sounds": [ { "name": "cortescombat:weapons/desfase_mark" } ] },
   "colimador_install": { "sounds": [ { "name": "cortescombat:weapons/colimador_install" } ] },
   "residuo_loop": { "sounds": [ { "name": "cortescombat:block/residuo_loop" } ] },
+  "residuo_break": { "sounds": [ { "name": "cortescombat:block/residuo_break" } ] },
+  "residuo_place": { "sounds": [ { "name": "cortescombat:block/residuo_place" } ] },
 
 
   "guante_hit": { "sounds": [ { "name": "cortescombat:weapons/guante_hit" } ] },
