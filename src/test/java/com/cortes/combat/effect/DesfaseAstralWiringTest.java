@@ -68,14 +68,50 @@ class DesfaseAstralWiringTest {
                 leg + ": el cliente no pregunta por la marca del Desfase");
         String aura = source(Path.of(leg, "com", "cortes", "combat", "client",
                 "DesfaseAura.java"));
-        assertTrue(aura.contains("getEffect(ModEffects.desfaseAstral())"),
-                leg + ": la marca no busca el efecto en los cuerpos");
+        assertTrue(aura.contains("ClientDesfase.has(") && aura.contains("ClientDesfase.level("),
+                leg + ": la marca no lee el espejo del cliente (un mob no tiene activeEffects)");
         assertTrue(aura.contains("COLIMADOR_SPARK"),
                 leg + ": la marca no usa el pixel astral del haz");
         assertTrue(aura.contains("1 + level_ * 2"),
                 leg + ": la marca vuelve a tirar un solo pixel en nivel uno y no se ve");
         assertTrue(aura.contains("END_ROD"),
                 leg + ": la marca no crece con el nivel (falta el End Rod)");
+    }
+
+    @Test
+    @DisplayName("el nivel del Desfase viaja al cliente por un espejo y el cliente lo limpia")
+    void theVisualIsSyncedToTheClients() {
+        for (String leg : new String[]{"src/main/java", "src/v120/java"}) {
+            String handler = source(Path.of(leg, "com", "cortes", "combat", "effect",
+                    "DesfaseAstralHandler.java"));
+            assertTrue(handler.contains("syncVisual(living)"),
+                    leg + ": el handler no sincroniza el nivel del Desfase al cliente");
+            assertTrue(handler.contains("new DesfaseSyncPayload(")
+                            && handler.contains("CombatPackets.sendToPlayersTrackingEntity("),
+                    leg + ": el nivel no se manda a los que ven el cuerpo");
+            String tasks = source(Path.of(leg, "com", "cortes", "combat", "client",
+                    "ClientTasks.java"));
+            assertTrue(tasks.contains("ClientDesfase.tick("),
+                    leg + ": el cliente no corre el reloj del espejo del Desfase");
+        }
+        String client = source(Path.of("src", "main", "java", "com", "cortes", "combat",
+                "client", "ClientDesfase.java"));
+        assertTrue(client.contains("accept(") && client.contains("level(Entity"),
+                "ClientDesfase no guarda ni reparte el nivel");
+        String cleanup = source(Path.of("src", "main", "java", "com", "cortes", "combat",
+                "client", "ClientWorldCleanup.java"));
+        assertTrue(cleanup.contains("ClientDesfase.clear()"),
+                "el espejo no se limpia al cambiar de mundo: las ids se reusan");
+        String mainNet = source(Path.of("src", "main", "java", "com", "cortes", "combat", "net",
+                "ModNetworking.java"));
+        assertTrue(mainNet.contains("DesfaseSyncPayload.TYPE")
+                        && mainNet.contains("ClientDesfase.accept("),
+                "1.21.1: el payload del espejo no esta registrado o no llega a ClientDesfase");
+        String oldNet = source(Path.of("src", "v120", "java", "com", "cortes", "combat", "net",
+                "ModNetworking.java"));
+        assertTrue(oldNet.contains("DesfaseSyncPayload.class")
+                        && oldNet.contains("ClientDesfase.accept("),
+                "1.20.1: el payload del espejo no esta registrado al final del canal");
     }
 
     @Test

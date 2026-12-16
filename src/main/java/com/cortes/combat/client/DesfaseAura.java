@@ -1,11 +1,9 @@
 package com.cortes.combat.client;
 
-import com.cortes.combat.registry.ModEffects;
 import com.cortes.combat.registry.ModParticleTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 
 import java.util.List;
@@ -17,9 +15,9 @@ import java.util.List;
  * <p><b>El efecto existe desde la ronda del Colimador, pero solo se veia en el HUD del que lo
  * tenia.</b> Un jugador mirando a un zombi marcado no tenia forma de saber que el rayo ya le
  * habia subido el nivel, ni cuanto le faltaba: la marca vivia en un icono que nadie mas ve. Este
- * tick de cliente pregunta a las entidades cercanas por el efecto (la instancia viaja al cliente
- * porque es visible) y les tira los mismos pixeles del haz alrededor del cuerpo, con el nivel
- * decidiendo cuantos y si hay End Rod. (^_^)</p>
+ * tick de cliente pregunta a las entidades cercanas por el espejo que el servidor llena
+ * ({@code ClientDesfase}; un mob no recibe el efecto en su cliente) y les tira los mismos pixeles
+ * del haz alrededor del cuerpo, con el nivel decidiendo cuantos y si hay End Rod. (^_^)</p>
  */
 public final class DesfaseAura {
 
@@ -42,17 +40,18 @@ public final class DesfaseAura {
         }
         List<LivingEntity> marked = level.getEntitiesOfClass(LivingEntity.class,
                 mc.player.getBoundingBox().inflate(RANGE),
-                entity -> entity.isAlive() && entity.getEffect(ModEffects.desfaseAstral()) != null);
+                entity -> entity.isAlive() && ClientDesfase.has(entity));
         int budget = BUDGET;
         for (LivingEntity entity : marked) {
             if (budget-- <= 0) {
                 return;
             }
-            MobEffectInstance effect = entity.getEffect(ModEffects.desfaseAstral());
-            if (effect == null) {
+            // **El nivel sale del espejo que el servidor llena**: en el cliente un mob no
+            // tiene el efecto en activeEffects, solo lo tienen los jugadores. (o_o)
+            int level_ = ClientDesfase.level(entity);
+            if (level_ <= 0) {
                 continue;
             }
-            int level_ = Math.min(5, effect.getAmplifier() + 1);
             double height = entity.getBbHeight();
             // **Un enjambre que se ve desde el nivel uno.** Antes el nivel uno tiraba un solo
             // pixel cada cuatro ticks y en un cuerpo no se distinguia de nada; ahora cada capa

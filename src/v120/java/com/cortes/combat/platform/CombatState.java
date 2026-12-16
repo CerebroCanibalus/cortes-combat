@@ -7,6 +7,7 @@ import com.cortes.combat.state.Adrenalina;
 import com.cortes.combat.state.ChargeState;
 import com.cortes.combat.state.ColimadorState;
 import com.cortes.combat.state.DesfaseCollapse;
+import com.cortes.combat.state.DesfaseSync;
 import com.cortes.combat.state.ContragolpeWindow;
 import com.cortes.combat.state.CooldownState;
 import com.cortes.combat.state.CorteGemelo;
@@ -320,6 +321,15 @@ public final class CombatState {
         bag(entity).desfaseCollapse = state;
     }
 
+    /** El espejo del Desfase que el server le conto al cliente, en la bolsa. (o_o) */
+    public static DesfaseSync desfaseSync(Entity entity) {
+        return bag(entity).desfaseSync;
+    }
+
+    public static void setDesfaseSync(Entity entity, DesfaseSync state) {
+        bag(entity).desfaseSync = state;
+    }
+
     public static StreakState palizaStreak(Entity entity) {
         return bag(entity).palizaStreak;
     }
@@ -458,6 +468,7 @@ public final class CombatState {
         WardenSonic wardenSonic = WardenSonic.IDLE;
         ColimadorState colimador = ColimadorState.OFF;
         DesfaseCollapse desfaseCollapse = DesfaseCollapse.NONE;
+        DesfaseSync desfaseSync = DesfaseSync.NONE;
 
         @Override
         public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {

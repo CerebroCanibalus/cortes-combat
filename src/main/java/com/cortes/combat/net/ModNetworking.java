@@ -266,11 +266,22 @@ public final class ModNetworking {
                         com.cortes.combat.special.Colimador.setHeld(sp, payload.held());
                     }
                 });
+        // El espejo del Desfase Astral: id, amplifier y duracion. Opcional y al final de la
+        // lista para no mover ningun id. (o_o)
+        PayloadRegistrar desfaseSync = registrar.optional();
+        desfaseSync.playToClient(DesfaseSyncPayload.TYPE, DesfaseSyncPayload.STREAM_CODEC,
+                ModNetworking::handleDesfaseSync);
     }
 
     /** El trazo del Colimador: el cliente lo guarda por id y el renderer lo dibuja. (o_o) */
     private static void handleColimadorBeam(ColimadorBeamPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> com.cortes.combat.client.ColimadorBeamClient.accept(payload));
+    }
+
+    /** El espejo del Desfase: el cliente lo guarda por id para el aura y las replicas. (o_o) */
+    private static void handleDesfaseSync(DesfaseSyncPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.cortes.combat.client.ClientDesfase.accept(
+                payload.entityId(), payload.amplifier(), payload.durationTicks()));
     }
 
     /** El aggro de la fase 1: el cliente lo guarda por id y el latido lo lee. (o_o) */

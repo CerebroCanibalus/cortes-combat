@@ -81,6 +81,8 @@ public final class ClientWorldCleanup {
         // mundos: sin esto, un mob del mundo nuevo podria heredar el tinte de sculk de uno del
         // viejo sin que ningun Warden lo haya tocado. (o_o)
         ClientInfested.clear();
+        // **Y el espejo del Desfase Astral**: las ids del mundo viejo no son las de este. (o_o)
+        ClientDesfase.clear();
         // **Y el control mental.** Un paseo del mundo anterior no es de este: el reloj y el id del
         // Warden quedarian apuntando a una entidad que ya no existe. (o_o)
         WardenMindClient.clear();

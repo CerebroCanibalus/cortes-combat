@@ -176,6 +176,19 @@ public final class ModNetworking {
         CHANNEL.messageBuilder(ColimadorTriggerPayload.class, id++)
                 .encoder(ColimadorTriggerPayload::encode).decoder(ColimadorTriggerPayload::decode)
                 .consumerMainThread(ModNetworking::handleColimadorTrigger).add();
+        // El espejo del Desfase Astral, el ultimo de todos: los ids van por posicion. (o_o)
+        CHANNEL.messageBuilder(DesfaseSyncPayload.class, id++)
+                .encoder(DesfaseSyncPayload::encode).decoder(DesfaseSyncPayload::decode)
+                .consumerMainThread(ModNetworking::handleDesfaseSync).add();
+    }
+
+    /** El espejo del Desfase: el cliente lo guarda por id para el aura y las replicas. (o_o) */
+    private static void handleDesfaseSync(DesfaseSyncPayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> com.cortes.combat.client.ClientDesfase.accept(
+                payload.entityId(), payload.amplifier(), payload.durationTicks()));
+        context.setPacketHandled(true);
     }
 
     /** El trazo del Colimador: el cliente lo guarda por id y el renderer lo dibuja. (o_o) */

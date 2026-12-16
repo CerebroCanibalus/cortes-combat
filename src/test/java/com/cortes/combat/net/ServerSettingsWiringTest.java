@@ -144,6 +144,7 @@ class ServerSettingsWiringTest {
         int stanceToggle = networking.indexOf("messageBuilder(StanceTogglePayload.class");
         int colimadorBeam = networking.indexOf("messageBuilder(ColimadorBeamPayload.class");
         int colimadorTrigger = networking.indexOf("messageBuilder(ColimadorTriggerPayload.class");
+        int desfaseSync = networking.indexOf("messageBuilder(DesfaseSyncPayload.class");
         assertTrue(settings > 0, "el mensaje tiene que estar registrado en el canal");
         assertTrue(request > settings,
                 "**el mensaje de la config no se puede mover.** Los ids se asignan por posicion, "
@@ -171,11 +172,13 @@ class ServerSettingsWiringTest {
         assertTrue(colimadorBeam > stanceToggle,
                 "y el haz del Colimador, despues del cambio de stance");
         assertTrue(colimadorTrigger > colimadorBeam,
-                "y el gatillo del boton izquierdo del Colimador, el ultimo que se agrego");
+                "y el gatillo del boton izquierdo del Colimador, despues del haz");
+        assertTrue(desfaseSync > colimadorTrigger,
+                "y el espejo del Desfase Astral, el ultimo que se agrego");
 
-        assertEquals(-1, networking.substring(colimadorTrigger).replace(
-                        "messageBuilder(ColimadorTriggerPayload.class", "").indexOf("messageBuilder("),
-                "**y el ULTIMO tiene que ser el del gatillo del Colimador.** Un id desconocido en un "
+        assertEquals(-1, networking.substring(desfaseSync).replace(
+                        "messageBuilder(DesfaseSyncPayload.class", "").indexOf("messageBuilder("),
+                "**y el ULTIMO tiene que ser el espejo del Desfase.** Un id desconocido en un "
                         + "canal de Forge se loguea y se tira (verificado en el fuente de 47.4.28, "
                         + "IndexedMessageCodec#consume), asi que un cliente con un jar anterior no "
                         + "se desconecta -- pero solo si el id que le llega es el nuevo y no uno "

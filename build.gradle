@@ -663,6 +663,9 @@ if (!mc121) {
                 // gemelo porque el evento, la red y el vertice cambian entre patas. (o_o)
                 'com/cortes/combat/effect/DesfaseAstralHandler.java',
                 'com/cortes/combat/net/ColimadorBeamPayload.java',
+                // El espejo del Desfase tambien cambia de puerta: CustomPacketPayload en 1.21.1,
+                // record con encode/decode en 1.20.1. (o_o)
+                'com/cortes/combat/net/DesfaseSyncPayload.java',
                 'com/cortes/combat/net/ColimadorTriggerPayload.java',
                 'com/cortes/combat/client/ColimadorBeamRenderer.java',
                 'com/cortes/combat/client/AstralVisionEffect.java',

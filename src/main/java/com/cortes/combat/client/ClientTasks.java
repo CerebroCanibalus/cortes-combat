@@ -79,6 +79,7 @@ public final class ClientTasks {
         // **Y la salida de la tierra de los infestados**, con su reloj de render. (o_o)
         ClientEmerging.tick(Minecraft.getInstance());
         // **Y la marca visible del Desfase Astral**: el enjambre astral del cuerpo marcado. (o_o)
+        ClientDesfase.tick(Minecraft.getInstance());
         DesfaseAura.tick(Minecraft.getInstance());
         // **Y las animaciones por entidad de la libreria**, con el mismo reloj. (o_o)
         EntityAnimationClient.tick(Minecraft.getInstance());

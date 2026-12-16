@@ -2563,3 +2563,22 @@ demas claves. Lo guarda `ShotConeLayerTest`, que mira la forma de los dos cuerpo
   ultima; titulo y autor `Manyfold`).
 - `docs/colimador-rework.md` al dia; **1994 tests verdes**, ambas patas compilan, jars 1.7.0
   redesplegados.
+
+### Lo que la primera pasada no veia (misma fecha)
+
+- **El cliente no tiene `activeEffects` de un mob.** Vanilla solo manda el paquete de efecto al
+  dueno del cuerpo y a los pasajeros; lo unico que llegaba a la vista era la particula vanilla
+  teñida. Por eso el aura propia y las replicas no aparecian: `LivingEntity#getEffect` en el
+  cliente era null para toda criatura. Ahora el servidor mantiene un espejo
+  (`DesfaseSyncPayload`, attachment `DESFASE_SYNC` en 1.21.1 / bolsa de capacidades en 1.20.1,
+  `ClientDesfase` en el cliente) que manda id, amplifier y duracion al aplicar, al cambiar y una
+  vez por segundo, y manda borrar al apagarse; el aura y el renderer leen de ahi.
+- **El modelo se replica por nivel** (`DesfaseEcho` + `LivingEntityRenderMixin`): una copia por
+  nivel a los lados del cuerpo, alternando lado y alejandose con la capa, cada una mas oscura
+  (rojo 0.95 -> 0.38) y mas transparente (alpha 0.55 -> 0.16), dibujada con
+  `RenderType.entityTranslucent` y la textura del modelo original. Se ve sobre el golem en los
+  niveles 1, 3 y 5.
+- **Particulas violentas al acumular dano**: cada golpe sobre un cuerpo marcado estalla con las
+  particulas del rayo (`colimador_spark` + END_ROD + ELECTRIC_SPARK) creciendo con el nivel, y
+  el colapso en capas suma un estallido mayor por capa.
+- **2010 tests verdes**; ambas patas compilan; jars 1.7.0 redesplegados.

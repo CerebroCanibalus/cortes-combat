@@ -6,6 +6,7 @@ import com.cortes.combat.state.ArcabuzState;
 import com.cortes.combat.state.ChargeState;
 import com.cortes.combat.state.ColimadorState;
 import com.cortes.combat.state.DesfaseCollapse;
+import com.cortes.combat.state.DesfaseSync;
 import com.cortes.combat.state.CooldownState;
 import com.cortes.combat.state.ContragolpeWindow;
 import com.cortes.combat.state.GuardFree;
@@ -165,6 +166,14 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<DesfaseCollapse>> DESFASE_COLLAPSE =
             ATTACHMENT_TYPES.register("desfase_collapse",
                     () -> AttachmentType.builder(() -> DesfaseCollapse.NONE).build());
+
+    /**
+     * Lo que el servidor ya le conto al cliente sobre el Desfase de este cuerpo: nivel y refresco.
+     * Sin codec: es un espejo que se rehace en el primer tick despues de cargar. (o_o)
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<DesfaseSync>> DESFASE_SYNC =
+            ATTACHMENT_TYPES.register("desfase_sync",
+                    () -> AttachmentType.builder(() -> DesfaseSync.NONE).build());
 
     /** Sabre parry window and its 5s cooldown. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ParryState>> PARRY =

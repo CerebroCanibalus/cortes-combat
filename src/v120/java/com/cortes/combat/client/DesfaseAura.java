@@ -1,11 +1,9 @@
 package com.cortes.combat.client;
 
-import com.cortes.combat.registry.ModEffects;
 import com.cortes.combat.registry.ModParticleTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 
 import java.util.List;
@@ -13,10 +11,9 @@ import java.util.List;
 /**
  * Gemelo 1.20.1 de la marca visible del Desfase Astral: mismo enjambre y mismo reloj. (o_o)
  *
- * <p>La unica diferencia es la firma del efecto: en 1.20.1 {@code ModEffects.desfaseAstral()}
- * devuelve un {@code MobEffect} y no un {@code Holder}, asi que la busqueda necesita su propia
- * linea. Todo lo demas (los pixeles astrales, el End Rod y el tope por pasada) es el mismo
- * cuerpo. (^_^)</p>
+ * <p>El nivel sale del espejo que el servidor llena ({@code ClientDesfase}): en el cliente un
+ * mob no tiene el efecto en su mapa de efectos activos. Todo lo demas (los pixeles astrales, el
+ * End Rod y el tope por pasada) es el mismo cuerpo que la otra pata. (^_^)</p>
  */
 public final class DesfaseAura {
 
@@ -34,17 +31,18 @@ public final class DesfaseAura {
         }
         List<LivingEntity> marked = level.getEntitiesOfClass(LivingEntity.class,
                 mc.player.getBoundingBox().inflate(RANGE),
-                entity -> entity.isAlive() && entity.getEffect(ModEffects.desfaseAstral()) != null);
+                entity -> entity.isAlive() && ClientDesfase.has(entity));
         int budget = BUDGET;
         for (LivingEntity entity : marked) {
             if (budget-- <= 0) {
                 return;
             }
-            MobEffectInstance effect = entity.getEffect(ModEffects.desfaseAstral());
-            if (effect == null) {
+            // **El nivel sale del espejo que el servidor llena**: en el cliente un mob no
+            // tiene el efecto en activeEffects, solo lo tienen los jugadores. (o_o)
+            int level_ = ClientDesfase.level(entity);
+            if (level_ <= 0) {
                 continue;
             }
-            int level_ = Math.min(5, effect.getAmplifier() + 1);
             double height = entity.getBbHeight();
             // **Un enjambre que se ve desde el nivel uno.** Antes el nivel uno tiraba un solo
             // pixel cada cuatro ticks y en un cuerpo no se distinguia de nada; ahora cada capa

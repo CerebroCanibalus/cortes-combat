@@ -6,7 +6,9 @@ import com.cortes.combat.client.HealthFlashBuffer;
 import com.cortes.combat.client.SculkCoating;
 import com.cortes.combat.client.SculkFlowBuffer;
 import com.cortes.combat.client.VertexBounds;
+import com.cortes.combat.client.ClientDesfase;
 import com.cortes.combat.platform.ResourceIds;
+import com.cortes.combat.special.DesfaseEcho;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -186,6 +188,28 @@ public class LivingEntityRenderMixin {
                     11.0F, -flow * 1.6F, flow * 1.2F);
             model.renderToBuffer(poseStack, veins, packedLight, packedOverlay,
                     SculkCoating.veins(time));
+        }
+
+        // **Las copias del Desfase Astral**: una por nivel, a los lados del cuerpo, como si
+        // varias realidades de la misma entidad coexistieran. Es el mismo modelo en la misma
+        // pose, con otro color y otra alpha; el RenderType translucido es lo que deja que la
+        // transparencia se note en vez de salir opaco. (o_o)
+        // **El nivel sale del espejo del cliente** (`ClientDesfase`): un mob no tiene el efecto
+        // en su mapa de activeEffects, asi que `getEffect` habria sido siempre null. (o_o)
+        int echoLevel = ClientDesfase.level(living);
+        if (echoLevel > 0 && !living.isInvisible()) {
+            ResourceLocation texture = ((LivingEntityRenderer) (Object) this)
+                    .getTextureLocation(living);
+            MultiBufferSource.BufferSource echoBuffers =
+                    Minecraft.getInstance().renderBuffers().bufferSource();
+            VertexConsumer echo = echoBuffers.getBuffer(RenderType.entityTranslucent(texture));
+            for (int layer = 1; layer <= DesfaseEcho.count(echoLevel); layer++) {
+                poseStack.pushPose();
+                poseStack.translate(DesfaseEcho.offset(layer), 0.0D, 0.0D);
+                model.renderToBuffer(poseStack, echo, packedLight, packedOverlay,
+                        DesfaseEcho.argb(layer));
+                poseStack.popPose();
+            }
         }
     }
 }

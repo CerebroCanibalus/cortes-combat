@@ -2,13 +2,18 @@ package com.cortes.combat.mixin;
 
 import com.cortes.combat.client.DamageFlash;
 import com.cortes.combat.client.HealthFlashBuffer;
+import com.cortes.combat.client.ClientDesfase;
 import com.cortes.combat.client.VertexBounds;
+import com.cortes.combat.special.DesfaseEcho;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -130,5 +135,27 @@ public class LivingEntityRenderMixin {
         }
         model.renderToBuffer(poseStack, toDraw, packedLight, packedOverlay,
                 red, green, blue, alpha);
+
+        // **Las copias del Desfase Astral**: una por nivel, a los lados del cuerpo, mas oscuras
+        // y mas transparentes con la capa. Mismo modelo, misma pose, color y alpha propios; el
+        // RenderType translucido es lo que hace visible la transparencia. (o_o)
+        // **El nivel sale del espejo del cliente** (`ClientDesfase`): un mob no tiene el efecto
+        // en su mapa de activeEffects. (o_o)
+        int echoLevel = ClientDesfase.level(living);
+        if (echoLevel > 0 && !living.isInvisible()) {
+            ResourceLocation texture = ((LivingEntityRenderer) (Object) this)
+                    .getTextureLocation(living);
+            MultiBufferSource.BufferSource echoBuffers =
+                    Minecraft.getInstance().renderBuffers().bufferSource();
+            VertexConsumer echo = echoBuffers.getBuffer(RenderType.entityTranslucent(texture));
+            for (int layer = 1; layer <= DesfaseEcho.count(echoLevel); layer++) {
+                poseStack.pushPose();
+                poseStack.translate(DesfaseEcho.offset(layer), 0.0D, 0.0D);
+                model.renderToBuffer(poseStack, echo, packedLight, packedOverlay,
+                        DesfaseEcho.red(layer), DesfaseEcho.green(layer),
+                        DesfaseEcho.blue(layer), DesfaseEcho.alpha(layer));
+                poseStack.popPose();
+            }
+        }
     }
 }

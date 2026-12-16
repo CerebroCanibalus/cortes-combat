@@ -8,6 +8,7 @@ import com.cortes.combat.state.ChargeState;
 import com.cortes.combat.state.ContragolpeWindow;
 import com.cortes.combat.state.ColimadorState;
 import com.cortes.combat.state.DesfaseCollapse;
+import com.cortes.combat.state.DesfaseSync;
 import com.cortes.combat.state.CooldownState;
 import com.cortes.combat.state.CorteGemelo;
 import com.cortes.combat.state.FallDeferral;
@@ -280,6 +281,15 @@ public final class CombatState {
 
     public static void setDesfaseCollapse(Entity entity, DesfaseCollapse state) {
         entity.setData(ModAttachments.DESFASE_COLLAPSE.get(), state);
+    }
+
+    /** Lo que el servidor ya le conto al cliente del Desfase de este cuerpo. (o_o) */
+    public static DesfaseSync desfaseSync(Entity entity) {
+        return entity.getData(ModAttachments.DESFASE_SYNC.get());
+    }
+
+    public static void setDesfaseSync(Entity entity, DesfaseSync state) {
+        entity.setData(ModAttachments.DESFASE_SYNC.get(), state);
     }
 
     /** La serie de la pala. The same record as the hammer's, on its own clock. */
