@@ -2677,3 +2677,16 @@ demas claves. Lo guarda `ShotConeLayerTest`, que mira la forma de los dos cuerpo
   vacia fuera de combate en la pose original.
 - **2044 tests verdes** (`CombatStateAndVanillaSwingsTest` nueva, 3 metodos); ambas patas
   compilan.
+
+
+## Ronda de la pica en tercera persona (2026-12-16)
+
+- **Tridente**: el renderer 3D propio lo centra en -0.5 y le da vuelta Y/Z; ahora se compensa
+  (`PikeHold.tridentX/Y/Z`) y vuelve a escala 1 (antes 0.55, por eso se veia chiquito). El punto
+  de agarre (palo en 19/16) cae en la mano (`HAND_Y` 9/16).
+- **Alabarda en lanza**: el sprite generado tiene el origen en el centro y el mango en
+  `-9/32`; se levanta al punto de agarre (`PikeHold.halberdY`) en vez de empujarse 0.72 bloques
+  de mas. Queda agarrada por el mango y con la punta adelante.
+- **Stance mas al frente**: `pikeStance` baja el yaw del brazo derecho de -12 a -4 y el roll a
+  cero (la mano de apoyo 26 -> 20), asi tridente y lanza apuntan casi paralelos al frente.
+- **2046 tests verdes** (`PikeHoldTest` nueva, 2 metodos); ambas patas compilan.

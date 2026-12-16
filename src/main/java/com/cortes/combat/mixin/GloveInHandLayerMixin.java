@@ -6,6 +6,7 @@ import com.cortes.combat.item.GloveItem;
 import com.cortes.combat.platform.ResourceIds;
 import com.cortes.combat.thirdperson.BodyPose;
 import com.cortes.combat.thirdperson.BodyPoseDispatcher;
+import com.cortes.combat.thirdperson.PikeHold;
 import com.cortes.combat.client.ItemViewModel;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.ItemTags;
@@ -135,20 +136,29 @@ public abstract class GloveInHandLayerMixin {
             return;
         } else if (context != ItemDisplayContext.GUI
                 && cortescombat$isPike(entity, stack)) {
-            // **La lanza y el tridente apuntan al frente y se alargan mas alla de la mano.** El
-            // marco de vanilla los deja colgando del puno aunque el brazo vaya horizontal; se
-            // deshace ese marco hasta el del brazo, se pone el arma sobre el eje del brazo con el
-            // mango en la mano y se dibuja con el contexto sin transformar. (o_o)
+            // **La lanza y el tridente apuntan al frente con el mango en la mano.** Se deshace el
+            // marco vanilla hasta el del brazo y se usa el contexto NONE; cada modelo tiene su
+            // propio origen y sus propios numeros en `PikeHold`. El eje largo (+Y del sprite o
+            // del tridente) queda sobre el eje del brazo, asi que con el brazo al frente la
+            // punta sale al frente. (o_o)
             cortescombat$toArmFrame(pose, leftHand);
-            boolean trident = stack.is(net.minecraft.world.item.Items.TRIDENT);
-            pose.translate(leftHand ? 1.0F / 16.0F : -1.0F / 16.0F,
-                    9.0F / 16.0F + (trident ? 0.18F : 0.72F), 0.0F);
-            // El plano del sprite queda vertical contra la camara y el eje largo sigue al brazo. (o_o)
-            pose.mulPose(Axis.YP.rotationDegrees(90.0F));
-            if (trident) {
-                pose.scale(0.55F, 0.55F, 0.55F);
+            if (stack.is(net.minecraft.world.item.Items.TRIDENT)) {
+                // El tridente es un modelo 3D con su renderer propio: centrado en -0.5, dado
+                // vuelta en Y/Z y a escala 1 (su tamano vanilla). (o_o)
+                float scale = PikeHold.TRIDENT_SCALE;
+                pose.translate(PikeHold.tridentX(leftHand, scale),
+                        PikeHold.tridentY(scale),
+                        PikeHold.tridentZ(scale));
+                pose.mulPose(Axis.YP.rotationDegrees(90.0F));
+                pose.scale(scale, scale, scale);
             } else {
-                pose.scale(2.0F, 2.0F, 1.0F);
+                // La alabarda es un sprite generado: el origen cae en el centro y el mango vive
+                // en -9/32; se levanta para que el mango quede en la mano y la punta adelante. (o_o)
+                float scale = PikeHold.HALBERD_SCALE;
+                pose.translate(PikeHold.armCenterX(leftHand),
+                        PikeHold.halberdY(scale), 0.0F);
+                pose.mulPose(Axis.YP.rotationDegrees(90.0F));
+                pose.scale(scale, scale, 1.0F);
             }
             renderer.renderItem(entity, stack, ItemDisplayContext.NONE, leftHand,
                     pose, buffer, light);

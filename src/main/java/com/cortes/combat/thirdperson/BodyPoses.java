@@ -797,11 +797,17 @@ public final class BodyPoses {
                 0.0F, 0.0F);
     }
 
-    /** La lanza y el tridente: la mano del arma apunta al frente y la otra sostiene el asta. (o_o) */
+    /**
+     * La lanza y el tridente: la mano del arma apunta al frente y la otra sostiene el asta. (o_o)
+     *
+     * <p><b>El yaw bajo a proposito.</b> El brazo derecho sale casi paralelo al frente del cuerpo
+     * (yaw -4 en vez de -12, roll 0): asi la punta del arma apunta al frente como la del
+     * tridente y no se abre hacia un costado. (^_^)</p>
+     */
     public static BodyPose pikeStance() {
         return new BodyPose(
-                -72.0F, -12.0F, -4.0F,
-                -54.0F, 26.0F, -2.0F,
+                -72.0F, -4.0F, 0.0F,
+                -54.0F, 20.0F, 0.0F,
                 0.0F, 0.0F);
     }
 
