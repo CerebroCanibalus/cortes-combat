@@ -12,6 +12,7 @@ import com.cortes.combat.registry.ModItems;
 import com.cortes.combat.state.ColimadorState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -170,7 +171,8 @@ public final class Colimador {
         }
         CombatState.setColimador(player, next);
         // **El borde del disparo**: el cebado termino y la constelacion entera sale. (o_o)
-        if (previous.charging() && next.firing()) {
+        boolean justFired = previous.charging() && next.firing();
+        if (justFired) {
             // El cebado termino: la constelacion se dispara y el cristal canta detras. (o_o)
             soundAt(level, player.getX(), player.getY() + 1.0D, player.getZ(),
                     "cortescombat:colimador_fire", 1.0F, 1.0F);
@@ -178,6 +180,11 @@ public final class Colimador {
                     SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 1.5F);
         }
         Beam beam = beam(player, level, AstralRules.beamRange(horizonte));
+        if (justFired) {
+            muzzleBurst(level, beam.from());
+        }
+        // **Vapor en el origen mientras el haz sigue vivo.** Sale del lente y no del blanco. (o_o)
+        muzzleSteam(level, beam.from());
         List<LivingEntity> touched = touched(level, player, beam);
         for (LivingEntity target : touched) {
             applyDesfase(level, target, deriva);
@@ -358,6 +365,26 @@ public final class Colimador {
         }
     }
 
+    /** El estallido del disparo en el lente: pixeles astrales, agujas y chispas. (o_o) */
+    private static void muzzleBurst(ServerLevel level, Vec3 origin) {
+        level.sendParticles(com.cortes.combat.registry.ModParticleTypes.COLIMADOR_SPARK.get(),
+                origin.x, origin.y, origin.z, 22, 0.14D, 0.14D, 0.14D, 0.16D);
+        level.sendParticles(ParticleTypes.END_ROD,
+                origin.x, origin.y, origin.z, 10, 0.12D, 0.12D, 0.12D, 0.08D);
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                origin.x, origin.y, origin.z, 8, 0.16D, 0.16D, 0.16D, 0.10D);
+        level.sendParticles(ParticleTypes.CLOUD,
+                origin.x, origin.y, origin.z, 6, 0.10D, 0.10D, 0.10D, 0.02D);
+    }
+
+    /** El vapor que sale del lente cada tick que el haz esta encendido. (^_^) */
+    private static void muzzleSteam(ServerLevel level, Vec3 origin) {
+        level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                origin.x, origin.y, origin.z, 1, 0.05D, 0.05D, 0.05D, 0.01D);
+        level.sendParticles(ParticleTypes.CLOUD,
+                origin.x, origin.y, origin.z, 2, 0.08D, 0.08D, 0.08D, 0.02D);
+    }
+
     /** El punto del trazo mas cercano al centro del cuerpo: donde el rayo lo atraviesa. (o_o) */
     private static Vec3 contactPoint(LivingEntity target, Beam beam) {
         Vec3 centre = target.getBoundingBox().getCenter();
@@ -469,9 +496,14 @@ public final class Colimador {
                 com.cortes.combat.registry.ModParticleTypes.COLIMADOR_SPARK.get();
         if (length >= 0.2D) {
             Vec3 step = delta.scale(1.0D / length);
-            for (double travelled = 0.5D; travelled < length; travelled += 1.0D) {
+            int stepIndex = 0;
+            for (double travelled = 0.5D; travelled < length; travelled += 0.5D) {
                 Vec3 at = beam.from().add(step.scale(travelled));
                 level.sendParticles(spark, at.x, at.y, at.z, 1, 0.18D, 0.18D, 0.18D, 0.04D);
+                if ((stepIndex++ % 4) == 0) {
+                    level.sendParticles(ParticleTypes.END_ROD,
+                            at.x, at.y, at.z, 1, 0.12D, 0.12D, 0.12D, 0.03D);
+                }
             }
             level.sendParticles(spark, beam.to().x, beam.to().y, beam.to().z,
                     2, 0.12D, 0.12D, 0.12D, 0.05D);

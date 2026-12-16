@@ -27,6 +27,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.neoforged.neoforge.common.conditions.WithConditions;
@@ -40,9 +41,10 @@ import java.util.concurrent.CompletableFuture;
 /**
  * Las dos recetas del Colimador: la lente y el arma. (o_o)
  *
- * <p><b>La lente:</b> una amatista y dos lingotes de hierro dan dos lentes. <b>El arma:</b>
- * Larvikita, una lente, tres lingotes de cobre y un bloque de redstone; el resultado sale con la
- * lente ya cargada, porque la receta la gasto. (^_^)</p>
+ * <p><b>La lente:</b> cuatro pepitas de oro en las esquinas y cinco cristales de amatista en
+ * el resto dan dos lentes. <b>El arma:</b> Larvikita, una lente, tres lingotes de cobre y un
+ * bloque de redstone; el resultado sale con la lente ya cargada, porque la receta la gasto.
+ * (^_^)</p>
  */
 public final class ColimadorRecipes implements DataProvider {
 
@@ -51,11 +53,18 @@ public final class ColimadorRecipes implements DataProvider {
     /** La forma: Larvikita arriba, la lente entre dos cobres y el redstone con el tercer cobre. (o_o) */
     private static final List<String> PATTERN = List.of("  L", "CAC", "RC ");
 
+    /** Las pepitas de oro en las esquinas y amatista en el resto. (o_o) */
+    private static final Map<Character, Ingredient> LENS_KEY = new LinkedHashMap<>();
+
+    private static final List<String> LENS_PATTERN = List.of("GAG", "AAA", "GAG");
+
     static {
         KEY.put('L', Ingredient.of(ModItems.LARVIKITA.get()));
         KEY.put('A', Ingredient.of(ModItems.LENTE_AMATISTA.get()));
         KEY.put('C', Ingredient.of(Items.COPPER_INGOT));
         KEY.put('R', Ingredient.of(Items.REDSTONE_BLOCK));
+        LENS_KEY.put('G', Ingredient.of(Items.GOLD_NUGGET));
+        LENS_KEY.put('A', Ingredient.of(Items.AMETHYST_SHARD));
     }
 
     private final PackOutput output;
@@ -75,18 +84,15 @@ public final class ColimadorRecipes implements DataProvider {
     }
 
     private CompletableFuture<?> lens(CachedOutput cached, HolderLookup.Provider provider) {
-        NonNullList<Ingredient> ingredients = NonNullList.create();
-        ingredients.add(Ingredient.of(Items.AMETHYST_SHARD));
-        ingredients.add(Ingredient.of(Items.IRON_INGOT));
-        ingredients.add(Ingredient.of(Items.IRON_INGOT));
         ResourceLocation id = ResourceIds.rl("lente_amatista");
-        ShapelessRecipe recipe = new ShapelessRecipe("", CraftingBookCategory.MISC,
-                new ItemStack(ModItems.LENTE_AMATISTA.get(), 2), ingredients);
+        ItemStack result = new ItemStack(ModItems.LENTE_AMATISTA.get(), 2);
+        ShapedRecipe recipe = new ShapedRecipe("", CraftingBookCategory.MISC,
+                ShapedRecipePattern.of(LENS_KEY, LENS_PATTERN), result);
         return CompletableFuture.allOf(
                 DataProvider.saveStable(cached, provider, Recipe.CONDITIONAL_CODEC,
                         Optional.of(new WithConditions<>(recipe)),
                         output.createPathProvider(PackOutput.Target.DATA_PACK, "recipe").json(id)),
-                advancement(cached, provider, id, new ItemStack(ModItems.LENTE_AMATISTA.get()),
+                advancement(cached, provider, id, result,
                         "item.cortescombat.lente_amatista", "has_amethyst",
                         has(Items.AMETHYST_SHARD)));
     }

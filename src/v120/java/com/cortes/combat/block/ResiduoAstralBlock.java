@@ -29,6 +29,9 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * El Residuo Astral: lo que el Colimador deja donde mina, y el precio de minar con el. (o_o)
  *
@@ -130,22 +133,32 @@ public class ResiduoAstralBlock extends BaseEntityBlock {
 
     private void breakNeighbour(ServerLevel level, BlockPos pos, RandomSource random) {
         int radius = AstralRules.RESIDUE_BREAK_RADIUS;
-        BlockPos target = pos.offset(
-                random.nextInt(radius * 2 + 1) - radius,
-                random.nextInt(radius * 2 + 1) - radius,
-                random.nextInt(radius * 2 + 1) - radius);
-        if (target.equals(pos)) {
+        // **Primero se juntan los bloques de verdad y despues se sortea entre ellos.** Antes se
+        // sorteaba una celda del cubo, casi siempre aire, y el residuo se apagaba sin romper nada. (o_o)
+        List<BlockPos> candidates = new ArrayList<>();
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dy = -radius; dy <= radius; dy++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (dx == 0 && dy == 0 && dz == 0) {
+                        continue;
+                    }
+                    BlockPos target = pos.offset(dx, dy, dz);
+                    BlockState state = level.getBlockState(target);
+                    if (state.isAir() || state.is(this) || !state.getFluidState().isEmpty()) {
+                        continue;
+                    }
+                    // Tambien rompe cofres y maquinaria: el onRemove suelta el contenido. (o_o)
+                    if (state.getDestroySpeed(level, target) < 0.0F) {
+                        continue;
+                    }
+                    candidates.add(target);
+                }
+            }
+        }
+        if (candidates.isEmpty()) {
             return;
         }
-        BlockState state = level.getBlockState(target);
-        if (state.isAir() || state.is(this) || !state.getFluidState().isEmpty()) {
-            return;
-        }
-        // Tambien rompe cofres y maquinaria: el onRemove del contenedor suelta el contenido. (o_o)
-        if (state.getDestroySpeed(level, target) < 0.0F) {
-            return;
-        }
-        level.destroyBlock(target, true);
+        level.destroyBlock(candidates.get(random.nextInt(candidates.size())), true);
     }
 
     @Override

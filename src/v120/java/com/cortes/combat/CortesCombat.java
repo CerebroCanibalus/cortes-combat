@@ -72,6 +72,8 @@ public class CortesCombat {
         // **El Desfase Astral y la Larvikita en los cofres de cueva.** Dos handlers del Colimador. (o_o)
         MinecraftForge.EVENT_BUS.register(com.cortes.combat.effect.DesfaseAstralHandler.class);
         MinecraftForge.EVENT_BUS.register(com.cortes.combat.special.LarvikitaChestLoot.class);
+        // **El zombie rarisimo de la Larvikita**: dado por aparicion, una sola vez. (o_o)
+        MinecraftForge.EVENT_BUS.register(com.cortes.combat.special.LarvikitaZombieSpawn.class);
         // Pone las recetas del mod en el libro de crafteo de quien entra.
         MinecraftForge.EVENT_BUS.register(
                 com.cortes.combat.data.RecipeBookPopulation.class);

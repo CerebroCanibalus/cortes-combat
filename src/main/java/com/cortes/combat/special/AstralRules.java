@@ -114,8 +114,12 @@ public final class AstralRules {
 
     public static final int RESIDUE_PULSES = RESIDUE_LIFETIME_TICKS / RESIDUE_PULSE_TICKS;
 
-    /** Probabilidad por pulso de romper un bloque vecino. (o_o) */
-    public static final float RESIDUE_BREAK_CHANCE = 0.05F;
+    /**
+     * Probabilidad por pulso de romper un bloque vecino. (o_o)
+     * Sube con candidatos reales y no con celdas de aire: con cinco por ciento y un sorteo a
+     * ciegas en el cubo, el residuo se apagaba sin haber roto nada y no se notaba. (^_^)
+     */
+    public static final float RESIDUE_BREAK_CHANCE = 0.35F;
 
     public static final int RESIDUE_BREAK_RADIUS = 2;
 

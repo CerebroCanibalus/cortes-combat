@@ -7,6 +7,7 @@ import com.cortes.combat.block.FirestoneBlock;
 import com.cortes.combat.block.NetherReactorBlock;
 import com.cortes.combat.block.ResiduoAstralBlock;
 import com.cortes.combat.block.ReactorCharge;
+import com.cortes.combat.item.AnimatedNameBlockItem;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -129,10 +130,11 @@ public final class ModBlocks {
                             .noOcclusion()
                             .sound(SoundType.SCULK)));
 
-    /** El item que expone el Residuo Astral en creativo y lo permite colocar. (o_o) */
+    /** El item que expone el Residuo Astral en creativo y lo permite colocar, con nombre animado. (o_o) */
     public static final RegistryObject<BlockItem> RESIDUO_ASTRAL_ITEM =
             ITEMS.register("residuo_astral",
-                    () -> new BlockItem(RESIDUO_ASTRAL.get(), new Item.Properties()));
+                    () -> new AnimatedNameBlockItem(RESIDUO_ASTRAL.get(),
+                            new Item.Properties(), "Residuo Astral"));
 
     /** Hands both registers to the mod bus. Called from the mod's constructor. */
     public static void register(IEventBus bus) {

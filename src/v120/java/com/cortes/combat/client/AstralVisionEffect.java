@@ -3,6 +3,7 @@ package com.cortes.combat.client;
 import com.cortes.combat.mixin.PostChainAccessor;
 import com.cortes.combat.platform.ResourceIds;
 import com.cortes.combat.registry.ModBlocks;
+import net.minecraft.core.BlockPos;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
@@ -81,10 +82,20 @@ public final class AstralVisionEffect {
     }
 
     static boolean standingOnResidue(Minecraft mc, LocalPlayer player) {
-        // **Dentro del bloque tambien cuenta.** El residuo se atraviesa: el jugador cae a
-        // traves de el y getOnPos() puede devolver el bloque de abajo, asi que se mira la
-        // celda del cuerpo tambien. (o_o)
-        return mc.level.getBlockState(player.getOnPos()).is(ModBlocks.RESIDUO_ASTRAL.get())
-                || mc.level.getBlockState(player.blockPosition()).is(ModBlocks.RESIDUO_ASTRAL.get());
+        // **Cualquier contacto cuenta: encima, al costado o dentro.** El residuo se atraviesa y
+        // el jugador puede estar parado al lado tocandolo; se mira la celda del cuerpo y todas
+        // las que toca la caja del jugador, con un margen chico para el roce. (o_o)
+        if (mc.level.getBlockState(player.blockPosition()).is(ModBlocks.RESIDUO_ASTRAL.get())) {
+            return true;
+        }
+        var box = player.getBoundingBox().inflate(0.08D);
+        BlockPos min = BlockPos.containing(box.minX, box.minY, box.minZ);
+        BlockPos max = BlockPos.containing(box.maxX, box.maxY, box.maxZ);
+        for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
+            if (mc.level.getBlockState(pos).is(ModBlocks.RESIDUO_ASTRAL.get())) {
+                return true;
+            }
+        }
+        return false;
     }
 }

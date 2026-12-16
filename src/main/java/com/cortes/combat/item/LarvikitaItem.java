@@ -1,10 +1,7 @@
 package com.cortes.combat.item;
 
-import com.cortes.combat.special.LarvikitaName;
+import com.cortes.combat.special.AnimatedName;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -13,8 +10,9 @@ import net.minecraft.world.item.ItemStack;
  * (o_o)
  *
  * <p><b>El nombre se recalcula al pedirlo.</b> Cada caracter lleva su propio estilo con el color
- * que {@link LarvikitaName} pide para el instante actual, asi el tooltip y la barra del item
- * animan gris oscuro, rojo y naranja sin un renderer ni un ticker propio. (^_^)</p>
+ * que {@link com.cortes.combat.special.LarvikitaName} pide para el instante actual, asi el
+ * tooltip y la barra del item animan gris oscuro, rojo y naranja sin un renderer ni un ticker
+ * propio. (^_^)</p>
  */
 public final class LarvikitaItem extends Item {
 
@@ -35,13 +33,6 @@ public final class LarvikitaItem extends Item {
         if (text == null || text.isEmpty() || text.startsWith("item.")) {
             text = FALLBACK;
         }
-        MutableComponent out = Component.empty();
-        long now = System.currentTimeMillis();
-        for (int i = 0; i < text.length(); i++) {
-            out.append(Component.literal(String.valueOf(text.charAt(i)))
-                    .withStyle(Style.EMPTY.withColor(
-                            TextColor.fromRgb(LarvikitaName.colorAt(i, now)))));
-        }
-        return out;
+        return AnimatedName.of(text);
     }
 }

@@ -2690,3 +2690,20 @@ demas claves. Lo guarda `ShotConeLayerTest`, que mira la forma de los dos cuerpo
 - **Stance mas al frente**: `pikeStance` baja el yaw del brazo derecho de -12 a -4 y el roll a
   cero (la mano de apoyo 26 -> 20), asi tridente y lanza apuntan casi paralelos al frente.
 - **2046 tests verdes** (`PikeHoldTest` nueva, 2 metodos); ambas patas compilan.
+
+
+## Ronda del cosmos (2026-12-16)
+
+- **Nombres animados**: `AnimatedName` comparte el pulso de `LarvikitaName`; el item del Residuo
+  Astral usa `AnimatedNameBlockItem` y el libro del Manyfold se anima con `WrittenBookNameMixin`
+  sobre `WrittenBookItem#getName`.
+- **Colimador**: estallido de particulas al disparar (`muzzleBurst`) y vapor en el lente cada
+  tick que el haz sale (`muzzleSteam`), chispas del haz mas densas.
+- **Receta de la lente**: 4 pepitas de oro en las esquinas + 5 cristales de amatista -> 2 lentes
+  (shaped). La receta del Colimador sigue igual.
+- **Larvikita**: ahora sale en Stronghold (corridor/crossing/library) y Woodland Mansion al 5%.
+- **Zombie legendario**: 0,1% al aparecer con armadura completa de netherite encantada, espada
+  de hierro con Empuje IV en la mano principal y Larvikita en la secundaria.
+- **Residuo Astral**: la vision/ambiente se activa por cualquier contacto o dentro (AABB), y
+  cada pulso rompe un bloque vecino real (35% con candidatos, ya no celdas de aire).
+- **2050 tests verdes**; ambas patas compilan.

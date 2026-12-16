@@ -13,17 +13,17 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
 
 /**
- * La Larvikita en los cofres de cueva: mazmorra, mina abandonada y fortaleza. (o_o)
+ * La Larvikita en el Stronghold y la Woodland Mansion, con una probabilidad muy rara. (o_o)
  *
  * <p><b>Un pool nuevo sobre la tabla de vanilla, no un reemplazo.</b> El evento entrega la tabla
- * ya cargada y le sumamos un pool que tira con un cuarto de probabilidad; el resto del loot de la
- * cueva queda intacto. Funciona igual en las dos patas porque las clases del constructor de loot
- * se llaman igual. (^_^)</p>
+ * ya cargada y le sumamos un pool que tira con cinco por ciento; el resto del loot queda intacto.
+ * Funciona igual en las dos patas porque las clases del constructor de loot se llaman igual.
+ * (^_^)</p>
  */
 public final class LarvikitaChestLoot {
 
-    /** Un cuarto de probabilidad por cofre, de una a dos piedras. (o_o) */
-    public static final float CHANCE = 0.25F;
+    /** Muy rara: cinco por ciento por cofre, una piedra. (o_o) */
+    public static final float CHANCE = 0.05F;
 
     private LarvikitaChestLoot() {
     }
@@ -35,11 +35,11 @@ public final class LarvikitaChestLoot {
             return;
         }
         String path = name.getPath();
-        boolean caveChest = path.equals("chests/simple_dungeon")
-                || path.equals("chests/abandoned_mineshaft")
-                || path.equals("chests/stronghold_corridor")
-                || path.equals("chests/stronghold_crossing");
-        if (!caveChest) {
+        boolean rareChest = path.equals("chests/stronghold_corridor")
+                || path.equals("chests/stronghold_crossing")
+                || path.equals("chests/stronghold_library")
+                || path.equals("chests/woodland_mansion");
+        if (!rareChest) {
             return;
         }
         LootTable table = event.getTable();
@@ -51,7 +51,7 @@ public final class LarvikitaChestLoot {
                 .add(LootItem.lootTableItem(ModItems.LARVIKITA.get())
                         .setWeight(1)
                         .apply(SetItemCountFunction.setCount(
-                                UniformGenerator.between(1.0F, 2.0F))))
+                                UniformGenerator.between(1.0F, 1.0F))))
                 .when(LootItemRandomChanceCondition.randomChance(CHANCE))
                 .build());
     }

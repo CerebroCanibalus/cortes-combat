@@ -93,6 +93,8 @@ public CortesCombat(IEventBus modEventBus, ModContainer modContainer) {
         // **El Desfase Astral y la Larvikita en los cofres de cueva.** Dos handlers del Colimador. (o_o)
         NeoForge.EVENT_BUS.register(com.cortes.combat.effect.DesfaseAstralHandler.class);
         NeoForge.EVENT_BUS.register(com.cortes.combat.special.LarvikitaChestLoot.class);
+        // **El zombie rarisimo de la Larvikita**: dado por aparicion, una sola vez. (o_o)
+        NeoForge.EVENT_BUS.register(com.cortes.combat.special.LarvikitaZombieSpawn.class);
         // Pone las recetas del mod en el libro de crafteo de quien entra. Sin esto el libro depende
         // de que se conceda un avance, y en un mundo viejo donde las 32 ya estaban completas nunca
         // pasa: el jugador se queda con el libro vacÃ­o hasta que empieza otro mundo.

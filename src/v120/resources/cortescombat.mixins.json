@@ -26,7 +26,8 @@
     "WardenDamagePenetrationMixin",
     "WardenNoVanillaMeleeMixin",
     "CreeperSwellMixin",
-    "WardenDeathMixin"
+    "WardenDeathMixin",
+    "WrittenBookNameMixin"
   ],
   "client": [
     "PostChainAccessor",

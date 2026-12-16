@@ -21,19 +21,24 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * La pata 1.20.1 de las dos recetas del Colimador, con carpetas plurales y JSON a mano. (o_o)
- * La lente sale de una amatista y dos hierros; el arma lleva Larvikita, la lente, tres cobres y
- * un bloque de redstone, y nace con la lente cargada en su NBT. (^_^)
+ * La lente sale de cuatro pepitas de oro en las esquinas y cinco cristales de amatista; el arma
+ * lleva Larvikita, la lente, tres cobres y un bloque de redstone, y nace con la lente cargada en
+ * su NBT. (^_^)
  */
 public final class ColimadorRecipes implements DataProvider {
 
     private static final Map<Character, Ingredient> KEY = new LinkedHashMap<>();
     private static final List<String> PATTERN = List.of("  L", "CAC", "RC ");
+    private static final Map<Character, Ingredient> LENS_KEY = new LinkedHashMap<>();
+    private static final List<String> LENS_PATTERN = List.of("GAG", "AAA", "GAG");
 
     static {
         KEY.put('L', Ingredient.of(ModItems.LARVIKITA.get()));
         KEY.put('A', Ingredient.of(ModItems.LENTE_AMATISTA.get()));
         KEY.put('C', Ingredient.of(Items.COPPER_INGOT));
         KEY.put('R', Ingredient.of(Items.REDSTONE_BLOCK));
+        LENS_KEY.put('G', Ingredient.of(Items.GOLD_NUGGET));
+        LENS_KEY.put('A', Ingredient.of(Items.AMETHYST_SHARD));
     }
 
     private final PackOutput output;
@@ -53,14 +58,11 @@ public final class ColimadorRecipes implements DataProvider {
     }
 
     private CompletableFuture<?> lens(CachedOutput cached) {
-        NonNullList<Ingredient> ingredients = NonNullList.create();
-        ingredients.add(Ingredient.of(Items.AMETHYST_SHARD));
-        ingredients.add(Ingredient.of(Items.IRON_INGOT));
-        ingredients.add(Ingredient.of(Items.IRON_INGOT));
         ResourceLocation id = RecipeJson.rl("lente_amatista");
         ItemStack result = new ItemStack(ModItems.LENTE_AMATISTA.get(), 2);
-        com.google.gson.JsonObject recipe = RecipeJson.shapeless(
-                CraftingBookCategory.MISC, "", ingredients, result);
+        com.google.gson.JsonObject recipe = RecipeJson.shaped(
+                "minecraft:crafting_shaped", CraftingBookCategory.MISC, "",
+                LENS_PATTERN, LENS_KEY, result, true);
         com.google.gson.JsonObject advancement = RecipeJson.advancement(
                 result, "item.cortescombat.lente_amatista", "advancements.cortescombat.weapon",
                 id, "has_amethyst", RecipeJson.hasItems(Items.AMETHYST_SHARD));

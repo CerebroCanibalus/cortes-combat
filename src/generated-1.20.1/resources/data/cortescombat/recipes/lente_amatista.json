@@ -1,20 +1,23 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "group": "",
-  "ingredients": [
-    {
+  "key": {
+    "A": {
       "item": "minecraft:amethyst_shard"
     },
-    {
-      "item": "minecraft:iron_ingot"
-    },
-    {
-      "item": "minecraft:iron_ingot"
+    "G": {
+      "item": "minecraft:gold_nugget"
     }
+  },
+  "pattern": [
+    "GAG",
+    "AAA",
+    "GAG"
   ],
   "result": {
     "count": 2,
     "item": "cortescombat:lente_amatista"
-  }
+  },
+  "show_notification": true
 }
