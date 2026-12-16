@@ -46,6 +46,11 @@ class ColimadorHandsTest {
             assertTrue(mixin.contains("IDLE_ARM_PITCH") && mixin.contains("weaponArm.xRot ="),
                     leg + ": una pose activa no cancela el vaiven de los brazos al caminar");
         }
+        String packPose = SourceCode.strip(Path.of("src", "main", "java", "com", "cortes",
+                "combat", "client", "PackPose.java"));
+        assertTrue(packPose.contains("WeaponData.viewmodelProfile(stack)"),
+                "PackPose no lee el componente del item: el cuerpo del Colimador queda en NONE y"
+                        + " no se lleva al hombro en tercera persona");
     }
 
     @Test
