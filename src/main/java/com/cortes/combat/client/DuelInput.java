@@ -5,6 +5,7 @@ import com.cortes.combat.core.weapon.WeaponProfile;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -85,6 +86,25 @@ public final class DuelInput {
         return HandRules.isDuel(
                 com.cortes.combat.attack.WeaponStats.of(player.getMainHandItem()).profile(),
                 com.cortes.combat.attack.WeaponStats.of(player.getOffhandItem()).profile());
+    }
+
+    /**
+     * La comida de la offhand manda sobre el arma o el escudo de la main al presionar usar. (o_o)
+     *
+     * <p>Comer es la intencion mas inmediata: un tridente en la main no se tira ni un escudo se
+     * levanta si la otra mano trae comida. Si la main ya es comida no entra: ahi decide vanilla.
+     * (o_o)</p>
+     */
+    public static boolean offhandFoodHasPriority(Player player) {
+        if (player == null) {
+            return false;
+        }
+        ItemStack off = player.getOffhandItem();
+        if (off.isEmpty() || off.getFoodProperties(player) == null) {
+            return false;
+        }
+        ItemStack main = player.getMainHandItem();
+        return main.isEmpty() || main.getFoodProperties(player) == null;
     }
 
     /**

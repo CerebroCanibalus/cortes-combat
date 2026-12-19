@@ -110,7 +110,60 @@ public final class CortesCommand {
                                 .then(Commands.literal("none")
                                         .executes(CortesCommand::reactorOverloadNone)))
                         .then(Commands.literal("status")
-                                .executes(CortesCommand::reactorStatus))));
+                                .executes(CortesCommand::reactorStatus)))
+                .then(Commands.literal("warden")
+                        .executes(CortesCommand::wardenDebug)));
+    }
+
+    /**
+     * `/cc warden`: activa o apaga el debug vivo del Warden mas cercano (64 bloques). (o_o)
+     *
+     * <p>Al encenderlo imprime la foto completa (fase, ambos aggro, cerebro, ruta, tabla, lock,
+     * illagers) y prende el pulso; mientras sigue encendido, cada 0.25 s actualiza la barra de
+     * accion y dibuja en el mundo la ruta de pathfinding, el objetivo, la tabla, los illagers y una
+     * barra de dos filas con el aggro de jugador y de mob sobre la cabeza del Warden. (^_^)</p>
+     */
+    private static int wardenDebug(CommandContext<CommandSourceStack> ctx) {
+        ServerPlayer player = player(ctx);
+        if (player == null) {
+            return 0;
+        }
+        net.minecraft.server.level.ServerLevel level = player.serverLevel();
+        net.minecraft.world.entity.monster.warden.Warden warden = null;
+        double best = Double.MAX_VALUE;
+        for (net.minecraft.world.entity.monster.warden.Warden candidate :
+                level.getEntitiesOfClass(net.minecraft.world.entity.monster.warden.Warden.class,
+                        player.getBoundingBox().inflate(64.0D))) {
+            double distance = candidate.distanceToSqr(player);
+            if (distance < best) {
+                best = distance;
+                warden = candidate;
+            }
+        }
+        boolean wasWatching = com.cortes.combat.warden.WardenDebug.isWatching(player);
+        if (!wasWatching && warden == null) {
+            ctx.getSource().sendFailure(Component.literal("No hay ningun Warden a 64 bloques."));
+            return 0;
+        }
+        boolean on = com.cortes.combat.warden.WardenDebug.toggle(player);
+        if (!on) {
+            ctx.getSource().sendSuccess(() -> Component.literal(
+                    "Debug vivo del Warden APAGADO."), false);
+            return 1;
+        }
+        if (warden != null) {
+            com.cortes.combat.warden.WardenDebug.visualize(level, warden);
+            for (String line : com.cortes.combat.warden.WardenDebug.lines(level, warden)) {
+                String text = line;
+                ctx.getSource().sendSuccess(() -> Component.literal(text), false);
+            }
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                "Debug vivo del Warden ENCENDIDO (barra de accion cada 0.25 s; en el mundo: "
+                        + "ruta=linea cian, objetivo=caja roja, tabla=amarilla, illagers=verde, "
+                        + "aggro J/M=barra dorada/cian sobre la cabeza). Otra vez /cc warden "
+                        + "para apagarlo."), false);
+        return 1;
     }
 
     /**

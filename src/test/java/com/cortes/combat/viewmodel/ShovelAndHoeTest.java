@@ -1,6 +1,8 @@
 package com.cortes.combat.viewmodel;
 
+import com.cortes.combat.core.weapon.SpecialType;
 import com.cortes.combat.core.weapon.WeaponProfile;
+import com.cortes.combat.item.WeaponTables;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -111,28 +113,15 @@ class ShovelAndHoeTest {
     }
 
     @Test
-    @DisplayName("the hoe's right button is a cleave past a half turn, not the halberd's arc")
-    void theHoeCleavesTheCircle() {
+    @DisplayName("la azada ya no tiene barrido: su especial es NONE y no lee el canal SWEEP")
+    void theHoeHasNoSweep() {
         ViewModelProfile hoe = of(WeaponProfile.HOE);
-        assertTrue(hoe.reads(Channel.SWEEP),
-                "the hoe throws the same MULTI_HIT special as the halberd, on the sweep channel");
-
-        Offset cleave = hoe.evaluate(ViewModelInput.sweeping(1.0F));
-        Offset arc = HALBERD.evaluate(ViewModelInput.sweeping(1.0F));
-
-        assertTrue(Math.abs(cleave.yaw()) > 180.0 - 1.0E-6,
-                "the cleave has to be a cleave: more than a half turn, so the head arrives from the "
-                        + "far side. Was yaw=" + cleave.yaw() + " against the halberd's " + arc.yaw());
-        assertTrue(Math.abs(cleave.yaw()) > Math.abs(arc.yaw()) * 2.0,
-                "and it is at least twice the halberd's arc, or the two area weapons are the same "
-                        + "move and the hoe has no identity");
-        assertTrue(cleave.x() < -0.5,
-                "it also travels across, so the circle is not a spin in place; and it crosses to the "
-                        + "left, because a blade turning left with the hand sliding right is the same "
-                        + "contradiction the reap had. Was x=" + cleave.x());
-        assertFalse(cleave.equals(arc),
-                "the hoe's cleave and the halberd's sweep cannot be the same offset. Two weapons "
-                        + "sharing a track is a copy, and the hoe's whole premise is that it is not "
-                        + "the halberd");
+        assertTrue(hoe.reads(Channel.CHOP),
+                "la tajada del izquierdo sigue: es la identidad del arma");
+        assertFalse(hoe.reads(Channel.SWEEP),
+                "el barrido se fue por pedido del playtest: la azada no debe leer el canal SWEEP");
+        assertTrue(WeaponTables.special(WeaponProfile.HOE) == SpecialType.NONE,
+                "ni tener el MULTI_HIT de la alabarda en el boton derecho; es " 
+                        + WeaponTables.special(WeaponProfile.HOE));
     }
 }

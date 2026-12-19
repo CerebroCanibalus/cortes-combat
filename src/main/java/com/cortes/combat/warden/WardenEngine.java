@@ -5,6 +5,7 @@ import com.cortes.combat.config.ServerConfig;
 import com.cortes.combat.fx.Shake;
 import com.cortes.combat.fx.ShakeKind;
 import com.cortes.combat.net.WardenAggroPayload;
+import com.cortes.combat.net.WardenInfestPayload;
 import com.cortes.combat.net.WardenMusicPayload;
 import com.cortes.combat.platform.CombatPackets;
 import net.minecraft.core.BlockPos;
@@ -64,6 +65,37 @@ public final class WardenEngine {
     private static final int DECAY_INTERVAL = 10;
     private static final int RUMOR_INTERVAL = 20;
 
+    /** Cada cuantos ticks se revisa el grupo de illagers (pelea, huida y curacion). (o_o) */
+    private static final int ILLAGER_TICK_INTERVAL = 10;
+
+    /**
+     * Radio maximo de caza de mobs en el escondite: <b>30 bloques</b>. (o_o)
+     *
+     * <p><b>El mismo radio mide la presa y el limite de persecucion.</b> Mas lejos que esto el
+     * Warden suelta al mob y empieza a calmarse; contarlo hasta los cincuenta del aggro de jugador
+     * era lo que mantenia el medidor de mobs clavado arriba. (o_o)</p>
+     */
+    private static final double MOB_CHASE_RADIUS = 30.0D;
+
+    /**
+     * Las dos habilidades a distancia que el Warden usa contra mobs: <b>zarcillos y vomito</b>.
+     * (o_o)
+     *
+     * <p>La lanza sonica queda afuera a proposito: su efecto es el control mental, que solo tiene
+     * sentido contra un jugador ({@code ServerPlayer} adentro). (o_o)</p>
+     */
+    private static final WardenAttack[] MOB_HUNT_ATTACKS = {
+            WardenAttack.SCULK_TENDRILS, WardenAttack.SCULK_VOMIT};
+
+    /** Descanso entre ataques a distancia contra mobs, en ticks (60 = 3 s). (o_o) */
+    private static final int MOB_HUNT_COOLDOWN_TICKS = 60;
+
+    /**
+     * Velocidad pre-aggro hacia un sonido (POI del escondite y sensor disparado): +40 % de 0.9.
+     * (o_o)
+     */
+    private static final double PRE_AGGRO_SPEED = 1.26D;
+
     /**
      * El cuadrado de la velocidad horizontal (bloques por tick) que ya cuenta como "el jugador se
      * mueve". (o_o)
@@ -118,10 +150,18 @@ public final class WardenEngine {
 
     private static final int RETREAT_TICKS = 100;
 
-    /** Cuanto espera el Warden entre un punto de interes y el siguiente. (o_o) */
-    private static final int POI_COOLDOWN = 100;
+    /**
+     * Amenazas base de los sonidos fuertes del jugador: <b>explosiones, caidas y disparos pesan
+     * mucho mas que un segundo de caminar</b> (el ruido comun suma 3 por segundo). (o_o)
+     */
+    public static final int SOUND_EXPLOSION_THREAT = 30;
+    public static final int SOUND_HARD_FALL_THREAT = 18;
+    public static final int SOUND_ARCABUZ_SHOT_THREAT = 20;
+    public static final int SOUND_COLIMADOR_SHOT_THREAT = 18;
+    public static final int SOUND_ARCABUZ_RELOAD_THREAT = 6;
+    public static final int SOUND_LENS_INSTALL_THREAT = 6;
 
-    /** Los ticks del rugido de apertura de la fase 2, antes de la primera garra. (o_o) */
+    /** Ticks del rugido de apertura de la fase 2, antes de la primera garra. (o_o) */
     private static final int BOSS_OPENING_TICKS = 40;
 
     /** Cada cuantos ticks viaja el aviso del ataque a los clientes cercanos. (o_o) */
@@ -173,6 +213,8 @@ public final class WardenEngine {
         // rapido convierte cada esquiva en una persecucion perdida. (o_o)
         applySpeed(warden, tuning, WardenPhase.IDLE);
         WardenStore.setPhase(warden, WardenPhase.IDLE);
+        // **La primera pista del recien aparecido siempre es muy certera.** (o_o)
+        WardenStore.setFirstHintDone(warden, false);
         // **Un cuerpo re-agregado (teleport, cambio de dimension) no puede traer la tierra puesta.**
         // Las tres banderas viajan en el NBT; se limpian antes de la emergencia nueva. (o_o)
         setUnderground(warden, false);
@@ -414,6 +456,11 @@ public final class WardenEngine {
         if (tuning.fleeRadius() > 0.0D && warden.tickCount % tuning.fleeInterval() == 0) {
             scareTheLiving(level, warden, tuning);
         }
+        // **Los illagers y los golems no entran en la huida generica.** El grupo sano de illagers
+        // planta cara y el debil huye en el acto; los golems de hierro no huyen nunca. (o_o)
+        if (warden.tickCount % ILLAGER_TICK_INTERVAL == 0) {
+            WardenIllagers.tick(level, warden, tuning);
+        }
 
         if (phase.boss()) {
             // **Idempotente y por rango.** Ademas de refrescar la vida, crea la barra si el Warden
@@ -429,6 +476,12 @@ public final class WardenEngine {
 
     private static WardenPhase tickHiding(ServerLevel level, Warden warden, WardenTuning tuning,
                                           WardenPhase phase, RandomSource random) {
+        // **Una excavacion en curso manda sobre la caza.** El mob puede morir o alejarse a mitad
+        // del viaje: la excavacion se termina igual, saliendo en el punto congelado si ya no hay
+        // objetivo. (o_o)
+        if (phase.digging()) {
+            return tickDig(level, warden, tuning, phase, warden.getTarget());
+        }
         // **Sin actividad de ningun tipo, el jefe se retira como el de vanilla.** El playtest
         // encontro que al cerrarse la fase 2 el jefe seguia plantado mirando a una camara vacia: el
         // motor le daba destinos aunque no hubiera nadie. Ahora, sin aggro de jugador, sin aggro de
@@ -468,8 +521,12 @@ public final class WardenEngine {
             // **El de jugador lo sangra la tabla en el muestreo**, con el agregado y su gracia.
             // Aca solo queda el de mobs, que no pasa por la tabla. (o_o)
             if (phase.mobAggro() > 0 && phase.mobCalm() <= 0) {
-                phase = phase.withMobAggro(
-                        WardenRules.decayAggro(phase.mobAggro(), tuning.aggroDecay()));
+                // **El de mobs sangra al doble.** La caza de mobs no es una pelea de jefe y no
+                // puede quedarse pegada al tope: antes bajaba 1 punto cada medio segundo y, como
+                // la gracia se refrescaba con cualquier presa lejana, en la practica nunca bajaba.
+                // (o_o)
+                phase = phase.withMobAggro(WardenRules.decayAggro(phase.mobAggro(),
+                        tuning.aggroDecay() * 2));
             }
         }
 
@@ -487,9 +544,13 @@ public final class WardenEngine {
         }
 
         if (phase.poiCooldown() <= 0 && warden.getTarget() == null) {
-            steerToInterest(level, warden, tuning, phase.aggro(), random);
+            // **La primera pista es muy certera; las demas siguen el aggro**: con poco aggro
+            // caen lejos y espaciadas, y a mas aggro se acercan y se repiten mas seguido. (o_o)
+            boolean firstHint = !WardenStore.firstHintDone(warden);
+            steerToInterest(level, warden, tuning, phase.aggro(), random, firstHint);
+            WardenStore.setFirstHintDone(warden, true);
             phase = phase.withCooldowns(phase.summonCooldown(), phase.sensorCooldown(),
-                    POI_COOLDOWN);
+                    WardenRules.poiInterval(phase.aggro()));
         }
 
         // **A quien persigue en el escondite.** Con aggro de mob caza la CLASE no-sculk: apunta al
@@ -497,23 +558,62 @@ public final class WardenEngine {
         // no persigue a nadie. Y en la fase 1 NUNCA persigue a un jugador: si la memoria apunta a
         // un jugador (vanilla lo puede fijar por vibracion), se borra en el mismo tick. El escaneo
         // de presas va una vez por segundo, no por tick. (o_o)
+        // **La caza de mobs corre con `mobAggro` aunque el jugador haga ruido.** El aggro de
+        // jugador domina en la fase de jefe (abre la pelea y la tabla elige entre todos); en el
+        // escondite el de mob es lo unico que puede ponerse a perseguir a un cuerpo. (o_o)
         if (phase.mobAggro() > 0) {
             LivingEntity current = warden.getBrain()
                     .getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);
             boolean mobTarget = current != null && current.isAlive()
                     && !(current instanceof Player) && !WardenStore.infested(current)
                     && !(current instanceof Warden);
+            boolean flying = mobTarget && current instanceof Mob currentMob
+                    && WardenHorde.isFlying(currentMob);
             if (!mobTarget) {
                 clearAttackTarget(warden);
+                phase = cancelHuntAttack(warden, phase);
                 if (warden.tickCount % RUMOR_INTERVAL == 0) {
-                    Mob prey = WardenHorde.nearestPrey(level, warden, tuning.aggroRange());
+                    // **Solo se elige presa a 30 bloques o menos** (`MOB_CHASE_RADIUS`). (o_o)
+                    Mob prey = WardenHorde.nearestPrey(level, warden, MOB_CHASE_RADIUS);
                     if (prey != null) {
-                        warden.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, prey);
+                        focus(warden, prey);
                     }
                 }
+            } else if (warden.distanceTo(current) > (flying
+                    ? WardenHorde.FLYING_PREY_RADIUS : MOB_CHASE_RADIUS)) {
+                // **A 30+ bloques (u 8 si vuela) deja de perseguir y empieza a calmarse.** El
+                // muestreo ya no cuenta a ese mob (mismo radio), asi que la gracia se agota y el
+                // medidor baja. (o_o)
+                clearAttackTarget(warden);
+                phase = cancelHuntAttack(warden, phase);
+                phase = phase.withTimers(phase.playerCalm(), 0, phase.evade());
+            } else {
+                if (warden.tickCount % RUMOR_INTERVAL == 0) {
+                    // **Refrescar la furia del objetivo cada segundo.** La furia vanilla baja 1/tick:
+                    // a los 21 ticks caia de 80 y `StopAttackingIfTargetInvalid` borraba el target,
+                    // abriendo el hueco donde el cerebro disparaba el rugido. `focus` con el mismo
+                    // objetivo solo sube la furia, no suena ni cambia nada. (o_o)
+                    focus(warden, current);
+                }
+                // **Mientras un ataque a distancia corre, no se mide la excavacion.** El cuerpo
+                // esta plantado por la telegrafia, asi que contar "no se mueve" como atasco
+                // disparaba una excavacion en medio del ataque y dejaba los dos relojes vivos.
+                // **Y por un mob volador no se excava**: no hay tunel que lo alcance. (o_o)
+                if (phase.attack().isNone() && !flying) {
+                    // **El mob tambien se persigue excavando y se castiga a distancia.** El
+                    // camino del boss no corre en el escondite; estas dos piezas le dan las mismas
+                    // armas para alcanzar a una presa que se le escapa o se atrinchera. (o_o)
+                    phase = trackApproach(level, warden, phase, current);
+                    phase = tickDig(level, warden, tuning, phase, current);
+                    if (phase.digging()) {
+                        return phase;
+                    }
+                }
+                phase = tickMobHunt(level, warden, tuning, phase, current, random);
             }
         } else {
             clearAttackTarget(warden);
+            phase = cancelHuntAttack(warden, phase);
         }
 
         // **El aggro de jugador al tope abre la pelea de jefe.** El de mob NUNCA la abre: por eso
@@ -618,6 +718,7 @@ public final class WardenEngine {
         // ruido), no "esta en el mismo bioma": la presencia a treinta bloques recargaba la gracia
         // para siempre y el aggro no bajaba nunca, que fue el bug del playtest. (o_o)
         double pressSqr = tuning.aggroPressBlocks() * tuning.aggroPressBlocks();
+        long now = level.getGameTime();
 
         boolean held = false;
         List<Player> noisy = new java.util.ArrayList<>();
@@ -628,19 +729,28 @@ public final class WardenEngine {
             if (noise) {
                 noisy.add(player);
             }
+            // **A menos de 1.5 bloques el Warden siente el paso propio del jugador**, y el medidor
+            // sube de golpe. El input viene del cliente: rotar la camara no cuenta, y un empujon
+            // ajeno tampoco. (o_o)
+            if (WardenRules.feelsMovement(distanceSqr, WardenMoveInput.selfMoving(player))) {
+                com.cortes.combat.boss.BossTargeting.gainPlayerThreat(warden, player,
+                        WardenRules.FEEL_MOVE_THREAT, now);
+            }
             if (distanceSqr <= pressSqr || noise) {
                 held = true;
             }
         }
 
-        int prey = WardenHorde.countPrey(level, warden, sustain);
+        // **El de mobs solo cuenta lo que esta a 30 bloques o menos.** Contar el radio de cincuenta
+        // del aggro de jugador hacia que cualquier mob lejano refrescara la gracia y sumara cada
+        // segundo aunque el Warden no pudiera alcanzarlo: el medidor de mobs no bajaba nunca. (o_o)
+        int prey = WardenHorde.countPrey(level, warden, Math.min(sustain, MOB_CHASE_RADIUS));
         Cue cue = warden.tickCount % SENSOR_SCAN_INTERVAL == 0
                 ? scanSensors(level, warden)
                 : Cue.NONE;
 
         // **El medidor de jugador sale del agregado de la tabla**, no de la suma de ruidos: ocho
         // jugadores ya no llenan la barra ocho veces mas rapido, y el que pega pesa. (o_o)
-        long now = level.getGameTime();
         double aggregate = com.cortes.combat.boss.BossTargeting.update(level, warden,
                 ServerConfig.bossTuning(), noisy, !held && phase.playerCalm() <= 0, now,
                 WardenEngine::ignoreForTargeting);
@@ -661,10 +771,8 @@ public final class WardenEngine {
             // (o_o)
             if (warden.getTarget() == null) {
                 Vec3 at = Vec3.atBottomCenterOf(cue.at());
-                // **Sin carrera.** El paseo del sensor iba a 1.1 sobre el atributo: el unico tramo
-                // del escondite en que el jefe aceleraba, y el que se veia como "va demasiado
-                // rapido". A 0.9 camina hacia el ruido sin alcanzar a un jugador que camina. (o_o)
-                warden.getNavigation().moveTo(at.x, at.y, at.z, 0.9D);
+                // **El paseo hacia lo que escucha, +40 %**: 0.9 -> 1.26 sobre el atributo. (o_o)
+                warden.getNavigation().moveTo(at.x, at.y, at.z, PRE_AGGRO_SPEED);
                 warden.getLookControl().setLookAt(at.x, at.y + 1.0D, at.z, 30.0F, 30.0F);
             }
         }
@@ -778,13 +886,13 @@ public final class WardenEngine {
             LivingEntity chosen = com.cortes.combat.boss.BossTargeting.choose(level, warden,
                     bossTuning, now);
             if (chosen != null) {
-                warden.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, chosen);
+                focus(warden, chosen);
                 target = chosen;
             } else if (target == null) {
                 Player nearest = level.getNearestPlayer(warden.getX(), warden.getY(),
                         warden.getZ(), tuning.aggroRange(), WardenEngine::attackable);
                 if (nearest != null) {
-                    warden.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, nearest);
+                    focus(warden, nearest);
                     target = nearest;
                 }
             }
@@ -793,7 +901,7 @@ public final class WardenEngine {
             Player nearest = level.getNearestPlayer(warden.getX(), warden.getY(), warden.getZ(),
                     tuning.aggroRange(), WardenEngine::attackable);
             if (nearest != null) {
-                warden.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, nearest);
+                focus(warden, nearest);
                 target = nearest;
             }
         }
@@ -1065,15 +1173,22 @@ public final class WardenEngine {
             // El punto congelado es el respaldo (si se desconecto o murio en el viaje); con un
             // jugador vivo se recalcula al emerger, como la punteria de las habilidades. (o_o)
             Vec3 frozen = WardenStore.digTarget(warden);
-            // **Emerger cerca del que pelea, no del que pasa.** La tabla ya sabe quien manda. (o_o)
-            Player live = com.cortes.combat.boss.BossTargeting.topPlayer(level, warden,
-                    ServerConfig.bossTuning());
-            if (live != null && warden.distanceTo(live) > tuning.digMaxBlocks()) {
-                live = null;
-            }
-            if (live == null) {
-                live = level.getNearestPlayer(warden.getX(), warden.getY(), warden.getZ(),
-                        tuning.digMaxBlocks(), WardenEngine::attackable);
+            // **Primero el objetivo actual, sea jugador o mob.** Si ya no esta (murio en el viaje)
+            // la fase de jefe cae al jugador que manda en la tabla; en el escondite se sale en el
+            // punto congelado, que es donde estaba la presa, sin ir a buscar a un jugador. (o_o)
+            LivingEntity live = target != null && target.isAlive() ? target : null;
+            if (live == null && !phase.hiding()) {
+                // **Emerger cerca del que pelea, no del que pasa.** La tabla ya sabe quien manda.
+                Player top = com.cortes.combat.boss.BossTargeting.topPlayer(level, warden,
+                        ServerConfig.bossTuning());
+                if (top != null && warden.distanceTo(top) > tuning.digMaxBlocks()) {
+                    top = null;
+                }
+                if (top == null) {
+                    top = level.getNearestPlayer(warden.getX(), warden.getY(), warden.getZ(),
+                            tuning.digMaxBlocks(), WardenEngine::attackable);
+                }
+                live = top;
             }
             Vec3 at = frozen;
             Vec3 avoid = frozen != null ? frozen : warden.position();
@@ -1359,17 +1474,17 @@ public final class WardenEngine {
 
     /** Camina hacia una zona alrededor del jugador, a la distancia que dicta el aggro. (o_o) */
     private static void steerToInterest(ServerLevel level, Warden warden, WardenTuning tuning,
-                                        int aggro, RandomSource random) {
+                                        int aggro, RandomSource random, boolean firstHint) {
         Player player = level.getNearestPlayer(warden.getX(), warden.getY(), warden.getZ(),
                 tuning.hearingBlocks() * 2.0D, WardenEngine::attackable);
         if (player == null) {
             return;
         }
-        double distance = WardenRules.poiDistance(aggro, tuning);
+        double distance = WardenRules.poiDistance(aggro, tuning, firstHint);
         double angle = random.nextDouble() * Math.PI * 2.0D;
         double x = player.getX() + Math.cos(angle) * distance;
         double z = player.getZ() + Math.sin(angle) * distance;
-        warden.getNavigation().moveTo(x, player.getY(), z, 0.9D);
+        warden.getNavigation().moveTo(x, player.getY(), z, PRE_AGGRO_SPEED);
     }
 
     /**
@@ -1400,6 +1515,21 @@ public final class WardenEngine {
             // enojandose solo por el mundo seria una derrota que el jugador no causo. (o_o)
             phase = phase.withAggro(WardenRules.AGGRO_MAX)
                     .withTimers(tuning.aggroCalmTicks(), phase.mobCalm(), 0);
+        }
+        // **Cualquier mob que le pegue enciende su aggro contra mobs.** No abre la pelea de jefe (eso
+        // es solo del jugador), pero el Warden ya no se queda quieto: pasa a cazar mobs. El de
+        // jugador sigue mandando via `aggroKind`. (o_o)
+        boolean mobCaused = source.getEntity() instanceof Mob attacker
+                && !WardenStore.infested(attacker);
+        if (mobCaused) {
+            phase = phase.withMobAggro(WardenRules.AGGRO_MAX)
+                    .withTimers(phase.playerCalm(), tuning.aggroCalmTicks(), phase.evade());
+            // **Y contesta en el acto**: en el escondite el que le pego es el objetivo, sin esperar
+            // al muestreo de un segundo. (o_o)
+            if (phase.hiding() && source.getEntity() instanceof Mob attacker
+                    && attacker.isAlive() && attacker != warden) {
+                focus(warden, attacker);
+            }
         }
         if (phase.boss() && !phase.exposed()) {
             int fatigue = phase.fatigue() + tuning.fatiguePerHit();
@@ -1480,6 +1610,11 @@ public final class WardenEngine {
         if (warden != null) {
             addAggro(warden, tuning.aggroPerHit());
         }
+        // **El cliente suelta el id del muerto.** El tinte vive en un set de ids que solo se
+        // limpiaba al cambiar de mundo o al curar un evoker: cada infestado muerto dejaba su id
+        // ahi para siempre (y matar infestados es el bucle normal de la pelea). (o_o)
+        CombatPackets.sendToPlayersTrackingEntity(entity,
+                new WardenInfestPayload(-entity.getId()));
         WardenHorde.spreadSculk(level, entity.blockPosition(), level.getRandom());
     }
 
@@ -1512,17 +1647,36 @@ public final class WardenEngine {
         if (!tuning.enabled()) {
             return;
         }
-        Warden warden = nearestWarden(level, mob, INFESTED_KEEP_RADIUS);
+        // **El dueno se resuelve por id, no barriendo el mundo.** Antes cada infestado buscaba al
+        // Warden en un cubo de 64 bloques en su propio tick: con ocho infestados eso era un barrido
+        // de entidades por infestado por tick. El id se guarda al reclutarlo, y solo si falta (o
+        // se alejo del jefe) se repite la busqueda, cada INFESTED_CHECK_INTERVAL ticks. (o_o)
+        Warden warden = homeWarden(level, mob);
         if (warden == null) {
             // **Sin jefe cerca, el infestado se deshace.** No se queda como un mob cualquiera
-            // despues de que la pelea termino; se pregunta cada cuarto de segundo para no barrer
-            // entidades ochenta veces por segundo. (o_o)
-            if (mob.tickCount % INFESTED_CHECK_INTERVAL == 0) {
-                mob.discard();
+            // despues de que la pelea termino. (o_o)
+            if (mob.tickCount % INFESTED_CHECK_INTERVAL != 0) {
+                return;
             }
-            return;
+            warden = nearestWarden(level, mob, INFESTED_KEEP_RADIUS);
+            if (warden == null) {
+                // El que se deshace sin jefe tambien avisa al cliente para soltar su id. (o_o)
+                CombatPackets.sendToPlayersTrackingEntity(mob,
+                        new WardenInfestPayload(-mob.getId()));
+                mob.discard();
+                return;
+            }
+            WardenStore.setHomeWarden(mob, warden.getId());
         }
         if (mob.tickCount % INFESTED_CHECK_INTERVAL == 0) {
+            // **Un infestado no puede tener al Warden (ni a otro infestado) como objetivo.** Un
+            // illager convertido a mitad de la pelea conservaba el target al jefe y lo seguia
+            // atacando; la conversion lo borra y esto lo limpia tambien para cualquier camino que
+            // lo vuelva a poner. (o_o)
+            if (mob.getTarget() instanceof Warden
+                    || (mob.getTarget() != null && WardenStore.infested(mob.getTarget()))) {
+                mob.setTarget(null);
+            }
             // Un objetivo que se volvio creativo (o espectador) deja de servir, y las metas de
             // vanilla no lo limpian porque el target lo puso el motor. (o_o)
             if (mob.getTarget() != null && !attackable(mob.getTarget())) {
@@ -2001,7 +2155,11 @@ public final class WardenEngine {
     private static void scareTheLiving(ServerLevel level, Warden warden, WardenTuning tuning) {
         for (Mob mob : level.getEntitiesOfClass(Mob.class,
                 warden.getBoundingBox().inflate(tuning.fleeRadius()))) {
-            if (mob == warden || !mob.isAlive() || mob.isPassenger() || WardenStore.infested(mob)) {
+            if (mob == warden || !mob.isAlive() || mob.isPassenger() || WardenStore.infested(mob)
+                    // **Los golems de hierro no huyen** y los illagers los maneja `WardenIllagers`
+                    // (el grupo sano pelea; el debil huye en el acto). (o_o)
+                    || mob instanceof net.minecraft.world.entity.animal.IronGolem
+                    || mob instanceof net.minecraft.world.entity.monster.AbstractIllager) {
                 continue;
             }
             Vec3 away = mob.position().subtract(warden.position());
@@ -2064,9 +2222,138 @@ public final class WardenEngine {
         return count == 0 ? Cue.NONE : new Cue(count, first);
     }
 
+    /**
+     * Corta un ataque de caza a mobs y borra sus relojes. (o_o)
+     *
+     * <p>Si el mob muere, se infesta o se aleja a 30+ bloques a mitad de la telegrafia, el clip y
+     * el estado no pueden quedar colgados en el cuerpo para el proximo objetivo. (o_o)</p>
+     */
+    private static WardenPhase cancelHuntAttack(Warden warden, WardenPhase phase) {
+        if (phase.attack().isNone() && phase.attackTicks() <= 0) {
+            return phase;
+        }
+        EntityAnimations.stop(warden);
+        return phase.withAttack(WardenAttack.NONE, 0);
+    }
+
+    /**
+     * La caza de mobs del escondite: <b>reloj del ataque, y solo zarcillos o vomito cuando no
+     * llega el cuerpo a cuerpo</b>. (o_o)
+     *
+     * <p><b>Por que vive aca y no en {@code tickBoss}.</b> La fase 1 no elige ataques: sus
+     * unicas armas eran el melee de vanilla y la excavacion del jefe. Contra un mob que corre o
+     * se refugia, el Warden caminaba sin hacer nada; esta pasada minima le da las dos habilidades
+     * que no necesitan al jugador para funcionar (los zarcillos y el gob) y respeta el mismo reloj
+     * de telegrafia/disparo, el aviso al cliente y el enfriamiento por habilidad. La lanza sonica
+     * queda afuera porque su efecto es el control mental de un jugador. (o_o)</p>
+     *
+     * <p><b>Solo a distancia de cuerpo a cuerpo para arriba y con linea de vista.</b> Mas cerca el
+     * golpe de vanilla ya alcanza; detras de una pared lo que toca es excavar, no lanzar una
+     * habilidad contra el muro; y nunca se dispara contra algo a 30+ bloques. (o_o)</p>
+     */
+    private static WardenPhase tickMobHunt(ServerLevel level, Warden warden, WardenTuning tuning,
+                                           WardenPhase phase, LivingEntity target,
+                                           RandomSource random) {
+        WardenAttack attack = phase.attack();
+        if (!attack.isNone()) {
+            if (target == null || !target.isAlive()) {
+                EntityAnimations.stop(warden);
+                return phase.withAttack(WardenAttack.NONE, 0);
+            }
+            int remaining = phase.attackTicks() - 1;
+            int elapsed = attack.totalTicks() - remaining;
+            boolean inActiveWindow = elapsed >= attack.telegraphTicks()
+                    && elapsed < attack.telegraphTicks() + attack.activeTicks();
+            if (elapsed <= attack.telegraphTicks() && elapsed % TELL_INTERVAL == 0) {
+                WardenAttacks.sendTell(level, warden, attack, attack.telegraphTicks() - elapsed);
+            }
+            if (elapsed == attack.telegraphTicks()) {
+                WardenAttacks.fire(level, warden, target, attack, tuning);
+            }
+            if (inActiveWindow
+                    && WardenAttacks.active(level, warden, target, attack, tuning, elapsed)) {
+                return phase.withAttack(WardenAttack.NONE, MOB_HUNT_COOLDOWN_TICKS);
+            }
+            if (remaining <= 0) {
+                return phase.withAttack(WardenAttack.NONE, MOB_HUNT_COOLDOWN_TICKS);
+            }
+            return phase.withAttack(attack, remaining);
+        }
+        if (phase.attackTicks() > 0) {
+            return phase.withAttack(WardenAttack.NONE, phase.attackTicks() - 1);
+        }
+        if (target == null || !warden.onGround()) {
+            return phase;
+        }
+        double distance = warden.distanceTo(target);
+        // Cuerpo a cuerpo: el golpe de vanilla ya alcanza (el melee de la fase 1 no esta apagado).
+        if (distance <= WardenAttacks.MAUL_REACH || distance > MOB_CHASE_RADIUS) {
+            return phase;
+        }
+        // Detras de una pared no se tira una habilidad: para eso esta la excavacion.
+        if (!warden.hasLineOfSight(target)) {
+            return phase;
+        }
+        long now = level.getGameTime();
+        int available = availableMask(warden, now);
+        WardenAttack pick = null;
+        int candidates = 0;
+        for (WardenAttack candidate : MOB_HUNT_ATTACKS) {
+            if ((available & candidate.bit()) == 0 || !candidate.fits(distance, tuning)) {
+                continue;
+            }
+            candidates++;
+            if (random.nextInt(candidates) == 0) {
+                pick = candidate;
+            }
+        }
+        if (pick == null) {
+            return phase;
+        }
+        WardenStore.markAbilityUsed(warden, pick, now);
+        WardenAttacks.telegraph(level, warden, pick);
+        LOG.debug("[warden] caza: ataque {} a mob {} a {} bloques", pick, target.getId(),
+                Math.round(distance));
+        return phase.withAttack(pick, pick.totalTicks());
+    }
+
     /** Borra la memoria de objetivo del brain. En el Warden esa memoria ES el target. (o_o) */
     private static void clearAttackTarget(Warden warden) {
         warden.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
+        // **La memoria del rugido de vanilla tampoco sobrevive.** Sin esto, el cerebro en IDLE
+        // veia furia >= 80 con el target borrado y disparaba la actividad ROAR. (o_o)
+        warden.getBrain().eraseMemory(MemoryModuleType.ROAR_TARGET);
+    }
+
+    /**
+     * Apunta al Warden a un objetivo y <b>lo enoja de verdad</b>. (o_o)
+     *
+     * <p><b>Sin la furia vanilla la actividad FIGHT borra el target en el tick siguiente.</b>
+     * `WardenAi` registra `StopAttackingIfTargetInvalid` con la condicion
+     * `!getAngerLevel().isAngry()`, y `getAngerLevel()` lee la furia del objetivo actual (necesita
+     * 80+). El motor escribe {@code ATTACK_TARGET}; esta puerta sube la furia a 100 para que el
+     * cerebro lo respete tanto en el escondite (caza de mobs) como en la pelea de jefe. (o_o)</p>
+     *
+     * <p><b>Un cambio de objetivo suena, no ruge.</b> La actividad {@code Roar} de vanilla (pose
+     * ROARING 40 ticks + WARDEN_ROAR a los 25) interrumpia la pelea y dejaba al jefe sin atacar
+     * cada vez que el target cambiaba; ahora la conducta se apaga en el rework
+     * ({@code RoarBehaviorMixin}) y aca queda un gruñido corto que marca el cambio. (o_o)</p>
+     */
+    private static void focus(Warden warden, LivingEntity target) {
+        if (target == null) {
+            return;
+        }
+        LivingEntity previous = warden.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET)
+                .orElse(null);
+        // **Elimina cualquier resto de la conducta de rugido.** (o_o)
+        warden.getBrain().eraseMemory(MemoryModuleType.ROAR_TARGET);
+        warden.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, target);
+        warden.increaseAngerAt(target, 100, false);
+        if (previous != null && previous != target) {
+            // Un gruñido seco del cambio de objetivo: identifica al nuevo blanco sin tocar la
+            // pose ni interrumpir el ataque en curso. (o_o)
+            warden.playSound(SoundEvents.WARDEN_ANGRY, 1.4F, 1.4F);
+        }
     }
 
     private static void addAggro(Warden warden, int amount) {
@@ -2077,6 +2364,173 @@ public final class WardenEngine {
         WardenStore.setPhase(warden, phase
                 .withAggro(WardenRules.addAggro(phase.aggro(), amount))
                 .withTimers(tuning.aggroCalmTicks(), phase.mobCalm(), 0));
+    }
+
+    /** La racha de sonidos por jugador: cuantos seguidos y cuando fue el ultimo. (o_o) */
+    private record SoundStreak(int streak, long lastTick) {
+    }
+
+    /** Rachas de sonidos (solo hilo del servidor); se limpian al apagar el servidor. (o_o) */
+    private static final java.util.Map<java.util.UUID, SoundStreak> SOUND_STREAKS =
+            new java.util.HashMap<>();
+
+    /** Ticks minimos entre dos senales visuales/sonoras del Warden a un ruido. (o_o) */
+    private static final int SOUND_SIGNAL_COOLDOWN_TICKS = 10;
+
+    /** Hasta que tick cada Warden ya emitio su senal por un ruido (anti-spam). (o_o) */
+    private static final java.util.Map<java.util.UUID, Long> SOUND_SIGNAL_UNTIL =
+            new java.util.HashMap<>();
+
+    /** El servidor se apago: las rachas de sonido no son de otro mundo. (o_o) */
+    public static void clearSoundHistory() {
+        SOUND_STREAKS.clear();
+        SOUND_SIGNAL_UNTIL.clear();
+    }
+
+    /**
+     * Un sonido del jugador que el Warden puede oir: <b>suma aggro con racha</b>. (o_o)
+     *
+     * <p><b>Sonidos seguidos en menos de 3 s pagan bono creciente.</b> La ventana se reinicia
+     * con cada sonido; tras 3 s de silencio la racha vuelve a uno y el sonido paga la base. El
+     * bono lo calcula {@link WardenRules#soundThreat(int, int)} y el evento entra a la tabla de
+     * amenaza y al medidor de la fase a la vez, para que el target y el HUD se enteren ya. (o_o)</p>
+     *
+     * @param baseThreat lo que pesa el sonido sin racha
+     */
+    public static void onPlayerSound(ServerLevel level, Player player, int baseThreat) {
+        if (player == null || baseThreat <= 0 || !attackable(player)) {
+            return;
+        }
+        onSound(level, player, player.getX(), player.getY(), player.getZ(), baseThreat);
+    }
+
+    /**
+     * Una caida fuerte del jugador: <b>sonido pesado</b>. (o_o)
+     *
+     * <p>Cuanta mas distancia (mas dano de caida), mas aggro. Las caidas chicas (menos de dos de
+     * dano) no suenan. (o_o)</p>
+     */
+    public static void onHardFall(ServerLevel level, Player player, float damage) {
+        if (player == null || damage < 2.0F) {
+            return;
+        }
+        int base = Math.min(50, SOUND_HARD_FALL_THREAT + Math.round(damage * 2.0F));
+        onPlayerSound(level, player, base);
+    }
+
+    /**
+     * Una explosion: <b>el sonido mas pesado del juego</b>, atribuido hacia un jugador. (o_o)
+     *
+     * <p>Si el que exploto es un infestado (su propio Creeper de Sculk) no cuenta: el jefe no se
+     * enoja consigo mismo. Si no hay un jugador claro, se le atribuye al mas cercano al estallido
+     * (dieciséis bloques). (o_o)</p>
+     */
+    public static void onExplosionNoise(ServerLevel level, Entity source, List<BlockPos> blocks,
+                                        List<Entity> victims) {
+        WardenTuning tuning = ServerConfig.wardenTuning();
+        if (!tuning.enabled()
+                || (source != null && (source instanceof Warden || WardenStore.infested(source)))) {
+            return;
+        }
+        Vec3 at = null;
+        if (source != null) {
+            at = source.position();
+        } else if (victims != null && !victims.isEmpty()) {
+            at = victims.get(0).position();
+        } else if (blocks != null && !blocks.isEmpty()) {
+            at = Vec3.atCenterOf(blocks.get(0));
+        }
+        if (at == null) {
+            return;
+        }
+        Player player = source instanceof Player p && attackable(p) ? p : null;
+        if (player == null) {
+            player = level.getNearestPlayer(at.x, at.y, at.z, 16.0D, WardenEngine::attackable);
+        }
+        if (player == null) {
+            return;
+        }
+        onSound(level, player, at.x, at.y, at.z, SOUND_EXPLOSION_THREAT);
+    }
+
+    /** Aplica la racha y reparte el sonido a todos los Wardens que lo oyen. (o_o) */
+    private static void onSound(ServerLevel level, Player player, double x, double y, double z,
+                                int baseThreat) {
+        WardenTuning tuning = ServerConfig.wardenTuning();
+        if (!tuning.enabled()) {
+            return;
+        }
+        long now = level.getGameTime();
+        SoundStreak previous = SOUND_STREAKS.get(player.getUUID());
+        int streak = WardenRules.soundStreak(previous == null ? 0 : previous.streak(),
+                previous == null ? -1L : previous.lastTick(), now);
+        SOUND_STREAKS.put(player.getUUID(), new SoundStreak(streak, now));
+        int threat = WardenRules.soundThreat(baseThreat, streak);
+        double radius = tuning.hearingBlocks();
+        AABB box = new AABB(x - radius, y - radius, z - radius, x + radius, y + radius, z + radius);
+        for (Warden target : level.getEntitiesOfClass(Warden.class, box, Warden::isAlive)) {
+            com.cortes.combat.boss.BossTargeting.gainPlayerThreat(target, player, threat, now);
+            addAggro(target, threat);
+            signalHeardSound(level, target, x, y, z, threat, now);
+        }
+    }
+
+    /**
+     * La senal de que el Warden oyo el ruido: <b>no es solo un numero en el medidor</b>. (o_o)
+     *
+     * <p><b>Un gruñido de escucha, un pulso de sculk en el cuerpo y en el origen, y el ojo y el
+     * paso girados hacia el sonido.</b> Es lo mismo que pasa cuando un sensor de sculk dispara una
+     * pista o cuando un infestado delata: el jugador ve y oye que el jefe se entero. Sin esto, los
+     * sonidos nuevos subian el aggro en silencio y se sentian desconectados del resto del gameplay.
+     * (^_^)</p>
+     *
+     * <p>El sonido y las particulas tienen un cooldown corto por Warden para que una rafaga de
+     * disparos no lo convierta en una ametralladora de gruñidos; el giro y la navegacion se
+     * actualizan con cada ruido. En la pelea de jefe (con objetivo) solo mira, no suelta el
+     * objetivo; en el escondite camina hacia el ruido como hacia la pista de un sensor. (o_o)</p>
+     */
+    private static void signalHeardSound(ServerLevel level, Warden warden, double x, double y,
+                                         double z, int threat, long now) {
+        Long until = SOUND_SIGNAL_UNTIL.get(warden.getUUID());
+        boolean fresh = until == null || now >= until;
+        if (fresh) {
+            SOUND_SIGNAL_UNTIL.put(warden.getUUID(), now + SOUND_SIGNAL_COOLDOWN_TICKS);
+            // Los ruidos pesados suenan mas graves: el oido distingue un tiro de un paso. (o_o)
+            float pitch = threat >= SOUND_ARCABUZ_SHOT_THREAT ? 0.75F : 1.0F;
+            warden.playSound(SoundEvents.WARDEN_LISTENING_ANGRY, 2.2F, pitch);
+            if (ServerConfig.particles()) {
+                level.sendParticles(ParticleTypes.SCULK_SOUL, warden.getX(),
+                        warden.getY() + warden.getBbHeight() * 0.8D, warden.getZ(),
+                        12, 0.35D, 0.35D, 0.35D, 0.015D);
+                level.sendParticles(ParticleTypes.SCULK_SOUL, x, y + 0.3D, z,
+                        16, 0.5D, 0.4D, 0.5D, 0.02D);
+            }
+        }
+        // **La cabeza y el paso van hacia el ruido.** Con objetivo solo mira; sin objetivo, la
+        // misma navegacion directa que usa la pista de un sensor. (o_o)
+        warden.getLookControl().setLookAt(x, y + 0.5D, z, 30.0F, 30.0F);
+        if (warden.getTarget() == null) {
+            warden.getNavigation().moveTo(x, y, z, PRE_AGGRO_SPEED);
+        }
+        // **El cliente se entera en el acto**: el corazon acelera en el mismo tick del ruido. (o_o)
+        WardenPhase after = WardenStore.phase(warden);
+        if (after.hiding()) {
+            sendAggro(warden, after.aggro());
+        }
+    }
+
+    /** El Warden que recluto a este infestado, si sigue vivo y dentro de la correa. (o_o) */
+    private static Warden homeWarden(ServerLevel level, Mob mob) {
+        int id = WardenStore.homeWarden(mob);
+        if (id <= 0) {
+            return null;
+        }
+        Entity entity = level.getEntity(id);
+        if (entity instanceof Warden warden && warden.isAlive()
+                && warden.distanceToSqr(mob) <= INFESTED_KEEP_RADIUS * INFESTED_KEEP_RADIUS) {
+            return warden;
+        }
+        return null;
     }
 
     private static Warden nearestWarden(ServerLevel level, LivingEntity from, double radius) {

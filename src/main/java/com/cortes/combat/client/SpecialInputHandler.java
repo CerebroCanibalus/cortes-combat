@@ -235,6 +235,11 @@ public final class SpecialInputHandler {
                 || com.cortes.combat.hands.Gloves.isPair(player)) {
             return;
         }
+        // **La comida de la offhand manda** sobre el arma o el escudo: el boton derecho es comer,
+        // y la especial no se dispara encima del bocado. (o_o)
+        if (DuelInput.offhandFoodHasPriority(player)) {
+            return;
+        }
         // Una tecla sostenida es una sola especial. Ver el javadoc del campo. (￣ε￣＠)
         if (firedThisHold) {
             return;

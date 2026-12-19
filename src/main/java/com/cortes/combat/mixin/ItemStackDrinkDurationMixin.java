@@ -1,7 +1,8 @@
 package com.cortes.combat.mixin;
 
-import com.cortes.combat.config.ModGameRules;
 import com.cortes.combat.config.ServerConfig;
+import com.cortes.combat.survival.MealItems;
+import com.cortes.combat.survival.MealTable;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -13,39 +14,28 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Liquids take twenty ticks to drink instead of thirty-two.
+ * Duraciones de uso: bebidas por item y la tabla de masticar de cada comida. (o_o)
  *
  * <h2>Why {@code ItemStack} and not the items</h2>
  *
- * <p>Every drinkable wants this and none of them can be reached from one place by going down:
- * {@code PotionItem}, {@code MilkBucketItem} and {@code OminousBottleItem} each override
- * {@code getUseDuration} to return thirty-two, and {@code HoneyBottleItem} overrides it again.
- * Injecting into {@code Item#getUseDuration} would catch none of them, because an override does
- * not call super. {@code ItemStack#getUseDuration(LivingEntity)} is the single funnel &mdash; the
- * one method every caller in the game goes through, from {@code startUsingItem} to
- * {@code isBlocking} &mdash; so one injection covers all four items and every future liquid.</p>
- *
- * <p>And it is on both sides for free: the client computes the same duration when the synced
- * use flag arrives, from the same method, so the animation and the countdown agree without
- * anything being sent.</p>
+ * <p>Every drinkable wants its own timing and none of them can be reached from one place by going
+ * down: {@code PotionItem}, {@code MilkBucketItem} and {@code OminousBottleItem} each override
+ * {@code getUseDuration}, and {@code HoneyBottleItem} overrides it again. {@code ItemStack} is the
+ * single funnel every caller goes through, so one injection covers all of them and every future
+ * liquid. (o_o)</p>
  *
  * <h2>How a liquid is recognised</h2>
  *
- * <p>{@code ItemStack#getUseAnimation()} against {@code UseAnim.DRINK} &mdash; the same question
- * {@code GuardHandler#isEating} already asks, and the same one {@code docs/api-trampas.md}
- * records as the only discriminator left in 1.21.1, since {@code Item#isEdible} went away in
- * 1.20.5. Asking "is the player using an item" would also be true of a shield, which is
- * {@code UseAnim.BLOCK} and must keep vanilla's own timing.</p>
+ * <p>{@code ItemStack#getUseAnimation()} against {@code UseAnim.DRINK} -- the same question
+ * {@code GuardHandler#isEating} already asks. Asking "is the player using an item" would also be
+ * true of a shield, which is {@code UseAnim.BLOCK} and must keep vanilla's timing. (o_o)</p>
  *
- * <p>Verified with {@code javap} against {@code neoforge-21.1.250-merged.jar}:</p>
+ * <h2>Numeros (design v2)</h2>
  *
- * <pre>
- *   public int getUseDuration(net.minecraft.world.entity.LivingEntity);
- *       descriptor: (Lnet/minecraft/world/entity/LivingEntity;)I
- * </pre>
- *
- * <p>Solid food is deliberately untouched: {@code DESIGN.md} section 5 sets a timing only for
- * liquids, and solids keep vanilla's thirty-two.</p>
+ * <p>Pociones 10 t (0,5 s); miel 60 t (3 s) y leche 40 t (2 s) a proposito; resto de liquidos 20 t.
+ * La comida solida lee {@link MealTable} (16/24/32/40 t); lo que no esta en la tabla vuelve a su
+ * duracion vanilla. En 1.21.1 el parametro es el {@code LivingEntity} y da el nivel para la
+ * gamerule; el gemelo de 1.20.1 no lo tiene. (o_o)</p>
  */
 @Mixin(ItemStack.class)
 public abstract class ItemStackDrinkDurationMixin {
@@ -53,12 +43,29 @@ public abstract class ItemStackDrinkDurationMixin {
     @Inject(method = "getUseDuration(Lnet/minecraft/world/entity/LivingEntity;)I",
             at = @At("HEAD"), cancellable = true)
     private void cortescombat$drinkTicks(LivingEntity entity, CallbackInfoReturnable<Integer> cir) {
-        if (!ModGameRules.survivalRework(entity == null ? null : entity.level())) {
+        if (!ServerConfig.survivalRework()) {
             return;
         }
         ItemStack self = (ItemStack) (Object) this;
         if (self.getUseAnimation() == UseAnim.DRINK) {
-            cir.setReturnValue(ServerConfig.drinkTicks());
+            String id = MealItems.id(self);
+            if (MealTable.isPotion(id)) {
+                cir.setReturnValue(ServerConfig.potionDrinkTicks());
+            } else if (MealTable.isHoney(id)) {
+                cir.setReturnValue(ServerConfig.honeyDrinkTicks());
+            } else if (MealTable.isMilk(id)) {
+                cir.setReturnValue(ServerConfig.milkDrinkTicks());
+            } else {
+                cir.setReturnValue(ServerConfig.drinkTicks());
+            }
+            return;
+        }
+        if (self.getUseAnimation() == UseAnim.EAT) {
+            int vanilla = self.getItem().getUseDuration(self, entity);
+            int ticks = MealTable.eatTicks(MealItems.id(self), vanilla);
+            if (ticks != vanilla) {
+                cir.setReturnValue(ticks);
+            }
         }
     }
 }

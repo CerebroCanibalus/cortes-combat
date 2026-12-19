@@ -53,6 +53,9 @@ public final class WardenHeartbeatClient {
     /** El aggro que mando el servidor por id de Warden; ausente o {@code VANILLA} = reloj vanilla. */
     private static final Map<Integer, Integer> AGGROS = new HashMap<>();
 
+    /** Ticks transcurridos desde el ultimo latido de cada Warden, para el reloj del mixin. (o_o) */
+    private static final Map<Integer, Integer> SINCE_BEAT = new HashMap<>();
+
     /** Si ya se aviso en el log que el mixin del latido esta aplicado. (o_o) */
     private static boolean announced;
 
@@ -81,7 +84,7 @@ public final class WardenHeartbeatClient {
     }
 
     /**
-     * El intervalo del proximo latido, en ticks. <b>Lo llama el mixin en lugar de vanilla.</b> (o_o)
+     * El intervalo del proximo latido, en ticks, segun el aggro actual. (o_o)
      *
      * <p>Sin dato (rework apagado, entidad de otro mundo, jefe ya empezado) devuelve la cuenta de
      * vanilla: el silencio del rework apagado tiene que ser el Warden de siempre, no el nuestro. (o_o)</p>
@@ -93,6 +96,37 @@ public final class WardenHeartbeatClient {
         }
         float t = Mth.clamp(aggro / (float) WardenRules.AGGRO_MAX, 0.0F, 1.0F);
         return Math.round(SLOW_TICKS + (FAST_TICKS - SLOW_TICKS) * t);
+    }
+
+    /**
+     * El divisor para el chequeo {@code tickCount % delay == 0} de vanilla: <b>1 cuando toca
+     * latir</b> y un numero que no divide al tickCount cuando no. (o_o)
+     *
+     * <p><b>Por que un reloj de ticks transcurridos y no el modulo sobre el intervalo.</b> Vanilla
+     * pregunta {@code tickCount % intervalo == 0}; si el intervalo cambia mientras el aggro sube (de
+     * 64 a 47 a 30), el multiplo viejo puede caer lejisimos y el corazon se salta el tramo rapido
+     * entero. Aca se cuenta cuanto paso desde el ultimo latido y se compara contra el intervalo
+     * nuevo: al acortarse el intervalo, el proximo latido llega antes en vez de esperar al resto del
+     * periodo anterior. (o_o)</p>
+     */
+    public static int delay(Warden warden) {
+        int id = warden.getId();
+        Integer aggro = AGGROS.get(id);
+        if (aggro == null || aggro < 0) {
+            SINCE_BEAT.remove(id);
+            return vanilla(warden);
+        }
+        int target = interval(warden);
+        int since = SINCE_BEAT.getOrDefault(id, 0) + 1;
+        if (since >= target) {
+            SINCE_BEAT.put(id, 0);
+            return 1;
+        }
+        SINCE_BEAT.put(id, since);
+        // **Un divisor que no divide tickCount**, salvo el primer tick del mundo (0 % cualquier = 0):
+        // ahi vanilla tambien latia, asi que no cambia nada. (o_o)
+        int tick = warden.tickCount;
+        return tick <= 0 ? 2 : tick + 1;
     }
 
     /** La cuenta de vanilla, copiada de {@code Warden#getHeartBeatDelay}: 40 .. 10 ticks. (o_o) */
@@ -116,8 +150,10 @@ public final class WardenHeartbeatClient {
         }
         Iterator<Map.Entry<Integer, Integer>> entries = AGGROS.entrySet().iterator();
         while (entries.hasNext()) {
-            Entity entity = minecraft.level.getEntity(entries.next().getKey());
+            Map.Entry<Integer, Integer> entry = entries.next();
+            Entity entity = minecraft.level.getEntity(entry.getKey());
             if (!(entity instanceof Warden warden) || !warden.isAlive()) {
+                SINCE_BEAT.remove(entry.getKey());
                 entries.remove();
             }
         }
@@ -126,5 +162,6 @@ public final class WardenHeartbeatClient {
     /** Un mundo se cierra: los latidos del anterior no son de este. (o_o) */
     public static void clear() {
         AGGROS.clear();
+        SINCE_BEAT.clear();
     }
 }

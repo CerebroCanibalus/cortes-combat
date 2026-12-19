@@ -128,8 +128,8 @@ class WardenHuntWiringTest {
                     leg + ": el mixin del melee de vanilla no esta en la lista");
             String server = source(Path.of("src", leg, "java", "com", "cortes", "combat", "config",
                     "ServerConfig.java"));
-            assertTrue(server.contains("\"wardenMeleeDamage\", 13.44D"),
-                    leg + ": el dano del golpe basico no es 13,44");
+            assertTrue(server.contains("\"wardenMeleeDamage\", 28.44D"),
+                    leg + ": el dano del golpe basico no es 28,44");
         }
     }
 
@@ -197,7 +197,7 @@ class WardenHuntWiringTest {
         // **Levanta mas en vertical** y cobra un 10 % mas: la ola es presion. (o_o)
         assertTrue(attacks.contains("0.165D + 0.605D * falloff"),
                 "la ola volvio a deslizar en vez de levantar");
-        assertEquals(6.6F, WardenTuning.DESIGN.stompDamage(), 1.0E-4F,
+        assertEquals(8.58F, WardenTuning.DESIGN.stompDamage(), 1.0E-4F,
                 "el dano de la ola no subio el 10 %");
         assertEquals(13.0D, WardenAttack.SEISMIC_STOMP.maxBlocks(), 1.0E-6D,
                 "el radio de la ola y la ventana de enganche tienen que ser el mismo numero");

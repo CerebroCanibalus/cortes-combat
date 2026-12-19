@@ -9,6 +9,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TridentItem;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -47,6 +48,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LocalPlayer.class)
 public abstract class LocalPlayerBowMixin {
 
+    /** El freno vanilla de usar un item es x0.2: el inverso lo devuelve a velocidad normal. (o_o) */
+    private static final float VANILLA_USE_SLOWDOWN = 0.2F;
+
     /**
      * La correccion del freno, antes del primer chequeo de sprint.
      *
@@ -69,6 +73,10 @@ public abstract class LocalPlayerBowMixin {
             correction = BowRules.moveCorrection(BowRework.tuning());
         } else if (used.getItem() instanceof CrossbowItem) {
             correction = CrossbowRules.moveCorrection(CrossbowRework.tuning());
+        } else if (used.getItem() instanceof TridentItem) {
+            // **Cargar el tiro del tridente no frena al jugador** (buff pedido en el playtest):
+            // se deshace el x0.2 de vanilla. El arco y la ballesta siguen por su tabla. (o_o)
+            correction = 1.0F / VANILLA_USE_SLOWDOWN;
         } else {
             return;
         }

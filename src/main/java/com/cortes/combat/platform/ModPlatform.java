@@ -42,7 +42,7 @@ public final class ModPlatform {
         // en `CortesCombatClient`, porque sólo dibuja.
         modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC);
         // Force the gamerule class to load so its static registration runs.
-        com.cortes.combat.config.ModGameRules.RULE_SURVIVAL_REWORK.toString();
+        com.cortes.combat.config.ModGameRules.RULE_COMBAT_REWORK.toString();
         ModComponents.DATA_COMPONENT_TYPES.register(modEventBus);
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);

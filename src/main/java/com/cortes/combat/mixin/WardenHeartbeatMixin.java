@@ -35,6 +35,6 @@ public abstract class WardenHeartbeatMixin {
             require = 0)
     private int cortes$heartbeatFromAggro(Warden warden) {
         WardenHeartbeatClient.noteApplied();
-        return WardenHeartbeatClient.interval(warden);
+        return WardenHeartbeatClient.delay(warden);
     }
 }

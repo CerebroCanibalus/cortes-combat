@@ -56,10 +56,14 @@ public class CortesCombatClient {
         // dos suman al mismo pitch y al mismo roll, asi que se componen solos.
         NeoForge.EVENT_BUS.register(CameraShake.class);
         NeoForge.EVENT_BUS.register(ConeDebugRenderer.class);
+        // **Y el debug visual del Warden**, dibujado con lineas: ruta, objetivo, tabla, illagers y
+        // barra de aggro. Mismo buffer de lineas que el cono y el preview, sin particulas. (^_^)
+        NeoForge.EVENT_BUS.register(WardenDebugRenderer.class);
         // **Y la linea del preview a distancia.** Lineas de un pixel, sin textura y sin luz: el
         // trabajo de simulacion lo hace `ProjectilePreview` cada dos ticks y esto solo lo dibuja.
         // Un solo buffer y un solo draw call, como el cono de debug. (^_^)
         NeoForge.EVENT_BUS.register(ProjectilePreviewRenderer.class);
+        NeoForge.EVENT_BUS.register(CrossbowRopeRenderer.class);
         // **Y el rastro de las flechas, que ahora es una cinta con shader propio.**
         // Ver `ProjectileTrailRenderer`: la estela, el dithering del final y el temblor del
         // aire viven en el shader, una vez por frame. (o_o)
@@ -115,6 +119,8 @@ public class CortesCombatClient {
         modEventBus.addListener(CrossbowColors::register);
         // La linea de la lente del Colimador con su sprite. (o_o)
         modEventBus.addListener(ColimadorLensTooltipClient::register);
+        // Las lineas de digestion de las comidas con sus sprites (saciedad y saturacion). (o_o)
+        modEventBus.addListener(MealTooltipClient::register);
         modEventBus.addListener(CortesCombatClient::onClientSetup);
         modEventBus.addListener(CortesCombatClient::registerEntityRenderers);
         // **La capa del modelo del zarcillo.** Sin esto el renderer pide una capa que nadie
@@ -288,6 +294,11 @@ public class CortesCombatClient {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR,
                 ResourceIds.rl("offhand_cooldown"),
                 new OffhandCooldownLayer());
+        // **El subrayado plateado de la digestion**, debajo de la barra de hambre: cuanto queda
+        // del bocado. (o_o)
+        event.registerAbove(VanillaGuiLayers.FOOD_LEVEL,
+                ResourceIds.rl("meal_underline"),
+                new MealUnderlineLayer());
     }
 
     /**

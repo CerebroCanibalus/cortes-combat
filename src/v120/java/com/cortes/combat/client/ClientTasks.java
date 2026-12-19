@@ -40,6 +40,11 @@ public final class ClientTasks {
         WardenMusicClient.tick(Minecraft.getInstance());
         // **Y su latido**, con la misma tabla que la otra pata. Ver `WardenHeartbeatClient`. (o_o)
         WardenHeartbeatClient.tick(Minecraft.getInstance());
+        // **El movimiento propio del jugador**, en los bordes: es lo que el Warden siente
+        // cuando te le pegas a caminar. Ver `WardenMoveClient`. (o_o)
+        WardenMoveClient.tick(Minecraft.getInstance());
+        // **Y la digestion del jugador**, igual que la otra pata: un tick local por tick. (o_o)
+        ClientMealState.tick();
         // **Y el control mental**, con el mismo reloj que la otra pata. (o_o)
         WardenMindClient.tick(Minecraft.getInstance());
         // **Y la salida de la tierra de los infestados**, con el mismo reloj que la otra pata. (o_o)

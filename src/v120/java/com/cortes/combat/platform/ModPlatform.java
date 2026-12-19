@@ -31,7 +31,7 @@ public final class ModPlatform {
                 net.minecraftforge.fml.config.ModConfig.Type.SERVER,
                 com.cortes.combat.config.ServerConfig.SPEC);
         // Force the gamerule class to load so its static registration runs.
-        com.cortes.combat.config.ModGameRules.RULE_SURVIVAL_REWORK.toString();
+        com.cortes.combat.config.ModGameRules.RULE_COMBAT_REWORK.toString();
         com.cortes.combat.registry.ModItems.ITEMS.register(bus);
         com.cortes.combat.registry.ModArmor.register(bus);
         com.cortes.combat.registry.ModTools.register(bus);

@@ -38,6 +38,15 @@ public final class ServerConfig {
      */
     private static final int DEFAULT_DRINK_TICKS = 20;
 
+    /** Duracion de beber pociones: 10 t (0,5 s), la ventaja nueva. (o_o) */
+    private static final int DEFAULT_POTION_DRINK_TICKS = 10;
+
+    /** La miel tarda 60 t (3 s) a proposito: espesa y da mucha comida. (o_o) */
+    private static final int DEFAULT_HONEY_DRINK_TICKS = 60;
+
+    /** La leche tarda 40 t (2 s): limpiar todos los efectos tiene precio. (o_o) */
+    private static final int DEFAULT_MILK_DRINK_TICKS = 40;
+
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
     public static final ModConfigSpec SPEC;
@@ -60,8 +69,23 @@ public final class ServerConfig {
      */
     public static final ModConfigSpec.IntValue FOOD_REGEN_INTERVAL;
 
+    /** Ticks per turn of the fast food clock while digesting. (o_o) */
+    public static final ModConfigSpec.IntValue DIGESTION_INTERVAL;
+
+    /** Ticks of satiety per nutrition point of a meal. (o_o) */
+    public static final ModConfigSpec.IntValue SATIETY_TICKS_PER_NUTRITION;
+
     /** Ticks to drink any liquid. */
     public static final ModConfigSpec.IntValue DRINK_TICKS;
+
+    /** Ticks to drink a potion (0,5 s): the new advantage. (o_o) */
+    public static final ModConfigSpec.IntValue POTION_DRINK_TICKS;
+
+    /** Ticks to drink honey (3 s): slow on purpose. (o_o) */
+    public static final ModConfigSpec.IntValue HONEY_DRINK_TICKS;
+
+    /** Ticks to drink milk (2 s): clearing every effect has a price. (o_o) */
+    public static final ModConfigSpec.IntValue MILK_DRINK_TICKS;
 
     /** Master toggle for the survival rework (food, healing, exhaustion). */
     public static final ModConfigSpec.BooleanValue SURVIVAL_REWORK;
@@ -309,8 +333,9 @@ public final class ServerConfig {
     static {
         HEAL_INTERVAL = BUILDER
                 .comment("Ticks between one point of natural healing. Vanilla uses 80 (4 seconds);",
-                        "this mod uses 40 (2 seconds). Lower is faster healing.")
-                .defineInRange("healInterval", 40, 1, 400);
+                        "this mod uses 10 (0,5 s, 2 hp/s): damage still piles up faster than this,",
+                        "but not fast enough to feel like a sentence.")
+                .defineInRange("healInterval", 10, 1, 400);
 
         HEAL_FOOD_COST = BUILDER
                 .comment("Food points spent for every point of health healed. This is the price",
@@ -324,26 +349,51 @@ public final class ServerConfig {
                 .defineInRange("minFoodToHeal", 6, 0, 20);
 
         FOOD_REGEN_INTERVAL = BUILDER
-                .comment("Ticks for the food clock to return one food point. It also paces",
-                        "starvation. Vanilla has no food regeneration at all and starves every",
-                        "80 ticks. This mod uses 80 (4 seconds). The most important number to",
-                        "tune in the mod: fast makes food decoration, slow makes fighting a",
-                        "dead end.")
-                .defineInRange("foodRegenInterval", 80, 1, 1200);
+                .comment("Ticks for the SLOW food clock to return one food point (and the pace of",
+                        "starvation). Vanilla has no food regeneration at all and starves every",
+                        "80 ticks. This mod uses 40 (2 seconds): twice as fast as v1, after the",
+                        "2026-12-18 playtest halved natural food regeneration. The most important",
+                        "number to tune in the mod: fast makes food decoration, slow makes fighting",
+                        "a dead end.")
+                .defineInRange("foodRegenInterval", 40, 1, 1200);
+
+        DIGESTION_INTERVAL = BUILDER
+                .comment("Ticks for the FAST food clock while a meal is digesting (satiety > 0).",
+                        "Every fast pulse pays 1 point, plus 1 more while saturation remains.",
+                        "10 ticks = one point every 0,5 s.")
+                .defineInRange("digestionInterval", 10, 1, 400);
+
+        SATIETY_TICKS_PER_NUTRITION = BUILDER
+                .comment("Ticks of digestion (satiety) per nutrition point of a meal. 20 is one",
+                        "second per point: a 4-point apple digests for 4 s, rabbit stew for 10 s.")
+                .defineInRange("satietyTicksPerNutrition", 20, 1, 400);
 
         DRINK_TICKS = BUILDER
-                .comment("Ticks to drink a liquid: stews, honey, milk and potions. Vanilla drinks",
-                        "for 32 ticks; this mod proposes 20 so drinking is usable mid-fight.")
+                .comment("Ticks to drink a liquid that is not a potion, honey or milk (ominous",
+                        "bottle and modded liquids). Vanilla drinks for 32 ticks; this mod uses 20.")
                 .defineInRange("drinkTicks", DEFAULT_DRINK_TICKS, 1, 64);
+
+        POTION_DRINK_TICKS = BUILDER
+                .comment("Ticks to drink a potion: 10 (0,5 s). Potions stack to 8 and are never",
+                        "interrupted by damage; the 10 ticks and the bottle are the price.")
+                .defineInRange("potionDrinkTicks", 10, 1, 64);
+
+        HONEY_DRINK_TICKS = BUILDER
+                .comment("Ticks to drink honey: 60 (3 s) on purpose. Thick, gives good food and",
+                        "clears poison; the time is what balances it.")
+                .defineInRange("honeyDrinkTicks", 60, 1, 200);
+
+        MILK_DRINK_TICKS = BUILDER
+                .comment("Ticks to drink milk: 40 (2 s). Clearing every effect has a price.")
+                .defineInRange("milkDrinkTicks", 40, 1, 200);
 
         SURVIVAL_REWORK = BUILDER
                 .comment("Master toggle for the survival rework: exhaustion removed, food regenerates,",
                         "healing spends food. Off reverts to vanilla hunger and exhaustion.",
                         "",
-                        "NOTE: this is now ALSO controlled per-world by the gamerule",
-                        "      'doCortesReworkFood' (/gamerule doCortesReworkFood false).",
-                        "      The gamerule wins when a world is loaded; this key is the default for",
-                        "      new worlds and the fallback when no world is loaded.",
+                        "NOTE: this key is the ONLY switch (the old gamerule",
+                        "      doCortesReworkFood was removed: it was saved in the world and the",
+                        "      1.21.1 client never saw it). false = vanilla hunger, 1:1.",
                         "FILE: config/cortescombat-server.toml  (NOT the client one, NOT a 'common' one).",
                         "KEY:  survivalRework = false",
                         "NOTE: edit this file ONLY while the game is CLOSED. NeoForge rewrites the",
@@ -440,9 +490,9 @@ public final class ServerConfig {
         CROSSBOW_BOLT_DAMAGE = BUILDER
                 .comment("Bolt damage at point blank (vanilla 6.3, the bow 6.0).",
                         "This is the FINAL damage: the code divides out the speed factor, so",
-                        "8.7 here is 8.7 even with the bolt flying at 2.7. The design wants",
-                        "140% of the reworked bow's full draw: 6.0 * 1.04 * 1.40 = 8.736.")
-                .defineInRange("crossbowBoltDamage", 8.7D, 1.0D, 30.0D);
+                        "5.0 here is 5.0 even with the bolt flying at 2.7. The 2026-12-18",
+                        "playtest lowered the baseline bolt to 5.0.")
+                .defineInRange("crossbowBoltDamage", 5.0D, 1.0D, 30.0D);
 
         CROSSBOW_MOVE_FACTOR = BUILDER
                 .comment("Movement while charging, as a percentage of the player's speed",
@@ -563,36 +613,36 @@ public final class ServerConfig {
                 .comment("Damage of each sculk tendril. It is a normal mob attack: armour,",
                         "enchantments and the guard all apply. The tendril is low, so it can be",
                         "jumped over -- the damage is per tendril and the line is long.")
-                .defineInRange("wardenTendrilDamage", 6.0D, 0.0D, 100.0D);
+                .defineInRange("wardenTendrilDamage", 7.8D, 0.0D, 100.0D);
 
         WARDEN_CLAW_LEAP_DAMAGE = BUILDER
                 .comment("Damage of the landing slash of the claw leap. Higher than the sweep",
                         "because the leap has to land near you to connect.")
-                .defineInRange("wardenClawLeapDamage", 12.0D, 0.0D, 100.0D);
+                .defineInRange("wardenClawLeapDamage", 15.6D, 0.0D, 100.0D);
 
         WARDEN_STOMP_DAMAGE = BUILDER
                 .comment("Damage of the seismic stomp at the centre of the ring; it falls off with",
                         "distance, and the knockback is what the attack is really about.")
-                .defineInRange("wardenStompDamage", 6.6D, 0.0D, 100.0D);
+                .defineInRange("wardenStompDamage", 8.58D, 0.0D, 100.0D);
 
         WARDEN_CHARGE_DAMAGE = BUILDER
                 .comment("Damage of the charge when it lands. It is low on purpose: the charge is",
                         "a battering ram that plows through everything, and what it costs the",
                         "Warden is the exhaustion afterwards, not the number.")
-                .defineInRange("wardenChargeDamage", 9.0D, 0.0D, 100.0D);
+                .defineInRange("wardenChargeDamage", 11.7D, 0.0D, 100.0D);
 
         WARDEN_LANCE_DAMAGE = BUILDER
                 .comment("Damage the sonic lance deals on the tick it takes hold of the player.",
                         "It is a control attack, so this is deliberately small: the cost of the",
                         "hypnosis is the seconds you spend walking, and this only stops it from",
                         "being a free walk. Weakness I comes with it and is not configurable.")
-                .defineInRange("wardenLanceDamage", 3.0D, 0.0D, 100.0D);
+                .defineInRange("wardenLanceDamage", 3.9D, 0.0D, 100.0D);
 
         WARDEN_VOMIT_DAMAGE = BUILDER
                 .comment("Damage of a sculk gob on impact. ONE hit per explosion: the seven",
                         "tendrils it sprouts are decoration and the vanilla damage grace stops",
                         "the rest of the volley from stacking on the same body.")
-                .defineInRange("wardenVomitDamage", 9.0D, 0.0D, 100.0D);
+                .defineInRange("wardenVomitDamage", 11.7D, 0.0D, 100.0D);
 
         WARDEN_PROJECTILE_RESISTANCE = BUILDER
                 .comment("Fraction of a projectile's damage the Warden ignores (0.5 = half).",
@@ -720,12 +770,12 @@ public final class ServerConfig {
                 .defineInRange("bossThreatExpiry", 300, 0, 2400);
 
         BOSS_LOCK_MIN = BUILDER
-                .comment("Minimum target lock in ticks (60 = 1 s).")
-                .defineInRange("bossLockMinTicks", 60, 1, 1200);
+                .comment("Minimum target lock in ticks (20 = 1 s).")
+                .defineInRange("bossLockMinTicks", 20, 1, 1200);
 
         BOSS_LOCK_MAX = BUILDER
-                .comment("Maximum target lock in ticks (140). The lock is rolled between min and max.")
-                .defineInRange("bossLockMaxTicks", 140, 1, 2400);
+                .comment("Maximum target lock in ticks (60 = 3 s). The lock is rolled between min and max.")
+                .defineInRange("bossLockMaxTicks", 60, 1, 2400);
 
         BOSS_SWITCH_MARGIN = BUILDER
                 .comment("Fraction a challenger must beat the current target by to switch (0.20).")
@@ -776,7 +826,7 @@ public final class ServerConfig {
 
         WARDEN_MELEE_DAMAGE = BUILDER
                 .comment("Damage of the basic maul (vanilla's melee was 30 and ignored nothing).")
-                .defineInRange("wardenMeleeDamage", 13.44D, 0.0D, 100.0D);
+                .defineInRange("wardenMeleeDamage", 28.44D, 0.0D, 100.0D);
 
         WARDEN_MELEE_COOLDOWN = BUILDER
                 .comment("Ticks between basic mauls (20 = one per second).")
@@ -793,15 +843,14 @@ public final class ServerConfig {
 
         WARDEN_SPEED = BUILDER
                 .comment("Movement speed of the reforged Warden while it is still hiding (phase 1).",
-                        "Vanilla is 0.30, slightly faster than a sprinting player; 0.192 is a",
-                        "hair below a walking one, so distance is created by walking.")
-                .defineInRange("wardenSpeed", 0.192D, 0.05D, 0.40D);
+                        "Vanilla is 0.30; 0.2496 is +30% over the old 0.192, still below a walking",
+                        "player so distance is created by walking.")
+                .defineInRange("wardenSpeed", 0.2496D, 0.05D, 0.40D);
 
         WARDEN_BOSS_SPEED = BUILDER
-                .comment("Movement speed once the boss fight is open (phase 2): 0.208, still just",
-                        "under a walking player. The pressure of phase 2 comes from the attacks,",
-                        "not from outrunning the player.")
-                .defineInRange("wardenBossSpeed", 0.208D, 0.05D, 0.40D);
+                .comment("Movement speed once the boss fight is open (phase 2): 0.2704, +30% over",
+                        "the old 0.208, still just under a walking player.")
+                .defineInRange("wardenBossSpeed", 0.2704D, 0.05D, 0.40D);
 
         WARDEN_AGGRO_PRESS = BUILDER
                 .comment("Radius (blocks) in which simply being there keeps the aggro grace",
@@ -811,7 +860,7 @@ public final class ServerConfig {
         WARDEN_HORDE_DAMAGE = BUILDER
                 .comment("Damage of the horde shout to bodies standing very close. It is a normal",
                         "mob attack, and it also stuns: the point of the shout is the horde.")
-                .defineInRange("wardenHordeDamage", 8.0D, 0.0D, 100.0D);
+                .defineInRange("wardenHordeDamage", 10.4D, 0.0D, 100.0D);
 
         WARDEN_HORDE_EXHAUST_TICKS = BUILDER
                 .comment("Ticks the Warden stays exhausted after the horde shout (100 = 5 s).",
@@ -845,12 +894,28 @@ public final class ServerConfig {
             return SurvivalTuning.DEFAULTS;
         }
         return new SurvivalTuning(HEAL_INTERVAL.get(), HEAL_FOOD_COST.get(),
-                MIN_FOOD_TO_HEAL.get(), FOOD_REGEN_INTERVAL.get());
+                MIN_FOOD_TO_HEAL.get(), FOOD_REGEN_INTERVAL.get(),
+                DIGESTION_INTERVAL.get(), SATIETY_TICKS_PER_NUTRITION.get());
     }
 
     /** Ticks to drink, or the default when no world has loaded the config yet. */
     public static int drinkTicks() {
         return SPEC.isLoaded() ? DRINK_TICKS.get() : DEFAULT_DRINK_TICKS;
+    }
+
+    /** Ticks to drink a potion: 10 (0,5 s) by default. (o_o) */
+    public static int potionDrinkTicks() {
+        return SPEC.isLoaded() ? POTION_DRINK_TICKS.get() : DEFAULT_POTION_DRINK_TICKS;
+    }
+
+    /** Ticks to drink honey: 60 (3 s) by default. (o_o) */
+    public static int honeyDrinkTicks() {
+        return SPEC.isLoaded() ? HONEY_DRINK_TICKS.get() : DEFAULT_HONEY_DRINK_TICKS;
+    }
+
+    /** Ticks to drink milk: 40 (2 s) by default. (o_o) */
+    public static int milkDrinkTicks() {
+        return SPEC.isLoaded() ? MILK_DRINK_TICKS.get() : DEFAULT_MILK_DRINK_TICKS;
     }
 
     /** Whether the survival rework is on. Defaults to true before a world loads. */

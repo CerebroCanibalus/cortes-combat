@@ -2,7 +2,8 @@
     "parent": "item/generated",
     "textures": {
         "layer0": "cortescombat:item/crossbow_standby",
-        "layer1": "cortescombat:item/upgraded_crossbow_tip"
+        "layer1": "cortescombat:item/upgraded_crossbow_tip",
+        "layer2": "cortescombat:item/crossbow_level"
     },
     "display": {
         "thirdperson_righthand": {

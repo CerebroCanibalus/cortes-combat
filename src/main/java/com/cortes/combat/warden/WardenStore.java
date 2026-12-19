@@ -28,6 +28,9 @@ public final class WardenStore {
     /** La clave del booleano que marca una criatura infestada. (o_o) */
     private static final String INFESTED_KEY = "cortescombat_infested";
 
+    /** Hasta que tick el evoker no puede volver a curar a un illager infestado. (o_o) */
+    private static final String EVOKER_CURE_KEY = "cortescombat_evoker_cure_until";
+
     /** La clave del compound con el ultimo uso de cada habilidad, por nombre. (o_o) */
     private static final String ABILITIES_KEY = "cortescombat_warden_abilities";
 
@@ -105,6 +108,20 @@ public final class WardenStore {
      */
     private static final String RETREAT_UNTIL_KEY = "cortescombat_warden_retreat_until";
 
+    /** La clave de "la primera pista ya se dio": la primera es muy certera y las demas no. (o_o) */
+    private static final String FIRST_HINT_KEY = "cortescombat_warden_first_hint";
+
+    /**
+     * El id del Warden dueno de este infestado: <b>cache para no barrer 64 bloques cada tick</b>.
+     * (o_o)
+     *
+     * <p>Antes cada infestado preguntaba por el jefe cercano en su tick, y eso era un barrido de
+     * entidades de 64 bloques por infestado por tick. Ahora se guarda el id al convertirlo y solo
+     * se revalida cada {@code INFESTED_CHECK_INTERVAL}; si el jefe desaparece, se vuelve a buscar
+     * entonces. (o_o)</p>
+     */
+    private static final String HOME_WARDEN_KEY = "cortescombat_warden_home";
+
     private WardenStore() {
     }
 
@@ -130,6 +147,24 @@ public final class WardenStore {
 
     public static void markInfested(Entity entity) {
         entity.getPersistentData().putBoolean(INFESTED_KEY, true);
+    }
+
+    /** El evoker curo al cuerpo: vuelve a ser de los suyos. (^_^) */
+    public static void clearInfested(Entity entity) {
+        entity.getPersistentData().remove(INFESTED_KEY);
+    }
+
+    /** Hasta que tick el evoker espera antes de curar otra vez; cero es listo. (o_o) */
+    public static long evokerCureUntil(Entity entity) {
+        return entity.getPersistentData().getLong(EVOKER_CURE_KEY);
+    }
+
+    public static void setEvokerCureUntil(Entity entity, long tick) {
+        if (tick <= 0L) {
+            entity.getPersistentData().remove(EVOKER_CURE_KEY);
+        } else {
+            entity.getPersistentData().putLong(EVOKER_CURE_KEY, tick);
+        }
     }
 
     /**
@@ -374,5 +409,29 @@ public final class WardenStore {
 
     public static void clearAim(Entity entity) {
         entity.getPersistentData().remove(AIM_KEY);
+    }
+
+    /** Si la primera pista (la muy certera del spawn) ya se entrego. (o_o) */
+    public static boolean firstHintDone(Entity entity) {
+        return entity.getPersistentData().getBoolean(FIRST_HINT_KEY);
+    }
+
+    /** Marca la primera pista: al aparecer se borra para volver a regalarla. (o_o) */
+    public static void setFirstHintDone(Entity entity, boolean done) {
+        if (done) {
+            entity.getPersistentData().putBoolean(FIRST_HINT_KEY, true);
+        } else {
+            entity.getPersistentData().remove(FIRST_HINT_KEY);
+        }
+    }
+
+    /** El id del Warden que recluto a este infestado, o 0 si nunca se anoto. (o_o) */
+    public static int homeWarden(Entity entity) {
+        return entity.getPersistentData().getInt(HOME_WARDEN_KEY);
+    }
+
+    /** Anota el Warden dueno del infestado para resolverlo por id sin buscar en el mundo. (o_o) */
+    public static void setHomeWarden(Entity entity, int wardenId) {
+        entity.getPersistentData().putInt(HOME_WARDEN_KEY, wardenId);
     }
 }

@@ -147,7 +147,12 @@ public final class ModItems {
      */
     public static final RegistryObject<Item> CROSSBOW_MODULE =
             ITEMS.register("crossbow_module",
-                    () -> new com.cortes.combat.item.CrossbowModuleItem(new Item.Properties()));
+                    () -> new com.cortes.combat.item.CrossbowModuleItem(new Item.Properties().stacksTo(8)));
+
+    /** La Plantilla de Refuerzo de Ballesta: un item y cuatro niveles. (o_o) */
+    public static final RegistryObject<Item> CROSSBOW_TEMPLATE =
+            ITEMS.register("crossbow_template",
+                    () -> new com.cortes.combat.item.CrossbowTemplateItem(new Item.Properties()));
 
     private static final Map<String, RegistryObject<? extends Item>> WEAPONS = new LinkedHashMap<>();
 

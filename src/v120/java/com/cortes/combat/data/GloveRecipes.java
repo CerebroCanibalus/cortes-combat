@@ -33,7 +33,8 @@ public final class GloveRecipes implements DataProvider {
     private static final Map<Character, Ingredient> KEY = new LinkedHashMap<>();
 
     static {
-        KEY.put('X', Ingredient.of(Items.NETHERITE_INGOT));
+        // **Echo shards y no netherite**: mismo cambio que el gemelo de 1.21.1. (o_o)
+        KEY.put('X', Ingredient.of(Items.ECHO_SHARD));
         KEY.put('C', Ingredient.of(ModItems.WARDEN_CORE.get()));
     }
 
@@ -62,7 +63,7 @@ public final class GloveRecipes implements DataProvider {
                     result,
                     "item.cortescombat.warden_guantes",
                     "advancements.cortescombat.familia.guantes",
-                    id, "has_netherite", RecipeJson.hasItems(Items.NETHERITE_INGOT));
+                    id, "has_echo_shard", RecipeJson.hasItems(Items.ECHO_SHARD));
             return CompletableFuture.allOf(
                     RecipeJson.write(output, cached, id, "recipes", recipe),
                     RecipeJson.write(output, cached, id, "advancements", advancement));

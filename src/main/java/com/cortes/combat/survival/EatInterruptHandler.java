@@ -74,8 +74,15 @@ public final class EatInterruptHandler {
         if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) {
             return;
         }
+        // Con el rework apagado (gamerule o config) el juego es vanilla 1:1, y vanilla no
+        // interrumpe comer por dano. (o_o)
+        if (!com.cortes.combat.config.ServerConfig.survivalRework()) {
+            return;
+        }
         // Cheap question first: almost every hit lands on something that is not eating.
-        if (!GuardHandler.isEating(player)) {
+        // **Beber (pocion, miel, leche) nunca se interrumpe por dano**: es la ventaja nueva de las
+        // pociones, y para la miel/leche el precio es el tiempo de bebida. (o_o)
+        if (!GuardHandler.isEating(player) || GuardHandler.isDrinking(player)) {
             return;
         }
         // And this one is the whole design. Covered, the meal continues -- "cubrir y comer es

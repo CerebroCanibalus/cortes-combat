@@ -769,7 +769,7 @@ class EnchantmentHooksTest {
         assertTrue(guard.contains("CombatEnchantRules.astilladoraCost("),
                 "**Astilladora no cobra**: el encantamiento existe, se puede poner en el hacha, y un "
                         + "golpe bloqueado sigue costando uno");
-        assertTrue(guard.contains("state.block(guard.profile().regenTicks(), cost)"),
+        assertTrue(guard.contains("state.block(regenTicks(player, guard), cost)"),
                 "y el coste tiene que llegar al descuento: una variable que nadie usa es el canal "
                         + "muerto de siempre, con el build verde");
 

@@ -93,5 +93,10 @@ public final class ClientWorldCleanup {
         // **Y el aggro del latido.** Un medidor del mundo anterior no es de este, y las ids se
         // reusan: el Warden nuevo heredaria el corazon acelerado del viejo. (o_o)
         WardenHeartbeatClient.clear();
+        // **Y las fotos del debug del Warden.** Las ids del mundo viejo no son las de este y un
+        // dibujo de ruta del otro mundo quedaria colgado hasta que venza. (o_o)
+        WardenDebugClient.clear();
+        // **Y la digestion del jugador**: el subrayado plateado del mundo anterior no es de este. (o_o)
+        ClientMealState.clear();
     }
 }

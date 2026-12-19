@@ -126,6 +126,10 @@ public final class RemotePoseStates {
 
         /** A state has arrived that this tick has not consumed yet. */
         private boolean pending;
+
+        /** El envion del tridente al soltar el tiro (cliente, por jugador remoto). (o_o) */
+        private int spearThrowTicks;
+        private boolean spearWasUsing;
     }
 
     /**
@@ -195,6 +199,18 @@ public final class RemotePoseStates {
         }
         ViewModelInput frame = remote.motion.snapshot(0.0F, 1.0F - remote.cooldownRatio);
         return frame.bodySwinging() || frame.strike() > 0.0F || frame.chop() > 0.0F;
+    }
+
+    /** El tajo de la azada del jugador remoto: 0 en reposo, 1 en el tajo. (o_o) */
+    public static float hoeSlashAmount(int entityId) {
+        RemoteMotion remote = CLOCKS.get(entityId);
+        if (remote == null) {
+            return 0.0F;
+        }
+        ViewModelInput frame = remote.motion.snapshot(0.0F, 1.0F - remote.cooldownRatio);
+        return com.cortes.combat.thirdperson.HoeHold.slashAmount(
+                Math.max(frame.bodyWindup(), frame.windup()),
+                Math.max(frame.bodyStrike(), frame.strike()));
     }
 
     /**
@@ -352,6 +368,44 @@ public final class RemotePoseStates {
         // growing gap between where the arm was and where it is.
         remote.previous = remote.current;
 
+        // **La mirada del jugador remoto se lee de la entidad**, que es lo unico que el cliente ya
+        // tiene sincronizado sin cambiar el protocolo. (o_o)
+        float lookPitch = 0.0F;
+        float lookYaw = 0.0F;
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        net.minecraft.world.entity.Entity seen = mc != null && mc.level != null
+                ? mc.level.getEntity(remote.entityId) : null;
+        if (seen != null) {
+            lookPitch = seen.getXRot();
+            if (seen instanceof net.minecraft.world.entity.LivingEntity living) {
+                lookYaw = net.minecraft.util.Mth.wrapDegrees(living.getYHeadRot() - living.yBodyRot);
+            }
+        }
+        // **Al cargar el tiro del tridente: brazo arriba como vanilla, un poco mas atras; y un
+        // envion corto al soltarlo. (o_o)
+        boolean usingSpear = seen instanceof net.minecraft.world.entity.LivingEntity using
+                && using.isUsingItem()
+                && using.getUseItem().getUseAnimation() == net.minecraft.world.item.UseAnim.SPEAR;
+        if (remote.spearThrowTicks > 0) {
+            remote.spearThrowTicks--;
+        }
+        if (remote.spearWasUsing && !usingSpear) {
+            remote.spearThrowTicks = com.cortes.combat.thirdperson.BodyPoses.TRIDENT_THROW_TICKS;
+        }
+        remote.spearWasUsing = usingSpear;
+        if (usingSpear) {
+            remote.current = com.cortes.combat.thirdperson.BodyPoses.tridentAim(lookPitch, lookYaw);
+            remote.pending = false;
+            return;
+        }
+        if (remote.spearThrowTicks > 0) {
+            remote.current = com.cortes.combat.thirdperson.BodyPoses.tridentThrow(
+                    com.cortes.combat.thirdperson.BodyPoses.tridentThrowProgress(
+                            remote.spearThrowTicks));
+            remote.pending = false;
+            return;
+        }
+
         remote.motion.observeStagger(state.stagger());
         remote.motion.observeParry(state.parryActive(), state.parryCooldown());
 
@@ -382,21 +436,6 @@ public final class RemotePoseStates {
                 classifiedCharge(offState.holding(), offState.holdTicks(), remote.offhandCharge),
                 false, 0.0F, false, false);
 
-        // **La mirada del jugador remoto se lee de la entidad**, que es lo unico que el cliente ya
-        // tiene sincronizado sin cambiar el protocolo. (o_o)
-        float lookPitch = 0.0F;
-        float lookYaw = 0.0F;
-        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc != null && mc.level != null) {
-            net.minecraft.world.entity.Entity entity = mc.level.getEntity(remote.entityId);
-            if (entity != null) {
-                lookPitch = entity.getXRot();
-                if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
-                    lookYaw = net.minecraft.util.Mth.wrapDegrees(
-                            living.getYHeadRot() - living.yBodyRot);
-                }
-            }
-        }
         BodyPose main = PoseSolver.body(stateFor(remote, state, profile, lookPitch, lookYaw));
         BodyPose offhand = PoseSolver.body(
                 offhandStateFor(remote, offState, offProfile, lookPitch, lookYaw));

@@ -36,6 +36,27 @@ public final class WardenEvents {
     private WardenEvents() {
     }
 
+    /**
+     * Un segundo Warden <b>natural</b> no aparece si ya hay uno a 100 bloques. (o_o)
+     * Gemelo de 1.21.1: en Forge el evento es {@code MobSpawnEvent.FinalizeSpawn}. (o_o)
+     */
+    @SubscribeEvent
+    public static void onFinalizeSpawn(
+            net.minecraftforge.event.entity.living.MobSpawnEvent.FinalizeSpawn event) {
+        if (!(event.getEntity() instanceof Warden warden)
+                || !ServerConfig.wardenTuning().enabled()
+                || !WardenSpawn.isNatural(event.getSpawnType())
+                || !(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        if (WardenSpawn.anotherWardenNear(level, event.getX(), event.getY(), event.getZ(),
+                warden)) {
+            event.setSpawnCancelled(true);
+            CortesCombat.LOGGER.info("[warden] spawn natural bloqueado: ya hay otro Warden a {} "
+                    + "bloques o menos", WardenSpawn.EXCLUSION_RADIUS);
+        }
+    }
+
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
         if (event.loadedFromDisk()) {
@@ -87,6 +108,9 @@ public final class WardenEvents {
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         WardenBossBar.clearAll();
+        WardenEngine.clearSoundHistory();
+        WardenDebug.clear();
+        WardenMoveInput.clearAll();
     }
 
     /** Un jugador se desconecta: se lo saca de todas las barras. (o_o) */
@@ -94,6 +118,8 @@ public final class WardenEvents {
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             WardenBossBar.removePlayer(player);
+            WardenDebug.stop(player);
+            WardenMoveInput.clear(player);
         }
     }
 
@@ -123,6 +149,7 @@ public final class WardenEvents {
             WardenMind.tick(level, player);
         } else if (event.getEntity() instanceof Warden warden) {
             WardenEngine.tick(level, warden);
+            WardenDebug.tick(level, warden);
         } else if (event.getEntity() instanceof Mob mob) {
             WardenEngine.tickInfested(level, mob);
         }
@@ -147,6 +174,11 @@ public final class WardenEvents {
         } else if (WardenStore.infested(event.getEntity())) {
             WardenEngine.onInfestedDamaged(level, event.getEntity(), event.getAmount());
         }
+        // **Una caida fuerte del jugador es un sonido pesado para el Warden.** (o_o)
+        if (event.getEntity() instanceof Player player && !event.isCanceled()
+                && event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
+            WardenEngine.onHardFall(level, player, event.getAmount());
+        }
         // Recibir dano saca al jugador del control mental: el ruido pierde contra el golpe. (o_o)
         if (!event.isCanceled()) {
             WardenMind.releaseIfControlled(event.getEntity());
@@ -169,6 +201,9 @@ public final class WardenEvents {
     @SubscribeEvent
     public static void onExplosion(ExplosionEvent.Detonate event) {
         if (event.getLevel() instanceof ServerLevel level) {
+            // **Toda explosion es un sonido enorme**, aunque no sea de un infestado. (o_o)
+            WardenEngine.onExplosionNoise(level, event.getExplosion().getDirectSourceEntity(),
+                    event.getAffectedBlocks(), event.getAffectedEntities());
             WardenEngine.onExplosion(level, event.getExplosion().getDirectSourceEntity(),
                     event.getAffectedBlocks(), event.getAffectedEntities());
         }

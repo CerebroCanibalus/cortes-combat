@@ -24,8 +24,17 @@ public final class PikeHold {
     /** El tridente se dibuja a escala 1, su tamano vanilla. (o_o) */
     public static final float TRIDENT_SCALE = 1.0F;
 
-    /** Coordenada Y cruda (en bloques) del palo donde agarra la mano: 19 px de 16 por bloque. (o_o) */
-    public static final float TRIDENT_GRIP_BLOCK = 19.0F / 16.0F;
+    /**
+     * El agarre por la MITAD del cuerpo, en pixeles del modelo: el palo va de y=2 a y=27 y su
+     * centro cae en 14,5. Es el agarre del reposo y el de cargar el tiro. (o_o)
+     */
+    public static final float TRIDENT_GRIP_CENTER = 14.5F;
+
+    /**
+     * El agarre por la parte INFERIOR del cuerpo, cerca del regaton (y=27): la mano atras y la
+     * pica entera hacia adelante, que es lo que pide la estocada. (o_o)
+     */
+    public static final float TRIDENT_GRIP_LOWER = 25.0F;
 
     /** La alabarda es un sprite de 32 px que el modelo generado estira a 1 bloque. (o_o) */
     public static final float HALBERD_SCALE = 2.0F;
@@ -41,19 +50,33 @@ public final class PikeHold {
         return leftHand ? ARM_CENTER_X : -ARM_CENTER_X;
     }
 
-    /** El tridente su propio renderer lo centra en -0.5: se compensa en X tras el giro. (o_o) */
-    public static float tridentX(boolean leftHand, float scale) {
-        return armCenterX(leftHand) + 0.5F * scale;
+    /**
+     * El agarre del tridente segun el estado: por la mitad en reposo y al cargar el tiro, por la
+     * parte inferior al atacar. (o_o)
+     */
+    public static float tridentGrip(boolean usingSpear, boolean attacking) {
+        return usingSpear || !attacking ? TRIDENT_GRIP_CENTER : TRIDENT_GRIP_LOWER;
     }
 
-    /** La Y del tridente para que el punto de agarre caiga en la mano. (o_o) */
-    public static float tridentY(float scale) {
-        return HAND_Y + (TRIDENT_GRIP_BLOCK + 0.5F) * scale;
+    /**
+     * El corrimiento en X tras el giro a la mirada: el {@code ItemRenderer} centra el modelo en
+     * -0.5 y se cancela con 0.5. (o_o)
+     */
+    public static float tridentShiftX(float scale) {
+        return 0.5F * scale;
     }
 
-    /** La Z del tridente para cancelar su -0.5 despues del giro de 90 grados. (o_o) */
-    public static float tridentZ(float scale) {
-        return -0.5F * scale;
+    /** El corrimiento en Y: el renderer baja el modelo 0.5 y el giro en X lo lleva a +Y. (o_o) */
+    public static float tridentShiftY(float scale) {
+        return 0.5F * scale;
+    }
+
+    /**
+     * El corrimiento en Z (adelante) para que el punto de agarre, a {@code gripPixels} del modelo,
+     * caiga en la mano. (o_o)
+     */
+    public static float tridentShiftZ(float scale, float gripPixels) {
+        return -(0.5F + gripPixels / 16.0F) * scale;
     }
 
     /** La Y del sprite de la alabarda para que el mango caiga en la mano. (o_o) */

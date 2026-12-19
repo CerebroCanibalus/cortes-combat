@@ -29,6 +29,11 @@ public final class ClientInfested {
         IDS.add(entityId);
     }
 
+    /** El evoker la curo: deja de pintarse. (^_^) */
+    public static void unmark(int entityId) {
+        IDS.remove(entityId);
+    }
+
     /** Si el renderer tiene que pintar a esta criatura. (o_o) */
     public static boolean is(Entity entity) {
         return !IDS.isEmpty() && IDS.contains(entity.getId());

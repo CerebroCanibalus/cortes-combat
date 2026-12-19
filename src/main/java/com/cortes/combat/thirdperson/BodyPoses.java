@@ -565,6 +565,29 @@ public final class BodyPoses {
     private static final float BAYONET_ARM_PITCH = -12.0F;
 
     /**
+     * El culatazo del disparo en tercera persona: los brazos suben de golpe y el torso va atras.
+     *
+     * <p><b>Negativo es subir el brazo y bajar el torso es negativo.</b> El canal SHOOT del
+     * arcabuz ya corre de 1 a 0 en cuatro ticks; la ballesta tiene su propio reloj en el
+     * despachador. Los angulos son chicos a proposito: el pedido era una animacion de disparo
+     * palpable, no un salto. (o_o)</p>
+     */
+    private static final float RECOIL_ARM_PITCH = -7.0F;
+    private static final float RECOIL_OFF_ARM_PITCH = -5.0F;
+    private static final float RECOIL_BODY_PITCH = -2.5F;
+
+    public static BodyPose recoil(float howFar) {
+        float how = clamp01(howFar);
+        if (how <= 0.0F) {
+            return BodyPose.NONE;
+        }
+        return new BodyPose(
+                RECOIL_ARM_PITCH * how, 0.0F, 0.0F,
+                RECOIL_OFF_ARM_PITCH * how, 0.0F, 0.0F,
+                RECOIL_BODY_PITCH * how, 0.0F);
+    }
+
+    /**
      * The off hand on the haft: the second grip of a weapon of two hands.
      *
      * <p><b>Solo el brazo que agarra el astil.</b> El brazo del arma no se toca: su pose la
@@ -656,6 +679,18 @@ public final class BodyPoses {
                 COLIMADOR_LOWER_PITCH, 0.0F, 0.0F,
                 COLIMADOR_LOWER_PITCH, 0.0F, 0.0F,
                 0.0F, 0.0F);
+    }
+
+    /**
+     * El arco en reposo, agarrado con las dos manos. (o_o)
+     *
+     * <p>Mientras se tensa manda la pose vanilla (BOW_AND_ARROW); en reposo el usuario extranaba
+     * verlo sostenido con ambas manos. Se reusa el hombro de la ballesta un poco mas bajo. (^_^)</p>
+     */
+    public static final float BOW_HOLD = 0.80F;
+
+    public static BodyPose bowHold(float lookPitch, float lookYaw) {
+        return aiming(BOW_HOLD, lookPitch, lookYaw);
     }
 
     /**
@@ -798,17 +833,88 @@ public final class BodyPoses {
     }
 
     /**
-     * La lanza y el tridente: la mano del arma apunta al frente y la otra sostiene el asta. (o_o)
+     * La lanza de la alabarda: la mano del arma apunta al frente y la otra sostiene el asta. (o_o)
      *
      * <p><b>El yaw bajo a proposito.</b> El brazo derecho sale casi paralelo al frente del cuerpo
-     * (yaw -4 en vez de -12, roll 0): asi la punta del arma apunta al frente como la del
-     * tridente y no se abre hacia un costado. (^_^)</p>
+     * (yaw -4 en vez de -12, roll 0): asi la punta del arma apunta al frente y no se abre hacia un
+     * costado. El tridente ya no comparte esta pose: va en una sola mano (ver
+     * {@link #tridentHold()}). (^_^)</p>
      */
     public static BodyPose pikeStance() {
         return new BodyPose(
                 -72.0F, -4.0F, 0.0F,
                 -54.0F, 20.0F, 0.0F,
                 0.0F, 0.0F);
+    }
+
+    /** Ticks que dura el envion del tridente al soltarlo. (o_o) */
+    public static final int TRIDENT_THROW_TICKS = 5;
+
+    /**
+     * El tridente en reposo: <b>casi la posicion sin arma</b>. (o_o)
+     *
+     * <p>El modelo arranca el brazo del arma en el reposo de item (-18) y el libre tambien cuando
+     * hay algo en la main; -8 en los dos deja los brazos en -26, igual que {@link #fistsRest()}.
+     * El brazo se estira recien al estocar: ver {@link #tridentSwing}. (o_o)</p>
+     */
+    public static BodyPose tridentHold() {
+        return new BodyPose(
+                -8.0F, -4.0F, 0.0F,
+                -8.0F, 4.0F, 0.0F,
+                0.0F, 0.0F);
+    }
+
+    /**
+     * El tridente por encima de la cabeza mientras se carga el tiro (boton derecho). (o_o)
+     *
+     * <p>Es la pose de vanilla ({@code THROW_SPEAR}: {@code xRot = base*0.5 - PI}, el brazo por
+     * encima de la cabeza) con el brazo <b>ligeramente mas atras</b>: como el modelo arranca el
+     * brazo del arma en -18, el offset queda en -176 (total -194, unos 14 grados detras de la
+     * vertical). La mano libre queda como en vanilla. (o_o)</p>
+     */
+    public static BodyPose tridentAim(float lookPitch, float lookYaw) {
+        return new BodyPose(
+                -176.0F + lookPitch * 0.25F, lookYaw * 0.25F, 0.0F,
+                0.0F, 0.0F, 0.0F,
+                0.0F, 0.0F);
+    }
+
+    /**
+     * El envion del tridente al soltarlo: el brazo baja de arriba de la cabeza al frente. (o_o)
+     *
+     * @param howFar 0 al soltar (misma pose que {@link #tridentAim}), 1 al final del recorrido
+     */
+    public static BodyPose tridentThrow(float howFar) {
+        return lerpPose(tridentAim(0.0F, 0.0F), new BodyPose(
+                -58.0F, -4.0F, 0.0F,
+                -8.0F, 4.0F, 0.0F,
+                8.0F, -3.0F), howFar);
+    }
+
+    /** howFar del envion para los ticks que le quedan (1..TRIDENT_THROW_TICKS). (o_o) */
+    public static float tridentThrowProgress(int ticksLeft) {
+        if (ticksLeft <= 0) {
+            return 1.0F;
+        }
+        return (TRIDENT_THROW_TICKS - ticksLeft + 1) / (float) TRIDENT_THROW_TICKS;
+    }
+
+    /**
+     * La estocada del tridente: una mano, del reposo al brazo estirado al frente. (o_o)
+     *
+     * <p>Amague con el brazo casi caido (el reposo) y al golpear sale extendido horizontal al
+     * frente con el cuerpo acompasando. (o_o)</p>
+     */
+    public static BodyPose tridentSwing(float windup, float strike) {
+        BodyPose cocked = new BodyPose(
+                16.0F, 8.0F, 4.0F,
+                -4.0F, 0.0F, 0.0F,
+                -5.0F, 5.0F);
+        BodyPose extended = new BodyPose(
+                -72.0F, -4.0F, 0.0F,
+                -8.0F, 10.0F, 0.0F,
+                12.0F, -5.0F);
+        return bodySwing(cocked, extended, windup, strike);
     }
 
     private static BodyPose lerpPose(BodyPose a, BodyPose b, float amount) {
@@ -930,17 +1036,26 @@ public final class BodyPoses {
         return bodySwing(cocked, extended, windup, strike);
     }
 
-    /** El slash horizontal de la hoz con las dos manos, alternando el lado por paridad. (o_o) */
+    /**
+     * La guadana: el amague sube la hoz por encima y bien atras de un lado, y el tajo cae
+     * cruzando al lado contrario con todo el torso. (o_o)
+     *
+     * <p>El lado lo alterna la paridad del seed. Las dos manos van al mango (el pitch y el yaw
+     * del brazo libre acompanan al del arma, un poco menos) y el cuerpo se echa atras en el
+     * amague y cae hacia adelante en el tajo; el arma, dibujada en {@code HoeHold}, acompasa el
+     * barrido con la misma yaw. El resultado es un arco de mas de noventa grados de una cabeza a
+     * la otra, en vez del barrido plano que tenia antes. (o_o)</p>
+     */
     public static BodyPose hoeSwing(int seed, float windup, float strike) {
         float dir = (seed & 1) == 0 ? 1.0F : -1.0F;
         BodyPose cocked = new BodyPose(
-                -34.0F, dir * 24.0F, dir * 6.0F,
-                -34.0F, dir * 24.0F, dir * 6.0F,
-                0.0F, dir * 18.0F);
+                -102.0F, dir * 58.0F, dir * 20.0F,
+                -84.0F, dir * 50.0F, dir * 16.0F,
+                -10.0F, dir * 36.0F);
         BodyPose extended = new BodyPose(
-                -40.0F, -dir * 34.0F, -dir * 12.0F,
-                -40.0F, -dir * 34.0F, -dir * 12.0F,
-                2.0F, -dir * 26.0F);
+                -22.0F, -dir * 74.0F, -dir * 34.0F,
+                -38.0F, -dir * 64.0F, -dir * 28.0F,
+                16.0F, -dir * 42.0F);
         return bodySwing(cocked, extended, windup, strike);
     }
 

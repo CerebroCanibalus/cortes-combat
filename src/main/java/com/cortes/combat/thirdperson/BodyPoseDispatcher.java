@@ -16,6 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.UseAnim;
 
 /**
  * Holds the third-person pose for every player on screen and hands the mixin a frame of it.
@@ -51,6 +52,15 @@ public final class BodyPoseDispatcher {
 
     /** Where the pose is now. Read once a tick. */
     private static final Map<UUID, BodyPose> CURRENT = new HashMap<>();
+
+    /** Ticks del culatazo de la ballesta en tercera persona. (o_o) */
+    private static final int CROSSBOW_RECOIL_TICKS = 6;
+    private static int crossbowRecoil;
+    private static boolean crossbowWasCharged;
+
+    /** Ticks del envion del tridente tras soltar el tiro. (o_o) */
+    private static int spearThrowTicks;
+    private static boolean spearWasUsing;
 
     private BodyPoseDispatcher() {
     }
@@ -153,8 +163,14 @@ public final class BodyPoseDispatcher {
         if (local == null) {
             PREVIOUS.clear();
             CURRENT.clear();
+            crossbowRecoil = 0;
+            crossbowWasCharged = false;
+            spearThrowTicks = 0;
+            spearWasUsing = false;
             return;
         }
+        tickCrossbowRecoil(local);
+        tickSpearThrow(local);
         UUID id = local.getUUID();
         BodyPose pose = poseFor(local);
 
@@ -171,9 +187,55 @@ public final class BodyPoseDispatcher {
         }
     }
 
+    /**
+     * El disparo de la ballesta: cargada -> descargada en un tick de cliente. (o_o)
+     *
+     * <p>La ballesta no tiene perfil de viewmodel, asi que su pose de apuntar es la de vanilla;
+     * lo unico que hay que detectar es el borde del disparo para el culatazo. Se guarda la
+     * transition y se apaga si se cambia de item. (^_^)</p>
+     */
+    private static void tickCrossbowRecoil(AbstractClientPlayer local) {
+        ItemStack stack = local.getMainHandItem();
+        if (!(stack.getItem() instanceof net.minecraft.world.item.CrossbowItem)) {
+            crossbowWasCharged = false;
+            crossbowRecoil = 0;
+            return;
+        }
+        if (crossbowRecoil > 0) {
+            crossbowRecoil--;
+        }
+        boolean charged = net.minecraft.world.item.CrossbowItem.isCharged(stack);
+        if (crossbowWasCharged && !charged) {
+            crossbowRecoil = CROSSBOW_RECOIL_TICKS;
+        }
+        crossbowWasCharged = charged;
+    }
+
+    /** El borde de soltar el tridente: del boton sostenido al envion del tiro. (o_o) */
+    private static void tickSpearThrow(AbstractClientPlayer local) {
+        if (spearThrowTicks > 0) {
+            spearThrowTicks--;
+        }
+        boolean using = local.isUsingItem()
+                && local.getUseItem().getUseAnimation() == UseAnim.SPEAR;
+        if (spearWasUsing && !using) {
+            spearThrowTicks = BodyPoses.TRIDENT_THROW_TICKS;
+        }
+        spearWasUsing = using;
+    }
+
     private static BodyPose poseFor(AbstractClientPlayer local) {
         ItemStack stack = local.getMainHandItem();
         WeaponStats stats = WeaponStats.of(stack);
+        float lookYaw = net.minecraft.util.Mth.wrapDegrees(local.getYRot() - local.yBodyRot);
+        // **Al cargar el tiro del tridente: brazo por encima de la cabeza como vanilla
+        // (`THROW_SPEAR`), un poco mas atras; y un envion corto al soltarlo. (o_o)
+        if (local.isUsingItem() && local.getUseItem().getUseAnimation() == UseAnim.SPEAR) {
+            return BodyPoses.tridentAim(local.getXRot(), lookYaw);
+        }
+        if (spearThrowTicks > 0) {
+            return BodyPoses.tridentThrow(BodyPoses.tridentThrowProgress(spearThrowTicks));
+        }
         // **La postura activa decide la silueta tambien en tercera persona.** Sin esto el brazo
         // usaba siempre el perfil del corte y la lanza se dibujaba como un hachazo. (o_o)
         String stanceMode = com.cortes.combat.platform.ItemStances.modeId(stack);
@@ -210,10 +272,25 @@ public final class BodyPoseDispatcher {
                 viewmodel,
                 twoHanded,
                 local.getXRot(),
-                net.minecraft.util.Mth.wrapDegrees(
-                        local.getYRot() - local.yBodyRot),
+                lookYaw,
                 stanceMode,
                 CrosshairPresence.inCombat()));
+        // **La ballesta recien disparada**: mantiene el hombro a la mirada y suma el culatazo
+        // durante los ticks del reloj. (^_^)
+        if (crossbowRecoil > 0
+                && stack.getItem() instanceof net.minecraft.world.item.CrossbowItem) {
+            float how = Math.max(0.0F, Math.min(1.0F,
+                    crossbowRecoil / (float) CROSSBOW_RECOIL_TICKS));
+            return BodyPoses.aiming(how, local.getXRot(), lookYaw)
+                    .plus(BodyPoses.recoil(how));
+        }
+        // **El arco en reposo, en las dos manos.** Mientras se tensa manda la pose vanilla
+        // BOW_AND_ARROW (PoseSolver ya no la pisa); quieto, el jugador lo sostiene con las dos
+        // manos como antes. (o_o)
+        if (stack.getItem() instanceof net.minecraft.world.item.BowItem
+                && !local.isUsingItem()) {
+            return BodyPoses.bowHold(local.getXRot(), lookYaw);
+        }
         // **El golpe sonico REEMPLAZA la pose del cuerpo.** Los dos punos al pecho y los brazos
         // abiertos usan las dos manos y el torso: sumarlos a la pose del arma (que en los guantes
         // es un puno normal) daria un cuerpo con dos intenciones a la vez. Misma regla que el
@@ -233,6 +310,26 @@ public final class BodyPoseDispatcher {
                 : main.withLeftArm(offhand.weaponArmOnTheLeftArm());
     }
 
+    /**
+     * Cuanto del tajo de la azada hay que dibujar: 0 en reposo, 1 en el tajo. (o_o)
+     *
+     * <p>Sale del reloj del cuerpo (windup + strike) y no de la pose: la pose tambien se mueve
+     * con la mirada y el reposo de dos manos, y leer de ahi confundiria "mirar arriba" con
+     * "estar golpeando". (o_o)</p>
+     */
+    public static float hoeSlashAmount(AbstractClientPlayer player) {
+        if (player == null) {
+            return 0.0F;
+        }
+        if (player != Minecraft.getInstance().player) {
+            return RemotePoseStates.hoeSlashAmount(player.getId());
+        }
+        ViewModelInput frame = ItemViewModel.frame();
+        return HoeHold.slashAmount(
+                Math.max(frame.bodyWindup(), frame.windup()),
+                Math.max(frame.bodyStrike(), frame.strike()));
+    }
+
     /** Drops a player, so a disconnect does not leak two entries. */
     public static void forget(UUID id) {
         PREVIOUS.remove(id);
@@ -242,6 +339,8 @@ public final class BodyPoseDispatcher {
     public static void clear() {
         PREVIOUS.clear();
         CURRENT.clear();
+        spearThrowTicks = 0;
+        spearWasUsing = false;
     }
 
     /** How many players have a pose. For the debug readout. */

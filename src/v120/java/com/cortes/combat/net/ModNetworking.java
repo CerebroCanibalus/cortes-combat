@@ -180,6 +180,60 @@ public final class ModNetworking {
         CHANNEL.messageBuilder(DesfaseSyncPayload.class, id++)
                 .encoder(DesfaseSyncPayload::encode).decoder(DesfaseSyncPayload::decode)
                 .consumerMainThread(ModNetworking::handleDesfaseSync).add();
+        // El debug visual del Warden, al final: los ids van por posicion. (o_o)
+        CHANNEL.messageBuilder(WardenDebugPayload.class, id++)
+                .encoder(WardenDebugPayload::encode).decoder(WardenDebugPayload::decode)
+                .consumerMainThread(ModNetworking::handleWardenDebug).add();
+        // La config de comida para tooltip y HUD, al final: los ids van por posicion. (o_o)
+        CHANNEL.messageBuilder(MealSettingsPayload.class, id++)
+                .encoder(MealSettingsPayload::encode).decoder(MealSettingsPayload::decode)
+                .consumerMainThread(ModNetworking::handleMealSettings).add();
+        // La digestion del jugador para el HUD, despues de la config de comida. (o_o)
+        CHANNEL.messageBuilder(MealStatePayload.class, id++)
+                .encoder(MealStatePayload::encode).decoder(MealStatePayload::decode)
+                .consumerMainThread(ModNetworking::handleMealState).add();
+        // El movimiento propio del jugador para el Warden, la ultima: los ids van por posicion. (o_o)
+        CHANNEL.messageBuilder(WardenMovePayload.class, id++)
+                .encoder(WardenMovePayload::encode).decoder(WardenMovePayload::decode)
+                .consumerMainThread(ModNetworking::handleWardenMove).add();
+    }
+
+    /** El movimiento propio del jugador: un booleano de borde. (o_o) */
+    private static void handleWardenMove(WardenMovePayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> {
+            ServerPlayer player = context.getSender();
+            if (player != null) {
+                com.cortes.combat.warden.WardenMoveInput.setMoving(player, payload.moving());
+            }
+        });
+        context.setPacketHandled(true);
+    }
+
+    /** La config de comida: la puerta del cliente la guarda para tooltip y HUD. (o_o) */
+    private static void handleMealSettings(MealSettingsPayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> com.cortes.combat.client.SyncedSettings.acceptMeal(
+                payload.survivalRework(), payload.satietyTicksPerNutrition()));
+        context.setPacketHandled(true);
+    }
+
+    /** La digestion: el cliente guarda los dos numeros y el HUD dibuja. (o_o) */
+    private static void handleMealState(MealStatePayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> com.cortes.combat.client.ClientMealState.accept(payload));
+        context.setPacketHandled(true);
+    }
+
+    /** El debug visual del Warden: el cliente guarda la foto y el renderer dibuja lineas. (o_o) */
+    private static void handleWardenDebug(WardenDebugPayload payload,
+            java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+        net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> com.cortes.combat.client.WardenDebugClient.accept(payload));
+        context.setPacketHandled(true);
     }
 
     /** El espejo del Desfase: el cliente lo guarda por id para el aura y las replicas. (o_o) */
@@ -278,7 +332,12 @@ public final class ModNetworking {
             java.util.function.Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
         net.minecraftforge.network.NetworkEvent.Context context = ctx.get();
         context.enqueueWork(() -> {
-            com.cortes.combat.client.ClientInfested.mark(payload.entityId());
+            // **Id negativo = curo**: misma forma del payload que el gemelo de 1.21.1. (o_o)
+            if (payload.entityId() < 0) {
+                com.cortes.combat.client.ClientInfested.unmark(-payload.entityId());
+            } else {
+                com.cortes.combat.client.ClientInfested.mark(payload.entityId());
+            }
             if (com.cortes.combat.config.ClientConfig.DEBUG.get()) {
                 com.cortes.combat.CortesCombat.LOGGER.info(
                         "[warden] tinte en el cliente: id {}", payload.entityId());

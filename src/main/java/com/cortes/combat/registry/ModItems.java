@@ -159,7 +159,12 @@ public final class ModItems {
      * de arcabuz. Lo que hace vive en la tabla de {@code CrossbowModule}, no en el item.</p>
      */
     public static final DeferredItem<CrossbowModuleItem> CROSSBOW_MODULE =
-            ITEMS.registerItem("crossbow_module", CrossbowModuleItem::new);
+            ITEMS.registerItem("crossbow_module", CrossbowModuleItem::new, new Item.Properties().stacksTo(8));
+
+    /** La Plantilla de Refuerzo de Ballesta: un item y cuatro niveles. (o_o) */
+    public static final DeferredItem<com.cortes.combat.item.CrossbowTemplateItem> CROSSBOW_TEMPLATE =
+            ITEMS.registerItem("crossbow_template",
+                    com.cortes.combat.item.CrossbowTemplateItem::new);
 
     private static final Map<String, DeferredItem<? extends Item>> WEAPONS = new LinkedHashMap<>();
 

@@ -190,12 +190,14 @@ class WardenDigUndergroundTest {
         String engine = source(ROOT.resolve("warden/WardenEngine.java"));
         assertTrue(engine.contains("Attributes.MOVEMENT_SPEED") && engine.contains("tuning.speed()"),
                 "la velocidad del Warden no sale del balance");
-        assertTrue(WardenTuning.DESIGN.speed() <= 0.192D,
-                "la velocidad de diseno volvio a subir: el jefe alcanza al jugador caminando");
-        // **Y la de la pelea, un 30 % arriba y todavia por debajo.** Las dos tienen que viajar. (o_o)
+        assertTrue(WardenTuning.DESIGN.speed() <= 0.2496D
+                        && WardenTuning.DESIGN.speed() >= 0.24D,
+                "la velocidad de diseno no es el +30% aprobado (0,192 -> 0,2496)");
+        // **Y la de la pelea, tambien +30 % y todavia por debajo.** Las dos tienen que viajar. (o_o)
         assertTrue(WardenTuning.DESIGN.bossSpeed() > WardenTuning.DESIGN.speed()
-                        && WardenTuning.DESIGN.bossSpeed() <= 0.208D,
-                "la fase 2 no tiene su propia velocidad o se fue arriba del jugador");
+                        && WardenTuning.DESIGN.bossSpeed() <= 0.2704D
+                        && WardenTuning.DESIGN.bossSpeed() >= 0.26D,
+                "la fase 2 no tiene su velocidad del +30% (0,208 -> 0,2704)");
         for (String leg : new String[] { "main", "v120" }) {
             String config = source(Path.of("src", leg, "java", "com", "cortes", "combat", "config",
                     "ServerConfig.java"));

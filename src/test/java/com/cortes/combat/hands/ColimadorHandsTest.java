@@ -39,8 +39,9 @@ class ColimadorHandsTest {
                         && solver.contains("state.reads(Channel.IGNITE)"),
                 "en tercera persona el Colimador no sigue la mirada con el hombro exacto de la ballesta");
         assertTrue(!solver.contains("BodyPoses.loweredForColimador()")
-                        && !solver.contains("BodyPoses.supportingHaft()"),
-                "el Colimador no puede bajar el hombro ni mover solo la mano libre: el apuntado tiene que ser el de la ballesta");
+                        && solver.contains("state.weapon() == WeaponProfile.ARCABUZ")
+                        && solver.contains("BodyPoses.supportingHaft()"),
+                "el apoyo de la mano izquierda va solo para el arcabuz; el Colimador conserva el hombro puro de la ballesta");
         for (String leg : new String[]{"src/main/java", "src/v120/java"}) {
             String mixin = SourceCode.strip(Path.of(leg, "com", "cortes", "combat", "mixin",
                     "PlayerModelMixin.java"));

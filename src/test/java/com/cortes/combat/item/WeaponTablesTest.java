@@ -81,6 +81,8 @@ class WeaponTablesTest {
         assertSame(SpecialType.NONE, WeaponTables.special(WeaponProfile.DAGGER));
         assertSame(SpecialType.NONE, WeaponTables.special(WeaponProfile.WARHAMMER),
                 "the warhammer is the commitment weapon, and a right button would take that away");
+        assertSame(SpecialType.NONE, WeaponTables.special(WeaponProfile.HOE),
+                "la azada tenia el MULTI_HIT de la alabarda y el playtest lo reporto: sin click derecho");
     }
 
     /**

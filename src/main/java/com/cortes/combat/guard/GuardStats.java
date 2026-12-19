@@ -112,10 +112,38 @@ public final class GuardStats {
         // **El bloqueo de la offhand se deshabilita si la main no es bloqueable.**
         // La regla vive en HandRules (pura, testeada) y aqui solo se le pasan los tres
         // hechos: que manos tiene el arma de la main, si pelea, y si puede cubrir.
+        // **El escudo en la offhand SIEMPRE cubre**, sea lo que sea la main (espada, hacha,
+        // arma de dos manos o nada). Va antes de la regla de la offhand a proposito. (o_o)
+        if (com.cortes.combat.platform.ShieldSeams.canShieldBlock(off.item())) {
+            return withPartner(off, main);
+        }
         if (!offhandMayBlock(main)) {
             return main;
         }
-        return off.canGuard() && off.profile().points() > main.profile().points() ? off : main;
+        Resolved chosen = off.canGuard() && off.profile().points() > main.profile().points()
+                ? off : main;
+        Resolved partner = chosen == off ? main : off;
+        // **Escudo + espada suman sus puntos de guardia** (3 + 1 = 4): el perfil base sigue
+        // siendo el del escudo (arco, regen y stun) y el item devuelto es el escudo (su
+        // cooldown). Solo cuando uno es el escudo y el otro una guardia de espada; dos escudos
+        // o un escudo con algo sin guardia no suman. (o_o)
+        if (com.cortes.combat.platform.ShieldSeams.canShieldBlock(chosen.item())) {
+            return withPartner(chosen, partner);
+        }
+        return chosen;
+    }
+
+    /** Suma la guardia de la otra mano al escudo si es una espada (o guardia ajena no-escudo). (o_o) */
+    private static Resolved withPartner(Resolved shield, Resolved partner) {
+        if (!partner.canGuard()
+                || com.cortes.combat.platform.ShieldSeams.canShieldBlock(partner.item())) {
+            return shield;
+        }
+        GuardProfile base = shield.profile();
+        return new Resolved(new GuardProfile(
+                GuardRules.combinedGuardPoints(base.points(), partner.profile().points()),
+                base.arcDegrees(), base.regenTicks(), base.stunTicks()),
+                shield.item());
     }
 
     /**
@@ -125,6 +153,12 @@ public final class GuardStats {
      * pure and has no idea what an item is; this method is the one that knows.</p>
      */
     private static boolean offhandMayBlock(Resolved main) {
+        // **La mano vacia no pelea** (aunque el puno desnudo sea un arma): el kit clasico
+        // escudo en la offhand y nada en la main tiene que cubrir. Sin esto WeaponStats.of(empty)
+        // resolvia UNARMED -> fights true y el escudo solito quedaba inutilizable. (o_o)
+        if (main.item().isEmpty()) {
+            return true;
+        }
         WeaponProfile profile = com.cortes.combat.attack.WeaponStats.of(main.item()).profile();
         HandPolicy policy = HandRules.policyOf(profile);
         boolean fights = com.cortes.combat.item.WeaponKinds.fights(profile);

@@ -3,8 +3,11 @@ package com.cortes.combat.guard;
 import com.cortes.combat.platform.CombatState;
 
 import com.cortes.combat.attack.AttackCooldown;
+import com.cortes.combat.attack.WeaponStats;
 import com.cortes.combat.core.CombatFeedback;
 import com.cortes.combat.core.weapon.GuardProfile;
+import com.cortes.combat.core.weapon.WeaponProfile;
+import com.cortes.combat.platform.ShieldSeams;
 import com.cortes.combat.enchant.CombatEnchantRules;
 import com.cortes.combat.enchant.CombatEnchantments;
 import com.cortes.combat.state.GuardFree;
@@ -20,6 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import com.cortes.combat.config.ModGameRules;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -131,6 +135,29 @@ public final class GuardHandler {
     }
 
     /**
+     * Los ticks efectivos entre puntos de aguante, con los dos buffs de escudo: el x1,5 del
+     * escudo y el +5% por tier de la espada que se lleva en las manos. (o_o)
+     */
+    public static int regenTicks(Player player, GuardStats.Resolved guard) {
+        boolean shield = ShieldSeams.canShieldBlock(guard.item());
+        float swordBonus = swordTierBonus(player);
+        float speedup = GuardRules.recoverySpeedup(shield, swordBonus >= 0.0F, swordBonus);
+        return GuardRules.recoveryTicks(guard.profile().regenTicks(), speedup);
+    }
+
+    /** El mayor bonus de tier entre las espadas en las manos; -1 si no hay ninguna. (o_o) */
+    private static float swordTierBonus(Player player) {
+        float best = -1.0F;
+        for (ItemStack stack : new ItemStack[]{player.getMainHandItem(), player.getOffhandItem()}) {
+            if (stack.getItem() instanceof SwordItem sword
+                    && WeaponStats.of(stack).profile() == WeaponProfile.SWORD) {
+                best = Math.max(best, sword.getTier().getAttackDamageBonus());
+            }
+        }
+        return best;
+    }
+
+    /**
      * Whether the guard is up right now, from the server's own numbers and nothing else.
      *
      * <p>Shared by the two things that have to agree on it: refusing the raise in
@@ -190,6 +217,17 @@ public final class GuardHandler {
         }
         UseAnim anim = entity.getUseItem().getUseAnimation();
         return anim == UseAnim.EAT || anim == UseAnim.DRINK;
+    }
+
+    /**
+     * Whether the player is drinking: a drink is never interrupted by damage, unlike solid
+     * food. Same rule as the shared twin. (o_o)
+     */
+    public static boolean isDrinking(LivingEntity entity) {
+        if (!entity.isUsingItem()) {
+            return false;
+        }
+        return entity.getUseItem().getUseAnimation() == UseAnim.DRINK;
     }
 
     /** Whether the item being used is a blocking one, which is the only use a guard cancels. */
@@ -335,7 +373,7 @@ public final class GuardHandler {
             int cost = CombatEnchantRules.astilladoraCost(CombatEnchantments.level(
                     player.level().registryAccess(), guard.item(),
                     CombatEnchantments.ASTILLADORA));
-            after = state.block(guard.profile().regenTicks(), cost);
+            after = state.block(regenTicks(player, guard), cost);
             CombatState.setGuard(player, after);
         }
         CombatState.setLastBlock(player,
@@ -463,7 +501,7 @@ public final class GuardHandler {
             return;
         }
         CombatState.setGuard(player,
-                state.breakGuard(guard.profile().regenTicks()));
+                state.breakGuard(regenTicks(player, guard)));
         stagger(player, guard, guard.profile().stunTicks());
 
         // **Y la camara lo dice, que es lo que hacia falta.** La guardia rota ya tiene su sonido y su

@@ -103,6 +103,10 @@ public class ArcabuzGuiIconMixin {
         BakedModel icon;
         if (itemStack.is(ModItems.ARCABUZ.get())) {
             icon = ArcabuzModelProperties.iconModel();
+        } else if (itemStack.is(ModItems.COLIMADOR.get())) {
+            // **El Colimador nuevo tiene su sprite plano** (`colimador_icon.png`): en la ranura y
+            // el hotbar se dibuja el sprite, en la mano sigue el modelo 3D. (^_^)
+            icon = FlatInventoryIcon.colimadorIcon();
         } else if (itemStack.getItem() instanceof GloveItem) {
             // **Los guanteletes, con la misma regla y otro dibujo.** El sprite plano se llama
             // `*_guantes` y el modelo de la mano `*_guantelete`; en una ranura se dibuja el

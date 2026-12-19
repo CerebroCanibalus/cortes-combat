@@ -114,6 +114,12 @@ public final class CombatTicker {
             // los gates de input mandan swings a un server que los ignora.
             CombatPackets.sendToPlayer(player, new ServerSettingsPayload(
                     com.cortes.combat.config.ServerConfig.settings(player.level())));
+            // **Y la config de comida**, igual que la otra pata. (o_o)
+            CombatPackets.sendToPlayer(player,
+                    new com.cortes.combat.net.MealSettingsPayload(
+                            com.cortes.combat.config.ServerConfig.survivalRework(),
+                            com.cortes.combat.config.ServerConfig.tuning()
+                                    .satietyTicksPerNutrition()));
         }
     }
 
@@ -214,7 +220,8 @@ public final class CombatTicker {
 
         boolean regenPaused = GuardRules.regenPaused(settled.held(), staggered);
 
-        GuardState ticked = settled.tick(profile.regenTicks(), regenPaused);
+        int regenTicks = GuardHandler.regenTicks(player, resolved);
+        GuardState ticked = settled.tick(regenTicks, regenPaused);
         if (ticked != settled) {
             CombatState.setGuard(player, ticked);
         }

@@ -561,7 +561,7 @@ if (!mc121) {
         // Versiona las reglas: el Sync es up-to-date por contenido de entradas, y un cambio solo
         // en el closure del filter no lo invalida. Sin esto, editar las reglas recompila con el
         // arbol viejo y los errores mienten. (μ_μ)
-                                inputs.property('renameRules', 'v35-drink-twin');
+                                inputs.property('renameRules', 'v38-warden-move');
         // Tres reglas en orden de especificidad, porque el rename 20.1->20.2 no fue un
         // prefijo plano: bus.api cambio de nombre (eventbus) y el `neoforge` del medio se cayo.
         // Un reemplazo ciego de `net.neoforged` produce `net.minecraftforge.neoforge`, que no
@@ -612,11 +612,16 @@ if (!mc121) {
                 // El renderer del preview usa `vertex/color/normal/endVertex` en 1.20.1 y
                 // `addVertex/setColor/setNormal` en 1.21.1: mismo dibujo, API distinta. (o_o)
                 'com/cortes/combat/client/ProjectilePreviewRenderer.java',
+                // La cuerda del Arpon: la API del vertice tambien cambia entre patas.
+                'com/cortes/combat/client/CrossbowRopeRenderer.java',
                 // La cinta del rastro: mismo shader y misma textura, distinta API de vertice y
                 // de cierre del mesh. Ver `ArrowTrailRenderer` de la pata. (o_o)
                 'com/cortes/combat/client/ProjectileTrailRenderer.java',
                 // El flujo de la textura de sculk: setUv en 1.21.1, uv + endVertex en 1.20.1. (o_o)
                 'com/cortes/combat/client/SculkFlowBuffer.java',
+                // El debug del Warden: misma geometria de lineas; cambia la API del vertice y el
+                // paquete de eventos (Forge vs NeoForge). (o_o)
+                'com/cortes/combat/client/WardenDebugRenderer.java',
                 'com/cortes/combat/config/ClientConfig.java',
                 'com/cortes/combat/config/ServerConfig.java',
                 'com/cortes/combat/registry/ModCreativeTabs.java',
@@ -666,6 +671,7 @@ if (!mc121) {
                 // El espejo del Desfase tambien cambia de puerta: CustomPacketPayload en 1.21.1,
                 // record con encode/decode en 1.20.1. (o_o)
                 'com/cortes/combat/net/DesfaseSyncPayload.java',
+                'com/cortes/combat/net/WardenDebugPayload.java',
                 'com/cortes/combat/net/ColimadorTriggerPayload.java',
                 'com/cortes/combat/client/ColimadorBeamRenderer.java',
                 'com/cortes/combat/client/AstralVisionEffect.java',
@@ -751,6 +757,8 @@ if (!mc121) {
                 // (o_o)
                 'com/cortes/combat/mixin/CrossbowItemMixin.java',
                 'com/cortes/combat/mixin/ProjectileWeaponShotMixin.java',
+                // La sincronizacion del perno: defineSynchedData cambia de firma entre patas.
+                'com/cortes/combat/mixin/AbstractArrowCrossbowMixin.java',
                 'com/cortes/combat/ranged/BowInterrupt.java',
                 // Los dos modulos de impacto: `ProjectileImpactEvent` cambia de paquete y el enum
                 // de explosion cambia de nombre entre patas. (o_o)
@@ -844,7 +852,17 @@ if (!mc121) {
                 'com/cortes/combat/net/WardenEmergePayload.java',
                 'com/cortes/combat/anim/EntityAnimationPayload.java',
                 'com/cortes/combat/net/WardenSonicStatePayload.java',
-                'com/cortes/combat/client/OffhandCooldownLayer.java']
+                'com/cortes/combat/client/OffhandCooldownLayer.java',
+                // La digestion del rework de comida: FoodData, el item de comer, el jugador que
+                // come, la vista de comida y el subrayado del HUD tienen cuerpo 1.20.1 propio. (o_o)
+                'com/cortes/combat/mixin/FoodDataMixin.java',
+                'com/cortes/combat/mixin/ItemFoodUseMixin.java',
+                'com/cortes/combat/mixin/PlayerEatMixin.java',
+                'com/cortes/combat/platform/MealView.java',
+                'com/cortes/combat/net/MealStatePayload.java',
+                'com/cortes/combat/net/MealSettingsPayload.java',
+                'com/cortes/combat/net/WardenMovePayload.java',
+                'com/cortes/combat/client/MealUnderlineLayer.java']
         into('java') {
             from(rootProject.file('src/main/java')) {
                 include '**/*.java'

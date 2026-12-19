@@ -156,8 +156,8 @@ class WardenVomitWiringTest {
                     leg + ": los brotes del charco volvieron a cobrar ademas del impacto");
             String config = source(Path.of("src", leg, "java", "com", "cortes", "combat", "config",
                     "ServerConfig.java"));
-            assertTrue(config.contains("\"wardenVomitDamage\", 9.0D"),
-                    leg + ": falta la clave del dano del gob (9,0)");
+            assertTrue(config.contains("\"wardenVomitDamage\", 11.7D"),
+                    leg + ": falta la clave del dano del gob (11,7)");
         }
 
         String animations = source(ROOT.resolve("client/WardenAnimations.java"));

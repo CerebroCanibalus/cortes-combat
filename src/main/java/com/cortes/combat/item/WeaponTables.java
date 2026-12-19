@@ -477,14 +477,10 @@ KNOCKBACK.put(WeaponProfile.HOE, new KnockbackProfile(0.06F, 0.01F));
         SPECIAL.put(WeaponProfile.SHOVEL, SpecialType.NONE);
         SPECIAL.put(WeaponProfile.MACE, SpecialType.NONE);
         SPECIAL.put(WeaponProfile.TRIDENT, SpecialType.NONE);
-        // **The hoe sweeps, and it is the halberd's own special.** It is the one tool that fights
-        // with an area and a wide, cheap arc -- and a sweep is exactly "everything in the arc",
-        // which is what its six-target clearing motion already is. It is `MULTI_HIT` and not the
-        // enum's `SWEEP` value: the halberd's right button *is* `MULTI_HIT` (see
-        // `SpecialHandler#sweep`), and the `SWEEP` member is a leftover from the vanilla-shovel
-        // rework that nothing reads. Sharing the special is the whole point -- a second area attack
-        // with its own price would be a second number to learn for the same motion.
-        SPECIAL.put(WeaponProfile.HOE, SpecialType.MULTI_HIT);
+        // **La azada ya no tiene barrido.** Tenia copiado el `MULTI_HIT` de la alabarda y el
+        // playtest lo reporto: el click derecho no debe tener habilidad. Su golpe de area es el
+        // izquierdo (seis objetivos); la mano derecha queda libre. (o_o)
+        SPECIAL.put(WeaponProfile.HOE, SpecialType.NONE);
         // The three families of the mod that answer the right button.
         SPECIAL.put(WeaponProfile.ROPERA, SpecialType.LUNGE);
         // **La alabarda conserva su fila por compatibilidad**, pero el cliente ya no manda su

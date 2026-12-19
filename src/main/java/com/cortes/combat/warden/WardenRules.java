@@ -19,6 +19,15 @@ public final class WardenRules {
     /** El aggro se mide de cero a cien: cien dispara la fase 2. Escala, no numero de balance. (o_o) */
     public static final int AGGRO_MAX = 100;
 
+    /** Radio en bloques en que el Warden siente el propio movimiento del jugador. (o_o) */
+    public static final double FEEL_MOVE_RADIUS = 1.5D;
+
+    /** El cuadrado del radio, para comparar distancias sin raiz. (o_o) */
+    public static final double FEEL_MOVE_RADIUS_SQR = FEEL_MOVE_RADIUS * FEEL_MOVE_RADIUS;
+
+    /** Amenaza por muestreo del movimiento propio: 34 x 3 = 102, tope 100 en unos 3 s. (o_o) */
+    public static final int FEEL_MOVE_THREAT = 34;
+
     /**
      * A quien esta enojado el Warden, dado los dos medidores.
      *
@@ -61,17 +70,99 @@ public final class WardenRules {
         return clamp(current - Math.max(0, decay), 0, AGGRO_MAX);
     }
 
+    /** Si el Warden siente al jugador moverse por su cuenta a menos de 1.5 bloques. (o_o) */
+    public static boolean feelsMovement(double distanceSqr, boolean selfMoving) {
+        return selfMoving && distanceSqr < FEEL_MOVE_RADIUS_SQR;
+    }
+
     /**
      * La distancia a la que cae el punto de interes, segun el aggro.
      *
-     * <p><b>Lineal y a proposito:</b> a aggro cero cae a {@code poiFarBlocks}; a aggro maximo cae a
-     * {@code poiNearBlocks}. El Warden no sabe donde estas, pero "intuye" una zona, y esa zona se te
-     * pega a medida que el ruido sube. Es la version honesta del olfato de vanilla: no es trampa, es
-     * una pista que mejora. (o_o)</p>
+     * <p><b>A mas aggro, cada vez mas certera:</b> la curva es de salida rapida (ease-out), no una
+     * recta. A aggro cero cae a {@code poiFarBlocks}; a aggro maximo, a {@code poiNearBlocks}; a
+     * mitad de camino ya esta bastante mas cerca que el punto medio. El Warden no sabe donde estas,
+     * pero "intuye" una zona, y esa zona se te pega a medida que el ruido sube. Es la version
+     * honesta del olfato de vanilla: no es trampa, es una pista que mejora. (o_o)</p>
      */
     public static double poiDistance(int aggro, WardenTuning tuning) {
-        float t = clamp01(aggro / (float) AGGRO_MAX);
+        float t = clueProgress(aggro);
         return tuning.poiFarBlocks() + (tuning.poiNearBlocks() - tuning.poiFarBlocks()) * t;
+    }
+
+    /**
+     * La distancia de la <b>primera pista</b> tras aparecer: siempre muy certera. (o_o)
+     *
+     * <p>Es el gancho de apertura: el Warden recien llegado "siente" al jugador una vez cerca
+     * aunque su medidor este en cero; de ahi para adelante las pistas vuelven a la curva del
+     * aggro y con poco aggro caen lejos. (o_o)</p>
+     */
+    public static double poiDistance(int aggro, WardenTuning tuning, boolean firstHint) {
+        return firstHint ? firstHintDistance(tuning) : poiDistance(aggro, tuning);
+    }
+
+    /** La distancia de la primera pista: la mitad del radio cercano, con piso de dos bloques. (o_o) */
+    public static double firstHintDistance(WardenTuning tuning) {
+        return Math.max(2.0D, tuning.poiNearBlocks() * 0.5D);
+    }
+
+    /** Ticks entre pistas con aggro cero: pocas y lejanas. (o_o) */
+    public static final int POI_SLOW_TICKS = 120;
+
+    /** Ticks entre pistas con aggro al tope: frecuentes. (o_o) */
+    public static final int POI_FAST_TICKS = 40;
+
+    /**
+     * Cada cuantos ticks llega una pista: <b>mas comunes con mas aggro</b>. (o_o)
+     *
+     * <p>A aggro cero espera {@link #POI_SLOW_TICKS}; al tope, {@link #POI_FAST_TICKS}. La misma
+     * curva ease-out del punto de interes: cada punto de aggro compra mas frecuencia que el
+     * anterior. (o_o)</p>
+     */
+    public static int poiInterval(int aggro) {
+        float t = clueProgress(aggro);
+        return Math.round(POI_SLOW_TICKS + (POI_FAST_TICKS - POI_SLOW_TICKS) * t);
+    }
+
+    /** El progreso de pista 0..1, ease-out: 1 - (1 - t)^2. (o_o) */
+    private static float clueProgress(int aggro) {
+        float t = clamp01(aggro / (float) AGGRO_MAX);
+        return 1.0F - (1.0F - t) * (1.0F - t);
+    }
+
+    /** Ticks que dura la racha de sonidos: <b>3 s</b>. Pasado esto, el bono se reinicia. (o_o) */
+    public static final int SOUND_STREAK_WINDOW_TICKS = 60;
+
+    /** Tope de la racha: el bono aumenta por sonido consecutivo pero no crece sin limite. (o_o) */
+    public static final int SOUND_STREAK_CAP = 6;
+
+    /**
+     * La racha nueva tras un sonido: <b>sigue si el anterior fue hace menos de 3 s</b>. (o_o)
+     *
+     * <p>Cada sonido reinicia la ventana; si el anterior fue hace 3 s o mas, la racha vuelve a 1
+     * y el siguiente sonido cobra la misma cantidad base de aggro que el primero. (o_o)</p>
+     */
+    public static int soundStreak(int previous, long lastTick, long now) {
+        if (lastTick >= 0L && now >= lastTick
+                && now - lastTick < SOUND_STREAK_WINDOW_TICKS) {
+            return Math.min(Math.max(previous, 0) + 1, SOUND_STREAK_CAP);
+        }
+        return 1;
+    }
+
+    /**
+     * La amenaza de un sonido con racha: <b>base + un medio de la base por cada sonido seguido</b>.
+     * (o_o)
+     *
+     * <p>El primero paga la base; el segundo suma un 50 %, el tercero otro 50 %, y asi hasta
+     * {@link #SOUND_STREAK_CAP}. Un sonido aislado vuelve a valer la base. (o_o)</p>
+     */
+    public static int soundThreat(int base, int streak) {
+        int b = Math.max(0, base);
+        if (b == 0) {
+            return 0;
+        }
+        int s = Math.max(1, Math.min(streak, SOUND_STREAK_CAP));
+        return b + Math.max(1, b / 2) * (s - 1);
     }
 
     /**

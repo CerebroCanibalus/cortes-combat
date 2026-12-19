@@ -145,6 +145,10 @@ class ServerSettingsWiringTest {
         int colimadorBeam = networking.indexOf("messageBuilder(ColimadorBeamPayload.class");
         int colimadorTrigger = networking.indexOf("messageBuilder(ColimadorTriggerPayload.class");
         int desfaseSync = networking.indexOf("messageBuilder(DesfaseSyncPayload.class");
+        int wardenDebug = networking.indexOf("messageBuilder(WardenDebugPayload.class");
+        int mealSettings = networking.indexOf("messageBuilder(MealSettingsPayload.class");
+        int mealState = networking.indexOf("messageBuilder(MealStatePayload.class");
+        int wardenMove = networking.indexOf("messageBuilder(WardenMovePayload.class");
         assertTrue(settings > 0, "el mensaje tiene que estar registrado en el canal");
         assertTrue(request > settings,
                 "**el mensaje de la config no se puede mover.** Los ids se asignan por posicion, "
@@ -174,11 +178,19 @@ class ServerSettingsWiringTest {
         assertTrue(colimadorTrigger > colimadorBeam,
                 "y el gatillo del boton izquierdo del Colimador, despues del haz");
         assertTrue(desfaseSync > colimadorTrigger,
-                "y el espejo del Desfase Astral, el ultimo que se agrego");
+                "y el espejo del Desfase Astral, despues del gatillo");
+        assertTrue(wardenDebug > desfaseSync,
+                "y el debug visual del Warden, el ultimo que se agrego antes de la comida");
+        assertTrue(mealSettings > wardenDebug,
+                "y la config de comida, despues del debug del Warden");
+        assertTrue(mealState > mealSettings,
+                "y el estado de digestion, despues de la config de comida");
+        assertTrue(wardenMove > mealState,
+                "y el movimiento propio del jugador para el Warden, despues de la digestion");
 
-        assertEquals(-1, networking.substring(desfaseSync).replace(
-                        "messageBuilder(DesfaseSyncPayload.class", "").indexOf("messageBuilder("),
-                "**y el ULTIMO tiene que ser el espejo del Desfase.** Un id desconocido en un "
+        assertEquals(-1, networking.substring(wardenMove).replace(
+                        "messageBuilder(WardenMovePayload.class", "").indexOf("messageBuilder("),
+                "**y el ULTIMO tiene que ser el movimiento propio del jugador para el Warden.** Un id desconocido en un "
                         + "canal de Forge se loguea y se tira (verificado en el fuente de 47.4.28, "
                         + "IndexedMessageCodec#consume), asi que un cliente con un jar anterior no "
                         + "se desconecta -- pero solo si el id que le llega es el nuevo y no uno "

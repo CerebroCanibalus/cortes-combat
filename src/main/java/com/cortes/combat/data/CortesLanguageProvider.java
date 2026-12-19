@@ -81,52 +81,84 @@ public class CortesLanguageProvider extends LanguageProvider {
         // an English word already, and DESIGN.md calls the item that way, so there is no Spanish
         // version of it to choose.
         addItem(ModItems.ARCABUZ, "Arcabuz");
-        addItem(ModItems.COLIMADOR, "Colimador");
+        // **El Colimador es interpretacion en ingles, no calco.** "Collimator" es el termino
+        // tecnico y no dice nada de esta arma; "Dreadlens" le da el peso opresivo e imponente del
+        // nombre espanol y conserva la lente. La Larvikita se queda igual en los dos idiomas a
+        // proposito: el nombre es el enigma. (o_o)
+        addItem(ModItems.COLIMADOR, spanish ? "Colimador" : "Dreadlens");
         addItem(ModItems.LARVIKITA, "Larvikita");
         addItem(ModItems.LENTE_AMATISTA, spanish ? "Lente de Amatista" : "Amethyst Lens");
         addItem(ModItems.FIRESTONE, "Firestone");
-        // **El kit de mejora, y sus seis variantes.** El item es uno: la clave del nombre es una
-        // sola y el modulo se lee en el tooltip, con su color. (o_o)
+        // **El kit, la plantilla y los diez modulos.** El item es uno y el modulo se lee
+        // en el tooltip, con su color. (o_o)
         addItem(ModItems.CROSSBOW_MODULE,
                 spanish ? "Kit de Mejora de Ballesta" : "Crossbow Upgrade Kit");
+        addItem(ModItems.CROSSBOW_TEMPLATE,
+                spanish ? "Plantilla de Refuerzo de Ballesta"
+                        : "Crossbow Reinforcement Template");
         add("tooltip.cortescombat.module.empty", spanish ? "Kit vacio" : "Empty kit");
         add("tooltip.cortescombat.module_line", spanish ? "Mejora: %s" : "Upgrade: %s");
         add("tooltip.cortescombat.crossbow_cursed",
                 spanish ? "\u2298 No acepta encantamientos" : "\u2298 Takes no enchantments");
+        add("tooltip.cortescombat.template.level",
+                spanish ? "Refuerzo de ballesta: nivel %s"
+                        : "Crossbow reinforcement: level %s");
+        add("tooltip.cortescombat.template.desc",
+                spanish ? "Sube la ballesta al nivel %s. Cada nivel: +1 de da\u00F1o y +5%% de velocidad por perno."
+                        : "Raises the crossbow to level %s. Each level: +1 damage and +5%% bolt speed.");
+        add("tooltip.cortescombat.crossbow_level",
+                spanish ? "Refuerzo: nivel %s"
+                        : "Reinforcement: level %s");
         add("tooltip.cortescombat.module.repeticion",
                 spanish ? "Repetici\u00F3n" : "Repetition");
         add("tooltip.cortescombat.module.repeticion.desc",
-                spanish ? "Tres pernos en r\u00E1faga antes de recargar. +15% cadencia, "
-                        + "-15% da\u00F1o por perno."
-                        : "Three bolts per charge. +15% fire rate, -15% damage per bolt.");
+                spanish ? "Carga un solo perno y dispara 2 + nivel pernos en r\u00E1faga secuencial; no se puede recargar mientras sale la r\u00E1faga. -20% da\u00F1o por perno, -36% cadencia, +10% dispersi\u00F3n."
+                        : "Loads one bolt and fires 2 + level bolts in a sequential burst; cannot reload while the burst is firing. -20% damage per bolt, -36% fire rate, +10% spread.");
         add("tooltip.cortescombat.module.perno_pesado",
                 spanish ? "Perno Pesado" : "Heavy Bolt");
         add("tooltip.cortescombat.module.perno_pesado.desc",
-                spanish ? "Atraviesa dos cuerpos y empuja. +25% da\u00F1o, -20% alcance."
-                        : "Pierces two bodies and shoves. +25% damage, -20% range.");
-        add("tooltip.cortescombat.module.arpon", spanish ? "Arp\u00F3n" : "Harpoon");
+                spanish ? "Atraviesa 2 + nivel cuerpos; cada uno aumenta el da\u00F1o del siguiente. +25% da\u00F1o, -20% alcance."
+                        : "Pierces 2 + level bodies; each one raises the damage of the next. +25% damage, -20% range.");
+        add("tooltip.cortescombat.module.arpon",
+                spanish ? "Arp\u00F3n" : "Harpoon");
         add("tooltip.cortescombat.module.arpon.desc",
-                spanish ? "El perno se clava y trae al blanco; contra un bloque te lleva a vos. "
-                        + "-30% da\u00F1o, +50% durabilidad."
-                        : "The bolt sticks and reels the target in; on a block it pulls you. "
-                        + "-30% damage, +50% durability.");
-        add("tooltip.cortescombat.module.mira", spanish ? "Mira" : "Scope");
-        add("tooltip.cortescombat.module.mira.desc",
-                spanish ? "Sin dispersi\u00F3n y con mucha menos ca\u00EDda. "
-                        + "+30% alcance, -15% cadencia."
-                        : "No spread and far less drop. +30% range, -15% fire rate.");
-        add("tooltip.cortescombat.module.detonante", spanish ? "Detonante" : "Detonator");
+                spanish ? "Cuerda visible; trae al blanco. Clavado en un bloque, agacharse tira de vos; al dejar de agacharse la cuerda se rompe. +poder por nivel. -30% da\u00F1o, +50% durabilidad."
+                        : "Visible rope; reels the target in. Stuck in a block, crouching pulls you; releasing the crouch snaps the rope. +strength per level. -30% damage, +50% durability.");
+        add("tooltip.cortescombat.module.detonante",
+                spanish ? "Detonante" : "Detonator");
         add("tooltip.cortescombat.module.detonante.desc",
-                spanish ? "El perno estalla al impactar sin romper bloques. +\u00E1rea, "
-                        + "-25% alcance, -20% durabilidad."
-                        : "The bolt bursts on impact without breaking blocks. +area, "
-                        + "-25% range, -20% durability.");
-        add("tooltip.cortescombat.module.sigilo", spanish ? "Sigilo" : "Stealth");
+                spanish ? "Explota al impactar (radio +nivel) sin romper bloques. Al tirador lo empuja fuerte y lo da\u00F1a poco si est\u00E1 cerca. +25% da\u00F1o, -25% alcance, -20% durabilidad."
+                        : "Bursts on impact (radius +level) without breaking blocks. Shoves the shooter hard and hurts them little if nearby. +25% damage, -25% range, -20% durability.");
+        add("tooltip.cortescombat.module.sigilo",
+                spanish ? "Sigilo" : "Stealth");
         add("tooltip.cortescombat.module.sigilo.desc",
-                spanish ? "Sin sonido de disparo y sin cr\u00EDtico: no delata de d\u00F3nde "
-                        + "sali\u00F3. -10% da\u00F1o, +15% cadencia."
-                        : "No shot sound and no crit: it does not give away where it came from. "
-                        + "-10% damage, +15% fire rate.");
+                spanish ? "Sin ruido ni estela; emboscada (+da\u00F1o si no te apuntan), agachado m\u00E1s da\u00F1o y precisi\u00F3n, y los mobs te detectan 5% menos lejos por nivel. -10% da\u00F1o, +15% cadencia."
+                        : "No sound or trail; ambush (+damage if not aimed at), sneaking adds damage and accuracy, and mobs detect you 5% less far per level. -10% damage, +15% fire rate.");
+        add("tooltip.cortescombat.module.rebote",
+                spanish ? "Rebote" : "Ricochet");
+        add("tooltip.cortescombat.module.rebote.desc",
+                spanish ? "Rebota en bloques y salta entre entidades con asistencia sutil y hereda la velocidad del perno. -15% da\u00F1o por rebote; -15% da\u00F1o, -30% alcance, +4% cadencia."
+                        : "Bounces off blocks and hops between entities with subtle aim assist, keeping the bolt's speed. -15% damage per bounce; -15% damage, -30% range, +4% fire rate.");
+        add("tooltip.cortescombat.module.carnada",
+                spanish ? "Carnada de Invocador" : "Evoker's Bait");
+        add("tooltip.cortescombat.module.carnada.desc",
+                spanish ? "Una ola de Evoker Fangs da\u00F1a cerca sin tocar al tirador y lo cura al tirador. -60% da\u00F1o directo, -20% velocidad."
+                        : "A wave of Evoker Fangs hurts nearby foes without touching the shooter and heals the shooter. -60% direct damage, -20% speed.");
+        add("tooltip.cortescombat.module.cepo",
+                spanish ? "Cepo" : "Shackle");
+        add("tooltip.cortescombat.module.cepo.desc",
+                spanish ? "Clava e inmoviliza al objetivo; los jefes solo se frenan. -25% da\u00F1o, -15% alcance, -23% cadencia."
+                        : "Pins and roots the target; bosses are only slowed. -25% damage, -15% range, -23% fire rate.");
+        add("tooltip.cortescombat.module.senuelo",
+                spanish ? "Se\u00F1uelo" : "Bait Call");
+        add("tooltip.cortescombat.module.senuelo.desc",
+                spanish ? "Llama a los animales de caza a un punto muy amplio y les pega +50% m\u00E1s. No afecta monstruos ni jugadores. -20% da\u00F1o."
+                        : "Calls game animals to a very wide point and deals +50% damage to them. Does not affect monsters or players. -20% damage.");
+        add("tooltip.cortescombat.module.totem",
+                spanish ? "T\u00F3tem" : "Totem");
+        add("tooltip.cortescombat.module.totem.desc",
+                spanish ? "Matar con la ballesta puede soltar un t\u00F3tem flotante que da Resistencia y Prisa al tirador."
+                        : "Killing with the crossbow can drop a floating totem that gives the shooter Resistance and Haste.");
 
         // **The block, and `block.<ns>.<path>` rather than `item.`.** That is what a BlockItem's
         // description id is built from, so a line under `item.cortescombat.firestone_block` would
@@ -309,7 +341,7 @@ public class CortesLanguageProvider extends LanguageProvider {
         // **El aviso de las armas de dos manos.** El item de la offhand no desaparece: va al
         // inventario, y el mensaje lo dice para que el jugador no lo busque.
         add("message.cortescombat.two_handed",
-                "%1$s se lleva las dos manos: tu %2$s pasó al inventario.");
+                "\u2298 The weapon you are holding occupies both hands");
         // El Manyfold: el mensaje de muerte del cuerpo hundido en dos capas de Residuo Astral.
         // Se agrega tambien la variante .player porque si el jugador recibio un golpe antes de
         // morir, el juego elige esa clave con dos argumentos. (o_o)
@@ -348,6 +380,9 @@ public class CortesLanguageProvider extends LanguageProvider {
         add("tooltip.cortescombat.colimador.no_lens", "Sin lente");
         add("tooltip.cortescombat.arcabuz.reload", "Recarga: %s s");
         add("tooltip.cortescombat.arcabuz.shot", "Disparo: %s de daño");
+        // La digestion de las comidas en el tooltip (con sprites propios). (o_o)
+        add("tooltip.cortescombat.meal.satiety", "Saciedad: +%s s de digesti\u00f3n");
+        add("tooltip.cortescombat.meal.saturation", "Saturaci\u00f3n: +%s puntos extra");
 
         // **La categoría, en azul, como la de vanilla.** Va primera en el bloque porque es la que
         // enmarca todas las de abajo: quien lee "Arma corta" sabe cómo leer el alcance que viene
@@ -453,6 +488,9 @@ public class CortesLanguageProvider extends LanguageProvider {
         add("tooltip.cortescombat.colimador.no_lens", "No lens");
         add("tooltip.cortescombat.arcabuz.reload", "Reload: %s s");
         add("tooltip.cortescombat.arcabuz.shot", "Shot: %s damage");
+        // The meal digestion tooltip lines (with their own sprites). (o_o)
+        add("tooltip.cortescombat.meal.satiety", "Satiety: +%s s of digestion");
+        add("tooltip.cortescombat.meal.saturation", "Saturation: +%s extra points");
 
         // The category, in vanilla's own blue. See the Spanish block for why it goes first.
         add("tooltip.cortescombat.category.ranged", "Ranged Weapon");

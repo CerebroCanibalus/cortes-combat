@@ -98,19 +98,19 @@ public record WardenTuning(
             8.0D,
             70,
             35,
-            6.0F,
-            12.0F,
-            // La ola del pisoton con 6,6 y la embestida con 9,0: la ola es presion y el ariete es el
+            7.8F,
+            15.6F,
+            // La ola del pisoton con 8,58 y la embestida con 11,7 (+30 % de playtest): la ola es presion y el ariete es el
             // golpe caro que ahora tambien clava. (o_o)
-            6.6F,
-            9.0F,
+            8.58F,
+            11.7F,
             // El haz de la hipnosis ahora cobra: 3 de dano base (2 con la rabia al 50 %). Es el
             // ataque de control, y una hipnosis que no cuesta vida se come caminando. (o_o)
-            3.0F,
+            3.9F,
             // **El golpe del gob, y es UNO.** El playtest lo reporto como "danos por varios ticks
             // sin cooldown": el impacto y los siete brotes que sembraba cobraban todos. Ahora los
             // brotes son el dibujo y el unico dano es este, mas alto que los 6 del zarcillo. (o_o)
-            9.0F,
+            11.7F,
             0.0D,
             // El techo de enganche: con 24 los zarcillos de treinta bloques y la lanza de cuarenta
             // nunca se elegian a su alcance real, porque `fits` recorta contra este numero. A 32 la
@@ -132,18 +132,19 @@ public record WardenTuning(
             4.0D,
             0.30F,
             0.80F,
-            // El golpe basico: 13,44 (16,8 -20 %, pedido del playtest). El Warden ya no da golpes
+            // El golpe basico: 28,44 (13,44 + 15 del playtest). El Warden ya no da golpes
             // fantasmas (la animacion de vanilla se apaga en la fase 2) y el unico cuerpo a
             // cuerpo que tiene es este. (o_o)
-            13.44F,
+            28.44F,
             20,
             16.0D,
             20,
-            8.0F,
+            10.4F,
             100,
-            0.192D,
+            // **+30 % pedido**: 0,192 -> 0,2496 en el escondite y 0,208 -> 0,2704 en la pelea.
+            0.2496D,
             12.0D,
-            0.208D,
+            0.2704D,
             // **El techo de la excavacion y la persecucion.** Cuarenta bloques: mas lejos el jefe
             // suelta al jugador y la zona de pelea se puede abandonar. La persecucion arranca a 24
             // y paga un minuto, para que no sea el estado normal. (o_o)
@@ -213,8 +214,8 @@ public record WardenTuning(
         // caminando y el que la cierra es la excavacion, que se ve venir. (o_o)
         //
         // **Dos velocidades: escondite y pelea.** El playtest del 2026-12-10 lo dejo claro: 0,16 se
-        // sentia arrastrado, 0,20 alcanzaba. Ahora el escondite va un 20 % arriba de aquel 0,16 y la
-        // pelea un 30 %, y las dos quedan un pelo por debajo de un jugador que camina. (o_o)
+        // sentia arrastrado, 0,20 alcanzaba. Despues subieron 20/30 % (0,192 / 0,208) y el pedido
+        // del 2026-12-16 las sube otro 30 % mas: 0,2496 en el escondite y 0,2704 en la pelea. (o_o)
         speed = Math.max(0.02D, Math.min(0.6D, speed));
         bossSpeed = Math.max(0.02D, Math.min(0.6D, bossSpeed));
         // **El radio de PRESION es la otra mitad del aggro.** La gracia solo se refresca si el

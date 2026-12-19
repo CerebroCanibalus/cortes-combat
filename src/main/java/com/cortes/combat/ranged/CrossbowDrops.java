@@ -1,40 +1,37 @@
 package com.cortes.combat.ranged;
 
 import com.cortes.combat.item.CrossbowModuleItem;
+import com.cortes.combat.item.CrossbowTemplateItem;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 
 /**
- * De donde salen los kits: <b>los Illagers los sueltan, como rareza</b>.
+ * De donde salen los kits y las plantillas: <b>los Illagers los sueltan, como rareza</b>.
  *
- * <h2>Por que el mismo pool para los seis</h2>
+ * <h2>Dos drops independientes</h2>
  *
- * <p>Porque el diseno no tiene un "modulo raro": los seis son la misma clase de objeto y la gracia
- * es que el jugador no elige cual le toca. Un pool ponderado convertiria la suerte en una jerarquia
- * que el jugador no puede leer en ningun lado. (o_o)</p>
+ * <p>El kit sigue saliendo al 3% de cualquier {@code #minecraft:raiders} con el pool parejo de los
+ * diez modulos. La plantilla de refuerzo tiene su propia tabla por tipo de Illager: cuanto mas
+ * dificil, mas chance y mejor nivel (1 a 4); el capitan de la incursion duplica la chance y suma
+ * un nivel (tope 4). Un mismo Illager puede soltar las dos cosas. (o_o)</p>
  *
- * <h2>El grupo, y el detalle que casi lo arruina</h2>
- *
- * <p>Se pregunta por {@code EntityTypeTags.RAIDERS}, que existe en las dos patas. <b>Ojo: el tag
- * incluye al Ravager y a la Bruja</b>, que no son Illagers; el diseno lo deja anotado y la respuesta
- * es que los dos son parte de la incursion, asi que soltar un kit esta bien contado. Filtrar por
- * {@code Illager} no se puede en 1.20.1 porque ese tag no existe. (o_o)</p>
- *
- * <p><b>El capitan no tiene bonus todavia.</b> El diseno pide +3% para el que lleva el estandarte
- * ominoso, y el estandarte no es el mismo objeto en las dos patas (en 1.21.1 hay
- * {@code Items.OMINOUS_BANNER}; en 1.20.1 es un estandarte con patron). Queda anotado como deuda
- * antes que adivinarlo, que es la regla del §14 del diseno. (mu)</p>
+ * <p><b>El capitan se reconoce por el estandarte en la cabeza</b>, que es el unico dato igual en
+ * las dos patas (1.21.1 no tiene el metodo {@code Raider#isCaptain} en 1.20.1). Se pregunta si el
+ * item del casco es un {@code BannerItem}. (o_o)</p>
  */
 public final class CrossbowDrops {
 
-    /** La probabilidad por Illager, tal como la cerro el diseno. (o_o) */
+    /** La probabilidad del kit por Illager, tal como la cerro el diseno. (o_o) */
     public static final float CHANCE = 0.03F;
 
     private CrossbowDrops() {
@@ -48,12 +45,24 @@ public final class CrossbowDrops {
         if (!mob.getType().is(EntityTypeTags.RAIDERS)) {
             return;
         }
-        if (mob.getRandom().nextFloat() >= CHANCE) {
-            return;
+        boolean captain = mob.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof BannerItem;
+        // **El kit: 3% parejo entre los diez.** (o_o)
+        if (mob.getRandom().nextFloat() < CHANCE) {
+            CrossbowModule module = CrossbowModule.DROPS.get(
+                    mob.getRandom().nextInt(CrossbowModule.DROPS.size()));
+            ItemStack kit = CrossbowModuleItem.of(module);
+            event.getDrops().add(new ItemEntity(level, mob.getX(), mob.getY() + 0.5D, mob.getZ(), kit));
         }
-        CrossbowModule module = CrossbowModule.DROPS.get(
-                mob.getRandom().nextInt(CrossbowModule.DROPS.size()));
-        ItemStack kit = CrossbowModuleItem.of(module);
-        event.getDrops().add(new ItemEntity(level, mob.getX(), mob.getY() + 0.5D, mob.getZ(), kit));
+        // **La plantilla: tabla por tipo, con el capitan duplicando y subiendo un nivel.** (o_o)
+        String path = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath();
+        CrossbowReinforcement.IllagerKind kind = CrossbowReinforcement.kindOf(path);
+        if (kind != null
+                && mob.getRandom().nextFloat() < CrossbowReinforcement.chance(kind, captain)) {
+            int templateLevel = CrossbowReinforcement.rollLevel(kind,
+                    mob.getRandom().nextFloat(), captain);
+            ItemStack template = CrossbowTemplateItem.of(templateLevel);
+            event.getDrops().add(new ItemEntity(level, mob.getX(), mob.getY() + 0.5D, mob.getZ(),
+                    template));
+        }
     }
 }

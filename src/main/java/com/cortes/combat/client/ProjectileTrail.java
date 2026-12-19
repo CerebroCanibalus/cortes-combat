@@ -267,7 +267,12 @@ public final class ProjectileTrail {
      * palido, porque su humo es de aire y no de combustion. (^_^)</p>
      */
     private static boolean wantsTrail(Projectile projectile) {
-        return !(projectile instanceof FishingHook);
+        if (projectile instanceof FishingHook) {
+            return false;
+        }
+        // **El Sigilo no deja estela: es la mitad de lo que no delata el tiro.** (o_o)
+        return !(projectile instanceof AbstractArrow arrow
+                && com.cortes.combat.ranged.WeaponCrossbow.isSilent(arrow));
     }
 
     /** Los hechos del color, leidos del proyectil; la tabla vive en {@code ArrowTrailRules}. */

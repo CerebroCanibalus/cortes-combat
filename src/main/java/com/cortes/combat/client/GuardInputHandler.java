@@ -241,6 +241,11 @@ public final class GuardInputHandler {
         if (DuelInput.isDuel(player)) {
             return false;
         }
+        // La comida de la offhand gana el boton derecho: con comida en la izquierda no se levanta
+        // la guardia, se come. (o_o)
+        if (DuelInput.offhandFoodHasPriority(player)) {
+            return false;
+        }
         return GuardRules.mayRaiseGuard(
                 GuardHandler.bestFor(player).canGuard() && ClientCombatState.guardStamina() > 0,
                 GuardHandler.isEating(player));

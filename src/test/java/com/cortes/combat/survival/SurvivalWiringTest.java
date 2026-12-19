@@ -53,6 +53,31 @@ class SurvivalWiringTest {
         assertTrue(config.contains("\"ItemStackDrinkDurationMixin\""),
                 "**and liquids would still take a second and a half.** Same failure, second file: "
                         + "written, compiling, never applied");
+        // Las tres puertas nuevas de la digestion: comer con la barra llena, efectos al comer y
+        // pilas de pociones. Sin nombrarlas en el config no existen. (o_o)
+        assertTrue(config.contains("\"ItemFoodUseMixin\"")
+                        && config.contains("\"PlayerEatMixin\"")
+                        && config.contains("\"PotionStackMixin\""),
+                "faltan los mixins de comer/efectos/pociones en el config");
+        // Las dos puertas del ajuste de playtest: la pila de comidas y el cooldown de pociones. (o_o)
+        assertTrue(config.contains("\"MealStackMixin\"")
+                        && config.contains("\"PotionCooldownMixin\""),
+                "faltan MealStackMixin/PotionCooldownMixin en el config");
+        // La prioridad de la comida en la offhand y las dos puertas de oro (barra y pico). (o_o)
+        assertTrue(config.contains("\"FoodPriorityMixin\"")
+                        && config.contains("\"GoldBarMixin\"")
+                        && config.contains("\"GoldMiningMixin\""),
+                "faltan FoodPriorityMixin/GoldBarMixin/GoldMiningMixin en el config");
+        String v120Config = read(Path.of("src", "v120", "resources", "cortescombat.mixins.json"));
+        assertTrue(v120Config.contains("\"ItemFoodUseMixin\"")
+                        && v120Config.contains("\"PlayerEatMixin\"")
+                        && v120Config.contains("\"PotionStackMixin\"")
+                        && v120Config.contains("\"MealStackMixin\"")
+                        && v120Config.contains("\"PotionCooldownMixin\"")
+                        && v120Config.contains("\"FoodPriorityMixin\"")
+                        && v120Config.contains("\"GoldBarMixin\"")
+                        && v120Config.contains("\"GoldMiningMixin\""),
+                "faltan en la pata 1.20.1");
     }
 
     @Test
@@ -98,7 +123,8 @@ class SurvivalWiringTest {
     @Test
     @DisplayName("the rules import no Minecraft or NeoForge type, which is what makes them portable")
     void theRulesArePortable() {
-        String[] pure = {"SurvivalRules.java", "SurvivalTuning.java", "SurvivalState.java"};
+        String[] pure = {"SurvivalRules.java", "SurvivalTuning.java", "SurvivalState.java",
+                "MealTable.java"};
 
         for (String file : pure) {
             String source = read(SURVIVAL_DIR.resolve(file));
@@ -150,6 +176,9 @@ class SurvivalWiringTest {
                         + "and without it the guard becomes the thing that stops you eating");
         assertTrue(stop >= 0, "and it has to actually stop the meal, or the rule never reaches "
                 + "the game");
+        assertTrue(body.contains("GuardHandler.isDrinking(player)"),
+                "**beber no se interrumpe por dano**: es la ventaja de las pociones; solo la "
+                        + "comida solida se corta, y solo sin guardia");
         assertTrue(eating < stop && guarding < stop,
                 "**both gates have to precede the stop.** A `stopUsingItem` sitting above its own "
                         + "conditions compiles and runs for every player who is hit, which is the "
@@ -291,6 +320,16 @@ class SurvivalWiringTest {
                 defaultFrom(config, "foodRegenInterval"),
                 "**and so is the food clock.** Same argument, and this is the one the design calls "
                         + "the most important number in the project");
+        assertEquals(SurvivalTuning.DEFAULTS.digestionInterval(),
+                defaultFrom(config, "digestionInterval"),
+                "el reloj rapido de la digestion es otro numero duplicado");
+        assertEquals(SurvivalTuning.DEFAULTS.satietyTicksPerNutrition(),
+                defaultFrom(config, "satietyTicksPerNutrition"),
+                "y la saciedad por punto de nutricion tambien");
+        assertTrue(config.contains(".defineInRange(\"potionDrinkTicks\", 10,")
+                        && config.contains(".defineInRange(\"honeyDrinkTicks\", 60,")
+                        && config.contains(".defineInRange(\"milkDrinkTicks\", 40,"),
+                "las tres duraciones de beber nuevas (pocion 10, miel 60, leche 40) no estan");
     }
 
     // --- helpers ----------------------------------------------------------------

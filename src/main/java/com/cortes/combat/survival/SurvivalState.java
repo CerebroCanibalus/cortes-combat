@@ -1,30 +1,28 @@
 package com.cortes.combat.survival;
 
 /**
- * The two clocks survival runs on, and nothing else.
+ * The four numbers survival runs on, and nothing else. (o_o)
  *
- * <p>Two, because there are two independent cycles: healing runs on its own interval and the food
- * clock runs on its own. Vanilla got away with one field ({@code FoodData.tickTimer}) because its
- * three branches were mutually exclusive -- regenerating, starving, or neither. Ours are not: a
- * player can be mid-heal and mid-food-cycle in the same tick.</p>
+ * <p>Two short clocks ({@code healTicks}, {@code foodCycleTicks}) and two meal meters
+ * ({@code satietyTicks}, {@code saturationUnits}). The clocks are countdowns of at most a few
+ * seconds and are <b>not</b> saved: surviving a save would be progress the player did not earn, the
+ * same argument {@code ContragolpeWindow} and {@code SecondWindWindow} already make. Dying or
+ * relogging restarts both clocks from zero. (o_o)</p>
  *
- * <h2>Why this is an attachment and not a field on the mixin</h2>
+ * <p><b>The meal meters are different: they persist across a relog</b> (they are progress paid for
+ * with the food item) and are <b>lost on death</b> (a fresh respawn has no digestion). Their home is
+ * {@code FoodData}'s own NBT via the mixin seam, not this record's codec. (o_o)</p>
  *
- * <p>Because {@code ModAttachments} says so, and it is right: a mutable field on a mixin does not
- * serialise, does not clear on death and is not copied on respawn, so its lifecycle is whatever
- * happens to happen. {@code SurvivalState} is a plain record with no codec and no
- * {@code copyOnDeath}, both deliberate: these are countdowns of at most four seconds, and a
- * countdown that survives a save would be progress the player did not earn -- the same argument
- * {@code ContragolpeWindow} and {@code SecondWindWindow} already make. Dying or relogging restarts
- * both clocks from zero, which costs at most one tick of latency nobody can feel.</p>
+ * <p>It is pure: no Minecraft type, so the rules that advance it are testable on a bare JVM. (o_o)</p>
  *
- * <p>It is pure: no Minecraft type, so the rules that advance it are testable on a bare JVM.</p>
- *
- * @param healTicks      how far into {@link SurvivalTuning#healInterval()} the healing clock is
- * @param foodCycleTicks how far into {@link SurvivalTuning#foodCycleInterval()} the food clock is
+ * @param healTicks        how far into {@link SurvivalTuning#healInterval()} the healing clock is
+ * @param foodCycleTicks   how far into the active food clock interval it is
+ * @param satietyTicks     remaining ticks of digestion; while > 0 the food clock is fast
+ * @param saturationUnits  extra food points left to hand out, 1 per fast pulse
  */
-public record SurvivalState(int healTicks, int foodCycleTicks) {
+public record SurvivalState(int healTicks, int foodCycleTicks, int satietyTicks,
+                            int saturationUnits) {
 
-    /** Every player starts with nothing running. */
-    public static final SurvivalState NEW = new SurvivalState(0, 0);
+    /** Every player starts with nothing running. (o_o) */
+    public static final SurvivalState NEW = new SurvivalState(0, 0, 0, 0);
 }

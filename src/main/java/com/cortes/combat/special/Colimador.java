@@ -178,13 +178,19 @@ public final class Colimador {
                     "cortescombat:colimador_fire", 1.0F, 1.0F);
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 1.5F);
+            // **El disparo tambien es vibracion y aggro del Warden.** (o_o)
+            level.gameEvent(player,
+                    net.minecraft.world.level.gameevent.GameEvent.PROJECTILE_SHOOT,
+                    player.blockPosition());
+            com.cortes.combat.warden.WardenEngine.onPlayerSound(level, player,
+                    com.cortes.combat.warden.WardenEngine.SOUND_COLIMADOR_SHOT_THREAT);
         }
         Beam beam = beam(player, level, AstralRules.beamRange(horizonte));
         if (justFired) {
             muzzleBurst(level, beam.from());
         }
         // **Vapor en el origen mientras el haz sigue vivo.** Sale del lente y no del blanco. (o_o)
-        muzzleSteam(level, beam.from());
+        muzzleSteam(level, beam.from(), elapsed);
         List<LivingEntity> touched = touched(level, player, beam);
         for (LivingEntity target : touched) {
             applyDesfase(level, target, deriva);
@@ -259,6 +265,13 @@ public final class Colimador {
             if (player.level() instanceof ServerLevel installLevel) {
                 soundAt(installLevel, player.getX(), player.getY() + 1.0D, player.getZ(),
                         "cortescombat:colimador_install", 1.0F, 1.0F);
+                // **Colocar la lente emite sonido de verdad**: vibracion para los sensores y
+                // aggro para el Warden, ademas del ogg que ya suena. (o_o)
+                installLevel.gameEvent(player,
+                        net.minecraft.world.level.gameevent.GameEvent.ITEM_INTERACT_FINISH,
+                        player.blockPosition());
+                com.cortes.combat.warden.WardenEngine.onPlayerSound(installLevel, player,
+                        com.cortes.combat.warden.WardenEngine.SOUND_LENS_INSTALL_THREAT);
             }
             return true;
         }
@@ -373,16 +386,25 @@ public final class Colimador {
                 origin.x, origin.y, origin.z, 10, 0.12D, 0.12D, 0.12D, 0.08D);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
                 origin.x, origin.y, origin.z, 8, 0.16D, 0.16D, 0.16D, 0.10D);
+        // **El humo del disparo, minimo**: diez nubes tapaban la vista. (o_o)
+        level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                origin.x, origin.y, origin.z, 1, 0.04D, 0.04D, 0.04D, 0.01D);
         level.sendParticles(ParticleTypes.CLOUD,
-                origin.x, origin.y, origin.z, 6, 0.10D, 0.10D, 0.10D, 0.02D);
+                origin.x, origin.y, origin.z, 2, 0.06D, 0.06D, 0.06D, 0.015D);
     }
 
-    /** El vapor que sale del lente cada tick que el haz esta encendido. (^_^) */
-    private static void muzzleSteam(ServerLevel level, Vec3 origin) {
-        level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                origin.x, origin.y, origin.z, 1, 0.05D, 0.05D, 0.05D, 0.01D);
+    /**
+     * El vapor que sale del lente mientras el haz esta encendido. (^_^)
+     *
+     * <p><b>Chico y cada cuatro ticks.</b> Antes salia una nube de campamento por tick en la
+     * camara de primera persona y tapaba la vista; ahora es una sola nube tenue. (o_o)</p>
+     */
+    private static void muzzleSteam(ServerLevel level, Vec3 origin, int elapsed) {
+        if (elapsed % 4 != 0) {
+            return;
+        }
         level.sendParticles(ParticleTypes.CLOUD,
-                origin.x, origin.y, origin.z, 2, 0.08D, 0.08D, 0.08D, 0.02D);
+                origin.x, origin.y, origin.z, 1, 0.02D, 0.02D, 0.02D, 0.008D);
     }
 
     /** El punto del trazo mas cercano al centro del cuerpo: donde el rayo lo atraviesa. (o_o) */

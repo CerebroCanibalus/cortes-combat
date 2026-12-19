@@ -6,6 +6,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 import net.neoforged.bus.api.SubscribeEvent;
@@ -13,35 +14,25 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 
 import com.cortes.combat.CortesCombat;
+import com.cortes.combat.weapon.RebalanceMath;
 
 /**
- * One and a half points onto every hoe.
+ * El rework de la azada: velocidad media-lenta y dano por tier. (o_o)
  *
- * <h2>Why the hoe needs adding to and not rewriting</h2>
+ * <h2>Que estaba mal</h2>
  *
- * <p>Vanilla's hoe is the one tool whose attack damage is a <b>penalty</b>: its baseline runs
- * {@code 0, -1, -2, -3, -4} by material, so a netherite hoe takes three points off the player's
- * own one and a wooden one leaves it alone. That is Mojang saying "this is a farm tool", and in
- * this game the hoe is a weapon -- six targets, no charge, a clearing motion -- so the number it
- * starts from is the wrong number and the fix is a delta on top of whatever it already says.</p>
- *
- * <p><b>A delta and not a table, for the reason {@link SwordRebalance} gives:</b> six materials,
- * six numbers, and a copy of them here would be wrong the day somebody adds a seventh or another
- * mod ships a hoe with its own damage. Adding to the modifier the item already carries cannot
- * drift, because it has no opinion about what it is adding to.</p>
- *
- * <h2>Why the gate is the tag</h2>
- *
- * <p>{@code #minecraft:hoes} is what {@code WeaponStats.deriveProfile} already reads to decide the
- * item is a hoe, so this is <b>one definition of the word, asked twice</b> rather than a second
- * way of recognising it that could disagree. A mod's hoe is covered the moment it is tagged.</p>
+ * <p>La azada de vanilla tiene el modificador de dano en <b>0 en todos los tiers</b> (el
+ * {@code attackDamage} negativo y el bonus del tier se cancelan), y el delta viejo le sumaba lo
+ * mismo a todas: 4 de dano para todas, con una velocidad que subia por tier hasta 4 golpes por
+ * segundo en diamante y netherite. Ahora el dano sale del <b>tier</b> (4 + 2 * bonus: wood/gold
+ * 4, cobre 5, stone 6, iron 8, diamond 10, netherite 12) y la velocidad es una sola para todas:
+ * {@link RebalanceMath#HOE_ATTACK_SPEED} (1,2 golpes por segundo). (o_o)</p>
  */
 @EventBusSubscriber(modid = CortesCombat.MODID, bus = EventBusSubscriber.Bus.GAME)
 public final class HoeRebalance {
 
-    /** The points added, and it is one and a half: the design's number. */
-    public static final float ADDED =
-            com.cortes.combat.weapon.RebalanceMath.HOE_ADDED;
+    /** El delta viejo, conservado para azadas ajenas que no son TieredItem. (o_o) */
+    public static final float ADDED = RebalanceMath.HOE_ADDED;
 
     private HoeRebalance() {
     }
@@ -51,41 +42,39 @@ public final class HoeRebalance {
         if (!event.getItemStack().is(ItemTags.HOES)) {
             return;
         }
+        float tierBonus = event.getItemStack().getItem() instanceof TieredItem tiered
+                ? tiered.getTier().getAttackDamageBonus()
+                : Float.NaN;
         // Over a copy of the default list, not the event's own: removing from a list the caller is
-        // iterating is a concurrent modification with no useful message.
+        // iterating is a concurrent modification with no useful message. (o_o)
         for (ItemAttributeModifiers.Entry entry
                 : new ArrayList<>(event.getDefaultModifiers().modifiers())) {
-            if (entry.attribute() != Attributes.ATTACK_DAMAGE
-                    || entry.modifier().id() != Item.BASE_ATTACK_DAMAGE_ID) {
-                continue;
+            if (entry.attribute() == Attributes.ATTACK_DAMAGE
+                    && entry.modifier().id() == Item.BASE_ATTACK_DAMAGE_ID) {
+                event.removeModifier(Attributes.ATTACK_DAMAGE, Item.BASE_ATTACK_DAMAGE_ID);
+                // **Dano absoluto por tier; delta viejo solo si el item no declara tier.** (o_o)
+                float amount = Float.isNaN(tierBonus)
+                        ? raised((float) entry.modifier().amount())
+                        : RebalanceMath.hoeDamageModifier(tierBonus);
+                event.addModifier(Attributes.ATTACK_DAMAGE,
+                        new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, amount,
+                                AttributeModifier.Operation.ADD_VALUE),
+                        entry.slot());
+            } else if (entry.attribute() == Attributes.ATTACK_SPEED
+                    && entry.modifier().id() == Item.BASE_ATTACK_SPEED_ID) {
+                // **Una sola velocidad, media-lenta, para todos los tiers.** (o_o)
+                event.removeModifier(Attributes.ATTACK_SPEED, Item.BASE_ATTACK_SPEED_ID);
+                event.addModifier(Attributes.ATTACK_SPEED,
+                        new AttributeModifier(Item.BASE_ATTACK_SPEED_ID,
+                                RebalanceMath.hoeAttackSpeedOffset(),
+                                AttributeModifier.Operation.ADD_VALUE),
+                        entry.slot());
             }
-            // **Through `raisedOf`, and not the arithmetic inline.** The test walks `raised(...)`
-            // and a live copy that computes the same thing separately agrees by coincidence until
-            // one of them moves -- which is exactly the shape SwordRebalance's own comment records
-            // paying for.
-            event.removeModifier(Attributes.ATTACK_DAMAGE, Item.BASE_ATTACK_DAMAGE_ID);
-            event.addModifier(Attributes.ATTACK_DAMAGE,
-                    new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, raisedOf(entry),
-                            AttributeModifier.Operation.ADD_VALUE),
-                    entry.slot());
-            return;
         }
     }
 
-    /**
-     * What the raise does to a given offset, without a stack.
-     *
-     * <p>Pure and public so a test can walk vanilla's six materials through it and say what each
-     * ends up at. No clamp: unlike the sword's subtraction, adding to a negative baseline is the
-     * point -- a netherite hoe at {@code -4} becomes {@code -2.5}, and there is no floor to reach
-     * because the player's own one is still underneath it.</p>
-     */
+    /** El delta viejo, sin stack: +3 al modificador. (o_o) */
     public static float raised(float offset) {
-        return com.cortes.combat.weapon.RebalanceMath.hoeRaised(offset);
-    }
-
-    /** The same, off a modifier. The one the event uses, so there is only one of them. */
-    private static float raisedOf(ItemAttributeModifiers.Entry entry) {
-        return raised((float) entry.modifier().amount());
+        return RebalanceMath.hoeRaised(offset);
     }
 }

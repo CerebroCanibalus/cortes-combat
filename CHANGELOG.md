@@ -9,6 +9,203 @@ leído entero), **el lunge de la ropera** (cinco bugs del mismo tipo) y **la tan
 armas** (doce bugs, cinco rondas de playtest). Las tres tienen la misma forma: **un número que
 parece controlar algo y no lo controla.**
 
+## Release 1.7.0 (2026-12-18)
+
+**Publicada:** https://github.com/CerebroCanibalus/cortes-combat/releases/tag/v1.7.0
+(tag `v1.7.0`, rama `main`).
+
+**La nota publica para el jugador y el modder** es `docs/release-notes-1.7.0.md` (en ingles) y es
+el cuerpo de la release de GitHub. Cubre Dreadlens (el rework del Colimador), el Warden nuevo,
+la ballesta modular, los guanteletes, la doble mano y las dos manos, el HUD/arco/preview, la
+supervivencia nueva, la seccion de autores de packs y los bugs historicos arreglados.
+
+| Archivo | Bytes | SHA-256 |
+|---|---|---|
+| `cortescombat-1.7.0-1.20.1.jar` | 15.344.734 | `E7169F77633E62FF4429E86AE4FF0A00C82618FD6A6559B4D070125B7E153337` |
+| `cortescombat-1.7.0-1.21.1.jar` | 15.329.479 | `E59891C17042F1453FE7E9F39FCF0D106D00F2A7C021A579D04981315710A139` |
+
+- Build **limpio** de las dos patas; **2159 tests verdes**; `mods.toml` y `neoforge.mods.toml` con
+  `version="1.7.0"`, `displayName` en UTF-8 real, cero clases de test, refmap presente en el jar
+  de 1.20.1, y el `META-INF/jarjar/snakeyaml` adentro en las dos.
+- Server 1.20.1 real con el jar nuevo: `Done (3.887s)`, `Summoned new Arrow`, cero `Caused by`
+  (solo el error ajeno de `simplyswords`).
+- `en_us` del jar dice `Dreadlens` y `es_es` conserva `Colimador`; sin restos de `Starlens`.
+- Los dos jars subidos como assets de la release; en `dist/` con el nombre publico.
+
+## Cierre de idiomas de la 1.7.0 (2026-12-18)
+
+- **El Colimador se llama Dreadlens en ingles**: interpretacion propia con el peso opresivo e
+  imponente del nombre espanol y no el calco tecnico "Collimator"; en espanol y sus siete variantes
+  sigue siendo Colimador. **Larvikita** se mantiene igual en todos los idiomas a proposito.
+- Revision de los ocho archivos de idioma por pata: mismas 256 claves en todos, sin restos en
+  espanol en el ingles, y `enchantment.cortescombat.horizonte.desc` usa el nombre nuevo.
+- Changelog publico de la version preparado en `docs/release-notes-1.7.0.md` (ingles, para
+  jugadores y modders).
+
+## Ronda del hambre y los consumibles (2026-12-17)
+
+- **La comida deja de dar puntos de hambre**: comer fija **saciedad** (duracion de la digestion:
+  `nutricion * 20 t`) y **saturacion** (`round(saturacion vanilla)`, por maximo y no por suma). El
+  reloj de comida corre lento (1 punto / s) y, con digestion, rapido (1 punto / 0,5 s) con **+1
+  punto extra por pulso** mientras quede saturacion. Hambre apaga la digestion y drena la saciedad
+  al doble. La barra llena descansa y no gasta saturacion.
+- **Curar 4x mas rapido**: 1 hp cada 0,5 s (2 hp/s) gastando 1 comida por hp; piso 6. El reloj
+  lento vuelve a 1 punto/s; el rapido a 2 puntos/s (+ extra). El dano de una pelea sigue muy por
+  encima de la curacion.
+- **Pociones**: curan 6/12, **apilan hasta 8**, se beben en **10 t** y **no se interrumpen por
+  dano**. El resto de liquidos tampoco; la **miel** tarda 60 t (3 s) y la **leche** 40 t (2 s).
+- **Manzanas doradas**: la normal es comida normal (32 t y digestion); solo la **encantada** es
+  consumible de combate: 16 t y sin digestion.
+- **Comidas especiales**: zanahoria dorada -> Vision nocturna 45 s; tarta de calabaza -> Absorcion
+  I 20 s; guiso de conejo -> Regeneracion I 5 s. Las que ya tenian efecto vanilla se mantienen.
+- **Tiempo de masticar por coste**: 0,8 s snacks/basura, 1,2 s normales, 1,6 s platos fuertes,
+  2,0 s guiso de conejo; tabla completa de comidas en `docs/supervivencia-design.md`.
+- **HUD y tooltip**: subrayado **plateado** bajo la barra de hambre (fraccion de saciedad) y
+
+### Ajuste de playtest (2026-12-17)
+
+- **No se come seguido**: tras comer queda un cooldown de item (la carga de la ranura, como el
+  escudo deshabilitado): **2 s** snack, **6 s** normal, **10 s** plato; y **3 s** tras beber una
+  pocion. En cooldown no se puede empezar a comer o beber ese item.
+- **Las comidas apilan menos**: snacks **24**, normales **16**, platos **6**.
+- **+20 % de tiempo de masticar** en todos los tipos: 19 / 29 / 38 / 48 t.
+  tooltip de cada comida con sprites propios (saciedad / saturacion).
+
+## Ajuste de playtest #2 (2026-12-17)
+
+- **Warden**: +15 de dano al golpe basico (13,44 -> 28,44) y +30 % a todas sus habilidades
+  (zarcillos 7,8; garra 15,6; pisoton 8,58; embestida 11,7; lanza 3,9; vomito 11,7; grito 10,4).
+- **Apagar el rework ahora es vanilla 1:1**: la gamerule `doCortesReworkFood` y la clave
+  `survivalRework` de la config apagan de verdad todo (comer, digestion, curacion por comida,
+  exhaustion, duraciones, pilas, cooldowns, buffs e interrupcion de comer), y el cliente recibe
+  el aviso si se apaga en vivo.
+- **Comer manda en el click derecho**: si la offhand trae comida, se come aunque la main tenga un
+  tridente, un escudo u otra arma; no se dispara la especial ni se levanta la guardia.
+- **Tridente**: la animacion de cargar el lanzamiento (`THROW_SPEAR`) vuelve a verse en tercera
+  persona.
+- **Hoz**: +1,5 de dano (ahora suma 3,0 sobre la base vanilla).
+- **Oro**: la barra de durabilidad de las herramientas de oro ya no se sale de su ranura (medía
+  contra 32 usos en vez de los 190 reales); el **pico de oro** ahora mina hierro, cobre,
+  lapislazuli y redstone (en piedra y en pizarra profunda).
+
+## Ajuste de playtest #3 (2026-12-17)
+
+- **Se quito la gamerule `doCortesReworkFood`**: el unico interruptor del rework de hambre es la
+  clave `survivalRework` de `config/cortescombat-server.toml`; en false el juego queda 1:1
+  vanilla. El mundo de prueba habia quedado con la regla en false y apagaba el sistema sin avisar.
+- **Tridente de una mano en tercera persona**: el reposo queda casi como sin arma y el brazo se
+  estira recien al estocar; al cargar el tiro el brazo va por encima de la cabeza como en vanilla
+  (un poco mas atras) con un envion corto al soltarlo; el golpe es una estocada al frente.
+
+## Ajuste de playtest #4 (2026-12-17)
+
+- **Tridente en tercera persona**: ahora apunta siempre hacia donde mira el jugador (los pinchos
+  al frente en reposo, al cargar el tiro y al atacar); se agarra por la mitad en reposo y al
+  cargar el tiro, y por la parte inferior del cuerpo al estocar.
+- **Buff del tridente**: cargar el tiro para lanzarlo ya no frena al jugador.
+
+## Ronda de la azada (2026-12-17)
+
+- **Rework de la azada**: velocidad media-lenta (1,2 golpes/s) y bastante mas dano que crece con
+  cada tier (4 / 5 / 6 / 8 / 10 / 12 de wood a netherite) en vez de quedar fijo y correr a 4
+  golpes por segundo.
+- **Sin habilidad de barrido**: el click derecho ya no hace el barrido de la alabarda.
+- **Tajada de hoz en tercera persona**: en reposo se lleva erguida; al golpear se acuesta hacia
+  al frente y barre de un lado al otro siguiendo el brazo y el torso.
+
+## Ajuste de la azada (2026-12-18)
+
+- **Hoja arriba en reposo**: la azada se veia al reves en tercera persona; corregido.
+- **Agarre**: en reposo por la mitad del mango, al atacar cerca de la punta del mango.
+- **Mas lenta**: velocidad media-lenta real (0,9 golpes por segundo) en vez de 1,2.
+- **Animaciones nuevas**: guadana de verdad en tercera persona (amague por encima de la cabeza y
+  tajo cruzando al lado contrario con el torso) y en primera persona (recorrido mas amplio,
+  temblor y gesto de vuelta).
+
+## Buff de escudos (2026-12-18)
+
+- **Escudo 50% mas rapido**: la aguante del escudo se recupera un 50% mas rapido (40 -> 27 ticks
+  por punto).
+- **Espada por tier**: cada tier de espada que llevas en las manos acelera la recuperacion de tu
+  escudo un 5% mas (madera +5%, cobre +7,5%, piedra +10%, hierro +15%, diamante +20%,
+  netherite +25%).
+
+## Escudo + espada (2026-12-18)
+
+- **Escudo en la offhand + espada en la main**: los puntos de guardia se suman (3 + 1 = 4).
+
+## Escudo solito en la offhand (2026-12-18)
+
+- **Corregido**: con el escudo en la offhand y la mano principal vacia vuelve a poder cubrirse
+  con sus 3 puntos (la mano vacia ya no cuenta como que "pelea").
+
+## Ballesta v2 (2026-12-18)
+
+- **Plantillas de Refuerzo de Ballesta** (nivel 1-4): se instalan en la ranura de plantilla de la
+  mesa de herreria (con el kit opcional al lado, sin degradar). Cada nivel suma +1 de dano y +5%
+  de velocidad por perno; la ballesta base pierde 2 de dano. Las sueltan los Illagers con una
+  probabilidad y calidad mayor cuanto mas dificil el enemigo, y el capitan suma suerte y nivel.
+- **Modulos renovados**: Repeticion (rafaga secuencial cargando un solo perno), Perno Pesado
+  (atraviesa y sube dano por cuerpo, perforacion escalable), Arpon (cuerda visible y tiron propio
+  agachado, fuerza escalable), Detonante (empuje brutal al tirador con dano bajo para saltar),
+  Sigilo (emboscada y bonos agachado), Rebote (carambola en bloques y salto entre entidades, con
+  asistencia sutil), Carnada de Invocador (ola de Evoker Fangs que cura al tirador), Cepo
+  (inmoviliza, lento y corto), Senuelo (caza de animales en radio amplio) y Totem (totem flotante
+  al matar con Resistencia y Prisa). Mira sale del catalogo.
+- Todos los stats escalables con el nivel de la plantilla; efectos moderados.
+- **Correcciones**: la capa de nivel se dibuja en la ballesta (igual que la punta del modulo) y la
+  plantilla tiene su propio sprite de nivel; y las ballestas vuelven a disparar (el id sincronizado
+  del perno se registraba tarde y hacia saltar la creacion de la flecha).
+
+## Detalles chicos: kits, avisos y el paso junto al Warden (2026-12-18)
+
+- **Kits de mejora**: ahora apilan hasta **8**.
+- **Totem**: el aviso es la frase fija *¡Non fuyades, cobardes y viles criaturas, que un solo
+  caballero es el que os acomete!*, en dorado y negrita, igual en todos los idiomas (no se traduce).
+- **Armas de dos manos**: el aviso pasa a un subtitulo rojo con simbolo:
+  `⊘ El arma que llevas ocupa ambas manos`.
+- **Warden**: si te moves agachado o de pie a menos de 1,5 bloques, siente tu paso y su aggro sube
+  muy rapido (unos 3 s hasta llenarse) y se refleja en su latido, que acelera al instante al
+  cambiar el aggro; el cliente manda solo los bordes de tu movimiento propio, asi que mirar
+  alrededor o ser empujado por otra causa no cuenta.
+
+
+## Ajustes de playtest de la ballesta (2026-12-18)
+
+- **Debuff general**: el perno base queda en **5 de dano**.
+- **Detonante**: **+25% de dano de flecha**.
+- **Repeticion**: su carga es 20% mas lenta (23 ticks), agrega **+10% de dispersion** y **no se
+  puede recargar mientras sale la rafaga**.
+- **Arpon**: el tiron es 50% mas rapido y conserva un poco de momentum al soltarse; la cuerda se
+  mantiene **agachado con la tecla configurada** (sin Shift fijo), se rompe con sonido y
+  particulas al levantarse, y suena un roce sutil mientras tira.
+- **Rebote**: hereda la velocidad del perno inicial entre entidades, carga 20% mas rapido (-30%
+  de alcance para compensar).
+- **Totem**: se queda flotando sobre el punto de la muerte, a un bloque del suelo, sin salir
+  volando.
+- **Hambre natural**: la regeneracion lenta tarda el doble (1 punto cada 2 s).
+- **Descripciones de los modulos** actualizadas en todos los idiomas.
+
+
+## Modulos de la ballesta: segunda vuelta (2026-12-18)
+
+- **Repeticion** ahora dispara la rafaga de verdad, un perno cada 4 ticks, y cada perno cobra su
+  dano aunque la victima este en invulnerabilidad. El Reloj de las tareas diferidas es propio: el
+  `TickTask` de vanilla corria en el acto si sobraba tiempo, y por eso todo lo diferido pasaba de
+  golpe (rafaga, totem, senuelo, cepo).
+- **Rebote** se refleja tambien en el cliente (la flecha ya no se clava en la pared) y deshace el
+  clavado despues de dejar que la vanilla procese el bloque, asi que el bloque objetivo recibe el
+  impacto y su redstone; los rebotes de bloque y entidad suben con el nivel.
+- **Detonante** solo empuja al tirador si esta dentro del alcance de dano de la explosion.
+- **Arpon**: clavado en un bloque, la cuerda y el tiron viven mientras se sostiene la tecla de
+  correr (Ctrl por defecto); el tiron es continuo y suave, dura como maximo 4 s y despues la cuerda
+  se rompe.
+- **Sigilo**: el disparo no suena ni deja estela, y mientras se lleva la ballesta en la mano los
+  mobs lo detectan un 5% menos lejos por nivel de plantilla.
+- **Senuelo** pega un 50% mas a los animales; el **Totem** ya dura sus 30 s porque el reloj de las
+  tareas diferidas ahora espera de verdad.
+
+
 ## Cuentas largas
 
 ### El riptide del tridente — el dash de vanilla, leído entero
@@ -2707,3 +2904,110 @@ demas claves. Lo guarda `ShotConeLayerTest`, que mira la forma de los dos cuerpo
 - **Residuo Astral**: la vision/ambiente se activa por cualquier contacto o dentro (AABB), y
   cada pulso rompe un bloque vecino real (35% con candidatos, ya no celdas de aire).
 - **2050 tests verdes**; ambas patas compilan.
+
+## Ronda del arco, la ballesta y los canonenes al derecho (2026-12-16)
+
+- **Arco y ballesta de vanilla**: `PoseSolver.body` devuelve solo la guardia cuando el arma es
+  `NONE` y no tiene perfil de viewmodel; antes el cuerpo tomaba `windup`/`strike` del frame y
+  pisaba la pose vanilla de `BOW_AND_ARROW`, `CROSSBOW_CHARGE` y `CROSSBOW_HOLD`.
+- **Arcabuz y Colimador al derecho**: el mixin de la capa giraba 180 sobre X (daba vuelta el
+  modelo); los dos modelos tienen la boca en -Z y arriba en +Y, asi que el giro final es sobre Z.
+  El cañon ahora tambien sigue el culatazo (`SHOOT`) y la recarga (`RELOAD`) que suben o bajan el brazo.
+- **Disparo en tercera persona**: `BodyPoses.recoil` (brazos arriba y torso atras) entra por
+  `SHOOT` en el arcabuz; `BodyPoseDispatcher` detecta el borde cargada->descargada de la ballesta
+  y le da 6 ticks de culatazo con el hombro a la mirada.
+- **Guanteletes del Guardian**: la receta pasa de netherite a echo shards (ambas patas, JSON y
+  advancement); el criterio de la receta ahora es `has_echo_shard`.
+- **Colimador**: vapor del haz reducido a una nube tenue cada 4 ticks y humo del disparo minimo;
+  **icono sprite** `colimador_icon` en ranura/hotbar (registrado standalone, modelo junto a
+  `arcabuz_icon.json`, elegido por `ArcabuzGuiIconMixin`).
+- **2051 tests verdes**; ambas patas compilan.
+
+## Ronda de los aliados y el disparo (2026-12-16)
+
+- **Arcabuz**: vuelve el apoyo de la mano izquierda sobre el arma (`BodyPoses.supportingHaft`,
+  solo para el arcabuz; el Colimador conserva el hombro puro de la ballesta).
+- **Arco**: en reposo se sostiene con las dos manos (`BodyPoses.bowHold`, hombro de ballesta al
+  80 %); mientras se tensa manda la pose vanilla `BOW_AND_ARROW` ya restaurada.
+- **Illagers**: un grupo de 3+ con vida > 25 % ataca al Warden y no puede ser infectado; si son
+  menos o alguno esta a punto de caer huyen en el acto (`WardenIllagers`, `IllagerSquad`; radio
+  de grupo 24). El evoker cura con su magia al illager infestado mas cercano (quita la marca,
+  devuelve vida, id negativo en `WardenInfestPayload` para apagar el tinte del cliente, cooldown
+  100 t) y da **inmunidad a los illagers aledanos** (aura 16 bloques) para que no se re-infecten.
+- **Golems de hierro**: no huyen del Warden (`scareTheLiving` los saltea).
+- **Aggro de mobs**: cualquier mob que pegue al Warden enciende `mobAggro` al tope y en el escondite
+  pasa a ser su objetivo en el acto; la caza de mobs corre con `mobAggro > 0` aunque el jugador
+  haga ruido (el aggro de jugador domina abriendo la fase 2 y en la tabla de la pelea). En la pelea
+  de jefe el target se elige entre jugadores y mobs sin sesgo de tipo: dano acumulado + cercania +
+  golpe reciente, con lock aleatorio de 20 a 60 ticks (1 s a 3 s). Config y DESIGN actualizados.
+- **Senal al oir un ruido**: el Warden ya no suma aggro en silencio por los sonidos nuevos. Al
+  oirlos emite un gruñido de escucha (`WARDEN_LISTENING_ANGRY`, mas grave si el ruido es pesado),
+  un pulso de `SCULK_SOUL` en su cuerpo y en el origen del ruido, gira la cabeza y —sin objetivo—
+  camina hacia el sonido; ademas el latido del cliente (aggro) se actualiza en el mismo tick.
+  Cooldown de 10 ticks por Warden para que una rafaga de disparos no lo vuelva una ametralladora
+  de gruñidos.
+- **Pistas del Warden**: la **primera pista** tras aparecer es siempre muy certera (3 bloques);
+  despues el punto de interes y su frecuencia escalan con el aggro con curva ease-out (28→6
+  bloques, 120→40 ticks). `warden_first_hint` viaja en el NBT y se borra al aparecer.
+- **Aggro por sonido**: los sonidos discretos del jugador suman amenaza directa a la tabla y al
+  medidor de todos los Wardens que los oyen; **sonidos seguidos en menos de 3 s** reciben bono
+  creciente (`soundStreak`/`soundThreat`, tope x6 racha) que se reinicia tras 3 s de silencio.
+  Explosiones (30), caidas fuertes (18 + 2/dano, max 50), disparos de arcabuz (20) y Colimador
+  (18) pesan muchisimo; recargar arcabuz y colocar lente suman 6. La recarga del arcabuz ahora
+  **emite sonido server-side** (para otros jugadores/sensores, excluyendo al que recarga) y ambas
+  acciones emiten `GameEvent` de interaccion; los disparos emiten `PROJECTILE_SHOOT`.
+- **Shriekers sembrados**: los que crea `WardenHorde.spreadSculk` (muerte de infestados) reciben
+  `can_summon = true` en el **30 %** de los casos (`SHRIEKER_SUMMON_CHANCE`); los preexistentes no
+  se tocan.
+- **Mobs voladores**: no se persiguen ni se excava por ellos (`WardenHorde.isFlying`:
+  `FlyingMob`/`FlyingAnimal`/`Vex`/navegacion o control de vuelo); solo cuentan como objetivo si
+  estan a **8 bloques** o menos (`FLYING_PREY_RADIUS`), tanto para el medidor como para elegirlos
+  como presa; mas lejos se sueltan y el Warden sigue sin cavar.
+- **Illagers infestados**: la conversion borra el objetivo anterior (`setTarget(null)`) y
+  `tickInfested` limpia cualquier target que sea el Warden o un infestado, asi ya no atacan al
+  jefe tras cambiar de bando.
+- **Illagers infectables**: se suman **Vindicator, Illusioner, Witch y Ravager** solo a la
+  conversion (`INFECTABLE_ILLAGERS`), **nunca a las listas de spawn de la horda**; el **Evoker es
+  inmune siempre** (`!(mob instanceof Evoker)`); el aura/grupo de illagers (`Raider`) sigue
+  protegiendo a los suyos.
+- **Aggro de mobs que si baja**: la presa es solo un mob **hostil** (`Enemy`; una vaca ya no
+  cuenta), se mide y se persigue dentro de **30 bloques**, el sangrado del medidor de mobs es el
+  doble y a 30+ bloques el Warden suelta el objetivo y empieza a calmarse.
+- **El escondite tambien ataca a distancia y excava para alcanzar mobs**: cuando el objetivo esta
+  fuera del cuerpo a cuerpo (y con linea de vista) usa **zarcillos** o **vomito** (la lanza sonica
+  queda afuera: su control es solo de jugador); si no llega caminando, excava con el mismo
+  `WardenDig` y emerge junto al objetivo (o en el punto congelado si murio, sin ir a buscar
+  jugadores en el escondite).
+- **Un solo Warden natural por zona**: un spawn natural (`TRIGGERED`/`NATURAL`) se cancela si ya
+  hay otro Warden vivo a **100 bloques** o menos (`WardenSpawn` + `FinalizeSpawnEvent` en 1.21.1 y
+  `MobSpawnEvent.FinalizeSpawn` en 1.20.1); `/summon`, huevo y spawner pasan.
+- **Cada cambio de objetivo ya no dispara el rugido de vanilla**: la actividad `Roar` (pose
+  `ROARING` 40 ticks + `WARDEN_ROAR` a los 25) se apaga en el rework (`RoarBehaviorMixin`, borra
+  `ROAR_TARGET` y bloquea el sonido); `focus` limpia `ROAR_TARGET` y, solo si el objetivo cambia,
+  suelta un `WARDEN_ANGRY` corto (1.4 / 1.4) sin animacion; la caza de mobs del escondite refresca
+  la furia vanilla cada segundo para que el cerebro no suelte el target entre muestreos.
+- **Debug visual del Warden con lineas**: fuera las particulas (decenas de paquetes por tick que
+  se veian como una nube). El servidor manda un solo `WardenDebugPayload` cada 5 ticks por jugador
+  mirando y el cliente dibuja con `RenderType.lines()`: ruta de pathfinding en cian, `WALK_TARGET`
+  en ambar, objetivo en rojo (caja + linea), tabla de amenaza en amarillo (lock en magenta),
+  illagers del grupo en verde y barra de aggro billboard de dos filas (jugador dorado / mob cian)
+  sobre la cabeza. Se conservan la barra de accion y el `GLOWING` renovado.
+- **`/cc warden`**: debug visual del Warden mas cercano, ahora **vivo**: el comando prende/apaga
+  un seguimiento por jugador (cada 0.25 s barra de accion con fase, aggro J/M, actividad del brain,
+  objetivo, ruta de pathfinding, ataque, illagers; en el mundo chispas por nodo de ruta, llama en
+  el objetivo, verde en la tabla, notas en illagers, barra de dos filas con aggro de jugador y de
+  mob, y `GLOWING` renovado).
+- **Causa real del aggro de mobs**: la actividad `FIGHT` de vanilla exige
+  `getAngerLevel().isAngry()` (80+ de furia del objetivo) y `WardenBehaviorMixin` cancelaba toda
+  furia/objetivo en el escondite, asi que `StopAttackingIfTargetInvalid` borraba el
+  `ATTACK_TARGET` del mob al tick siguiente. El mixin ahora solo cancela al **jugador**; el motor
+  usa `focus(warden, target)` (`ATTACK_TARGET` + `increaseAngerAt(target, 100, false)`) al elegir
+  objetivo o recibir dano de un mob. Verificado en server real: el Warden mata al golem que lo
+  ataca.
+- **Velocidades del Warden +30 %**: escondite `0.192 -> 0.2496`, pelea `0.208 -> 0.2704`; el
+  paseo pre-aggro hacia POI/sensor +40 % (`0.9 -> 1.26`, `PRE_AGGRO_SPEED`). DESIGN, ServerConfig
+  de ambas patas y TOMLs de playtest actualizados.
+- **Illagers**: la postura usa la vida **promedio** del grupo (un herido ya no raja a todos) y el
+  radio de grupo sube a **32**; con 3+ y promedio >= 25 % pelean, si no huyen. `infectMobs` los
+  saltea con grupo que pelea o aura de evoker.
+- **2060 tests verdes**; ambas patas compilan.

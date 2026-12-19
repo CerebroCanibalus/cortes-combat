@@ -212,6 +212,22 @@ public final class Arcabuz {
             // in its unloaded pose for two and a half seconds with nothing on screen. The count
             // travels rather than a flag so the motion is exactly as long as the reload.
             ModNetworking.sendArcabuzFuse(player, false, 0, false, reloadTotal);
+            // **La recarga suena en el mundo, no solo en los auriculares del que recarga.** El
+            // cliente ya la reproduce en local; aca se emite para los demas jugadores, los
+            // sensores de sculk y el Warden (excluyendo al propio jugador para no duplicarla).
+            // (o_o)
+            String reloadName = ModSounds.of(WeaponProfile.ARCABUZ, ModSounds.Kind.RELOAD_START);
+            net.minecraft.sounds.SoundEvent reloadSound = CombatSounds.event(reloadName);
+            if (reloadSound != null) {
+                level.playSound(player, player.getX(), player.getY(), player.getZ(), reloadSound,
+                        net.minecraft.sounds.SoundSource.PLAYERS, 1.0F,
+                        ModSounds.pitch(WeaponProfile.ARCABUZ, ModSounds.Kind.RELOAD_START));
+            }
+            level.gameEvent(player,
+                    net.minecraft.world.level.gameevent.GameEvent.ITEM_INTERACT_FINISH,
+                    player.blockPosition());
+            com.cortes.combat.warden.WardenEngine.onPlayerSound(level, player,
+                    com.cortes.combat.warden.WardenEngine.SOUND_ARCABUZ_RELOAD_THREAT);
         }
 
         // A press mid-fuse, or a press that restarted nothing, is what a cooldown looks like.
@@ -585,6 +601,19 @@ public final class Arcabuz {
 
     private static final int RECOIL_SHAKE_TICKS = 5;
 
+    /**
+     * El disparo como sonido para el mundo: <b>vibracion + aggro del Warden</b>. (o_o)
+     *
+     * <p>Los tres caminos del arma (mungus, moscas y normal) pasan por aca; el ruido del disparo
+     * es de los que el jefe oye muchisimo aunque este lejos. (o_o)</p>
+     */
+    private static void shotNoise(ServerLevel level, ServerPlayer player) {
+        level.gameEvent(player, net.minecraft.world.level.gameevent.GameEvent.PROJECTILE_SHOOT,
+                player.blockPosition());
+        com.cortes.combat.warden.WardenEngine.onPlayerSound(level, player,
+                com.cortes.combat.warden.WardenEngine.SOUND_ARCABUZ_SHOT_THREAT);
+    }
+
     private static void fire(ServerPlayer player, ServerLevel level) {
         WeaponStats stats = WeaponStats.of(player.getMainHandItem());
         // The item could have changed in the twenty ticks the fuse burned -- and the left click
@@ -655,6 +684,7 @@ public final class Arcabuz {
             // debe: si el sonido fuera el de siempre, el tiro mas caro del juego sonaria a tiro.
             level.playSound(null, player, CombatSounds.event(ModSounds.ARCABUZ_SHOT),
                     net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, ModSounds.MUNGUS_SHOT_PITCH);
+            shotNoise(level, player);
             LOG.info("[arcabuz] DISPARO mungus={} potencia={} municion={}",
                     mungus, CombatEnchantRules.MUNGUS_POWER,
                     declaredAmmo(player, player.getMainHandItem()).itemId());
@@ -699,6 +729,7 @@ public final class Arcabuz {
             // tambien suena, y ese es el caso donde el jugador mas necesita saber que hizo algo.
             level.playSound(null, player, CombatSounds.event(ModSounds.ARCABUZ_SHOT_MOSCA),
                     net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.0F);
+            shotNoise(level, player);
 
             trace(player, state(player.getMainHandItem()),
                     "rey de las moscas: nivel=" + flies + " objetivos=" + seen.size());
@@ -817,6 +848,7 @@ public final class Arcabuz {
         blast(player, level, muzzle, landed);
 
         CombatSounds.play(level, player, WeaponProfile.ARCABUZ, ModSounds.Kind.FUSEE);
+        shotNoise(level, player);
 
         // **One feedback packet for the whole blast, and this is the decision.**
         //

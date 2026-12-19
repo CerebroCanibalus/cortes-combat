@@ -22,7 +22,6 @@ import com.cortes.combat.state.SecondWindWindow;
 import com.cortes.combat.state.StreakState;
 import com.cortes.combat.state.SyncState;
 import com.cortes.combat.state.WardenSonic;
-import com.cortes.combat.survival.SurvivalState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -348,16 +347,7 @@ public final class CombatState {
         entity.setData(ModAttachments.SPECIAL_CHARGE.get(), state);
     }
 
-    // --- survival and falling ----------------------------------------------------------------
-
-    /** Los dos relojes de la comida y la curación. See {@link SurvivalState}. */
-    public static SurvivalState survival(Entity entity) {
-        return entity.getData(ModAttachments.SURVIVAL.get());
-    }
-
-    public static void setSurvival(Entity entity, SurvivalState state) {
-        entity.setData(ModAttachments.SURVIVAL.get(), state);
-    }
+    // --- falling (survival lives on FoodData since the digestion rework) --------------------
 
     /** A fall's damage, held for the coyote window. See {@link FallDeferral}. */
     public static FallDeferral fallDeferral(Entity entity) {

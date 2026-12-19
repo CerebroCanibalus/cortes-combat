@@ -39,7 +39,7 @@ public record CrossbowTuning(boolean enabled, int chargeTicks, float boltSpeed, 
      * acorto es hasta donde llega, no lo que pega cuando llega. (o_o)</p>
      */
     public static final CrossbowTuning DESIGN =
-            new CrossbowTuning(true, 15, 1.89F, 8.7F, 1.0F);
+            new CrossbowTuning(true, 15, 1.89F, 5.0F, 1.0F);
 
     public CrossbowTuning {
         // **Cero ticks de carga divide por cero en la curva de la recarga.** El TOML limita, pero

@@ -47,9 +47,14 @@ public class CrossbowKitRecipe implements SmithingRecipe {
                 && CrossbowModuleItem.moduleOf(stack) != CrossbowModule.NONE;
     }
 
+    /** Si esta entrada es una plantilla de refuerzo. (o_o) */
+    public static boolean isTemplate(ItemStack stack) {
+        return stack.is(ModItems.CROSSBOW_TEMPLATE.get());
+    }
+
     @Override
     public boolean isTemplateIngredient(ItemStack stack) {
-        return stack.isEmpty();
+        return stack.isEmpty() || isTemplate(stack);
     }
 
     @Override
@@ -59,19 +64,42 @@ public class CrossbowKitRecipe implements SmithingRecipe {
 
     @Override
     public boolean isAdditionIngredient(ItemStack stack) {
-        return isKit(stack);
+        return stack.isEmpty() || isKit(stack);
     }
 
     @Override
     public boolean matches(Container input, Level level) {
-        return isTemplateIngredient(input.getItem(0))
-                && isBaseIngredient(input.getItem(1))
-                && isAdditionIngredient(input.getItem(2));
+        ItemStack template = input.getItem(0);
+        ItemStack addition = input.getItem(2);
+        if (!isBaseIngredient(input.getItem(1))) {
+            return false;
+        }
+        if (!template.isEmpty() && !isTemplate(template)) {
+            return false;
+        }
+        if (!addition.isEmpty() && !isKit(addition)) {
+            return false;
+        }
+        if (template.isEmpty() && addition.isEmpty()) {
+            return false;
+        }
+        if (isTemplate(template)) {
+            int current = WeaponData.crossbowLevel(input.getItem(1));
+            int offered = com.cortes.combat.item.CrossbowTemplateItem.levelOf(template);
+            if (offered <= current) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override
     public ItemStack assemble(Container input, RegistryAccess registries) {
         ItemStack result = input.getItem(1).copy();
+        if (isTemplate(input.getItem(0))) {
+            WeaponData.setCrossbowLevel(result,
+                    com.cortes.combat.item.CrossbowTemplateItem.levelOf(input.getItem(0)));
+        }
         CrossbowModule module = CrossbowModuleItem.moduleOf(input.getItem(2));
         if (module != CrossbowModule.NONE) {
             WeaponData.setCrossbowModule(result, module);

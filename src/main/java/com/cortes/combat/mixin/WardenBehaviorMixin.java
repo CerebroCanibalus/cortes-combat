@@ -7,6 +7,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -50,21 +51,30 @@ public abstract class WardenBehaviorMixin {
         }
     }
 
-    /** En el escondite, la furia vanilla (olor, tacto, vibracion, dano) no se acumula. (o_o) */
+    /**
+     * En el escondite, la furia vanilla <b>solo se cancela para el JUGADOR</b>. (o_o)
+     *
+     * <p><b>Los mobs si suben la furia vanilla, y es a proposito.</b> La actividad FIGHT del Warden
+     * vanilla arranca y se sostiene con {@code getAngerLevel().isAngry()} (80+ de furia del
+     * objetivo): el motor puede poner {@code ATTACK_TARGET}, pero si la furia del objetivo es cero
+     * {@code StopAttackingIfTargetInvalid} borra la memoria en el tick siguiente. Ese era el bug de
+     * "el Warden no entra en aggro de mobs". El jugador sigue sin acumular furia vanilla aca (eso
+     * es del motor, por ruido/dano). (o_o)</p>
+     */
     @Inject(method = "increaseAngerAt(Lnet/minecraft/world/entity/Entity;IZ)V",
             at = @At("HEAD"), cancellable = true, require = 0)
     private void cortes$noVanillaAngerInHiding(Entity entity, int offset, boolean playSound,
                                                CallbackInfo callback) {
-        if (hiding()) {
+        if (hiding() && (entity == null || entity instanceof Player)) {
             callback.cancel();
         }
     }
 
-    /** Y no fija objetivo vanilla en el escondite (lo haria el golpe directo de {@code hurt}). (o_o) */
+    /** Y no fija objetivo vanilla en el escondite salvo que sea un mob (los del motor). (o_o) */
     @Inject(method = "setAttackTarget(Lnet/minecraft/world/entity/LivingEntity;)V",
             at = @At("HEAD"), cancellable = true, require = 0)
     private void cortes$noVanillaTargetInHiding(LivingEntity target, CallbackInfo callback) {
-        if (hiding()) {
+        if (hiding() && (target == null || target instanceof Player)) {
             callback.cancel();
         }
     }

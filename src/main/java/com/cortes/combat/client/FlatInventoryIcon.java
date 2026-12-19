@@ -100,6 +100,10 @@ public final class FlatInventoryIcon {
     private static final ModelResourceLocation ICON = ModelResourceLocation.standalone(
             ResourceIds.rl("arcabuz_icon"));
 
+    /** El sprite plano del Colimador, con la misma variante standalone. (o_o) */
+    private static final ModelResourceLocation COLIMADOR_ICON = ModelResourceLocation.standalone(
+            ResourceIds.rl("colimador_icon"));
+
     /**
      * Ask for the icon, because nothing else does.
      *
@@ -123,6 +127,7 @@ public final class FlatInventoryIcon {
     @SubscribeEvent
     public static void onRegisterAdditional(ModelEvent.RegisterAdditional event) {
         event.register(ICON);
+        event.register(COLIMADOR_ICON);
         // **Los seis iconos de los guanteletes.** Los sprites planos se llaman `*_guantes` y el
         // modelo de la mano, `*_guantelete`: son dos dibujos distintos y el icono tiene que ser
         // el plano. Sin registrarlos, el juego no los hornea y la ranura sigue dibujando el
@@ -148,6 +153,13 @@ public final class FlatInventoryIcon {
                 BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath() + "_icon");
         BakedModel model = Minecraft.getInstance().getModelManager()
                 .getModel(ModelResourceLocation.standalone(id));
+        return model == Minecraft.getInstance().getModelManager().getMissingModel()
+                ? null : model;
+    }
+
+    /** El icono plano del Colimador, o {@code null} si el modelo no se horneo. (o_o) */
+    public static BakedModel colimadorIcon() {
+        BakedModel model = Minecraft.getInstance().getModelManager().getModel(COLIMADOR_ICON);
         return model == Minecraft.getInstance().getModelManager().getMissingModel()
                 ? null : model;
     }

@@ -1,7 +1,8 @@
 package com.cortes.combat.survival;
 
 /**
- * Proof, at runtime, that {@code FoodDataMixin} actually landed on {@code FoodData}.
+ * Proof, at runtime, that {@code FoodDataMixin} actually landed on {@code FoodData}; and since
+ * design v2, the door to the survival state that lives on it. (o_o)
  *
  * <h2>Why a marker is needed at all</h2>
  *
@@ -21,24 +22,24 @@ package com.cortes.combat.survival;
  * <p>The first is caught by loading the class. The second is caught only by asking the class
  * what it became &mdash; which is what this interface is. The mixin declares it, so a
  * {@code FoodData} that has been through the mixin implements it and one that has not does
- * not. Reading {@code isAssignableFrom} is then an honest question with an honest answer, in
- * contrast to logging "the seam is in place" after merely loading the class, which would be
- * true in exactly the case where it matters and false in the one that is silent.</p>
+ * not. Reading {@code isAssignableFrom} is then an honest question with an honest answer. (o_o)</p>
  *
- * <h2>Why it needs a boot-time check at all</h2>
+ * <h2>Why the state lives on FoodData and not on an attachment</h2>
  *
- * <p>Because {@code FoodData} is loaded by the first player who joins, not during startup &mdash;
- * verified with {@code jcmd GC.class_histogram} against a running dedicated server with nobody
- * connected: neither {@code net.minecraft.world.food.FoodData} nor
- * {@code net.minecraft.world.entity.player.Player} was loaded yet, while
- * {@code net.minecraft.world.item.ItemStack} already had four and a half thousand instances. So
- * without this, nothing in the boot sequence would notice a broken survival seam until somebody
- * connected, and the first symptom would arrive as a crash on the server of whoever was testing.
- * Loading it on {@code ServerStartedEvent} moves that to the moment the world comes up.</p>
- *
- * <p>And no, checking this in a unit test cannot work: the transformation only happens inside a
- * running game with the mixin service attached. This is the assertion the test cannot make, said
- * out loud &mdash; the same shape as {@code CortesCombat}'s recipe and profile reports.</p>
+ * <p>Because eating reaches {@code FoodData#eat} with no player in hand: the cake block calls
+ * {@code player.getFoodData().eat(2, 0.1F)} straight, and the item path goes through
+ * {@code Player#eat}, which differs between 1.20.1 and 1.21.1. Putting the four numbers on the
+ * {@code FoodData} makes the eat seam version-agnostic and lets vanilla's own NBT methods carry
+ * satiety and saturation across a relog. (o_o)</p>
  */
 public interface FoodDataSeam {
+
+    /** The survival state on this {@code FoodData}; never null. (o_o) */
+    SurvivalState ccsState();
+
+    /** Writes the survival state on this {@code FoodData}. (o_o) */
+    void ccsSetState(SurvivalState state);
+
+    /** Whether the survival rework is active for this food data's world, as of its last tick. (o_o) */
+    boolean ccsRework();
 }

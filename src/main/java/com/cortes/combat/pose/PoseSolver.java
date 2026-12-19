@@ -94,6 +94,16 @@ public final class PoseSolver {
         }
         ViewModelInput in = state.channels();
 
+        // **Sin molde de arma (arco, ballesta, bloques) el cuerpo es de vanilla.** Los canales
+        // sueltos (`windup`, `strike`) son del jugador y no del item: un arco cargando ponia
+        // `windup` en uno y el cuerpo pisaba la pose de arco de vanilla con un amague melee.
+        // Solo la guardia sobrevive, porque un arma ajena puede cubrirse sin track propio. (o_o)
+        if (state.weapon() == com.cortes.combat.core.weapon.WeaponProfile.NONE
+                && state.viewmodel().isEmpty()) {
+            return state.vanillaShield() ? BodyPose.NONE
+                    : BodyPoses.guarding(state.guard(), in.guard());
+        }
+
         // **A weapon carried on the shoulder, and the gate is the profile's own HELD track.**
         //
         // The arcabuz is the only profile with one, so "can this weapon be shouldered" has a
@@ -135,6 +145,13 @@ public final class PoseSolver {
             // baja; ahora los dos siguen a la camara como en vanilla. (o_o)
             pose = pose.plus(BodyPoses.aiming(1.0F, state.lookPitch(), state.lookYaw()));
             pose = pose.plus(BodyPoses.reloading(in.reload()));
+            // **El culatazo del arcabuz**: su canal SHOOT ya existia para la primera persona. (^_^)
+            pose = pose.plus(BodyPoses.recoil(in.shoot()));
+            // **La mano izquierda del arcabuz sobre el arma**, como antes del apuntado exacto.
+            // Solo el arcabuz: el Colimador conserva el hombro puro de la ballesta. (o_o)
+            if (state.weapon() == WeaponProfile.ARCABUZ) {
+                pose = pose.plus(BodyPoses.supportingHaft());
+            }
         }
 
         if (bodyClock) {
@@ -184,11 +201,15 @@ public final class PoseSolver {
         // manos" sale de la politica, que sale del perfil, que es el molde.
         // **La lanza y el tridente usan la misma postura al frente**, y la hoz tambien va con las
         // dos manos desde esta ronda. (o_o)
-        boolean pikeStance = state.weapon() == WeaponProfile.TRIDENT
-                || (state.weapon() == WeaponProfile.HALBERD && isLance(state.stanceMode()));
+        boolean trident = state.weapon() == WeaponProfile.TRIDENT;
+        boolean halberdLance = state.weapon() == WeaponProfile.HALBERD
+                && isLance(state.stanceMode());
         boolean twoHandedMelee = !shouldered
                 && (HandRules.isTwoHanded(state.weapon()) || state.twoHanded());
-        if (pikeStance) {
+        if (trident) {
+            // El tridente va en una sola mano: brazo al frente, la otra mano cae. (o_o)
+            pose = pose.plus(BodyPoses.tridentHold());
+        } else if (halberdLance) {
             pose = pose.plus(BodyPoses.pikeStance());
         } else if (twoHandedMelee) {
             pose = pose.plus(BodyPoses.onTheHaft());
@@ -246,8 +267,10 @@ public final class PoseSolver {
         if (weapon == WeaponProfile.DAGGER) {
             return BodyPoses.daggerSwing(variant, windup, strike);
         }
-        if (weapon == WeaponProfile.TRIDENT
-                || (weapon == WeaponProfile.HALBERD && isLance(state.stanceMode()))) {
+        if (weapon == WeaponProfile.TRIDENT) {
+            return BodyPoses.tridentSwing(windup, strike);
+        }
+        if (weapon == WeaponProfile.HALBERD && isLance(state.stanceMode())) {
             return BodyPoses.pikeSwing(windup, strike);
         }
         if (weapon == WeaponProfile.HALBERD) {

@@ -74,6 +74,11 @@ public final class ModCreativeTabs {
                         // sabe como llenar. (o_o)
                         com.cortes.combat.ranged.CrossbowModule.DROPS.forEach(module ->
                                 output.accept(com.cortes.combat.item.CrossbowModuleItem.of(module)));
+                        for (int level = 1;
+                             level <= com.cortes.combat.ranged.CrossbowReinforcement.MAX_LEVEL;
+                             level++) {
+                            output.accept(com.cortes.combat.item.CrossbowTemplateItem.of(level));
+                        }
                         // **The copper gear, last, because it is the one thing here that is not a
                         // weapon.** The tab's order is the progression: thirty weapons, the gun,
                         // what to put in it, and then the set a player makes out of the metal they

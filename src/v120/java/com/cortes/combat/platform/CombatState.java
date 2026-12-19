@@ -23,7 +23,6 @@ import com.cortes.combat.state.SecondWindWindow;
 import com.cortes.combat.state.StreakState;
 import com.cortes.combat.state.SyncState;
 import com.cortes.combat.state.WardenSonic;
-import com.cortes.combat.survival.SurvivalState;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -382,15 +381,7 @@ public final class CombatState {
         bag(entity).specialCharge = state;
     }
 
-    // --- survival and falling ----------------------------------------------------------------
-
-    public static SurvivalState survival(Entity entity) {
-        return bag(entity).survival;
-    }
-
-    public static void setSurvival(Entity entity, SurvivalState state) {
-        bag(entity).survival = state;
-    }
+    // --- falling (survival lives on FoodData since the digestion rework) --------------------
 
     public static FallDeferral fallDeferral(Entity entity) {
         return bag(entity).fallDeferral;
@@ -462,7 +453,6 @@ public final class CombatState {
         GuardFree guardFree = GuardFree.READY;
         Adrenalina adrenalina = Adrenalina.READY;
         CorteGemelo corteGemelo = CorteGemelo.READY;
-        SurvivalState survival = SurvivalState.NEW;
         StreakState palizaStreak = StreakState.EMPTY;
         GloveCombo gloveCombo = GloveCombo.EMPTY;
         WardenSonic wardenSonic = WardenSonic.IDLE;

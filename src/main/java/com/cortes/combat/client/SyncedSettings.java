@@ -44,6 +44,13 @@ public final class SyncedSettings {
      */
     private static volatile ServerSettings synced;
 
+    /** Lo que el server mando de la comida, o null si todavia no mando nada. (o_o) */
+    private static volatile MealSync syncedMeal;
+
+    /** La config de comida que el cliente necesita para tooltip y HUD. (o_o) */
+    private record MealSync(boolean survivalRework, int satietyTicksPerNutrition) {
+    }
+
     private SyncedSettings() {
     }
 
@@ -73,6 +80,25 @@ public final class SyncedSettings {
      */
     public static void clear() {
         synced = null;
+        syncedMeal = null;
+    }
+
+    /** El server mando su config de comida: la puerta responde con esto. (o_o) */
+    public static void acceptMeal(boolean survivalRework, int satietyTicksPerNutrition) {
+        syncedMeal = new MealSync(survivalRework, Math.max(1, satietyTicksPerNutrition));
+    }
+
+    /** Si el rework de comida esta encendido, segun el server. (o_o) */
+    public static boolean survivalRework() {
+        MealSync meal = syncedMeal;
+        return meal != null ? meal.survivalRework() : ServerConfig.survivalRework();
+    }
+
+    /** Ticks de digestion por punto de nutricion, segun el server. (o_o) */
+    public static int satietyTicksPerNutrition() {
+        MealSync meal = syncedMeal;
+        return meal != null ? meal.satietyTicksPerNutrition()
+                : ServerConfig.tuning().satietyTicksPerNutrition();
     }
 
     /** Si el combate del mod esta encendido, segun el server. */

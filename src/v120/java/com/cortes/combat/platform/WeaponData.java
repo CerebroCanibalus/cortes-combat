@@ -138,6 +138,19 @@ public final class WeaponData {
         stack.getOrCreateTag().put("cortescombat", root);
     }
 
+    /** El nivel de refuerzo de la ballesta o de la plantilla (NBT en 1.20.1). (o_o) */
+    public static int crossbowLevel(ItemStack stack) {
+        CompoundTag root = stack.getOrCreateTag().getCompound("cortescombat");
+        return root.getInt("level");
+    }
+
+    /** Guarda el nivel de refuerzo en la ballesta o en la plantilla. (o_o) */
+    public static void setCrossbowLevel(ItemStack stack, int level) {
+        CompoundTag root = stack.getOrCreateTag().getCompound("cortescombat");
+        root.putInt("level", level);
+        stack.getOrCreateTag().put("cortescombat", root);
+    }
+
     /** La postura activa, en el mismo sub-tag que ya guarda el estado del arcabuz. (o_o) */
     public static com.cortes.combat.stance.ActiveStance activeStance(ItemStack stack) {
         CompoundTag root = stack.getOrCreateTag().getCompound("cortescombat");

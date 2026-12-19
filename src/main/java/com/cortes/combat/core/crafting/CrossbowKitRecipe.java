@@ -59,11 +59,16 @@ public class CrossbowKitRecipe implements SmithingRecipe {
                 && CrossbowModuleItem.moduleOf(stack) != CrossbowModule.NONE;
     }
 
+    /** Si esta entrada es una plantilla de refuerzo. (o_o) */
+    public static boolean isTemplate(ItemStack stack) {
+        return stack.is(ModItems.CROSSBOW_TEMPLATE.get());
+    }
+
     @Override
     public boolean isTemplateIngredient(ItemStack stack) {
-        // **Vacio, y es la decision de arriba.** Cualquier otra cosa en el slot de plantilla no es
-        // de esta receta. (o_o)
-        return stack.isEmpty();
+        // **Vacia o una plantilla.** La plantilla de refuerzo se instala aca; el kit sigue yendo
+        // en la adicion. (o_o)
+        return stack.isEmpty() || isTemplate(stack);
     }
 
     @Override
@@ -73,14 +78,34 @@ public class CrossbowKitRecipe implements SmithingRecipe {
 
     @Override
     public boolean isAdditionIngredient(ItemStack stack) {
-        return isKit(stack);
+        return stack.isEmpty() || isKit(stack);
     }
 
     @Override
     public boolean matches(SmithingRecipeInput input, Level level) {
-        return isTemplateIngredient(input.template())
-                && isBaseIngredient(input.base())
-                && isAdditionIngredient(input.addition());
+        ItemStack template = input.template();
+        ItemStack addition = input.addition();
+        if (!isBaseIngredient(input.base())) {
+            return false;
+        }
+        if (!template.isEmpty() && !isTemplate(template)) {
+            return false;
+        }
+        if (!addition.isEmpty() && !isKit(addition)) {
+            return false;
+        }
+        if (template.isEmpty() && addition.isEmpty()) {
+            return false;
+        }
+        // **Solo sube: una plantilla de nivel igual o menor no matchea.** (o_o)
+        if (isTemplate(template)) {
+            int current = com.cortes.combat.platform.WeaponData.crossbowLevel(input.base());
+            int offered = com.cortes.combat.item.CrossbowTemplateItem.levelOf(template);
+            if (offered <= current) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -93,6 +118,10 @@ public class CrossbowKitRecipe implements SmithingRecipe {
     @Override
     public ItemStack assemble(SmithingRecipeInput input, HolderLookup.Provider registries) {
         ItemStack result = input.base().copy();
+        if (isTemplate(input.template())) {
+            WeaponData.setCrossbowLevel(result,
+                    com.cortes.combat.item.CrossbowTemplateItem.levelOf(input.template()));
+        }
         CrossbowModule module = CrossbowModuleItem.moduleOf(input.addition());
         if (module != CrossbowModule.NONE) {
             WeaponData.setCrossbowModule(result, module);

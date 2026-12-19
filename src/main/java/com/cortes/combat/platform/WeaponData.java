@@ -94,6 +94,17 @@ public final class WeaponData {
         stack.set(ModComponents.CROSSBOW_MODULE, module);
     }
 
+    /** El nivel de refuerzo de la ballesta o de la plantilla, 0..4. (o_o) */
+    public static int crossbowLevel(ItemStack stack) {
+        Integer level = stack.get(ModComponents.CROSSBOW_LEVEL);
+        return level == null ? 0 : level;
+    }
+
+    /** Guarda el nivel de refuerzo en la ballesta o en la plantilla. (o_o) */
+    public static void setCrossbowLevel(ItemStack stack, int level) {
+        stack.set(ModComponents.CROSSBOW_LEVEL, level);
+    }
+
     /**
      * La postura activa del arma, o {@code null} si nunca se cambio. (o_o)
      *

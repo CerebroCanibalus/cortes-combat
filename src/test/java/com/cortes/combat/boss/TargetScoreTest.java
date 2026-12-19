@@ -52,10 +52,10 @@ class TargetScoreTest {
     }
 
     @ParameterizedTest(name = "roll {0} -> {1} ticks")
-    @CsvSource({"0.0, 60", "0.25, 80", "0.5, 100", "1.0, 140"})
-    @DisplayName("**el lock dura lo que dice el sorteo, entre el minimo y el maximo**")
+    @CsvSource({"0.0, 20", "0.25, 30", "0.5, 40", "1.0, 60"})
+    @DisplayName("**el lock dura lo que dice el sorteo, entre 1 s y 3 s**")
     void lockDependsOnTheRoll(double roll, int expected) {
-        assertEquals(expected, TargetLock.ticks(60, 140, roll), "ticks del lock");
+        assertEquals(expected, TargetLock.ticks(20, 60, roll), "ticks del lock");
     }
 
     @Test

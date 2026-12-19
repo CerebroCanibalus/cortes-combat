@@ -3,12 +3,14 @@ package com.cortes.combat.mixin;
 import com.cortes.combat.ranged.CrossbowModule;
 import com.cortes.combat.ranged.CrossbowRework;
 import com.cortes.combat.ranged.CrossbowRules;
+import com.cortes.combat.ranged.CrossbowTasks;
 import com.cortes.combat.ranged.CrossbowTuning;
 import com.cortes.combat.ranged.WeaponCrossbow;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,25 +24,11 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import java.util.List;
 
 /**
- * La velocidad del perno: <b>el punto donde el arma y el tiro se tocan</b>.
+ * La velocidad del perno y la rafaga secuencial de la Repeticion en 1.21.1.
  *
- * <h2>Por que aca y no en {@code CrossbowItem}</h2>
- *
- * <p>Porque en 1.21.1 {@code CrossbowItem#shootProjectile} <b>no recibe el arma</b>: recibe el
- * tirador, el proyectil y los numeros. El modulo vive en el arma, asi que el unico lugar donde las
- * dos cosas estan juntas es {@code ProjectileWeaponItem#shoot}, que tiene el {@code ItemStack} y
- * llama a {@code shootProjectile} una vez por perno. Se redirige la llamada y se le pasa la
- * velocidad y la apertura de la tabla. (o_o)</p>
- *
- * <p><b>La guarda es el item.</b> {@code shoot} es el mismo metodo del arco y de la ballesta, asi
- * que todo lo de aca pregunta {@code weapon.is(Items.CROSSBOW)} antes de tocar nada: un arco sigue
- * haciendo su cuenta en {@code BowArrowMixin} y este mixin no la ve. (^_^)</p>
- *
- * <p><b>El handler lleva el receptor, y eso se aprendio en el arranque.</b> Aunque el metodo que
- * contiene la llamada sea de instancia, {@code @Redirect} pasa el objeto de la llamada como primer
- * argumento: sin el {@code self} la firma no cierra y el juego no arranca
- * ({@code Found unexpected argument type LivingEntity at index 0}). Compila igual, y por eso el
- * dato es la leccion y no una preferencia. (o_o)</p>
+ * <p>El modulo y el nivel viven en el arma, y {@code ProjectileWeaponItem#shoot} es el unico lugar
+ * donde el arma y el tiro se tocan. El arco queda afuera por la guarda {@code weapon.is(CROSSBOW)}.
+ * (o_o)</p>
  */
 @Mixin(ProjectileWeaponItem.class)
 public abstract class ProjectileWeaponShotMixin {
@@ -72,14 +60,68 @@ public abstract class ProjectileWeaponShotMixin {
             return;
         }
         CrossbowModule module = WeaponCrossbow.moduleOf(weapon);
-        // **La apertura es la de la tabla y no la del encantamiento.** Sin Multishot vanilla da
-        // cero, asi que una rafaga de tres saldria por el mismo agujero; el abanico se abre aca,
-        // centrado en el tiro. (o_o)
-        int bolts = CrossbowRules.bolts(module);
-        float extra = bolts > 1 ? module.spread() * (index - (bolts - 1) / 2.0F) : 0.0F;
+        int crossbowLevel = WeaponCrossbow.levelOf(weapon);
+        boolean sneaking = shooter.isShiftKeyDown();
+        if (module == CrossbowModule.REPETICION && index == 0 && !ammo.isEmpty()) {
+            int bolts = CrossbowRules.bolts(module, crossbowLevel);
+            if (bolts > 1) {
+                cortescombat$scheduleRepeat(level, shooter, weapon, ammo.get(0).copy(),
+                        bolts - 1);
+            }
+        }
         this.shootProjectile(shooter, projectile, index,
-                CrossbowRules.boltSpeed(tuning, module),
-                CrossbowRules.inaccuracy(tuning, module),
-                angle + extra, target);
+                CrossbowRules.boltSpeed(tuning, module, crossbowLevel),
+                CrossbowRules.inaccuracy(tuning, module, crossbowLevel, sneaking),
+                angle, target);
+    }
+
+    /** La rafaga secuencial de la Repeticion: un perno cargado, varios disparados. (o_o) */
+    private static void cortescombat$scheduleRepeat(ServerLevel level, LivingEntity shooter,
+                                                    ItemStack weapon, ItemStack bolt,
+                                                    int remaining) {
+        if (remaining <= 0 || bolt.isEmpty()) {
+            return;
+        }
+        // **Mientras sale la rafaga la ballesta no se puede recargar.** El cooldown del item es la
+        // misma puerta que frena el `use` en cliente y servidor. (o_o)
+        if (shooter instanceof Player player) {
+            player.getCooldowns().addCooldown(weapon.getItem(),
+                    CrossbowRules.repetitionLockTicks(WeaponCrossbow.levelOf(weapon)));
+        }
+        int delay = CrossbowRules.REPETITION_INTERVAL_TICKS;
+        // **El reloj de verdad, no `TickTask`**: `tell` corre la tarea en el acto si sobra tiempo. (o_o)
+        CrossbowTasks.after(level, delay, () -> {
+            if (remaining <= 0 || shooter.isRemoved() || !shooter.isAlive()) {
+                return;
+            }
+            fireRepeat(level, shooter, weapon, bolt);
+            cortescombat$scheduleRepeat(level, shooter, weapon, bolt, remaining - 1);
+        });
+    }
+
+    private static void fireRepeat(ServerLevel level, LivingEntity shooter, ItemStack weapon,
+                                   ItemStack bolt) {
+        if (!(bolt.getItem() instanceof net.minecraft.world.item.ArrowItem arrowItem)) {
+            return;
+        }
+        CrossbowTuning tuning = CrossbowRework.tuning();
+        if (!tuning.enabled()) {
+            return;
+        }
+        CrossbowModule module = WeaponCrossbow.moduleOf(weapon);
+        int crossbowLevel = WeaponCrossbow.levelOf(weapon);
+        net.minecraft.world.entity.projectile.AbstractArrow arrow =
+                arrowItem.createArrow(level, bolt, shooter, weapon);
+        arrow.setBaseDamage(CrossbowRules.baseDamage(tuning, module, crossbowLevel));
+        arrow.setCritArrow(false);
+        arrow.setSoundEvent(net.minecraft.sounds.SoundEvents.CROSSBOW_HIT);
+        WeaponCrossbow.mark(arrow, module, crossbowLevel);
+        net.minecraft.world.phys.Vec3 view = shooter.getViewVector(1.0F);
+        arrow.shoot(view.x, view.y, view.z, CrossbowRules.boltSpeed(tuning, module, crossbowLevel),
+                CrossbowRules.inaccuracy(tuning, module, crossbowLevel, false));
+        level.addFreshEntity(arrow);
+        level.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(),
+                net.minecraft.sounds.SoundEvents.CROSSBOW_SHOOT,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1.1F);
     }
 }

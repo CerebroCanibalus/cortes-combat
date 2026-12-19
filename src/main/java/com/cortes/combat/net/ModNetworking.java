@@ -271,6 +271,46 @@ public final class ModNetworking {
         PayloadRegistrar desfaseSync = registrar.optional();
         desfaseSync.playToClient(DesfaseSyncPayload.TYPE, DesfaseSyncPayload.STREAM_CODEC,
                 ModNetworking::handleDesfaseSync);
+        // El debug visual del Warden: la foto que el cliente dibuja con lineas. Opcional y al
+        // final de la lista para no mover ningun id. (o_o)
+        PayloadRegistrar wardenDebug = registrar.optional();
+        wardenDebug.playToClient(WardenDebugPayload.TYPE, WardenDebugPayload.STREAM_CODEC,
+                ModNetworking::handleWardenDebug);
+        // La config de comida para tooltip y HUD, opcional y al final de la lista para no mover
+        // ningun id. (o_o)
+        PayloadRegistrar mealSettings = registrar.optional();
+        mealSettings.playToClient(MealSettingsPayload.TYPE, MealSettingsPayload.STREAM_CODEC,
+                ModNetworking::handleMealSettings);
+        // La digestion del jugador para el subrayado plateado del HUD: opcional y despues de la
+        // config de comida. (o_o)
+        PayloadRegistrar mealState = registrar.optional();
+        mealState.playToClient(MealStatePayload.TYPE, MealStatePayload.STREAM_CODEC,
+                ModNetworking::handleMealState);
+        // **El movimiento propio del jugador para el Warden**: un booleano en los bordes, opcional
+        // y al final de la lista para no mover ningun id. (o_o)
+        PayloadRegistrar wardenMove = registrar.optional();
+        wardenMove.playToServer(WardenMovePayload.TYPE, WardenMovePayload.STREAM_CODEC,
+                (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer sp) {
+                        com.cortes.combat.warden.WardenMoveInput.setMoving(sp, payload.moving());
+                    }
+                });
+    }
+
+    /** La config de comida: la puerta del cliente la guarda para tooltip y HUD. (o_o) */
+    private static void handleMealSettings(MealSettingsPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.cortes.combat.client.SyncedSettings.acceptMeal(
+                payload.survivalRework(), payload.satietyTicksPerNutrition()));
+    }
+
+    /** La digestion: el cliente guarda los dos numeros y el HUD dibuja. (o_o) */
+    private static void handleMealState(MealStatePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.cortes.combat.client.ClientMealState.accept(payload));
+    }
+
+    /** El debug visual del Warden: el cliente guarda la foto y el renderer dibuja lineas. (o_o) */
+    private static void handleWardenDebug(WardenDebugPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.cortes.combat.client.WardenDebugClient.accept(payload));
     }
 
     /** El trazo del Colimador: el cliente lo guarda por id y el renderer lo dibuja. (o_o) */
@@ -317,7 +357,12 @@ public final class ModNetworking {
     /** El tinte de los infestados: el cliente guarda el id y el renderer lo consulta. (o_o) */
     private static void handleWardenInfest(WardenInfestPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            com.cortes.combat.client.ClientInfested.mark(payload.entityId());
+            // **Id negativo = curo**: la curacion del evoker reusa la misma forma del payload. (o_o)
+            if (payload.entityId() < 0) {
+                com.cortes.combat.client.ClientInfested.unmark(-payload.entityId());
+            } else {
+                com.cortes.combat.client.ClientInfested.mark(payload.entityId());
+            }
             if (com.cortes.combat.config.ClientConfig.DEBUG.get()) {
                 com.cortes.combat.CortesCombat.LOGGER.info(
                         "[warden] tinte en el cliente: id {}", payload.entityId());

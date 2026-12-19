@@ -129,8 +129,8 @@ public final class ViewModelDefaults {
         map.put(WeaponProfile.AXE, new Offset(0.05, 0.08, 0.10, 38.0, -14.0, 10.0));
         // La pala frena la carga.
         map.put(WeaponProfile.SHOVEL, new Offset(0.0, 0.05, 0.06, 20.0, 0.0, 0.0));
-        // La azada, un poco mas corta.
-        map.put(WeaponProfile.HOE, new Offset(0.0, 0.05, 0.06, 22.0, 0.0, 0.0));
+        // La azada muerde y se retuerce como una guadana: rebote con vuelco de la hoja. (o_o)
+        map.put(WeaponProfile.HOE, new Offset(0.04, 0.07, 0.10, 32.0, -16.0, 12.0));
         // El arcabuz: una sacudida chica, para la bayoneta o el perdigonazo.
         map.put(WeaponProfile.ARCABUZ, new Offset(0.0, 0.03, 0.05, 12.0, 0.0, 0.0));
         // Los guantes: retroceso seco del puño.
@@ -1031,8 +1031,7 @@ public final class ViewModelDefaults {
     }
 
     /**
-     * The hoe: two motions, because it is the only weapon that fights an area with its ordinary
-     * swing <b>and</b> its right button.
+     * The hoe: one motion, the reap of the left click.
      *
      * <p><b>The left click is a reap, and the width is the whole reason it has a profile.</b> The
      * hoe's own cone is the widest in the game at sixty by fifty degrees and its ordinary strike
@@ -1042,11 +1041,8 @@ public final class ViewModelDefaults {
      * a roll that turns the head over like a scythe. The crosshair is still the centre of the cone,
      * because the cone is centred on the gaze -- but the blade is not the only thing that moves.</p>
      *
-     * <p><b>The right button is a full cleave, and it is the one motion in the game that goes past a
-     * half turn.</b> The halberd throws the same {@code MULTI_HIT} special on the same {@code SWEEP}
-     * channel with a third of the angle; the hoe is the weapon whose whole argument is clearing a
-     * room, so its sweep is written as the blade going all the way around the grip and arriving from
-     * the other side. It reads as a circle because it is one.</p>
+     * <p><b>La azada no tiene barrido de click derecho</b> (playtest): se fue la pista de
+     * {@code SWEEP}, que era la del cleave compartido con la alabarda. Su especial es NONE. (o_o)</p>
      *
      * <p><b>No wind-up track</b>, because the hoe cannot be charged ({@code ChargeProfile.NONE}) and
      * a track on a channel that is always zero is a comment that costs a sum. No tremble for the
@@ -1076,17 +1072,18 @@ public final class ViewModelDefaults {
                 // **El roll NO se toca.** Es lo que hace que la hoja se de vuelta como una guadana
                 // en vez de barrer recto: el roll la convierte en una cosecha, y girarlo con el yaw
                 // le daria la direccion nueva perdiendo el gesto.
+                // **Rediseno de la guadana**: recorrido mas largo y mas abajo, yaw de 150 con un
+                // roll de -96 (la hoja pasa de plana a cortar de canto), y un temblor corto que
+                // la hace vibrar mientras corta el aire. (o_o)
                 Track.of(Channel.CHOP, Curve.LINEAR,
-                        new Offset(-0.92, -0.12, -0.24, -30.0, 112.0, -56.0)),
-                // The cleave. A hundred and ninety degrees is past a half turn, so the head starts
-                // behind the player's shoulder and comes all the way around to the hand. The roll
-                // turns it over on the way, which is what makes it a harvest rather than a spin.
-                //
-                // **El `x` cruza para la izquierda por lo mismo que el tajo.** El barrido ya giraba
-                // para ese lado -- `+190` es izquierda, y se queda --, asi que lo unico que lo sacaba
-                // de cuadro era la deriva lateral hacia la derecha. Un eje girado a la izquierda con
-                // la mano yendose a la derecha es la misma contradiccion que tenia el tajo.
-                Track.of(Channel.SWEEP, Curve.LINEAR,
-                        new Offset(-0.70, -0.22, -0.16, -26.0, 190.0, -72.0)));
+                        new Offset(-1.15, -0.26, -0.18, -44.0, 150.0, -96.0)),
+                Track.shaking(Channel.CHOP, Curve.LINEAR, Offset.ZERO,
+                        new Offset(0.0, 0.0, 0.018, 2.0, 1.2, 1.4),
+                        9.0F, Curve.EXPO),
+                // **La vuelta**: ya con el tajo terminado, la hoz cruza al otro lado y sube, con
+                // la hoja al reves (roll positivo), para volver a quedar de frente. Es el peso
+                // muerto de la guadana y lo que separa un tajo de un punetazo. (^_^)
+                Track.of(Channel.RECOVER, Curve.SMOOTH,
+                        new Offset(0.55, 0.18, 0.10, 26.0, -44.0, 46.0)));
     }
 }

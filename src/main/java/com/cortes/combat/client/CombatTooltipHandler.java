@@ -209,6 +209,32 @@ public final class CombatTooltipHandler {
                         com.cortes.combat.special.AstralRules.LENS_USES)));
     }
 
+    /** Las lineas de digestion de una comida, con sus sprites (saciedad y saturacion). (o_o) */
+    @SubscribeEvent
+    public static void onGatherMealComponents(RenderTooltipEvent.GatherComponents event) {
+        if (!SyncedSettings.survivalRework()) {
+            return;
+        }
+        ItemStack stack = event.getItemStack();
+        if (com.cortes.combat.survival.MealItems.noDigestion(stack)) {
+            return;
+        }
+        int nutrition = com.cortes.combat.platform.MealView.nutrition(stack);
+        if (nutrition <= 0) {
+            return;
+        }
+        int satietySeconds = Math.max(1, Math.round(nutrition
+                * SyncedSettings.satietyTicksPerNutrition() / 20.0F));
+        int saturation = Math.max(0,
+                Math.round(com.cortes.combat.platform.MealView.saturation(stack)));
+        event.getTooltipElements().add(com.mojang.datafixers.util.Either.right(
+                new com.cortes.combat.item.tooltip.MealTooltip(
+                        com.cortes.combat.item.tooltip.MealTooltip.SATIETY, satietySeconds)));
+        event.getTooltipElements().add(com.mojang.datafixers.util.Either.right(
+                new com.cortes.combat.item.tooltip.MealTooltip(
+                        com.cortes.combat.item.tooltip.MealTooltip.SATURATION, saturation)));
+    }
+
     /**
      * Los tres números que el tooltip imprime y que un encantamiento puede mover.
      *

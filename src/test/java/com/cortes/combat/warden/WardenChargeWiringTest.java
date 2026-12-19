@@ -82,10 +82,10 @@ class WardenChargeWiringTest {
                     "ServerConfig.java"));
             assertTrue(config.contains("\"wardenChargeDamage\""),
                     leg + ": falta la clave del dano de la embestida");
-            assertTrue(config.contains("\"wardenChargeDamage\", 9.0D"),
-                    leg + ": el dano de la embestida tiene que ser 9,0");
+            assertTrue(config.contains("\"wardenChargeDamage\", 11.7D"),
+                    leg + ": el dano de la embestida tiene que ser 11,7");
         }
-        assertEquals(9.0F, WardenTuning.DESIGN.chargeDamage(), 1.0E-4F,
+        assertEquals(11.7F, WardenTuning.DESIGN.chargeDamage(), 1.0E-4F,
                 "el diseno y la config se separaron en el dano de la embestida");
         assertTrue(WardenTuning.DESIGN.exposedTicks() > 0,
                 "sin expuesto no hay cansancio que cobrar");

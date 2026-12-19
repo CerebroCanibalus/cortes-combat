@@ -35,9 +35,21 @@ Antes, con cuatro jugadores y una mascota:
 - **La mascota roba.** Su dano se acumula y suma un plus por golpe (`bossPetHitThreat`); con
   suficiente amenaza supera la ventaja de tipo del jugador. El dueno se lleva una parte
   (`bossPetOwnerShare`) para no desaparecer de la pelea.
-- **Lock variable, no indecision.** Al elegir, el jefe se compromete de 60 a 140 ticks (sorteo); al
-  vencer reevalua con margen 20 % + 5 y un temblor de 4 puntos por segundo. Dentro del lock no
-  cambia salvo que el objetivo muera o se vaya.
+- **Lock variable, no indecision.** Al elegir, el jefe se compromete de 20 a 60 ticks (1 s a 3 s,
+  sorteo); al vencer reevalua con margen 20 % + 5 y un temblor de 4 puntos por segundo. Dentro del
+  lock no cambia salvo que el objetivo muera o se vaya.
+- **Sin sesgo de tipo en el puntaje.** Jugadores, mascotas y mobs compiten con la misma vara
+  (dano acumulado + cercania + golpe reciente); el sesgo de jugador 20 / mascota 8 se fue para que
+  un golem que pega fuerte tambien pueda ser el target.
+- **El aggro de jugador manda sobre el de mob** (`WardenRules.aggroKind`): con aggro de jugador
+  activo no se caza la clase no-sculk; en la fase de jefe el target se elige entre jugadores y
+  mobs por dano acumulado o cercania, con el lock de 1 a 3 s.
+- **Mob que pega al Warden enciende su `mobAggro`** (fase 1): el Warden pasa a cazar mobs sin
+  abrir la pelea de jefe, que sigue siendo cosa del jugador.
+- **Aliados**: el grupo sano de illagers (3+ y con vida > 50 %) ataca al Warden y no se infecta;
+  si son menos o alguno esta herido huyen, y el evoker cura con su magia a los illagers infestados
+  (quita la marca, devuelve vida y avisa al cliente con id negativo). Los golems de hierro no
+  huyen del Warden.
 - **El agregado de la fase es `max + 0.25·suma(resto)` y no cuenta a los mobs.** Un esqueleto puede
   ser candidato a target, pero no abre la pelea de jefe.
 - **La barra es por rango:** alta a 48, baja a 64.

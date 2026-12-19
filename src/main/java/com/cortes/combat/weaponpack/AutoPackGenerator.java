@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TieredItem;
 import net.neoforged.fml.loading.FMLPaths;
 
 import java.nio.charset.StandardCharsets;
@@ -120,7 +121,8 @@ public final class AutoPackGenerator {
                 byMod.computeIfAbsent(id.getNamespace(), k -> new ArrayList<>())
                         .add(new AutoPackYaml.Detected(id.toString(), archetype, longReach,
                                 AutoProfile.OreTier.of(id.getPath()),
-                                rebalancedDamage(stack, hand.damage()), hand.speed()));
+                                rebalancedDamage(stack, hand.damage()),
+                                rebalancedSpeed(stack, hand.speed())));
             }
             int written = 0;
             int replaced = 0;
@@ -182,9 +184,23 @@ public final class AutoPackGenerator {
             return 1.0F + RebalanceMath.swordReduced(damage - 1.0F);
         }
         if (stack.is(ItemTags.HOES)) {
+            // **Dano absoluto por tier, como el evento**: una azada con tier se lee de su Tier
+            // (4 + 2 * bonus); la ajena sin tier conserva el delta viejo. (o_o)
+            if (stack.getItem() instanceof TieredItem tiered) {
+                return 1.0F + RebalanceMath.hoeDamageModifier(
+                        tiered.getTier().getAttackDamageBonus());
+            }
             return 1.0F + RebalanceMath.hoeRaised(damage - 1.0F);
         }
         return damage;
+    }
+
+    /** La velocidad que el juego va a usar: la azada tiene una sola, media-lenta. (o_o) */
+    private static float rebalancedSpeed(ItemStack stack, float speed) {
+        if (stack.is(ItemTags.HOES)) {
+            return RebalanceMath.HOE_ATTACK_SPEED;
+        }
+        return speed;
     }
 
     private static void backup(Path file) {

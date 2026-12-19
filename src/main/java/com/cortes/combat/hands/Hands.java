@@ -140,18 +140,13 @@ public final class Hands {
         }
         if (HandRules.offhandOccupied(mainPolicy(player))) {
             // La main se llevo las dos manos: lo que hay en la offhand sale.
-            // **El nombre se guarda ANTES de `give`**: `Inventory#add` consume el stack que
-            // entra y el mensaje decia "tu Air" en vez del item que se movio. (o_o)
-            var offName = off.getHoverName();
             player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
             give(player, off);
-            // **Y el jugador se entera.** Un item que desaparece sin decir nada es la peor
-            // forma de explicar una regla: el jugador pierde el escudo y no sabe por que. El
-            // mensaje dice las dos cosas -- que el arma se lleva las dos manos y que el item
-            // esta a salvo -- porque las dos son la misma noticia.
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                    "message.cortescombat.two_handed",
-                    player.getMainHandItem().getHoverName(), offName), false);
+            // **El aviso es un subtitulo rojo con simbolo**, no una linea de chat: se lee encima
+            // de la hotbar sin ensuciar el chat. (o_o)
+            player.displayClientMessage(
+                    net.minecraft.network.chat.Component.translatable("message.cortescombat.two_handed")
+                            .withStyle(net.minecraft.ChatFormatting.RED), true);
         }
     }
 

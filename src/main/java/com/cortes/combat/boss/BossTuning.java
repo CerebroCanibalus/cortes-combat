@@ -34,8 +34,8 @@ public record BossTuning(
             20,    // un escaneo por segundo
             2,     // sangrado por escaneo (dos por segundo, como el medidor viejo)
             300,   // una entrada sin verse cinco segundos se poda
-            60,    // lock minimo (1 s)
-            140,   // lock maximo (2,3 s)
+            20,    // lock minimo (1 s = 20 ticks)
+            60,    // lock maximo (3 s = 60 ticks)
             0.20D, // el retador tiene que superar al actual un 20 %
             5.0D,  // y ademas cinco puntos
             4.0D,  // temblor del puntaje, en puntos

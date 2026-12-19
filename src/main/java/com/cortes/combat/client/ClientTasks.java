@@ -73,6 +73,12 @@ public final class ClientTasks {
         // **Y su latido.** Tira los agros de Wardens que ya no existen: el mapa por id solo crece y
         // las ids se reusan entre mundos. Ver `WardenHeartbeatClient`. (o_o)
         WardenHeartbeatClient.tick(Minecraft.getInstance());
+        // **El movimiento propio del jugador**, en los bordes: es lo que el Warden siente
+        // cuando te le pegas a caminar. Ver `WardenMoveClient`. (o_o)
+        WardenMoveClient.tick(Minecraft.getInstance());
+        // **Y la digestion del jugador**: el reloj local del subrayado plateado baja un tick por
+        // tick si el servidor deja de mandar. (o_o)
+        ClientMealState.tick();
         // **Y el control mental.** El reloj del cliente se suelta solo si el servidor deja de
         // mandar: la duracion real la manda el paquete y el server. (o_o)
         WardenMindClient.tick(Minecraft.getInstance());

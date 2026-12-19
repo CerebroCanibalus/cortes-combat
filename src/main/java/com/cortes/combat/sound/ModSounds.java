@@ -86,17 +86,6 @@ public final class ModSounds {
     public static final float SHOTEL_PITCH = 1.2F;
 
     /**
-     * The hoe's sweep: the halberd's event, lower.
-     *
-     * <p><b>The event is shared and the pitch is the whole difference.</b> The hoe's right button
-     * is the halberd's {@code MULTI_HIT} (see {@code WeaponTables}), so it throws the same
-     * {@code alabarda_wide_swing}; dropping it makes a farm tool's arc read as its own thing
-     * instead of as a halberd that happens to be in the hand. 0.7 is a fourth below where it was
-     * written and well inside the engine's [0.5, 2.0] clamp, so it is a pitch and not a limit.</p>
-     */
-    public static final float HOE_SWEEP_PITCH = 0.7F;
-
-    /**
      * The pala's miss, which is the sword's recording dropped.
      *
      * <p>A shovel has no recordings of its own, and its miss used to borrow vanilla's weak hit at
@@ -464,12 +453,6 @@ public final class ModSounds {
         }
         if (resolved == WeaponProfile.HOE && kind == Kind.MISS) {
             return HOE_MISS_PITCH;
-        }
-        // **The hoe's sweep, and it is the halberd's event at a lower pitch.** The two share the
-        // special (`MULTI_HIT`), so they share the event; the pitch is the only thing telling a
-        // farm tool's arc from a polearm's without shipping a second recording.
-        if (resolved == WeaponProfile.HOE && kind == Kind.SPECIAL) {
-            return HOE_SWEEP_PITCH;
         }
         // The arcabuz is the one weapon whose blast is a vanilla recording nobody else plays, so
         // it is the only one whose blast is dropped. Same reasoning as VANILLA_CHARGED_PITCH,

@@ -26,8 +26,15 @@ public final class TargetScore {
             double visibility,
             double offRangePenalty) {
 
-        /** El reparto aprobado: jugador 20, mascota 8, golpe reciente 30, cercania 10. (o_o) */
-        public static final Weights DEFAULT = new Weights(2.0D, 20.0D, 8.0D, 0.0D, 30.0D, 100.0D,
+        /**
+         * El reparto: <b>manda el dano acumulado y despues la cercania</b>, sin sesgo de tipo.
+         *
+         * <p><b>Sin ventaja para el jugador ni la mascota.</b> El pedido es que en la pelea el jefe
+         * ataque tanto mobs como jugadores y priorice al que mas dano acumulado le hizo o al que
+         * tiene mas cerca. El sesgo viejo (jugador 20, mascota 8) hacia que un golem pegando fuerte
+         * siguiera perdiendo; ahora todos compiten con la misma vara. (o_o)</p>
+         */
+        public static final Weights DEFAULT = new Weights(2.0D, 0.0D, 0.0D, 0.0D, 30.0D, 100.0D,
                 10.0D, 5.0D, 15.0D);
     }
 

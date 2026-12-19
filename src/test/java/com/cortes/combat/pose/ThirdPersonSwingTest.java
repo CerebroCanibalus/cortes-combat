@@ -86,36 +86,59 @@ class ThirdPersonSwingTest {
                 GuardProfile.NONE, false, rest, ViewModelDefaults.of(WeaponProfile.ARCABUZ),
                 false, 25.0F, -35.0F, null));
         BodyPose base = BodyPoses.aiming(1.0F);
+        BodyPose support = BodyPoses.supportingHaft();
         assertEquals(base.rightArmPitch() + 25.0F, arc.rightArmPitch(), 1.0E-4,
                 "el pitch de la mirada entra entero en el brazo del arma (o_o)");
-        assertEquals(base.leftArmPitch() + 25.0F, arc.leftArmPitch(), 1.0E-4,
-                "y tambien en el otro brazo");
+        assertEquals(base.leftArmPitch() + 25.0F + support.leftArmPitch(), arc.leftArmPitch(),
+                1.0E-4, "y en la mano izquierda, que vuelve a apoyarse sobre el arma");
         assertEquals(base.rightArmYaw() - 35.0F, arc.rightArmYaw(), 1.0E-4,
                 "el yaw de la mirada entra en los dos yaws del hombro");
-        assertEquals(base.leftArmYaw() - 35.0F, arc.leftArmYaw(), 1.0E-4,
-                "como en animateCrossbowHold de vanilla");
+        assertEquals(base.leftArmYaw() - 35.0F + support.leftArmYaw(), arc.leftArmYaw(), 1.0E-4,
+                "como en animateCrossbowHold de vanilla, con el apoyo del arcabuz");
 
         BodyPose colimador = PoseSolver.body(new PoseState(WeaponProfile.NONE, CHARGES,
                 GuardProfile.NONE, false, rest, ViewModelDefaults.colimador(), true,
                 25.0F, -35.0F, null));
-        assertEquals(arc, colimador,
+        assertEquals(base.rightArmPitch() + 25.0F, colimador.rightArmPitch(), 1.0E-4,
                 "el Colimador usa el mismo hombro exacto que el arcabuz y la ballesta");
+        assertEquals(base.leftArmPitch() + 25.0F, colimador.leftArmPitch(), 1.0E-4,
+                "pero sin el apoyo extra del arcabuz: hombro puro de ballesta");
     }
 
     @Test
-    @DisplayName("tridente y lanza comparten estocada al frente, y el cuchillo apunta al frente")
+    @DisplayName("el tridente estoca de una mano, la lanza al frente y el cuchillo apunta al frente")
     void pikeAndDaggerPointForward() {
         BodyPose lanceIdle = pose(WeaponProfile.HALBERD, ViewModelInput.RESTING, "lanza");
         assertTrue(lanceIdle.rightArmPitch() <= -68.0F,
                 "la lanza en reposo tiene que apuntar totalmente al frente: " + lanceIdle.rightArmPitch());
 
+        // El tridente va en una sola mano desde la ronda del tridente: brazo al frente, la otra
+        // mano cae, y su estocada es propia (la lanza de la alabarda sigue igual). (o_o)
+        BodyPose tridentIdle = pose(WeaponProfile.TRIDENT, ViewModelInput.RESTING, "corte");
+        assertTrue(tridentIdle.rightArmPitch() > -30.0F && tridentIdle.rightArmPitch() <= 0.0F,
+                "el tridente en reposo va casi como sin arma: " + tridentIdle.rightArmPitch());
+        assertTrue(Math.abs(tridentIdle.leftArmPitch() - tridentIdle.rightArmPitch()) < 1.0E-3F,
+                "las dos manos en el mismo reposo: " + tridentIdle.leftArmPitch());
+        BodyPose aim = BodyPoses.tridentAim(0.0F, 0.0F);
+        assertTrue(aim.rightArmPitch() <= -160.0F,
+                "cargar el tiro sube el brazo por encima de la cabeza: " + aim.rightArmPitch());
+        assertTrue(Math.abs(aim.leftArmPitch()) < 1.0E-3F,
+                "con la mano libre como en vanilla (o_o)");
+        BodyPose thrown = BodyPoses.tridentThrow(1.0F);
+        assertTrue(thrown.rightArmPitch() > aim.rightArmPitch() + 90.0F
+                        && BodyPoses.tridentThrowProgress(1) > BodyPoses.tridentThrowProgress(5),
+                "y al soltarlo el brazo baja al frente en unos ticks: " + thrown.rightArmPitch());
+
         BodyPose trident = pose(WeaponProfile.TRIDENT, swing(0.0F, 1.0F, 1), "corte");
         BodyPose lance = pose(WeaponProfile.HALBERD, swing(0.0F, 1.0F, 1), "lanza");
-        assertEquals(trident, lance, "tridente y alabarda en lanza usan la misma estocada");
         assertTrue(trident.rightArmPitch() <= -80.0F,
-                "la estocada sale al frente con el brazo extendido: " + trident.rightArmPitch());
+                "la estocada del tridente sale al frente con el brazo extendido: " + trident.rightArmPitch());
         assertTrue(trident.bodyPitch() > 5.0F,
                 "y el cuerpo acompana hacia adelante: " + trident.bodyPitch());
+        assertNotEquals(trident, lance,
+                "el tridente tiene estocada de una mano, distinta de la lanza de dos");
+        assertTrue(lance.rightArmPitch() <= -80.0F,
+                "la lanza de la alabarda tambien estoca al frente: " + lance.rightArmPitch());
 
         for (int seed = 0; seed < 3; seed++) {
             BodyPose dagger = pose(WeaponProfile.DAGGER, swing(0.0F, 1.0F, seed), null);
@@ -168,11 +191,24 @@ class ThirdPersonSwingTest {
                 "y el slash sale al otro lado en la siguiente pasada");
         assertTrue(hoeOut0.bodyYaw() * hoeOut1.bodyYaw() < 0.0F,
                 "el torso gira hacia lados opuestos");
+        assertTrue(hoeWindup0.rightArmYaw() * hoeOut0.rightArmYaw() < 0.0F,
+                "el tajo cruza al lado contrario del amague (seed 0)");
+        assertTrue(hoeWindup1.rightArmYaw() * hoeOut1.rightArmYaw() < 0.0F,
+                "el tajo cruza al lado contrario del amague (seed 1)");
         for (BodyPose hoe : new BodyPose[]{hoeWindup0, hoeOut0}) {
-            assertTrue(hoe.rightArmPitch() <= -64.0F && hoe.rightArmPitch() >= -82.0F,
-                    "la hoz barre en horizontal, no en diagonal: " + hoe.rightArmPitch());
-            assertTrue(Math.abs(hoe.rightArmPitch() - hoe.leftArmPitch()) < 0.01F,
-                    "las dos manos van juntas en el slash de la hoz");
+            assertTrue(hoe.rightArmPitch() <= 0.0F,
+                    "la hoz se mueve siempre hacia arriba o al frente: " + hoe.rightArmPitch());
+            assertTrue(hoe.rightArmPitch() > -150.0F,
+                    "sin pasarse de la vertical: " + hoe.rightArmPitch());
         }
+        assertTrue(hoeWindup0.rightArmPitch() <= -90.0F,
+                "el amague levanta la hoz por encima de la cabeza: " + hoeWindup0.rightArmPitch());
+        assertTrue(hoeOut0.rightArmPitch() > hoeWindup0.rightArmPitch() + 30.0F,
+                "y el tajo baja hacia al frente: " + hoeWindup0.rightArmPitch() + " -> "
+                        + hoeOut0.rightArmPitch());
+        assertTrue(hoeOut0.rightArmPitch() >= -66.0F,
+                "terminando a la altura del pecho, no en el piso: " + hoeOut0.rightArmPitch());
+        assertTrue(hoeWindup0.bodyPitch() < 0.0F && hoeOut0.bodyPitch() > 0.0F,
+                "el torso se echa atras en el amague y cae hacia adelante en el tajo");
     }
 }

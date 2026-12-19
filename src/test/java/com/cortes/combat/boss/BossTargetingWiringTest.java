@@ -85,10 +85,10 @@ class BossTargetingWiringTest {
             assertTrue(config.contains("public static com.cortes.combat.boss.BossTuning bossTuning()"),
                     leg + ": no hay bossTuning() compartido");
         }
-        assertTrue(BossTuning.DESIGN.lockMinTicks() == 60
-                        && BossTuning.DESIGN.lockMaxTicks() == 140
+        assertTrue(BossTuning.DESIGN.lockMinTicks() == 20
+                        && BossTuning.DESIGN.lockMaxTicks() == 60
                         && BossTuning.DESIGN.barShowRange() == 48.0D
                         && BossTuning.DESIGN.barHideRange() == 64.0D,
-                "los numeros aprobados del lock o de la barra cambiaron");
+                "el lock ahora es 1 s a 3 s (20..60 ticks), y la barra sigue 48/64");
     }
 }

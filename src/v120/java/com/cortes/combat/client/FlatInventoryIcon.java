@@ -59,6 +59,9 @@ public final class FlatInventoryIcon {
     /** La llave con la que el bakery archiva el icono en esta pata: <b>pelada</b>. */
     static final ResourceLocation ICON = ResourceIds.rl("arcabuz_icon");
 
+    /** La llave pelada del sprite plano del Colimador. (o_o) */
+    static final ResourceLocation COLIMADOR_ICON = ResourceIds.rl("colimador_icon");
+
     /**
      * Pide el icono, porque nada más lo referencia.
      *
@@ -70,12 +73,20 @@ public final class FlatInventoryIcon {
     @SubscribeEvent
     public static void onRegisterAdditional(ModelEvent.RegisterAdditional event) {
         event.register(ICON);
+        event.register(COLIMADOR_ICON);
         // **Los seis iconos de los guanteletes, con la llave pelada de esta pata.** Ver el
         // gemelo de 1.21.1 para el porque de los dos dibujos. (o_o)
         for (var material : WeaponFamily.GUANTES.materialsInOrder()) {
             event.register(ResourceIds.rl(
                     WeaponFamily.GUANTES.itemName(material) + "_icon"));
         }
+    }
+
+    /** El icono plano del Colimador, o {@code null} si el modelo no se horneo. (o_o) */
+    public static BakedModel colimadorIcon() {
+        BakedModel model = Minecraft.getInstance().getModelManager().getModel(COLIMADOR_ICON);
+        return model == Minecraft.getInstance().getModelManager().getMissingModel()
+                ? null : model;
     }
 
     /** El icono plano de un guantelete, o {@code null} si el stack no es uno. (o_o) */

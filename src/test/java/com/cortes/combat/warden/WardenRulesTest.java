@@ -29,15 +29,15 @@ class WardenRulesTest {
     @ParameterizedTest(name = "aggro {0} -> el punto de interes cae a {1} bloques")
     @CsvSource({
             "0,   28.0",
-            "25,  22.5",
-            "50,  17.0",
-            "75,  11.5",
+            "25,  18.375",
+            "50,  11.5",
+            "75,  7.375",
             "100,  6.0",
     })
     @DisplayName("**el punto de interes se acerca con el aggro**: a mas ruido, mas cerca lo intuye")
     void thePointOfInterestGetsCloser(double aggro, double expectedBlocks) {
         assertEquals(expectedBlocks, WardenRules.poiDistance((int) aggro, DESIGN), 1.0E-6,
-                "la recta va de poiFarBlocks a poiNearBlocks");
+                "la curva ease-out va de poiFarBlocks a poiNearBlocks");
     }
 
     @ParameterizedTest(name = "vida {0} -> umbral de fatiga {1}")

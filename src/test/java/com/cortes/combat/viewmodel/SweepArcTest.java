@@ -32,26 +32,24 @@ class SweepArcTest {
      * profile can do with the signal. That is the lesson the parry paid for once already, when the
      * channel lit and the sword drew the sabre's lockout.</p>
      *
-     * <p><b>Two weapons now, because the hoe throws the same {@code MULTI_HIT} special.</b> It is a
-     * capability and not a list: any profile with a track on {@code SWEEP} can draw an arc, and a
-     * third weapon that grows one is a row rather than an edit here.</p>
+     * <p><b>Solo la alabarda: la azada perdio el barrido en el playtest</b> (su especial paso a
+     * NONE y su pista de SWEEP se fue), asi que el arco es del arma que lo usa y de ninguna otra.</p>
      */
     @Test
-    @DisplayName("the sweep belongs to the two area weapons and nobody else")
+    @DisplayName("the sweep belongs to the halberd and nobody else")
     void onlyTheAreaWeaponsReadIt() {
         assertTrue(HALBERD.reads(Channel.SWEEP),
                 "the halberd has to read the sweep channel, or the arc is an arc for nobody");
-        assertTrue(ViewModelDefaults.of(WeaponProfile.HOE).reads(Channel.SWEEP),
-                "and the hoe throws the same MULTI_HIT special on the same channel (WeaponTables), "
-                        + "so its right button has to move the weapon too");
+        assertFalse(ViewModelDefaults.of(WeaponProfile.HOE).reads(Channel.SWEEP),
+                "la azada ya no barre: le quitaron la habilidad de click derecho");
 
         for (WeaponProfile profile : WeaponProfile.values()) {
-            if (profile == WeaponProfile.HALBERD || profile == WeaponProfile.HOE) {
+            if (profile == WeaponProfile.HALBERD) {
                 continue;
             }
             assertFalse(ViewModelDefaults.of(profile).reads(Channel.SWEEP),
                     profile + " reads the sweep channel. The arc belongs to the weapons that throw "
-                            + "an area special, and a third one picking it up is the sword drawing "
+                            + "an area special, and another one picking it up is the sword drawing "
                             + "the halberd's move");
         }
     }

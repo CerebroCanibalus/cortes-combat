@@ -47,7 +47,8 @@ public final class CrossbowTooltip {
 
     /** Si este stack tiene lineas nuestras. (o_o) */
     public static boolean handles(ItemStack stack) {
-        return stack.is(Items.CROSSBOW) || stack.is(ModItems.CROSSBOW_MODULE.get());
+        return stack.is(Items.CROSSBOW) || stack.is(ModItems.CROSSBOW_MODULE.get())
+                || stack.is(ModItems.CROSSBOW_TEMPLATE.get());
     }
 
     /** Las lineas, en orden: la mejora y despues la maldicion. (o_o) */
@@ -66,8 +67,23 @@ public final class CrossbowTooltip {
             }
             return lines;
         }
+        if (stack.is(ModItems.CROSSBOW_TEMPLATE.get())) {
+            int level = com.cortes.combat.item.CrossbowTemplateItem.levelOf(stack);
+            lines.add(Component.translatable("tooltip.cortescombat.template.level", level)
+                    .withStyle(style -> style.withColor(
+                            com.cortes.combat.ranged.CrossbowReinforcement.color(level))));
+            lines.add(Component.translatable("tooltip.cortescombat.template.desc", level)
+                    .withStyle(ChatFormatting.GRAY));
+            return lines;
+        }
         if (!stack.is(Items.CROSSBOW)) {
             return lines;
+        }
+        int level = WeaponData.crossbowLevel(stack);
+        if (level > 0) {
+            lines.add(Component.translatable("tooltip.cortescombat.crossbow_level", level)
+                    .withStyle(style -> style.withColor(
+                            com.cortes.combat.ranged.CrossbowReinforcement.color(level))));
         }
         CrossbowModule module = WeaponData.crossbowModule(stack);
         if (module != null && module != CrossbowModule.NONE) {

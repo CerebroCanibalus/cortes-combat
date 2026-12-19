@@ -50,10 +50,10 @@ import java.util.concurrent.CompletableFuture;
  *   C
  * </pre>
  *
- * <p>Two netherite ingots and the core of the Warden, in the shape of the family's own grid
- * with one cell changed: the third plate of metal is the core instead. That is the whole
- * economy of the tier in three cells -- it is a netherite pair, and the thing that makes it
- * the best pair in the game is the part that is not metal.</p>
+ * <p>Two echo shards and the core of the Warden, in the shape of the family's own grid with one
+ * cell changed: the third plate of metal is the core instead. That is the whole economy of the
+ * tier in three cells -- the Warden tier asks for the deep dark's own shard, and the thing that
+ * makes it the best pair in the game is the part that is not metal.</p>
  *
  * <h2>Why it is not the catalogue's loop</h2>
  *
@@ -75,9 +75,9 @@ public final class GloveRecipes implements DataProvider {
     private static final Map<Character, Ingredient> KEY = new LinkedHashMap<>();
 
     static {
-        // The netherite of the tier below: the Warden tier is not made of nothing, it is the
-        // netherite tier with the core in it.
-        KEY.put('X', Ingredient.of(Items.NETHERITE_INGOT));
+        // **Echo shards y no netherite**: el pedido cambio el material del crafteo al eco del
+        // Warden. El nucleo sigue siendo la pieza que no es metal. (o_o)
+        KEY.put('X', Ingredient.of(Items.ECHO_SHARD));
         // The core. The one ingredient in the game that is not a metal.
         KEY.put('C', Ingredient.of(ModItems.WARDEN_CORE.get()));
     }
@@ -123,10 +123,10 @@ public final class GloveRecipes implements DataProvider {
     }
 
     /**
-     * The recipe book entry, unlocked by holding a netherite ingot.
+     * The recipe book entry, unlocked by holding an echo shard.
      *
      * <p>Not by holding the core: the core is the reward of a Warden kill, and a player who
-     * already has one is going to craft the gloves without ever opening the book. The netherite
+     * already has one is going to craft the gloves without ever opening the book. The echo shard
      * is the moment the recipe becomes <em>possible</em>, which is when the book should say
      * something.</p>
      */
@@ -144,7 +144,7 @@ public final class GloveRecipes implements DataProvider {
                         Optional.empty(),
                         AdvancementType.TASK,
                         false, false, true))
-                .addCriterion("has_netherite", has(Items.NETHERITE_INGOT))
+                .addCriterion("has_echo_shard", has(Items.ECHO_SHARD))
                 .rewards(AdvancementRewards.Builder.recipe(id))
                 .build(id)
                 .value();

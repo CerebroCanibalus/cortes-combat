@@ -63,9 +63,12 @@ public final class CortesCombatClient {
         // dos suman al mismo pitch y al mismo roll, asi que se componen solos.
         MinecraftForge.EVENT_BUS.register(CameraShake.class);
         MinecraftForge.EVENT_BUS.register(ConeDebugRenderer.class);
+        // **Y el debug visual del Warden**, con el mismo buffer de lineas y sin particulas. (^_^)
+        MinecraftForge.EVENT_BUS.register(WardenDebugRenderer.class);
         // **Y la linea del preview a distancia.** Misma pasada de lineas que la otra pata; la
         // simulacion vive en `ProjectilePreview`, que corre cada dos ticks. (^_^)
         MinecraftForge.EVENT_BUS.register(ProjectilePreviewRenderer.class);
+        MinecraftForge.EVENT_BUS.register(CrossbowRopeRenderer.class);
         // **Y el rastro de las flechas, que ahora es una cinta con shader propio.**
         // Ver `ProjectileTrailRenderer`: la estela, el dithering del final y el temblor del
         // aire viven en el shader, una vez por frame. (o_o)
@@ -116,6 +119,8 @@ public final class CortesCombatClient {
         modEventBus.addListener(CrossbowColors::register);
         // La linea de la lente del Colimador con su sprite. (o_o)
         modEventBus.addListener(ColimadorLensTooltipClient::register);
+        // Las lineas de digestion de las comidas con sus sprites, igual que la otra pata. (o_o)
+        modEventBus.addListener(MealTooltipClient::register);
         modEventBus.addListener(CortesCombatClient::onClientSetup);
         modEventBus.addListener(CortesCombatClient::registerEntityRenderers);
         // **La capa del modelo del zarcillo.** Sin esto el renderer pide una capa que nadie
@@ -276,6 +281,9 @@ public final class CortesCombatClient {
         // de vanilla, como las otras dos.
         event.registerAbove(VanillaGuiOverlay.CROSSHAIR.id(), "offhand_cooldown",
                 new OffhandCooldownLayer());
+        // **El subrayado plateado de la digestion**, debajo de la barra de hambre. (o_o)
+        event.registerAbove(VanillaGuiOverlay.FOOD_LEVEL.id(), "meal_underline",
+                new MealUnderlineLayer());
     }
 
     /**

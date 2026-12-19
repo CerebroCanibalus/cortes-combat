@@ -6,6 +6,8 @@ import com.cortes.combat.item.GloveItem;
 import com.cortes.combat.platform.ResourceIds;
 import com.cortes.combat.thirdperson.BodyPose;
 import com.cortes.combat.thirdperson.BodyPoseDispatcher;
+import com.cortes.combat.thirdperson.BodyPoses;
+import com.cortes.combat.thirdperson.HoeHold;
 import com.cortes.combat.thirdperson.PikeHold;
 import com.cortes.combat.client.ItemViewModel;
 import net.minecraft.core.registries.Registries;
@@ -124,13 +126,23 @@ public abstract class GloveInHandLayerMixin {
             float armRoll = (float) Math.toRadians(bodyPose.rightArmRoll());
             Quaternionf armRot = new Quaternionf().rotationZYX(armRoll, armYaw, armPitch);
             pose.mulPose(armRot.conjugate());
-            float lookPitch = (float) Math.toRadians(player.getXRot());
-            float lookYaw = (float) Math.toRadians(
-                    Mth.wrapDegrees(player.getYRot() - player.yBodyRot));
+            float lookPitchDeg = player.getXRot();
+            float lookYawDeg = Mth.wrapDegrees(player.getYRot() - player.yBodyRot);
+            float lookPitch = (float) Math.toRadians(lookPitchDeg);
+            float lookYaw = (float) Math.toRadians(lookYawDeg);
+            // **El culatazo y la recarga tambien inclinan el arma.** La pose del cuerpo suma
+            // `recoil(shoot)` y `reloading` al brazo; lo que excede al hombro puro de la mirada
+            // se le pasa al cañon para que el arma acompanne al brazo. (o_o)
+            float extraDeg = bodyPose.rightArmPitch()
+                    - BodyPoses.aiming(1.0F, lookPitchDeg, lookYawDeg).rightArmPitch();
             Quaternionf lookRot = new Quaternionf().rotationY(lookYaw)
                     .mul(new Quaternionf().rotationX(lookPitch));
             pose.mulPose(lookRot);
-            pose.mulPose(Axis.XP.rotationDegrees(180.0F));
+            pose.mulPose(Axis.XP.rotationDegrees(extraDeg));
+            // **El modelo apunta al FRENTE con su -Z y su arriba es +Y.** El giro de 180 sobre
+            // Z manda el cañon al frente y deja la mira arriba; el de X lo daba vuelta al reves.
+            // (los dos modelos, arcabuz y Colimador, tienen la boca en -Z). (o_o)
+            pose.mulPose(Axis.ZP.rotationDegrees(180.0F));
             renderer.renderItem(entity, stack, ItemDisplayContext.NONE, leftHand,
                     pose, buffer, light);
             return;
@@ -143,13 +155,40 @@ public abstract class GloveInHandLayerMixin {
             // punta sale al frente. (o_o)
             cortescombat$toArmFrame(pose, leftHand);
             if (stack.is(net.minecraft.world.item.Items.TRIDENT)) {
-                // El tridente es un modelo 3D con su renderer propio: centrado en -0.5, dado
-                // vuelta en Y/Z y a escala 1 (su tamano vanilla). (o_o)
+                AbstractClientPlayer player = (AbstractClientPlayer) entity;
+                BodyPose bodyPose = BodyPoseDispatcher.snapshot(player, ItemViewModel.partialTick());
+                boolean mainHand = (player.getMainArm() == HumanoidArm.RIGHT) != leftHand;
+                float posePitch = mainHand ? bodyPose.rightArmPitch() : bodyPose.leftArmPitch();
+                float poseYaw = mainHand ? bodyPose.rightArmYaw() : bodyPose.leftArmYaw();
+                float poseRoll = mainHand ? bodyPose.rightArmRoll() : bodyPose.leftArmRoll();
+                // **El tridente se orienta a la MIRADA, no al brazo.** Se deshace el giro del
+                // brazo (el mismo que escribe PlayerModelMixin, con su reposo de -PI/10) y se
+                // aplica el de la cabeza: en ese marco +Z es el frente y +X el costado. (o_o)
+                pose.translate(PikeHold.armCenterX(leftHand), PikeHold.HAND_Y, 0.0F);
+                float armPitch = -(float) Math.PI / 10.0F + (float) Math.toRadians(posePitch);
+                Quaternionf armRot = new Quaternionf().rotationZYX(
+                        (float) Math.toRadians(poseRoll),
+                        (float) Math.toRadians(poseYaw), armPitch);
+                pose.mulPose(armRot.conjugate());
+                float lookPitch = (float) Math.toRadians(player.getXRot());
+                float lookYaw = (float) Math.toRadians(
+                        Mth.wrapDegrees(player.getYRot() - player.yBodyRot));
+                pose.mulPose(new Quaternionf().rotationY(lookYaw)
+                        .mul(new Quaternionf().rotationX(lookPitch)));
+                // **El agarre cambia con el estado**: por la mitad en reposo y al cargar el tiro,
+                // por la parte inferior al atacar. Los pinchos siempre hacia donde apunta el
+                // jugador: el modelo tiene el eje largo en +Y y las puntas en -Y, el espejo del
+                // renderer las deja en +Y y el giro de -90 en X las manda al frente (-Z). (o_o)
+                boolean charging = player.isUsingItem()
+                        && player.getUseItem().getUseAnimation()
+                                == net.minecraft.world.item.UseAnim.SPEAR;
+                float gripPixels = PikeHold.tridentGrip(charging,
+                        BodyPoseDispatcher.drawingOwnSwing(player));
                 float scale = PikeHold.TRIDENT_SCALE;
-                pose.translate(PikeHold.tridentX(leftHand, scale),
-                        PikeHold.tridentY(scale),
-                        PikeHold.tridentZ(scale));
-                pose.mulPose(Axis.YP.rotationDegrees(90.0F));
+                pose.translate(PikeHold.tridentShiftX(scale),
+                        PikeHold.tridentShiftY(scale),
+                        PikeHold.tridentShiftZ(scale, gripPixels));
+                pose.mulPose(Axis.XP.rotationDegrees(-90.0F));
                 pose.scale(scale, scale, scale);
             } else {
                 // La alabarda es un sprite generado: el origen cae en el centro y el mango vive
@@ -160,6 +199,43 @@ public abstract class GloveInHandLayerMixin {
                 pose.mulPose(Axis.YP.rotationDegrees(90.0F));
                 pose.scale(scale, scale, 1.0F);
             }
+            renderer.renderItem(entity, stack, ItemDisplayContext.NONE, leftHand,
+                    pose, buffer, light);
+            return;
+        } else if (context != ItemDisplayContext.GUI
+                && entity instanceof AbstractClientPlayer player
+                && stack.is(ItemTags.HOES)) {
+            // **La azada: erguida en reposo y acostada hacia al frente al golpear**, barriendo
+            // de un lado al otro con el brazo y el torso (mismo signo que la pose: si el amague
+            // esta de un lado, el tajo sale para el contrario). Se deshace el marco del item y
+            // el giro del brazo, se toma la mirada y se orienta el sprite; el angulo de barrido
+            // sale de la pose que mueve el brazo. (o_o)
+            cortescombat$toArmFrame(pose, leftHand);
+            pose.translate(PikeHold.armCenterX(leftHand), PikeHold.HAND_Y, 0.0F);
+            BodyPose bodyPose = BodyPoseDispatcher.snapshot(player, ItemViewModel.partialTick());
+            boolean mainHand = (player.getMainArm() == HumanoidArm.RIGHT) != leftHand;
+            float posePitch = mainHand ? bodyPose.rightArmPitch() : bodyPose.leftArmPitch();
+            float poseYaw = mainHand ? bodyPose.rightArmYaw() : bodyPose.leftArmYaw();
+            float poseRoll = mainHand ? bodyPose.rightArmRoll() : bodyPose.leftArmRoll();
+            float armPitch = -(float) Math.PI / 10.0F + (float) Math.toRadians(posePitch);
+            Quaternionf armRot = new Quaternionf().rotationZYX(
+                    (float) Math.toRadians(poseRoll),
+                    (float) Math.toRadians(poseYaw), armPitch);
+            pose.mulPose(armRot.conjugate());
+            float lookPitch = (float) Math.toRadians(player.getXRot());
+            float lookYaw = (float) Math.toRadians(
+                    Mth.wrapDegrees(player.getYRot() - player.yBodyRot));
+            pose.mulPose(new Quaternionf().rotationY(lookYaw)
+                    .mul(new Quaternionf().rotationX(lookPitch)));
+            float amount = BodyPoseDispatcher.hoeSlashAmount(player);
+            float restYaw = mainHand ? BodyPoses.onTheHaft().rightArmYaw()
+                    : BodyPoses.onTheHaft().leftArmYaw();
+            pose.mulPose(Axis.YP.rotationDegrees(HoeHold.sweepDegrees(
+                    poseYaw, restYaw, bodyPose.bodyYaw(), amount)));
+            pose.translate(0.0F, HoeHold.shiftY(amount), HoeHold.shiftZ(amount));
+            pose.mulPose(Axis.XP.rotationDegrees(HoeHold.tiltX(amount)));
+            pose.mulPose(Axis.ZP.rotationDegrees(HoeHold.UPRIGHT_Z));
+            pose.scale(HoeHold.SCALE, HoeHold.SCALE, HoeHold.SCALE);
             renderer.renderItem(entity, stack, ItemDisplayContext.NONE, leftHand,
                     pose, buffer, light);
             return;

@@ -6,6 +6,7 @@ import com.cortes.combat.ranged.CrossbowRules;
 import com.cortes.combat.ranged.CrossbowTuning;
 import com.cortes.combat.ranged.WeaponCrossbow;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,92 +25,28 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * La ballesta del diseno, en 1.21.1: carga, durabilidad, perno y silencio.
+ * La ballesta del diseno, en 1.21.1: carga, durabilidad, perno y nivel de plantilla.
  *
- * <h2>Cuatro numeros y una puerta cada uno</h2>
- *
- * <ul>
- *   <li><b>La carga</b> se inyecta en {@code getChargeDuration}, que es la unica cuenta que leen
- *       la barra de la recarga, la potencia del tiro y la duracion del uso. Cambiar una sola de
- *       las tres dejaria la ballesta mintiendo: la barra llena y el perno que no sale. (o_o)</li>
- *   <li><b>La durabilidad</b> entra por {@code getDurabilityUse}, que ya existe en 1.21.1 y
- *       devuelve cuantos puntos gasta ESTE disparo. Asi un modulo que abarata puede devolver cero
- *       sin inventar un contador aparte.</li>
- *   <li><b>El perno</b> se termina de armar en {@code createProjectile}: el dano base, la
- *       perforacion y la marca del modulo. La velocidad va en
- *       {@code ProjectileWeaponShotMixin}, porque ahi es donde el arma y la velocidad se tocan.</li>
- *   <li><b>El silencio</b> cancela el sonido del disparo, y es todo lo que hace falta para no
- *       delatar la posicion: la estela es otra ronda. (o_O)</li>
- * </ul>
- *
- * <p><b>Apagado el rework, las cuatro devuelven exactamente lo de vanilla</b> -- 25 ticks, un punto
- * por disparo, dano base dos y el sonido de siempre -- asi que no hay una rama "si no, lo de
- * siempre": hay una sola cuenta que en el caso apagado da lo mismo. (^_^)</p>
+ * <p>La Repeticion ya no carga tres pernos: carga uno y dispara la rafaga secuencial desde
+ * {@code ProjectileWeaponShotMixin}. El perno sale con el nivel de la plantilla y, si es Sigilo y
+ * el tirador va agachado, con el bono de dano de ese modulo. (o_o)</p>
  */
 @Mixin(CrossbowItem.class)
 public abstract class CrossbowItemMixin {
-
-    /**
-     * La rafaga de la Repeticion: <b>tres pernos cargados en vez de uno</b>.
-     *
-     * <p>Vanilla carga un solo proyectil porque el unico camino para cargar varios es Multishot,
-     * y la ballesta no acepta encantamientos. Asi que la cuenta se hace aca: {@code draw} gasta un
-     * perno del inventario y devuelve la lista de lo que cargo (uno, sin Multishot), y llamarla
-     * tres veces carga tres. <b>El costo es real</b> -- tres flechas por carga -- y es la unica
-     * forma honesta de que "tres pernos" sea una decision y no un regalo. (o_o)</p>
-     */
-    @Inject(method = "tryLoadProjectiles", at = @At("HEAD"), cancellable = true)
-    private static void cortescombat$burst(LivingEntity shooter, ItemStack stack,
-                                           CallbackInfoReturnable<Boolean> cir) {
-        CrossbowTuning tuning = CrossbowRework.tuning();
-        int bolts = CrossbowRules.bolts(WeaponCrossbow.moduleOf(stack));
-        if (!tuning.enabled() || bolts <= 1) {
-            return;
-        }
-        boolean creative = shooter instanceof net.minecraft.world.entity.player.Player player
-                && player.getAbilities().instabuild;
-        java.util.List<ItemStack> loaded = new java.util.ArrayList<>(bolts);
-        for (int i = 0; i < bolts; i++) {
-            ItemStack ammo = shooter.getProjectile(stack);
-            if (ammo.isEmpty()) {
-                break;
-            }
-            loaded.add(ammo.copyWithCount(1));
-            // **El costo, y es el de vanilla:** un perno del inventario por cada uno cargado.
-            // En creativo no se gasta nada, igual que el cargador de la casa. (o_o)
-            if (!creative) {
-                ammo.shrink(1);
-            }
-        }
-        if (loaded.isEmpty()) {
-            // Sin pernos, que conteste vanilla: es su "no hay municion". (o_o)
-            return;
-        }
-        stack.set(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES,
-                net.minecraft.world.item.component.ChargedProjectiles.of(loaded));
-        cir.setReturnValue(true);
-    }
 
     /** Los ticks de carga, para la barra, la potencia y el uso. (o_o) */
     @Inject(method = "getChargeDuration", at = @At("HEAD"), cancellable = true)
     private static void cortescombat$chargeTicks(ItemStack stack, LivingEntity shooter,
                                                  CallbackInfoReturnable<Integer> cir) {
         CrossbowTuning tuning = CrossbowRework.tuning();
-        // **Los esqueletos y los pillagers no entran.** El rework es del jugador: un saqueador con
-        // una ballesta de quince ticks es otro juego, y no es el que se pidio. (o_o)
+        // **Los esqueletos y los pillagers no entran.** El rework es del jugador. (o_o)
         if (!tuning.enabled() || !(shooter instanceof net.minecraft.world.entity.player.Player)) {
             return;
         }
         cir.setReturnValue(CrossbowRules.chargeTicks(tuning, WeaponCrossbow.moduleOf(stack)));
     }
 
-    /**
-     * Lo que gasta la ballesta en este disparo, en puntos de durabilidad.
-     *
-     * <p>Ver {@link CrossbowRules#durabilityUse}: el patron sale del valor de dano del stack, asi
-     * que un modulo que abarata gasta cero de cada tres y uno que encarece cobra doble de cada
-     * cuatro sin un componente mas. (o_o)</p>
-     */
+    /** Lo que gasta la ballesta en este disparo, en puntos de durabilidad. (o_o) */
     @Inject(method = "getDurabilityUse", at = @At("HEAD"), cancellable = true)
     private void cortescombat$durability(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
         CrossbowTuning tuning = CrossbowRework.tuning();
@@ -120,14 +57,7 @@ public abstract class CrossbowItemMixin {
         cir.setReturnValue(CrossbowRules.durabilityUse(tuning, module, stack.getDamageValue()));
     }
 
-    /**
-     * El perno: dano base, perforacion y la marca del modulo.
-     *
-     * <p><b>El dano base se divide por la velocidad en {@link CrossbowRules#baseDamage}</b>, y la
-     * velocidad la multiplica el otro mixin: el producto da el numero del diseno una sola vez. Si
-     * los dos se multiplicaran por el factor, un perno de Mira pegaria dos veces mas de lo que
-     * dice su tabla. (^_^)</p>
-     */
+    /** El perno: dano base por nivel, perforacion, rebotes, agachado y la marca del modulo. (o_o) */
     @Inject(method = "createProjectile", at = @At("RETURN"))
     private void cortescombat$bolt(Level level, LivingEntity shooter, ItemStack weapon,
                                    ItemStack ammo, boolean isCrit,
@@ -141,28 +71,31 @@ public abstract class CrossbowItemMixin {
             return;
         }
         CrossbowModule module = WeaponCrossbow.moduleOf(weapon);
-        arrow.setBaseDamage(CrossbowRules.baseDamage(tuning, module));
-        if (module.pierce() > 0) {
-            // **`setPierceLevel` es privado en 1.21.1**, asi que va por el accessor: un mixin de
-            // una linea es la via barata y la que el proyecto ya usa para leer privados. (o_o)
-            ((com.cortes.combat.mixin.AbstractArrowAccessor) arrow)
-                    .cortescombat$setPierceLevel((byte) module.pierce());
+        int crossbowLevel = WeaponCrossbow.levelOf(weapon);
+        boolean sneaking = shooter.isShiftKeyDown();
+        float base = CrossbowRules.baseDamage(tuning, module, crossbowLevel);
+        if (sneaking) {
+            base *= CrossbowRules.crouchDamageMultiplier(module, crossbowLevel);
+        }
+        arrow.setBaseDamage(base);
+        int pierce = CrossbowRules.pierce(module, crossbowLevel);
+        if (pierce > 0) {
+            ((AbstractArrowAccessor) arrow).cortescombat$setPierceLevel((byte) pierce);
         }
         if (module.silent()) {
-            // **Sin critico, y es el precio de no dejar rastro.** El critico de una flecha suma
-            // dano aleatorio y suelta particulas: las dos cosas son exactamente lo que un disparo
-            // de Sigilo no puede tener. (o_o)
             arrow.setCritArrow(false);
+            arrow.setSilent(true);
         }
-        WeaponCrossbow.mark(arrow, module);
+        if (module.bounces()) {
+            WeaponCrossbow.setBlockBounces(arrow,
+                    CrossbowRules.blockBounces(module, crossbowLevel));
+            WeaponCrossbow.setEntityBounces(arrow,
+                    CrossbowRules.entityBounces(module, crossbowLevel));
+        }
+        WeaponCrossbow.mark(arrow, module, crossbowLevel);
     }
 
-    /**
-     * El silencio del Sigilo: no se reproduce el sonido del disparo.
-     *
-     * <p>La marca esta en el perno (ver {@link WeaponCrossbow}) porque {@code shootProjectile} no
-     * recibe el arma. Es el mismo dato que lee el impacto, y por eso no hay dos marcas. (o_o)</p>
-     */
+    /** El Sigilo no suena al disparar: el sonido de la ballesta delata la posicion. (o_o) */
     @Redirect(method = "shootProjectile",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/level/Level;playSound"
@@ -174,9 +107,10 @@ public abstract class CrossbowItemMixin {
                                         float pitch, LivingEntity shooter, Projectile projectile,
                                         int index, float velocity, float inaccuracy, float angle,
                                         LivingEntity target) {
-        if (WeaponCrossbow.isSilent(projectile)) {
+        if (WeaponCrossbow.moduleOf(projectile).silent()) {
             return;
         }
         level.playSound(except, x, y, z, sound, source, volume, pitch);
     }
+
 }

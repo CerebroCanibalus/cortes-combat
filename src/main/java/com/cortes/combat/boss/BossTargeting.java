@@ -73,6 +73,21 @@ public final class BossTargeting {
     }
 
     /**
+     * Un sonido del jugador que el jefe oye: <b>sube su amenaza en la tabla en el acto</b>. (o_o)
+     *
+     * <p>No espera al muestreo de un segundo: el ruido entra con su bono de racha y el proximo
+     * {@code choose} ya lo ve. (o_o)</p>
+     */
+    public static void gainPlayerThreat(Mob boss, Player player, int threat, long now) {
+        if (threat <= 0) {
+            return;
+        }
+        ThreatTable table = BossTargetStore.read(boss);
+        table.gain(player.getUUID(), ThreatKind.PLAYER, null, threat, now);
+        BossTargetStore.write(boss, table);
+    }
+
+    /**
      * El objetivo elegido, respetando el lock: <b>el actual sigue salvo que el retador lo supere</b>.
      * (o_o)
      *
@@ -228,7 +243,10 @@ public final class BossTargeting {
         if (entity instanceof OwnableEntity ownable && ownable.getOwner() instanceof Player) {
             return true;
         }
-        return entity instanceof Enemy;
+        // **Mobs hostiles y neutrales** (golems de hierro incluidos): en la pelea el jefe ataca
+        // tanto mobs como jugadores, y el que le pega entra a la tabla por `onDamaged`. (o_o)
+        return entity instanceof Mob mob
+                && (mob instanceof Enemy || mob instanceof net.minecraft.world.entity.NeutralMob);
     }
 
     private static boolean attackable(Entity entity) {

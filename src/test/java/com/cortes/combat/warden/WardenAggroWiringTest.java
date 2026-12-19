@@ -110,6 +110,49 @@ class WardenAggroWiringTest {
                 "el aggro no baja de a un punto cada medio segundo");
         assertEquals(0, WardenRules.decayAggro(3, 3), "el sangrado no llega a cero");
         assertEquals(100, WardenRules.decayAggro(100, 0), "un sangrado de cero no puede tocar el medidor");
+
+        // **El Warden siente el paso propio a menos de 1.5 bloques**, con el input del cliente:
+        // rotar la camara no cuenta y un empujon ajeno tampoco. (o_o)
+        assertTrue(engine.contains("WardenRules.feelsMovement(")
+                        && engine.contains("WardenMoveInput.selfMoving(")
+                        && engine.contains("FEEL_MOVE_THREAT"),
+                "el Warden no siente el paso propio del jugador a corta distancia");
+        assertEquals(34, WardenRules.FEEL_MOVE_THREAT,
+                "tres muestreos de 34 llenan los 100 de aggro en unos 3 s");
+        String moveInput = source(warden("WardenMoveInput"));
+        assertTrue(moveInput.contains("selfMoving(") && moveInput.contains("setMoving(")
+                        && moveInput.contains("clear("),
+                "el input de movimiento no distingue paso propio de empujon ajeno");
+        assertTrue(WardenRules.feelsMovement(0.25D, true),
+                "moverse a menos de 1.5 bloques tiene que contar");
+        assertFalse(WardenRules.feelsMovement(0.25D, false),
+                "un empujon ajeno o estar quieto no cuenta");
+        assertFalse(WardenRules.feelsMovement(2.25D, true),
+                "a 1.5 bloques o mas ya no cuenta");
+        // **El input de a pie no viaja en vanilla**: lo manda nuestro payload de bordes.
+        String mover = source(Path.of("src", "main", "java", "com", "cortes", "combat", "client",
+                "WardenMoveClient.java"));
+        assertTrue(mover.contains("player.xxa") && mover.contains("player.zza")
+                        && mover.contains("new WardenMovePayload("),
+                "el cliente no manda su movimiento propio");
+        for (String leg : new String[] { "main", "v120" }) {
+            String tasks = source(Path.of("src", leg, "java", "com", "cortes", "combat", "client",
+                    "ClientTasks.java"));
+            assertTrue(tasks.contains("WardenMoveClient.tick("),
+                    leg + ": el cliente no lee el movimiento propio");
+            String net = source(Path.of("src", leg, "java", "com", "cortes", "combat", "net",
+                    "ModNetworking.java"));
+            assertTrue(net.contains("WardenMovePayload") && net.contains("WardenMoveInput.setMoving("),
+                    leg + ": el payload del movimiento propio no esta cableado");
+            String events = source(Path.of("src", leg, "java", "com", "cortes", "combat", "warden",
+                    "WardenEvents.java"));
+            assertTrue(events.contains("WardenMoveInput.clear(")
+                            && events.contains("WardenMoveInput.clearAll("),
+                    leg + ": el estado de movimiento no se limpia al salir");
+            String cfg = source(Path.of("src", leg, "resources", "cortescombat.mixins.json"));
+            assertFalse(cfg.contains("ServerPlayerInputMixin"),
+                    leg + ": el mixin viejo no recibia input del cliente a pie");
+        }
     }
 
     @Test
@@ -131,8 +174,10 @@ class WardenAggroWiringTest {
                 "WardenHeartbeatMixin.java"));
         assertTrue(mixin.contains("getHeartBeatDelay()I"),
                 "el mixin no redirige la pregunta del reloj: no cambia nada");
-        assertTrue(mixin.contains("WardenHeartbeatClient.interval("),
+        assertTrue(mixin.contains("WardenHeartbeatClient.delay("),
                 "el mixin no consulta nuestro aggro");
+        assertTrue(heartbeat.contains("SINCE_BEAT") && heartbeat.contains("since >= target"),
+                "el latido vuelve al modulo sobre un intervalo cambiante y se salta el tramo rapido");
 
         String build = source(Path.of("build.gradle"));
         assertTrue(build.contains("com/cortes/combat/net/WardenAggroPayload.java"),

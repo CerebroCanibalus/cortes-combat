@@ -175,6 +175,12 @@ public final class ModComponents {
                             com.cortes.combat.ranged.CrossbowModule::id));
 
     /**
+     * El nivel de refuerzo de una ballesta o de una plantilla (0..4). (o_o)
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>>
+            CROSSBOW_LEVEL = component("crossbow_level", Codec.INT);
+
+    /**
      * Los usos que le quedan a la lente montada en el Colimador. (o_o)
      * Un entero y no el ItemStack: el saldo es lo unico que el arma necesita para disparar, y
      * asi el dato cruza el cable sin un codec de items. (^_^)

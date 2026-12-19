@@ -188,6 +188,16 @@ class LanguageFilesTest {
                         + "transliteration of a Latin word is the word. The English file says Shotel");
         assertEquals("Shotel de Hierro", value(read(ES), "item.cortescombat.iron_shotel"),
                 "and the Spanish file says the same name with its own word order");
+
+        // **El Colimador es interpretacion, no calco tecnico.** "Collimator" es generico; el
+        // nombre ingles propio conserva la lente y el cosmos del haz. Larvikita se queda igual
+        // en los dos idiomas a proposito: el nombre es el enigma. (o_o)
+        assertEquals("Dreadlens", value(english, "item.cortescombat.colimador"),
+                "the Colimador needs an English interpretation, not the generic technical word");
+        assertEquals("Colimador", value(read(ES), "item.cortescombat.colimador"),
+                "and Spanish keeps the name the design uses");
+        assertEquals("Larvikita", value(english, "item.cortescombat.larvikita"),
+                "Larvikita stays untranslated on purpose in English too");
     }
 
     /**

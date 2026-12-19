@@ -19,7 +19,46 @@ public final class GuardRules {
      */
     public static final double GUARD_ARC_DEGREES = 120.0;
 
+    /** El escudo recupera un 50% mas rapido (pedido de playtest). (o_o) */
+    public static final float SHIELD_RECOVERY_SPEEDUP = 1.5F;
+
+    /** Cada tier de espada suma un 5% a la velocidad de recuperacion de su escudo. (o_o) */
+    public static final float SWORD_TIER_RECOVERY_STEP = 0.05F;
+
     private GuardRules() {
+    }
+
+    /**
+     * El multiplicador de velocidad de recuperacion de la guardia: x1,5 si lo que cubre es un
+     * escudo, y x(1 + 0,05 * (1 + bonusTier)) si hay una espada en las manos.
+     *
+     * <p>El bonus del tier es el de la espada (0 madera/oro, 0,5 cobre, 1 piedra, 2 hierro,
+     * 3 diamante, 4 netherite), asi que cada tier sube 5%: madera 5%, cobre 7,5%, piedra 10%,
+     * hierro 15%, diamante 20%, netherite 25%. (o_o)</p>
+     */
+    public static float recoverySpeedup(boolean shield, boolean sword, float swordTierBonus) {
+        float speedup = shield ? SHIELD_RECOVERY_SPEEDUP : 1.0F;
+        if (sword) {
+            float bonus = Math.max(0.0F, swordTierBonus);
+            speedup *= 1.0F + SWORD_TIER_RECOVERY_STEP * (1.0F + bonus);
+        }
+        return speedup;
+    }
+
+    /**
+     * Los puntos de guardia de escudo + espada: se suman (3 + 1 = 4). (o_o)
+     */
+    public static int combinedGuardPoints(int shieldPoints, int swordPoints) {
+        return Math.max(0, shieldPoints) + Math.max(0, swordPoints);
+    }
+
+    /** Ticks entre puntos con el multiplicador aplicado: redondeado, minimo 1. (o_o) */
+    public static int recoveryTicks(int baseRegenTicks, float speedup) {
+        if (baseRegenTicks <= 0) {
+            return 0;
+        }
+        float safe = speedup <= 0.0F ? 0.0001F : speedup;
+        return Math.max(1, Math.round(baseRegenTicks / safe));
     }
 
     /**
