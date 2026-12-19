@@ -47,6 +47,13 @@ supervivencia nueva, la seccion de autores de packs y los bugs historicos arregl
   `CreativeMiningWiringTest` nueva (2); **2165 verdes**; build limpio de las dos patas; server 1.20.1
   `Done (3.608s)` + `Summoned new Arrow`; server 1.21.1 `Done (1.354s)` 0 problemas; jars
   `cortescombat-1.7.0-1.21.1.jar` (`0135C433...`) y `cortescombat-1.7.0-1.20.1.jar` (`107F82DE...`).
+- **Fix de arranque en Kilt/Fabric (misma 1.7.0)**: `LocalPlayerBowMixin` usaba `@Redirect` sobre
+  `aiStep` `isUsingItem` con `ordinal = 1`, la segunda llamada que agrega el parche de NeoForge
+  (el `aiStep` vanilla solo tiene la del freno); en Kilt el bytecode vanilla no la tiene y Mixin
+  escaneaba 0 objetivos y tumbaba el arranque. Ahora ese redirect lleva `require = 0` (en NeoForge
+  aplica igual; en Kilt se saltea sin crashear). `BowWiringTest` guarda el `require = 0`.
+  **2165 verdes**; build limpio de las dos patas; server 1.20.1 `Done (3.769s)` + `Summoned new
+  Arrow`; server 1.21.1 `Done (1.452s)` 0 problemas; jar 1.21.1 `B33D544A...`, 1.20.1 `2A277CB0...`.
 
 ## Cierre de idiomas de la 1.7.0 (2026-12-18)
 

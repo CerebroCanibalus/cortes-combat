@@ -244,6 +244,8 @@ means.
 - Mungus and Fly Lord can no longer be stacked on the same Arcabuz.
 - Single-clicking a block in creative breaks it immediately again, as in vanilla; mining no
   longer waits for the attack cooldown or a raised guard to clear.
+- Client startup through the Kilt (Fabric) compatibility layer no longer crashes: the crossbow
+  sprint redirect is now optional when `aiStep` lacks NeoForge's extra `isUsingItem` call.
 
 ## Under the hood
 

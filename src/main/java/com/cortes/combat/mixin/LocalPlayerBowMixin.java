@@ -94,11 +94,19 @@ public abstract class LocalPlayerBowMixin {
      * <p>Es la segunda lectura de {@code isUsingItem} en {@code aiStep}; la primera es la del
      * bloque del freno, que tiene que seguir siendo verdadera para que el 0.2 de vanilla se
      * aplique y la correccion de arriba lo deshaga. (o_o)</p>
+     *
+     * <p><b>{@code require = 0} porque esa segunda llamada es un parche de NeoForge.</b> El
+     * {@code aiStep} de vanilla 1.21.1 solo tiene la lectura del freno; la de la condicion de la
+     * tecla de sprint la agrega {@code LocalPlayer.java.patch}. En un entorno con el bytecode de
+     * vanilla (Kilt/Fabric) la llamada no existe, Mixin escanea 0 objetivos y con {@code require}
+     * por defecto tumba el arranque entero. Aca no se pierde nada: sin esa llamada tampoco hay
+     * puerta que abrir, y en NeoForge se aplica igual. (⌒‿⌒)</p>
      */
     @Redirect(method = "aiStep",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z",
-                    ordinal = 1))
+                    ordinal = 1),
+            require = 0)
     private boolean cortescombat$reloadDoesNotStopTheSprint(LocalPlayer self) {
         return self.isUsingItem() && !cortescombat$reloadingCrossbow(self);
     }

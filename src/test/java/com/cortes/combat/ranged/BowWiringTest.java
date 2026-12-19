@@ -110,6 +110,9 @@ class BowWiringTest {
                 "falta la puerta del sprint de adentro de canStartSprinting");
         assertTrue(mixin.contains("ordinal=1"),
                 "falta la puerta de la tecla de sprint: la segunda lectura de isUsingItem en aiStep");
+        assertTrue(mixin.contains("ordinal=1),require=0)"),
+                "**la segunda lectura es un parche de NeoForge**: en Kilt/Fabric el aiStep vanilla"
+                        + " no la tiene y sin require=0 Mixin tumba el arranque al escanear 0 objetivos");
     }
 
     @Test
