@@ -80,7 +80,9 @@ public record WardenTuning(
             // **La vida sube a 725**: +100 pedidos sobre los 625 del rework, en las dos patas y en el
             // TOML del playtest. Un jefe de 4,8 s de requiem y nueve almas merece aguantar mas. (o_o)
             725.0F,
-            32.0D,
+            // **El radio de escucha sube un 30 %**: 32 -> 41.6, con el mixin de los listeners de
+            // sculk subiendo los suyos lo mismo (8 -> 11, 16 -> 21). (o_o)
+            41.6D,
             2,
             6,
             12,

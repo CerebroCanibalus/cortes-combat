@@ -273,7 +273,7 @@ nada.
 | Cosa | Valor |
 |---|---|
 | Vida del Warden | ~300 (vs 500 vanilla) |
-| Radio de escucha | 32 bloques |
+| Radio de escucha | 41,6 bloques (+30 %); los listeners de sculk y el Warden escalan 8 -> 11 y 16 -> 21 |
 | Aggro | +por evento de ruido, decae lento |
 | Spawn de infestados | 160-320 ticks, tope 6 |
 | Conversion de mobs | 1 hostil cada 20 ticks en 16 bloques, tope 6 (compartido) |

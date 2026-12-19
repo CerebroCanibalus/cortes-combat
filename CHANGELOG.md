@@ -21,16 +21,23 @@ supervivencia nueva, la seccion de autores de packs y los bugs historicos arregl
 
 | Archivo | Bytes | SHA-256 |
 |---|---|---|
-| `cortescombat-1.7.0-1.20.1.jar` | 15.344.734 | `E7169F77633E62FF4429E86AE4FF0A00C82618FD6A6559B4D070125B7E153337` |
-| `cortescombat-1.7.0-1.21.1.jar` | 15.329.479 | `E59891C17042F1453FE7E9F39FCF0D106D00F2A7C021A579D04981315710A139` |
+| `cortescombat-1.7.0-1.20.1.jar` | 15.347.696 | `1A765DBD1940D094F6FD3138571B1F842C962EBBE139E67A40105FBE4B14EC0B` |
+| `cortescombat-1.7.0-1.21.1.jar` | 15.332.291 | `6F678BF07F6E5A1AF1D2E2136E5D7370DDF952FD0DCCCC98CE81793E3A382EF9` |
 
-- Build **limpio** de las dos patas; **2159 tests verdes**; `mods.toml` y `neoforge.mods.toml` con
+- **Mini ronda de oido (misma 1.7.0):** +30 % al rango de escucha del Warden y de los sculk:
+  `wardenHearing` 32 -> **41.6** en las dos configs y en `WardenTuning.DESIGN`; `SculkHearing`
+  redondea para arriba los radios enteros (8 -> 11, 16 -> 21) via `SculkHearingMixin` (Warden,
+  sensor, calibrado y shrieker; metodo m_280351_) y `SculkCatalystHearingMixin` (catalizador;
+  m_142078_, porque un solo mixin multi-target no compila en 1.20.1 por el conflicto de SRG).
+  `SculkHearingTest` nuevo (4 casos, total **2163 verdes**); TOMLs runtime parcheados a 41.6.
+- Build de las dos patas; **2163 tests verdes**; `mods.toml` y `neoforge.mods.toml` con
   `version="1.7.0"`, `displayName` en UTF-8 real, cero clases de test, refmap presente en el jar
-  de 1.20.1, y el `META-INF/jarjar/snakeyaml` adentro en las dos.
-- Server 1.20.1 real con el jar nuevo: `Done (3.887s)`, `Summoned new Arrow`, cero `Caused by`
-  (solo el error ajeno de `simplyswords`).
+  de 1.20.1 (con los dos mixins nuevos), y el `META-INF/jarjar/snakeyaml` adentro en las dos.
+- Server 1.20.1 real con el jar final: `Done (3.706s)`, `Summoned new Arrow`, cero `Caused by`
+  (solo el error ajeno de `simplyswords`). Server 1.21.1 dev `Done (1.480s)` con 0 problemas.
 - `en_us` del jar dice `Dreadlens` y `es_es` conserva `Colimador`; sin restos de `Starlens`.
-- Los dos jars subidos como assets de la release; en `dist/` con el nombre publico.
+- Los dos jars reemplazados como assets de la misma release `v1.7.0`; en `dist/` con el nombre
+  publico, y el tag `v1.7.0` movido al commit final.
 
 ## Cierre de idiomas de la 1.7.0 (2026-12-18)
 

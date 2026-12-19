@@ -37,7 +37,9 @@
     "WardenNoVanillaMeleeMixin",
     "CreeperSwellMixin",
     "WardenDeathMixin",
-    "WrittenBookNameMixin"
+    "WrittenBookNameMixin",
+    "SculkHearingMixin",
+    "SculkCatalystHearingMixin"
   ],
   "client": [
     "PostChainAccessor",

@@ -49,6 +49,9 @@ The Warden is now a two-phase boss with a real behavior loop: it wakes up, stalk
 listens to sculk, digs to reach you and only becomes the boss bar fight once it is truly angry.
 
 - **One per area:** a second Warden will not spawn within 100 blocks of an existing one.
+- **Wider ears:** the Warden hears noise from **30% farther** (41.6 blocks by default), and every
+  sculk listener hears 30% farther too — sculk sensors and shriekers from 8 to 11 blocks,
+  calibrated sensors, catalysts and the Warden's own vibration sense from 16 to 21.
 - **Phase 1:** no boss bar. **Aggro** rises with noise, hits, sculk sensors and shriekers, decays
   when you go quiet or leave, and is heard through its **heartbeat**: the faster it pounds, the
   closer it is to waking. Moving close counts — even without making a sound.

@@ -527,8 +527,10 @@ public final class ServerConfig {
 
         WARDEN_HEARING = BUILDER
                 .comment("Hearing radius in blocks: how far its aggro reaches. Bigger makes the",
-                        "noise threat actually felt; too big and the hide phase never breathes.")
-                .defineInRange("wardenHearing", 32.0D, 4.0D, 128.0D);
+                        "noise threat actually felt; too big and the hide phase never breathes.",
+                        "41.6 is +30% over the old 32.", "The sculk listeners scale with the same",
+                        "30% in code (8 -> 11, 16 -> 21).")
+                .defineInRange("wardenHearing", 41.6D, 4.0D, 128.0D);
 
         WARDEN_AGGRO_PER_RUMOR = BUILDER
                 .comment("Aggro added by an infested critter moving within the hearing radius.",
