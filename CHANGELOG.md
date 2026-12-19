@@ -44,9 +44,9 @@ supervivencia nueva, la seccion de autores de packs y los bugs historicos arregl
   cancelaba `startAttack`), y el escape de minado en `SwingInputHandler.press` estaba despues de
   la guardia y del cooldown, devolviendo REFUSED. Ahora `claimed` se limpia en `OffhandSwing.tick`
   y en `release`/`abandon`, y `target.isEmpty() && isOnBlock` corre antes de esas puertas.
-  `CreativeMiningWiringTest` nueva (2); **2165 verdes**; ambas patas compilan; server 1.20.1
-  `Done (3.947s)` + `Summoned new Arrow`; server 1.21.1 `Done (1.512s)` 0 problemas; jars
-  `cortescombat-1.7.0-1.21.1.jar` (`5473DB06...`) y `cortescombat-1.7.0-1.20.1.jar` (`113012E5...`).
+  `CreativeMiningWiringTest` nueva (2); **2165 verdes**; build limpio de las dos patas; server 1.20.1
+  `Done (3.608s)` + `Summoned new Arrow`; server 1.21.1 `Done (1.354s)` 0 problemas; jars
+  `cortescombat-1.7.0-1.21.1.jar` (`0135C433...`) y `cortescombat-1.7.0-1.20.1.jar` (`107F82DE...`).
 
 ## Cierre de idiomas de la 1.7.0 (2026-12-18)
 
