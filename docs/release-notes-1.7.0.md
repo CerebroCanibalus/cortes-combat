@@ -242,6 +242,8 @@ means.
   box (a large slime finally gets a box that fits it).
 - The trident and spear are held and scaled correctly in third person again.
 - Mungus and Fly Lord can no longer be stacked on the same Arcabuz.
+- Single-clicking a block in creative breaks it immediately again, as in vanilla; mining no
+  longer waits for the attack cooldown or a raised guard to clear.
 
 ## Under the hood
 

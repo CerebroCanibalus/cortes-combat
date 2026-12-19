@@ -38,6 +38,15 @@ supervivencia nueva, la seccion de autores de packs y los bugs historicos arregl
 - `en_us` del jar dice `Dreadlens` y `es_es` conserva `Colimador`; sin restos de `Starlens`.
 - Los dos jars reemplazados como assets de la misma release `v1.7.0`; en `dist/` con el nombre
   publico, y el tag `v1.7.0` movido al commit final.
+- **Fix de minado en creativo (misma 1.7.0)**: un solo click en un bloque no rompia; habia que
+  sostener el boton. Dos causas: `OffhandSwing.claimed` quedaba prendido tras un press de la
+  offhand (el `claim()` de `SwingInputHandler` devolvia OURS para siempre y `MinecraftAttackMixin`
+  cancelaba `startAttack`), y el escape de minado en `SwingInputHandler.press` estaba despues de
+  la guardia y del cooldown, devolviendo REFUSED. Ahora `claimed` se limpia en `OffhandSwing.tick`
+  y en `release`/`abandon`, y `target.isEmpty() && isOnBlock` corre antes de esas puertas.
+  `CreativeMiningWiringTest` nueva (2); **2165 verdes**; ambas patas compilan; server 1.20.1
+  `Done (3.947s)` + `Summoned new Arrow`; server 1.21.1 `Done (1.512s)` 0 problemas; jars
+  `cortescombat-1.7.0-1.21.1.jar` (`5473DB06...`) y `cortescombat-1.7.0-1.20.1.jar` (`113012E5...`).
 
 ## Cierre de idiomas de la 1.7.0 (2026-12-18)
 

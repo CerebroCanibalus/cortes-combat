@@ -384,6 +384,30 @@ public final class SwingInputHandler {
             claim = Claim.OURS;
             return;
         }
+        // **Mining is vanilla's click, and it comes BEFORE the guard and the cooldown.**
+        //
+        // <p>Con la mira en un bloque y nada en el cono no hay ataque: es picar, y picar no
+        // paga ni el cooldown del arma ni la postura de guardia. Es la misma regla que la
+        // puerta de entidades sin vida de arriba, que ya vive antes de las dos por la misma
+        // razon. Dejarla despues hacia que un solo click en creativo no rompiera el bloque
+        // (el press moria REFUSED y `MinecraftAttackMixin` cancelaba `startAttack`), y solo
+        // al dejar el boton apretado llegaba `continueAttack`. (o_o)</p>
+        Optional<LivingEntity> target = ConeTargeting.findTargetForHeldItem(player);
+        if (target.isEmpty() && isOnBlock(mc)) {
+            // Mining, and only mining when there is nothing to hit.
+            //
+            // This used to weigh the two: a block slightly nearer than the enemy took the swing
+            // away. The playtest killed that, and rightly, on the fists especially: a fist's
+            // reach is barely more than its own arm, so a block in front of the target is the
+            // normal case rather than an edge case, and "swing at the wall" came up over and over.
+            // The playtest asked for it the other way round: be sure to hit first, mine after.
+            //
+            // The cost of this is that a player aiming at a mob standing against a wall punches
+            // the mob, which is the right trade. A swing that does nothing is worse than a swing
+            // that hits the wrong thing, because the first one has no explanation.
+            debug("press NO NUESTRO: minando (sin objetivo)");
+            return;
+        }
         // Covered, so no swing. Read from the local prediction rather than the synced flag,
         // because this gate exists to catch covering and clicking in the same tick and the
         // synced value is a round trip too old to do that.
@@ -421,23 +445,6 @@ public final class SwingInputHandler {
         // swing still opens, so the strike and recover still play. Which is the thing the return
         // was preventing: the ropera and dagger profiles were written and wired and had never
         // once rendered, because holding never became true for them.
-
-        Optional<LivingEntity> target = ConeTargeting.findTargetForHeldItem(player);
-        if (target.isEmpty() && isOnBlock(mc)) {
-            // Mining, and only mining when there is nothing to hit.
-            //
-            // This used to weigh the two: a block slightly nearer than the enemy took the swing
-            // away. The playtest killed that, and rightly, on the fists especially: a fist's
-            // reach is barely more than its own arm, so a block in front of the target is the
-            // normal case rather than an edge case, and "swing at the wall" came up over and over.
-            // The playtest asked for it the other way round: be sure to hit first, mine after.
-            //
-            // The cost of this is that a player aiming at a mob standing against a wall punches
-            // the mob, which is the right trade. A swing that does nothing is worse than a swing
-            // that hits the wrong thing, because the first one has no explanation.
-            debug("press NO NUESTRO: minando (sin objetivo)");
-            return;
-        }
 
         holding = true;
         predictedTicks = 0;

@@ -186,6 +186,11 @@ public final class OffhandSwing {
      * el jugador estaba mirando cuando se decidio, y la carga es la que el server conto.</p>
      */
     public static void release(Minecraft mc) {
+        // **El veredicto del press muere con el boton.** Es de un solo tick, como el de la main:
+        // dejarlo prendido hacia que `SwingInputHandler.claim()` devolviera OURS en cada click
+        // izquierdo siguiente y `MinecraftAttackMixin` cancelara `startAttack`, o sea que picar
+        // con un solo click dejaba de empezar (solo andaba sosteniendo el boton). (o_o)
+        claimed = false;
         if (!holding) {
             return;
         }
@@ -229,6 +234,11 @@ public final class OffhandSwing {
         // **Y el viewmodel de la offhand, con su propio reloj.** La maquina de la main y la
         // de la offhand son dos relojes, y el de la izquierda lleva la carga de la izquierda.
         OffhandViewModel.tick();
+        // **El veredicto de un press vive UN tick, igual que el de la main.** Se limpia aca, que
+        // corre despues de `Minecraft.tick` (el Post del cliente), y no al empezar: el
+        // `startAttack` del mismo tick lo tiene que ver. Asi un click de la offhand no le cancela
+        // el picado al siguiente click izquierdo. (⌒‿⌒)
+        claimed = false;
     }
 
     /** Forget everything, for a world change or a logout. */
@@ -250,6 +260,7 @@ public final class OffhandSwing {
      * existe.</p>
      */
     public static void abandon(String reason) {
+        claimed = false;
         if (!holding) {
             return;
         }
