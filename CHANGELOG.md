@@ -21,8 +21,8 @@ supervivencia nueva, la seccion de autores de packs y los bugs historicos arregl
 
 | Archivo | Bytes | SHA-256 |
 |---|---|---|
-| `cortescombat-1.7.0-1.20.1.jar` | 15.347.696 | `1A765DBD1940D094F6FD3138571B1F842C962EBBE139E67A40105FBE4B14EC0B` |
-| `cortescombat-1.7.0-1.21.1.jar` | 15.332.291 | `6F678BF07F6E5A1AF1D2E2136E5D7370DDF952FD0DCCCC98CE81793E3A382EF9` |
+| `cortescombat-1.7.0-1.20.1.jar` | 15.350.146 | `75C3C216662240D93F67042DE95BB93805304CB93331A2C0C321DDED8BD397A4` |
+| `cortescombat-1.7.0-1.21.1.jar` | 15.332.432 | `24187D2B1E09837C58EEE2E368F1BE042D25867C4DF260056CEB4D4265EE0457` |
 
 - **Mini ronda de oido (misma 1.7.0):** +30 % al rango de escucha del Warden y de los sculk:
   `wardenHearing` 32 -> **41.6** en las dos configs y en `WardenTuning.DESIGN`; `SculkHearing`
@@ -77,6 +77,31 @@ supervivencia nueva, la seccion de autores de packs y los bugs historicos arregl
   aplica igual; en Kilt se saltea sin crashear). `BowWiringTest` guarda el `require = 0`.
   **2165 verdes**; build limpio de las dos patas; server 1.20.1 `Done (3.769s)` + `Summoned new
   Arrow`; server 1.21.1 `Done (1.452s)` 0 problemas; jar 1.21.1 `B33D544A...`, 1.20.1 `2A277CB0...`.
+- **Paridad 1.20.1 (misma 1.7.0, ronda final)**: cuatro fallos que solo la pata vieja tenia, con la
+  regla nueva de **verificar toda funcion en las dos patas** ya anotada en `AGENTS.md`:
+  1. **Shaders propios sin `attributes`**: en 1.20.1 `ShaderInstance` solo ata los atributos del
+     `VertexFormat` si el JSON trae la llave `"attributes"`; `astral.json`, `trail.json` y
+     `astral_block.json` no la tenian y uv/color quedaban cruzados (haz del Colimador y estela de
+     flechas invisibles). Agregada con el orden de cada formato; en 1.21.1 es inocua.
+  2. **Camara de 1.20.1**: mira hacia +Z con yaw/pitch invertidos; el lente del Colimador se
+     rotaba en el espacio local y el haz nacia detras del jugador (log: 1,59 bloques atras). El
+     gemelo v120 pasa el lente por `(-x, y, -z)` antes de rotar (`ColimadorLens` v120, sin el
+     conjugado de camara).
+  3. **Alabarda**: al gemelo v120 de `SpecialInputHandler` le faltaba la rama que manda
+     `StanceTogglePayload` (el paquete, `StanceHandler` y `StanceSwitch` ya existian) mas las
+     guardas de duelo/guanteletes y comida en offhand; portada: boton derecho alterna
+     `corte`/`lanza` con bloqueo de 8 t.
+  4. **Capas de la ballesta**: el renderer de items de 1.20.1 ignora el alpha del tinte, asi que la
+     punta de modulo y la capa de nivel se veian sin modulo/plantilla; `CrossbowLayerVisibilityMixin`
+     (solo v120, cliente) saltea tintindex 1 sin modulo y 2 con nivel <= 0 en `renderQuadList`.
+- **Guardas**: `V120FullParityWiringTest`, `V120ClientParityWiringTest` y
+  `V120VertexOrderWiringTest`; **2173 verdes** (311 suites, 0 fallos); ambas patas compilan; server
+  1.20.1 real `Done (3.677s)` + solo el error ajeno de `simplyswords`; server 1.21.1 por RCON
+  `Done (1.446s)`, `Summoned new Arrow` x2 y 0 errores en `latest.log`; cliente dev 1.20.1 y
+  1.21.1 hasta `Sound engine started` sin errores del mod (el 1.20.1 sin lineas de diagnostico).
+  El asset 1.20.1 es el jar **`-all`** (jarJar con SnakeYAML; el plano no lo trae y el server cae
+  en el `CONSTRUCT` con `NoClassDefFoundError: org/yaml/snakeyaml/Yaml`). Jars finales en `dist/`
+  y assets reemplazados del release `v1.7.0`. SHA-256: 1.20.1 `75C3C216...`, 1.21.1 `24187D2B...`.
 
 ## Cierre de idiomas de la 1.7.0 (2026-12-18)
 

@@ -252,6 +252,13 @@ means.
   their quads now fill vertex elements in the format's order (UV before colour).
 - Forge 1.20.1 servers no longer crash when a player lands a hit: the copper-weapon check asked
   the gauntlet family (which has no copper tier) for an item name on every hit.
+- On Forge 1.20.1 the Dreadlens beam and projectile trails now render: their shader descriptors
+  now list the vertex attributes (1.20.1 only binds them when present), and the beam follows the
+  1.20.1 camera axes instead of spawning behind the player.
+- The Halberd switches between cut and spear stance with right click on Forge 1.20.1 again: the
+  stance message and server handler were already there, the 1.20.1 client input never sent it.
+- Crossbow module and reinforcement layers no longer draw on a plain crossbow on Forge 1.20.1,
+  whose item renderer ignores tint alpha.
 
 ## Under the hood
 

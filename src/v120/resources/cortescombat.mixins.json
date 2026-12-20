@@ -57,6 +57,7 @@
     "LocalPlayerBowMixin",
     "CrossbowDuelMixin",
     "CrossbowHoldMixin",
+    "CrossbowLayerVisibilityMixin",
     "GloveInHandLayerMixin",
     "MusicManagerMixin",
     "WardenHeartbeatMixin",

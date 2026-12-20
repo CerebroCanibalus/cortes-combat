@@ -4,6 +4,7 @@
     "samplers": [
         { "name": "Sampler0" }
     ],
+    "attributes": [ "Position", "Color", "UV0" ],
     "uniforms": [
         {
             "name": "ModelViewMat",

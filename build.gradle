@@ -612,6 +612,9 @@ if (!mc121) {
                 // El renderer del preview usa `vertex/color/normal/endVertex` en 1.20.1 y
                 // `addVertex/setColor/setNormal` en 1.21.1: mismo dibujo, API distinta. (o_o)
                 'com/cortes/combat/client/ProjectilePreviewRenderer.java',
+                // El lente del Colimador en primera persona: 1.21.1 trae la rotacion de camara en el
+                // PoseStack de la mano y 1.20.1 no; cancelarla en 1.20.1 rotaba el punto dos veces. (o_o)
+                'com/cortes/combat/client/ColimadorLens.java',
                 // La cuerda del Arpon: la API del vertice tambien cambia entre patas.
                 'com/cortes/combat/client/CrossbowRopeRenderer.java',
                 // La cinta del rastro: mismo shader y misma textura, distinta API de vertice y

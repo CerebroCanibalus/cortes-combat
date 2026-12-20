@@ -218,8 +218,39 @@ public final class SpecialInputHandler {
         if (player == null || mc.screen != null || player.isSpectator() || player.isUsingItem()) {
             return;
         }
+        // **En un duelo no hay especial.** El boton derecho es el ataque de la main, y el
+        // ataque que se lanzo al press ya esta en camino: disparar la especial ademas seria
+        // hacer dos cosas con un click.
+        if (DuelInput.isDuel(player)
+                || com.cortes.combat.hands.Gloves.isPair(player)) {
+            return;
+        }
+        // **La comida de la offhand manda** sobre el arma o el escudo: el boton derecho es comer,
+        // y la especial no se dispara encima del bocado. (o_o)
+        if (DuelInput.offhandFoodHasPriority(player)) {
+            return;
+        }
         // Una tecla sostenida es una sola especial. Ver el javadoc del campo. (￣ε￣＠)
         if (firedThisHold) {
+            return;
+        }
+        // **Un arma con modos alterna de stance en vez de disparar una especial.** La alabarda
+        // tiene `corte` y `lanza` por YAML; el boton ya paso la puerta del mundo (solo en aire /
+        // no usable), asi que aca hay una sola decision: si el arma declara modos, el click
+        // derecho la cambia y no toca la especial. Faltaba en la pata 1.20.1: el gemelo tenia el
+        // paquete y el handler, pero no quien lo mandara. (o_o)
+        if (!com.cortes.combat.platform.ItemStances.of(player.getMainHandItem()).isEmpty()) {
+            com.cortes.combat.net.StanceTogglePayload toggle =
+                    new com.cortes.combat.net.StanceTogglePayload(player.getMainHandItem());
+            if (CombatPackets.hasChannel(toggle)) {
+                CombatPackets.sendToServer(toggle);
+                // **El cambio no es gratis, y el cliente lo predice.** Durante la ventana no se
+                // puede atacar; ver StanceSwitch. Sin esto el brazo se moveria y el server
+                // rechazaria el golpe, que es el click que no hace nada. (o_o)
+                com.cortes.combat.client.SwingInputHandler.blockAttacks(
+                        com.cortes.combat.stance.StanceSwitch.TICKS);
+            }
+            firedThisHold = true;
             return;
         }
         WeaponStats stats = WeaponStats.of(player.getMainHandItem());
