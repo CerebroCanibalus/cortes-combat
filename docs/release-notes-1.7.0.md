@@ -246,6 +246,8 @@ means.
   longer waits for the attack cooldown or a raised guard to clear.
 - Client startup through the Kilt (Fabric) compatibility layer no longer crashes: the crossbow
   sprint redirect is now optional when `aiStep` lacks NeoForge's extra `isUsingItem` call.
+- Forge 1.20.1 clients no longer crash at startup on the third-person gauntlet layer: its
+  redirect handler is an instance method now, as Mixin 0.8.5 requires for instance targets.
 
 ## Under the hood
 

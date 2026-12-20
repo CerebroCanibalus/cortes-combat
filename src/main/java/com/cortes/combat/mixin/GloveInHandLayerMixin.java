@@ -73,9 +73,12 @@ public abstract class GloveInHandLayerMixin {
     /**
      * La pieza de la mano, en el marco del brazo.
      *
-     * <p>Estatica con el receptor primero: la llamada redirigida es de instancia y su duenio es la
-     * capa, no este mixin. Es el mismo patron que {@code CrossbowHoldMixin} con las preguntas del
-     * renderer. (o_o)</p>
+     * <p><b>No es estatica a proposito.</b> El metodo inyectado
+     * ({@code ItemInHandLayer#renderArmWithItem}) es de instancia, y el Mixin 0.8.5 que trae
+     * Forge 1.20.1 exige que el modificador {@code static} del handler coincida con el del
+     * objetivo: un {@code @Redirect} estatico ahi es {@code InvalidInjectionException} y tumba
+     * el arranque del cliente. En 1.21.1 (Mixin 0.8.7) pasar un estatico no rompia, y por eso el
+     * error solo aparecio en la pata de 1.20.1. (o_o)</p>
      */
     @Redirect(method = "renderArmWithItem",
             at = @At(value = "INVOKE",
@@ -85,11 +88,11 @@ public abstract class GloveInHandLayerMixin {
                             + "Lnet/minecraft/world/item/ItemDisplayContext;Z"
                             + "Lcom/mojang/blaze3d/vertex/PoseStack;"
                             + "Lnet/minecraft/client/renderer/MultiBufferSource;I)V"))
-    private static void cortescombat$wornInsteadOfHeld(ItemInHandRenderer renderer,
-                                                       LivingEntity entity, ItemStack stack,
-                                                       ItemDisplayContext context, boolean leftHand,
-                                                       PoseStack pose, MultiBufferSource buffer,
-                                                       int light) {
+    private void cortescombat$wornInsteadOfHeld(ItemInHandRenderer renderer,
+                                               LivingEntity entity, ItemStack stack,
+                                               ItemDisplayContext context, boolean leftHand,
+                                               PoseStack pose, MultiBufferSource buffer,
+                                               int light) {
         if (stack.getItem() instanceof GloveItem) {
             // **Deshacer el marco del item.** Los tres pasos son los inversos de vanilla, en orden
             // inverso: la traslacion se aplica primero porque se post-multiplica. (o_o)

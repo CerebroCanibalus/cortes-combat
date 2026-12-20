@@ -47,6 +47,14 @@ supervivencia nueva, la seccion de autores de packs y los bugs historicos arregl
   `CreativeMiningWiringTest` nueva (2); **2165 verdes**; build limpio de las dos patas; server 1.20.1
   `Done (3.608s)` + `Summoned new Arrow`; server 1.21.1 `Done (1.354s)` 0 problemas; jars
   `cortescombat-1.7.0-1.21.1.jar` (`0135C433...`) y `cortescombat-1.7.0-1.20.1.jar` (`107F82DE...`).
+- **Fix de crash de cliente Forge 1.20.1 (misma 1.7.0)**: `GloveInHandLayerMixin` tenia el handler
+  `@Redirect` de `ItemInHandLayer#renderArmWithItem` como `static` con el receptor primero; el
+  Mixin 0.8.5 de Forge 1.20.1 exige que `static` coincida con el metodo objetivo (de instancia) y
+  lanzaba `InvalidInjectionException` al registrar renderers (el 1.21.1 con Mixin 0.8.7 no lo
+  notaba). Ahora es de instancia; `GloveWornWiringTest` lo guarda. **2165 verdes**; build limpio;
+  cliente dev 1.20.1 arranca hasta el titulo sin errores de mixin (con los mods de prueba viejos
+  movidos temporalmente y restaurados); server 1.20.1 `Done (4.012s)` + `Summoned new Arrow`;
+  server 1.21.1 `Done (1.784s)` 0 problemas; jar 1.21.1 `5F3BE4B9...`, 1.20.1 `3231E977...`.
 - **Fix de arranque en Kilt/Fabric (misma 1.7.0)**: `LocalPlayerBowMixin` usaba `@Redirect` sobre
   `aiStep` `isUsingItem` con `ordinal = 1`, la segunda llamada que agrega el parche de NeoForge
   (el `aiStep` vanilla solo tiene la del freno); en Kilt el bytecode vanilla no la tiene y Mixin

@@ -42,6 +42,14 @@ class GloveWornWiringTest {
         assertTrue(body.contains("@Mixin(ItemInHandLayer.class)"),
                 "el mixin no apunta a la capa que dibuja el item en la mano");
         assertTrue(body.contains("renderArmWithItem"), "el punto de inyeccion no es el de la mano");
+        // **No estatico**: Forge 1.20.1 trae Mixin 0.8.5 y ahi el handler de un @Redirect tiene
+        // que coincidir en `static` con el metodo objetivo (renderArmWithItem es de instancia).
+        // (o_o)
+        assertTrue(body.contains("privatevoidcortescombat$wornInsteadOfHeld(")
+                        && !body.contains("privatestaticvoidcortescombat$wornInsteadOfHeld("),
+                "**el handler del guante no puede ser static**: en Mixin 0.8.5 (Forge 1.20.1)"
+                        + " un @Redirect estatico a renderArmWithItem es InvalidInjectionException"
+                        + " al arrancar el cliente");
         assertTrue(body.contains("instanceofGloveItem"),
                 "el mixin no distingue al guantelete: reescribiria todas las armas");
         // Los tres numeros que definen el marco del brazo: el hombro, la mano y el giro del puno.
