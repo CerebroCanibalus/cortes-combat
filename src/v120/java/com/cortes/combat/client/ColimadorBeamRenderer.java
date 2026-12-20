@@ -168,9 +168,13 @@ public final class ColimadorBeamRenderer {
 
     private static void vertex(BufferBuilder out, PoseStack pose,
                                Vec3 at, float u, float v) {
+        // **El orden es el del formato, no el de la llamada.** En 1.20.1 BufferBuilder
+        // descarta en silencio un elemento que no toca (`color` antes de `uv` en
+        // POSITION_TEX_COLOR) y `endVertex` revienta con "Not filled all elements of the vertex".
+        // Ese fue el crash al disparar el Colimador. (o_o)
         out.vertex(pose.last().pose(), (float) at.x, (float) at.y, (float) at.z)
-                .color(1.0F, 1.0F, 1.0F, 0.92F)
                 .uv(u, v)
+                .color(1.0F, 1.0F, 1.0F, 0.92F)
                 .endVertex();
     }
 }

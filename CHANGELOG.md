@@ -55,6 +55,14 @@ supervivencia nueva, la seccion de autores de packs y los bugs historicos arregl
   cliente dev 1.20.1 arranca hasta el titulo sin errores de mixin (con los mods de prueba viejos
   movidos temporalmente y restaurados); server 1.20.1 `Done (4.012s)` + `Summoned new Arrow`;
   server 1.21.1 `Done (1.784s)` 0 problemas; jar 1.21.1 `5F3BE4B9...`, 1.20.1 `3231E977...`.
+- **Fix de render 1.20.1: Colimador y rastro (misma 1.7.0)**: crash al disparar el Colimador
+  (`Not filled all elements of the vertex` en `ColimadorBeamRenderer.vertex`): en 1.20.1
+  `BufferBuilder` descarta en silencio el elemento fuera de turno y `POSITION_TEX_COLOR` pide
+  posicion -> **uv** -> color; estaba color -> uv. Mismo orden corregido en
+  `ProjectileTrailRenderer` (mismo formato, crash latente al dibujar rastros) y `.endVertex()`
+  agregado en las lineas de `ConeDebugRenderer`/`WardenDebugRenderer`. `V120VertexOrderWiringTest`
+  nueva (2). **2167 verdes**; ambas patas compilan; server 1.20.1 `Done (4.067s)` + `Summoned new
+  Arrow`; jar 1.20.1 `907224F3...` (1.21.1 sin cambios `5F3BE4B9...`).
 - **Fix de arranque en Kilt/Fabric (misma 1.7.0)**: `LocalPlayerBowMixin` usaba `@Redirect` sobre
   `aiStep` `isUsingItem` con `ordinal = 1`, la segunda llamada que agrega el parche de NeoForge
   (el `aiStep` vanilla solo tiene la del freno); en Kilt el bytecode vanilla no la tiene y Mixin

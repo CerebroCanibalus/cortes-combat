@@ -229,9 +229,12 @@ public final class ProjectileTrailRenderer {
     private static void vertex(BufferBuilder out, PoseStack pose,
                                double x, double y, double z, float u, float v,
                                float r, float g, float b, float a) {
+        // **En 1.20.1 se llena en el orden de POSITION_TEX_COLOR: posicion, uv y color.**
+        // Al reves, el color se descarta y `endVertex` lanza "Not filled all elements of the
+        // vertex" cuando la cinta se dibuja. (o_o)
         out.vertex(pose.last().pose(), (float) x, (float) y, (float) z)
-                .color(r, g, b, a)
                 .uv(u, v)
+                .color(r, g, b, a)
                 .endVertex();
     }
 }

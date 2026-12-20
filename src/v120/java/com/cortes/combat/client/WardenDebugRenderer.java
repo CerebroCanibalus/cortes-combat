@@ -240,9 +240,11 @@ public final class WardenDebugRenderer {
         Vec3 dir = delta.lengthSqr() < 1.0E-9 ? new Vec3(0.0D, 1.0D, 0.0D) : delta.normalize();
         lines.vertex(pose.last().pose(), (float) from.x, (float) from.y, (float) from.z)
                 .color(color[0], color[1], color[2], color[3])
-                .normal(pose.last().normal(), (float) dir.x, (float) dir.y, (float) dir.z);
+                .normal(pose.last().normal(), (float) dir.x, (float) dir.y, (float) dir.z)
+                .endVertex();
         lines.vertex(pose.last().pose(), (float) to.x, (float) to.y, (float) to.z)
                 .color(color[0], color[1], color[2], color[3])
-                .normal(pose.last().normal(), (float) dir.x, (float) dir.y, (float) dir.z);
+                .normal(pose.last().normal(), (float) dir.x, (float) dir.y, (float) dir.z)
+                .endVertex();
     }
 }
