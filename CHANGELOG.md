@@ -63,6 +63,13 @@ supervivencia nueva, la seccion de autores de packs y los bugs historicos arregl
   agregado en las lineas de `ConeDebugRenderer`/`WardenDebugRenderer`. `V120VertexOrderWiringTest`
   nueva (2). **2167 verdes**; ambas patas compilan; server 1.20.1 `Done (4.067s)` + `Summoned new
   Arrow`; jar 1.20.1 `907224F3...` (1.21.1 sin cambios `5F3BE4B9...`).
+- **Fix de crash al golpear en 1.20.1 (misma 1.7.0)**: `CopperEffects.isCopperWeapon` del gemelo
+  v120 no tenia la guarda `if (!family.existsIn(WeaponMaterial.COPPER)) continue;` que el main si
+  tiene; al iterar GUANTES (sin cobre) `family.itemName(COPPER)` tiraba `no guantes in copper` en
+  cada golpe (stack en `Arcabuz.fire` -> `LivingHurtEvent` -> `CopperEffects.onIncomingDamage`).
+  Guarda agregada; `CopperGuardWiringTest` nueva (1). Tambien se agrego diagnostico temporal del
+  haz del Colimador (log de shader cargado y primer trazo) para investigar su invisibilidad.
+  **2168 verdes**; server 1.20.1 `Done (3.793s)` + `Summoned new Arrow`; jar 1.20.1 `441A6977...`.
 - **Fix de arranque en Kilt/Fabric (misma 1.7.0)**: `LocalPlayerBowMixin` usaba `@Redirect` sobre
   `aiStep` `isUsingItem` con `ordinal = 1`, la segunda llamada que agrega el parche de NeoForge
   (el `aiStep` vanilla solo tiene la del freno); en Kilt el bytecode vanilla no la tiene y Mixin

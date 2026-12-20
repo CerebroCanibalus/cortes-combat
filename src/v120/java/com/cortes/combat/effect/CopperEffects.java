@@ -135,12 +135,18 @@ public final class CopperEffects {
     /**
      * Whether the held item is copper, checked against the two registries rather than a tag.
      *
-     * <p>Ten items: the five catalogue weapons' copper versions and the five copper tools.
-     * No set is built here: this runs on every incoming hit.</p>
+     * <p><b>La familia que no existe en cobre se salta, y no es defensivo: `itemName` TIRA
+     * cuando el material no esta en la familia.</b> Los guanteletes perdieron el cobre (ver
+     * `WeaponMaterial#isGloveMaterial`), asi que sin esta guarda cada golpe con cualquier arma
+     * del catalogo explotaba en esta linea con "no guantes in copper". El gemelo de 1.21.1 ya
+     * la tenia; este se habia quedado atras. (o_o)</p>
      */
     private static boolean isCopperWeapon(ItemStack stack) {
         Item held = stack.getItem();
         for (WeaponFamily family : WeaponFamily.values()) {
+            if (!family.existsIn(WeaponMaterial.COPPER)) {
+                continue;
+            }
             if (held == ModItems.weapon(family.itemName(WeaponMaterial.COPPER)).get()) {
                 return true;
             }

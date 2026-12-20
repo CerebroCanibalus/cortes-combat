@@ -250,6 +250,8 @@ means.
   redirect handler is an instance method now, as Mixin 0.8.5 requires for instance targets.
 - Forge 1.20.1 clients no longer crash when the Dreadlens beam or a projectile trail is drawn:
   their quads now fill vertex elements in the format's order (UV before colour).
+- Forge 1.20.1 servers no longer crash when a player lands a hit: the copper-weapon check asked
+  the gauntlet family (which has no copper tier) for an item name on every hit.
 
 ## Under the hood
 

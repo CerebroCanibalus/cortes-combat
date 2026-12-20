@@ -37,6 +37,10 @@ public final class ColimadorBeamRenderer {
 
     private static ShaderInstance shader;
 
+    /** Diagnostico temporal del haz en 1.20.1: una linea al primer trazo dibujado. (o_o) */
+    private static final java.util.concurrent.atomic.AtomicBoolean TRACED =
+            new java.util.concurrent.atomic.AtomicBoolean();
+
     /** Giro del tubo sobre su propio eje, en radianes por tick. (o_o) */
     private static final double SPIN_PER_TICK = 0.07D;
 
@@ -46,7 +50,10 @@ public final class ColimadorBeamRenderer {
     public static void onRegisterShaders(RegisterShadersEvent event) {
         try {
             event.registerShader(new ShaderInstance(event.getResourceProvider(), SHADER,
-                    DefaultVertexFormat.POSITION_TEX_COLOR), loaded -> shader = loaded);
+                    DefaultVertexFormat.POSITION_TEX_COLOR), loaded -> {
+                shader = loaded;
+                LOG.info("[colimador] shader astral cargado");
+            });
         } catch (IOException broken) {
             LOG.error("[colimador] no se pudo cargar el shader cortescombat:astral", broken);
         }
@@ -67,6 +74,7 @@ public final class ColimadorBeamRenderer {
         if (beams.isEmpty()) {
             return;
         }
+        boolean traceNow = TRACED.compareAndSet(false, true);
         PoseStack pose = event.getPoseStack();
         Camera camera = event.getCamera();
         if (pose == null || camera == null) {
@@ -93,6 +101,12 @@ public final class ColimadorBeamRenderer {
                     from = new Vec3(cam.x + worldLens.x, cam.y + worldLens.y,
                             cam.z + worldLens.z);
                 }
+            }
+            if (traceNow) {
+                traceNow = false;
+                LOG.info("[colimador] haz: beams={} lens={} from=({},{},{}) to=({},{},{}) w={} cam=({},{},{})",
+                        beams.size(), ColimadorLens.viewPoint(), from.x, from.y, from.z,
+                        to.x, to.y, to.z, beam.width(), cam.x, cam.y, cam.z);
             }
             prism(buffer, pose, from, to, beam.width(), now);
         }
