@@ -53,9 +53,9 @@ public final class ConeTargets {
      * @param limit how many to return; below one means no cap
      * @return nearest first, never including the source
      */
-    public static List<LivingEntity> nearestInCone(Level level, LivingEntity source,
+    public static List<Entity> nearestInCone(Level level, LivingEntity source,
                                                     ReachProfile reach, int limit) {
-        List<LivingEntity> found = new ArrayList<>();
+        List<Entity> found = new ArrayList<>();
         // **Inflated by one on top of the distance**, and that extra block is load-bearing: `inCone`
         // tests the target's bounding box rather than its origin, so an entity standing with its
         // feet just past the limit can still be clipped by the swing.
@@ -67,9 +67,16 @@ public final class ConeTargets {
         Vec3 eye = source.getEyePosition();
         Vec3 look = source.getLookAngle();
         ConeMath.Prepared limits = Reach.prepared(reach);
-        for (Entity candidate : level.getEntitiesOfClass(LivingEntity.class, box)) {
-            if (candidate == source || !candidate.isAlive()
-                    || candidate.isSpectator() || candidate.isRemoved()) {
+        for (Entity candidate : level.getEntitiesOfClass(Entity.class, box)) {
+            if (candidate == source || candidate.isRemoved()) {
+
+                continue;
+            }
+            if (candidate instanceof LivingEntity le) {
+                if (!le.isAlive() || le.isSpectator()) {
+                    continue;
+                }
+            } else if (!candidate.isAlive()) {
                 continue;
             }
             // **Lo que un muro tapa no esta en el arco.** El barrido y el area se miden con el
@@ -79,7 +86,7 @@ public final class ConeTargets {
             // contesten distinto sobre el mismo cuerpo. (o_o)
             if (Reach.inCone(eye, look, candidate.getBoundingBox(), limits)
                     && com.cortes.combat.reach.LineOfSight.reaches(level, source, (LivingEntity) candidate)) {
-                found.add((LivingEntity) candidate);
+                found.add(candidate);
             }
         }
         found.sort((a, b) -> Double.compare(a.distanceToSqr(source), b.distanceToSqr(source)));
@@ -87,7 +94,7 @@ public final class ConeTargets {
     }
 
     /** Every living thing in the cone, nearest first, uncapped. */
-    public static List<LivingEntity> nearestInCone(Level level, LivingEntity source,
+    public static List<Entity> nearestInCone(Level level, LivingEntity source,
                                                     ReachProfile reach) {
         return nearestInCone(level, source, reach, 0);
     }

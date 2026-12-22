@@ -35,7 +35,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class CrossbowItemMixin {
 
     /** Los ticks de carga, para la barra, la potencia y el uso. (o_o) */
-    @Inject(method = "getChargeDuration", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "getChargeDuration", at = @At("HEAD"), cancellable = true)
     private static void cortescombat$chargeTicks(ItemStack stack, LivingEntity shooter,
                                                  CallbackInfoReturnable<Integer> cir) {
         CrossbowTuning tuning = CrossbowRework.tuning();
@@ -47,7 +47,7 @@ public abstract class CrossbowItemMixin {
     }
 
     /** Lo que gasta la ballesta en este disparo, en puntos de durabilidad. (o_o) */
-    @Inject(method = "getDurabilityUse", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "getDurabilityUse", at = @At("HEAD"), cancellable = true)
     private void cortescombat$durability(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
         CrossbowTuning tuning = CrossbowRework.tuning();
         if (!tuning.enabled()) {
@@ -58,7 +58,7 @@ public abstract class CrossbowItemMixin {
     }
 
     /** El perno: dano base por nivel, perforacion, rebotes, agachado y la marca del modulo. (o_o) */
-    @Inject(method = "createProjectile", at = @At("RETURN"))
+    @Inject(require = 1, method = "createProjectile", at = @At("RETURN"))
     private void cortescombat$bolt(Level level, LivingEntity shooter, ItemStack weapon,
                                    ItemStack ammo, boolean isCrit,
                                    CallbackInfoReturnable<Projectile> cir) {
@@ -96,7 +96,7 @@ public abstract class CrossbowItemMixin {
     }
 
     /** El Sigilo no suena al disparar: el sonido de la ballesta delata la posicion. (o_o) */
-    @Redirect(method = "shootProjectile",
+    @Redirect(require = 1, method = "shootProjectile",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/level/Level;playSound"
                             + "(Lnet/minecraft/world/entity/player/Player;DDD"

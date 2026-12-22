@@ -24,13 +24,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * mas el ancho calculado es negativo y la barra se dibuja fuera de la ranura y estirada. (o_o)</p>
  *
  * <p>Se fija aca, en los dos metodos de la barra, con el mismo numero que ya usa la durabilidad:
- * un solo dueño del 190 y dos lectores corregidos. (o_o)</p>
+ * un solo dueÃ±o del 190 y dos lectores corregidos. (o_o)</p>
  */
 @Mixin(Item.class)
 public abstract class GoldBarMixin {
 
     /** Ancho de la barra con la vida real (13 px llenos a 0 de dano). (o_o) */
-    @Inject(method = "getBarWidth", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "getBarWidth", at = @At("HEAD"), cancellable = true)
     private void cortescombat$goldBarWidth(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
         if (!GoldTools.isGoldTiered(stack)) {
             return;
@@ -41,7 +41,7 @@ public abstract class GoldBarMixin {
     }
 
     /** Color de la barra con la vida real (verde -> rojo). (o_o) */
-    @Inject(method = "getBarColor", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "getBarColor", at = @At("HEAD"), cancellable = true)
     private void cortescombat$goldBarColor(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
         if (!GoldTools.isGoldTiered(stack)) {
             return;

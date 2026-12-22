@@ -5,6 +5,7 @@ import com.cortes.combat.core.weapon.ReachProfile;
 import com.cortes.combat.reach.ConeMath;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -39,13 +40,13 @@ public final class ConeTargeting {
     }
 
     /** Resolve using whatever is in the player's main hand. */
-    public static Optional<LivingEntity> findTargetForHeldItem(LocalPlayer player) {
+    public static Optional<Entity> findTargetForHeldItem(LocalPlayer player) {
         return findTarget(player, com.cortes.combat.attack.MaceAir.reachFor(
                 WeaponStats.of(player.getMainHandItem()), player));
     }
 
-    public static Optional<LivingEntity> findTarget(LocalPlayer player, ReachProfile reach) {
-        List<LivingEntity> reached = allInCone(player, reach);
+    public static Optional<Entity> findTarget(LocalPlayer player, ReachProfile reach) {
+        List<Entity> reached = allInCone(player, reach);
         // **La mirilla manda y la distancia desempata.** El primer criterio es la silueta: el
         // cuerpo cuya caja pasa mas cerca del rayo de la camara. El segundo, la distancia al
         // jugador, para que dos cuerpos practicamente bajo la mira resuelvan al de adelante --
@@ -68,7 +69,7 @@ public final class ConeTargeting {
      * razon que {@link #stillHittable}: dos barridos con reglas distintas pintan aros sobre cuerpos
      * que el disparo no toca. (o_o)</p>
      */
-    public static List<LivingEntity> allInCone(LocalPlayer player, ReachProfile reach) {
+    public static List<Entity> allInCone(LocalPlayer player, ReachProfile reach) {
         return allInCone(player, reach, true);
     }
 
@@ -82,7 +83,7 @@ public final class ConeTargeting {
      * puedo dar a varios y el visualizador no lo muestra". Para mele se sigue exigiendo ver, que
      * es la regla del cono de golpe. (o_o)</p>
      */
-    public static List<LivingEntity> allInCone(LocalPlayer player, ReachProfile reach,
+    public static List<Entity> allInCone(LocalPlayer player, ReachProfile reach,
                                                boolean requireLineOfSight) {
         if (player == null || player.level() == null || reach == null) {
             return List.of();
@@ -96,8 +97,8 @@ public final class ConeTargeting {
         // Optional per call; that is left for later, on evidence. The list is one small object
         // every few ticks, and the cost that actually showed up in a profile was walking the
         // entities, which both overloads do identically.
-        List<LivingEntity> candidates = player.level().getEntitiesOfClass(
-                LivingEntity.class, player.getBoundingBox().inflate(reach.distance() + SEARCH_MARGIN));
+        List<Entity> candidates = player.level().getEntitiesOfClass(
+                Entity.class, player.getBoundingBox().inflate(reach.distance() + SEARCH_MARGIN));
 
         // **El mas alineado con la mira, y no el mas cercano.** La regla vive en
         // `ConeTargets.bestAim`: con un arma larga el cono es ancho de cerca y el cuerpo de
@@ -107,12 +108,12 @@ public final class ConeTargeting {
         // El orden de esta lista ya no decide el objetivo: la recorre `bestAim` en `findTarget`.
         // Se sigue armando con todos los cuerpos del cono porque el barrido y el preview del
         // arcabuz preguntan "a quienes", no "a quien".
-        List<LivingEntity> reached = new java.util.ArrayList<>();
+        List<Entity> reached = new java.util.ArrayList<>();
         // Las tangentes del arma, una vez por escaneo: los dos `Math.tan` eran el 92% del costo
         // del test por candidato (medido, ver `ConeMath#prepare`).
         com.cortes.combat.reach.ConeMath.Prepared limits =
                 com.cortes.combat.reach.Reach.prepared(reach);
-        for (LivingEntity candidate : candidates) {
+        for (Entity candidate : candidates) {
             if (!isCandidate(player, candidate)) {
                 continue;
             }
@@ -144,7 +145,7 @@ public final class ConeTargeting {
      * end up disagreeing, and that disagreement is invisible until a player reports that the
      * game refuses a hit the crosshair promised.</p>
      */
-    public static boolean stillHittable(LocalPlayer player, LivingEntity target, ReachProfile reach) {
+    public static boolean stillHittable(LocalPlayer player, Entity target, ReachProfile reach) {
         if (player == null || player.level() == null || target == null || reach == null) {
             return false;
         }
@@ -180,7 +181,7 @@ public final class ConeTargeting {
      * swing learn to disagree, which is the exact disagreement this whole fallback exists to
      * repair.</p>
      */
-    public static boolean stillInSlackCone(LocalPlayer player, LivingEntity target, ReachProfile reach) {
+    public static boolean stillInSlackCone(LocalPlayer player, Entity target, ReachProfile reach) {
         if (player == null || player.level() == null || target == null || reach == null) {
             return false;
         }
@@ -202,11 +203,21 @@ public final class ConeTargeting {
      * that has already been unloaded is the case the aiming cache gets wrong if it is not
      * spelled out.</p>
      */
-    private static boolean isCandidate(LocalPlayer player, LivingEntity candidate) {
-        return candidate != player
-                && candidate.isAlive()
-                && !candidate.isSpectator()
-                && !candidate.isRemoved();
+    private static boolean isCandidate(LocalPlayer player, Entity candidate) {
+        if (candidate == player || candidate.isRemoved()) {
+            return false;
+        }
+        if (!com.cortes.combat.reach.SubHitboxTargets.isCombatTarget(candidate)) {
+            return false;
+        }
+        if (candidate instanceof LivingEntity le) {
+            if (!le.isAlive() || le.isSpectator()) {
+                return false;
+            }
+        } else if (!candidate.isAlive()) {
+            return false;
+        }
+        return true;
     }
 
     /**

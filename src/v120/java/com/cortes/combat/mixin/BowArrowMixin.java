@@ -32,7 +32,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(BowItem.class)
 public abstract class BowArrowMixin {
 
-    @Redirect(method = "releaseUsing",
+    @Redirect(require = 1, method = "releaseUsing",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/entity/projectile/AbstractArrow;shootFromRotation(Lnet/minecraft/world/entity/Entity;FFFFF)V"))
     private void cortescombat$bowArrow(AbstractArrow arrow, Entity shooter, float xRot, float yRot,

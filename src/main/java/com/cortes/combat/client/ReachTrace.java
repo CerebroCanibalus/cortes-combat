@@ -28,6 +28,9 @@ final class ReachTrace {
     }
 
     static void log(String where, ReachProfile reach) {
+        if (!com.cortes.combat.CombatTrace.on()) {
+            return;
+        }
         if (reach == null) {
             return;
         }
@@ -49,6 +52,9 @@ final class ReachTrace {
      * que mirar es el detalle que imprime al lado.</p>
      */
     static void note(String where, String detail) {
+        if (!com.cortes.combat.CombatTrace.on()) {
+            return;
+        }
         int calls = CALLS.merge(where, 1, Integer::sum);
         if (calls != 1 && calls % 40 != 0) {
             return;

@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Minecraft.class)
 public abstract class DuelUseMixin {
 
-    @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "startUseItem", at = @At("HEAD"), cancellable = true)
     private void cortescombat$theDuelTakesTheUseButton(CallbackInfo ci) {
         Minecraft mc = (Minecraft) (Object) this;
         if (DuelInput.rightButtonIsTheAttack(mc, mc.player)) {

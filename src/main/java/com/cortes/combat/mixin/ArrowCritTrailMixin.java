@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(AbstractArrow.class)
 public abstract class ArrowCritTrailMixin {
 
-    @Redirect(method = "tick",
+    @Redirect(require = 1, method = "tick",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/level/Level;addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V",
                     ordinal = 0))

@@ -57,7 +57,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class RedStoneWireBlockMixin {
 
     /** Remembers which wire is being computed, so the redirect can ask about it. */
-    @Inject(method = "calculateTargetStrength", at = @At("HEAD"))
+    @Inject(require = 1, method = "calculateTargetStrength", at = @At("HEAD"))
     private void cortescombat$begin(Level level, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
         ReactorNetwork.begin(level, pos);
     }
@@ -67,14 +67,14 @@ public class RedStoneWireBlockMixin {
      * belongs to a running reactor's network. The second argument arrives already decremented, so
      * adding the unit back <em>is</em> the removal of the decay, with no approximation in it.
      */
-    @Redirect(method = "calculateTargetStrength",
+    @Redirect(require = 1, method = "calculateTargetStrength",
             at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(II)I", ordinal = 3))
     private int cortescombat$withoutDecay(int first, int second) {
         return ReactorNetwork.pendingNoDecay() ? Math.max(first, second + 1) : Math.max(first, second);
     }
 
     /** Clears the scratch whatever the method did on the way out. */
-    @Inject(method = "calculateTargetStrength", at = @At("RETURN"))
+    @Inject(require = 1, method = "calculateTargetStrength", at = @At("RETURN"))
     private void cortescombat$end(CallbackInfoReturnable<Integer> cir) {
         ReactorNetwork.end();
     }
@@ -84,7 +84,7 @@ public class RedStoneWireBlockMixin {
      * javadoc for why this runs here and not on the break event. Server only: the walk reads
      * {@code ServerLevel}, and the client's copy of a removal has no network to rebuild.
      */
-    @Inject(method = "onRemove", at = @At("TAIL"))
+    @Inject(require = 1, method = "onRemove", at = @At("TAIL"))
     private void cortescombat$rebuildOnRemoval(BlockState state, Level level, BlockPos pos,
                                                BlockState newState, boolean isMoving,
                                                CallbackInfo ci) {

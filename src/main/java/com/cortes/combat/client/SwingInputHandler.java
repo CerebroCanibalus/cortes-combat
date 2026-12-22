@@ -392,7 +392,7 @@ public final class SwingInputHandler {
         // razon. Dejarla despues hacia que un solo click en creativo no rompiera el bloque
         // (el press moria REFUSED y `MinecraftAttackMixin` cancelaba `startAttack`), y solo
         // al dejar el boton apretado llegaba `continueAttack`. (o_o)</p>
-        Optional<LivingEntity> target = ConeTargeting.findTargetForHeldItem(player);
+        Optional<Entity> target = ConeTargeting.findTargetForHeldItem(player);
         if (target.isEmpty() && isOnBlock(mc)) {
             // Mining, and only mining when there is nothing to hit.
             //
@@ -734,13 +734,14 @@ public final class SwingInputHandler {
      * a generous gate here costs at most one packet while a strict one here would cost the hit.</p>
      */
     private static int resolveTargetId(LocalPlayer player) {
-        Optional<LivingEntity> fresh = ConeTargeting.findTargetForHeldItem(player);
+        Optional<Entity> fresh = ConeTargeting.findTargetForHeldItem(player);
         if (fresh.isPresent()) {
             swingTargetId = fresh.get().getId();
             return swingTargetId;
         }
+        Entity remembered = (Entity) player.level().getEntity(swingTargetId);
         if (swingTargetId != SwingPayload.NO_TARGET
-                && player.level().getEntity(swingTargetId) instanceof LivingEntity remembered
+                && remembered != null
                 && ConeTargeting.stillInSlackCone(player, remembered,
                         com.cortes.combat.attack.MaceAir.reachFor(
                                 WeaponStats.of(player.getMainHandItem()), player))) {

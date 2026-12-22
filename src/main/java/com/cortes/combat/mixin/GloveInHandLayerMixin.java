@@ -80,7 +80,7 @@ public abstract class GloveInHandLayerMixin {
      * el arranque del cliente. En 1.21.1 (Mixin 0.8.7) pasar un estatico no rompia, y por eso el
      * error solo aparecio en la pata de 1.20.1. (o_o)</p>
      */
-    @Redirect(method = "renderArmWithItem",
+    @Redirect(method = "renderArmWithItem", require = 0,
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem("
                             + "Lnet/minecraft/world/entity/LivingEntity;"

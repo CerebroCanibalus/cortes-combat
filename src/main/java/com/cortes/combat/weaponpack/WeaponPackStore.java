@@ -4,6 +4,7 @@ import com.cortes.combat.CortesCombat;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import com.cortes.combat.platform.ResourceIds;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,20 +20,20 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p><b>Tabla en memoria y no componentes sobre stacks vivos</b>: escribir un componente en el
  * stack que la mano lleva reemplaza el {@code ItemStack} del cliente y mueve el arma mientras se
- * asienta. El resolver es puro y testeado; esta clase es sólo el adaptador al juego -- un
- * fast-path, un {@code stack.is} por tag y nada más.
+ * asienta. El resolver es puro y testeado; esta clase es sÃƒÆ’Ã‚Â³lo el adaptador al juego -- un
+ * fast-path, un {@code stack.is} por tag y nada mÃƒÆ’Ã‚Â¡s.
  *
- * <p><b>Fast-path primero</b>: sin entradas de usuario (la instalación típica no tiene packs),
- * {@link #resolve} devuelve {@code null} antes de tocar un registro, así que el costo de este
- * sistema para quien no lo usa es una lectura de dos campos volátiles.
+ * <p><b>Fast-path primero</b>: sin entradas de usuario (la instalaciÃƒÆ’Ã‚Â³n tÃƒÆ’Ã‚Â­pica no tiene packs),
+ * {@link #resolve} devuelve {@code null} antes de tocar un registro, asÃƒÆ’Ã‚Â­ que el costo de este
+ * sistema para quien no lo usa es una lectura de dos campos volÃƒÆ’Ã‚Â¡tiles.
  */
 public final class WeaponPackStore {
 
     private static final TagKey<Item> INVALID_TAG =
-            TagKey.create(Registries.ITEM, ResourceLocation.withDefaultNamespace("empty"));
+            TagKey.create(Registries.ITEM, ResourceIds.mc("empty"));
 
     private static volatile List<WeaponPackSpec> packs = List.of();
-    /** Sin ninguna entrada de arma en ningún pack: el fast-path de {@link #resolve}. */
+    /** Sin ninguna entrada de arma en ningÃƒÆ’Ã‚Âºn pack: el fast-path de {@link #resolve}. */
     private static volatile boolean empty = true;
     private static final Map<String, TagKey<Item>> TAG_CACHE = new ConcurrentHashMap<>();
 
@@ -79,15 +80,15 @@ public final class WeaponPackStore {
         return new Summary(packs.size(), entries, result.allMessages().size());
     }
 
-    /** {@code true} cuando ningún pack declara un arma: el fast-path. */
+    /** {@code true} cuando ningÃƒÆ’Ã‚Âºn pack declara un arma: el fast-path. */
     public static boolean isEmpty() {
         return empty;
     }
 
     /**
-     * Los packs parseados, en orden de precedencia. Sólo lo consume
+     * Los packs parseados, en orden de precedencia. SÃƒÆ’Ã‚Â³lo lo consume
      * {@link WeaponPackItems} en el {@code RegisterEvent} -- la lista se lee durante el
-     * registro y no cambia después, así que viaja como copia inmutable.
+     * registro y no cambia despuÃƒÆ’Ã‚Â©s, asÃƒÆ’Ã‚Â­ que viaja como copia inmutable.
      */
     public static List<WeaponPackSpec> packs() {
         return packs;
@@ -137,10 +138,10 @@ public final class WeaponPackStore {
     }
 
     /**
-     * La capa 2 contra un stack concreto, o {@code null} si ningún pack habla de este ítem.
+     * La capa 2 contra un stack concreto, o {@code null} si ningÃƒÆ’Ã‚Âºn pack habla de este ÃƒÆ’Ã‚Â­tem.
      *
      * <p>Los tags se resuelven con {@code stack.is} -- preguntarle al bind de datos, no inventar
-     * una colección de membresías que el juego no expone -- y cada tag se parsea una vez y se
+     * una colecciÃƒÆ’Ã‚Â³n de membresÃƒÆ’Ã‚Â­as que el juego no expone -- y cada tag se parsea una vez y se
      * cachea. Un tag malformado en el YAML queda como {@link #INVALID_TAG}: avisa una vez y
      * nunca matchea, en vez de tirar un {@code ResourceLocation} por swing.
      */
@@ -159,11 +160,11 @@ public final class WeaponPackStore {
     /**
      * Lo mismo que {@link #resolve} pero <b>sin los archivos que escribe el generador</b>.
      *
-     * <p><b>Existe porque el generador se abstenía de su propia salida.</b> La regla "un item que
+     * <p><b>Existe porque el generador se abstenÃƒÆ’Ã‚Â­a de su propia salida.</b> La regla "un item que
      * un pack ya contesta no genera linea" es correcta para los packs del usuario, y es un
-     * desastre para los {@code auto-*.yaml}: al regenerar, el store todavía tiene cargada la
+     * desastre para los {@code auto-*.yaml}: al regenerar, el store todavÃƒÆ’Ã‚Â­a tiene cargada la
      * version vieja, todos los items aparecen "ya contestados", y el archivo nuevo sale casi
-     * vacío. Medido en el server de prueba: un pack de 170 entradas quedó en 1. (μ_μ)</p>
+     * vacÃƒÆ’Ã‚Â­o. Medido en el server de prueba: un pack de 170 entradas quedÃƒÆ’Ã‚Â³ en 1. (ÃƒÅ½Ã‚Â¼_ÃƒÅ½Ã‚Â¼)</p>
      *
      * <p>Solo lo llama {@code AutoPackGenerator}; el gameplay sigue usando {@link #resolve}.</p>
      */

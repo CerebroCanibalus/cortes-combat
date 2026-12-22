@@ -37,7 +37,7 @@ public abstract class CrossbowLayerVisibilityMixin {
     @Final
     private ItemColors itemColors;
 
-    @Inject(method = "renderQuadList", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "renderQuadList", at = @At("HEAD"), cancellable = true)
     private void cortescombat$skipEmptyCrossbowLayers(PoseStack pose, VertexConsumer consumer,
                                                       List<BakedQuad> quads, ItemStack stack,
                                                       int packedLight, int packedOverlay,

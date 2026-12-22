@@ -59,13 +59,13 @@ public abstract class AbstractArrowBounceMixin {
     private Vec3 cc$incomingEntity;
 
     /** Guarda la velocidad entrante antes de que {@code onHitBlock} la reemplace. (o_o) */
-    @Inject(method = "onHitBlock", at = @At("HEAD"))
+    @Inject(require = 1, method = "onHitBlock", at = @At("HEAD"))
     private void cc$captureIncoming(BlockHitResult hit, CallbackInfo ci) {
         this.cc$incoming = ((AbstractArrow) (Object) this).getDeltaMovement();
     }
 
     /** Rebote en bloque: deja correr la vanilla, deshace el clavado y refleja la velocidad. (o_o) */
-    @Inject(method = "onHitBlock", at = @At("TAIL"))
+    @Inject(require = 1, method = "onHitBlock", at = @At("TAIL"))
     private void cc$bounceBlock(BlockHitResult hit, CallbackInfo ci) {
         AbstractArrow arrow = (AbstractArrow) (Object) this;
         Vec3 motion = this.cc$incoming;
@@ -117,13 +117,13 @@ public abstract class AbstractArrowBounceMixin {
     }
 
     /** Guarda la velocidad con la que el perno golpeo a la entidad antes de que la vanilla lo frene. (o_o) */
-    @Inject(method = "onHitEntity", at = @At("HEAD"))
+    @Inject(require = 1, method = "onHitEntity", at = @At("HEAD"))
     private void cc$captureEntityIncoming(EntityHitResult result, CallbackInfo ci) {
         this.cc$incomingEntity = ((AbstractArrow) (Object) this).getDeltaMovement();
     }
 
     /** Perno Pesado: el dano crece por cada cuerpo que ya atraveso. (o_o) */
-    @Inject(method = "onHitEntity", at = @At("HEAD"))
+    @Inject(require = 1, method = "onHitEntity", at = @At("HEAD"))
     private void cc$pierceRamp(EntityHitResult result, CallbackInfo ci) {
         AbstractArrow arrow = (AbstractArrow) (Object) this;
         if (arrow.level().isClientSide()) {
@@ -152,7 +152,7 @@ public abstract class AbstractArrowBounceMixin {
     }
 
     /** Rebote entre entidades: al terminar el golpe suelta un perno hacia otro cuerpo cercano. (o_o) */
-    @Inject(method = "onHitEntity", at = @At("RETURN"))
+    @Inject(require = 1, method = "onHitEntity", at = @At("RETURN"))
     private void cc$bounceEntity(EntityHitResult result, CallbackInfo ci) {
         AbstractArrow arrow = (AbstractArrow) (Object) this;
         Vec3 incoming = this.cc$incomingEntity;

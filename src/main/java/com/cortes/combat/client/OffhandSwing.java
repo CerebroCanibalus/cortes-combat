@@ -10,6 +10,7 @@ import com.cortes.combat.platform.CombatPackets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 import java.util.Optional;
@@ -167,7 +168,7 @@ public final class OffhandSwing {
         // `isOnBlock` de la maquina de la main dejaba el golpe de la izquierda sin abrir cada vez
         // que la mira tocaba un bloque -- o sea, casi siempre -- y el reporte fue exacto: "la
         // espada de la offhand solo pega si tengo un objetivo golpeable". (o_o)
-        Optional<LivingEntity> target = findTarget(player);
+        Optional<Entity> target = findTarget(player);
         holding = true;
         predictedTicks = 0;
         swingTargetId = target.map(net.minecraft.world.entity.Entity::getId)
@@ -283,7 +284,7 @@ public final class OffhandSwing {
     }
 
     /** The target, with the off hand's own cone. */
-    private static Optional<LivingEntity> findTarget(LocalPlayer player) {
+    private static Optional<Entity> findTarget(LocalPlayer player) {
         return ConeTargeting.findTarget(player, com.cortes.combat.attack.MaceAir.reachFor(
                 WeaponStats.of(player.getOffhandItem()), player));
     }
@@ -296,7 +297,7 @@ public final class OffhandSwing {
      * cono con holgura. El server vuelve a chequear el cono estricto cuando llega.</p>
      */
     private static int resolveTargetId(LocalPlayer player) {
-        Optional<LivingEntity> fresh = findTarget(player);
+        Optional<Entity> fresh = findTarget(player);
         if (fresh.isPresent()) {
             swingTargetId = fresh.get().getId();
             return swingTargetId;

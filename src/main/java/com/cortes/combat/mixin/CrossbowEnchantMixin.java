@@ -31,7 +31,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Enchantment.class)
 public abstract class CrossbowEnchantMixin {
 
-    @Inject(method = "canEnchant", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "canEnchant", at = @At("HEAD"), cancellable = true)
     private void cortescombat$noEnchants(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
         if (stack != null && stack.is(Items.CROSSBOW)
                 && CrossbowRules.cursed(CrossbowRework.tuning())) {

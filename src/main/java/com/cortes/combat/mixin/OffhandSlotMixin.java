@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * usa para <b>grisar el slot</b> (el jugador ve que no cabe antes de intentarlo) y el server
  * para <b>negar el click</b> (que es el que de verdad decide). Un mixin que solotocara el
  * cliente dejaria la puerta abierta, y uno que solo tocara el server dejaria al jugador
- * descubriéndolo a base de clicks perdidos.</p>
+ * descubriÃ©ndolo a base de clicks perdidos.</p>
  *
  * <p><b>Y la pregunta no es "es un arma de dos manos" sino "cabe aqui".</b> La regla vive en
  * {@link com.cortes.combat.core.weapon.HandRules} y este mixin solo la consulta: el arma de la
@@ -43,7 +43,7 @@ public abstract class OffhandSlotMixin {
      * del jugador, que ademas sabe de quien es. Las dos preguntas se Contestan con el
      * contenedor, sin preguntar nada al mundo.</p>
      */
-    @Inject(method = "mayPlace", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "mayPlace", at = @At("HEAD"), cancellable = true)
     private void cortescombat$twoHandsTakeBoth(ItemStack stack, CallbackInfoReturnable<Boolean> ci) {
         Slot self = (Slot) (Object) this;
         if (((SlotAccessor) self).cortescombat$slot() != Inventory.SLOT_OFFHAND) {

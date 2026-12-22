@@ -83,7 +83,7 @@ public class ArcabuzGuiIconMixin {
      * a no-op instead of an endless loop. The gun's own three-dimensional overrides are untouched
      * by that, because they already resolved before this ran.</p>
      */
-    @Inject(method = "render(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IILnet/minecraft/client/resources/model/BakedModel;)V",
+    @Inject(require = 1, method = "render(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IILnet/minecraft/client/resources/model/BakedModel;)V",
             at = @At("HEAD"), cancellable = true)
     private void cortescombat$flatIconInGui(ItemStack itemStack, ItemDisplayContext displayContext,
                                            boolean leftHand, PoseStack poseStack,

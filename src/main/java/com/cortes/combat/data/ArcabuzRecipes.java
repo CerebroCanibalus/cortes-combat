@@ -92,7 +92,7 @@ public final class ArcabuzRecipes implements DataProvider {
      * tree is nearest, which is also the part that gets replaced when they upgrade.
      */
     private static final TagKey<Item> PLANKS = TagKey.create(Registries.ITEM,
-            ResourceLocation.withDefaultNamespace("planks"));
+            ResourceIds.mc("planks"));
 
     static {
         // The bamboo is the ramrod, and it is bamboo for a reason that is mechanical rather than

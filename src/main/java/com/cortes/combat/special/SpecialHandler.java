@@ -197,7 +197,7 @@ public final class SpecialHandler {
     /**
      * Retirada: el golpe que la ropera da <em>al salir</em>, no al llegar.
      *
-     * <h2>Por qué esto no es el bug que el lunge ya tuvo</h2>
+     * <h2>Por quÃ© esto no es el bug que el lunge ya tuvo</h2>
      *
      * <p>El lunge original construia una caja del largo prometido <b>antes</b> de que el jugador se
      * moviera un centimetro, y por eso no costaba nada: el volumen no le preguntaba al cuerpo donde
@@ -205,14 +205,14 @@ public final class SpecialHandler {
      * la ropera alcanza de cualquier forma, en la posicion en la que el jugador esta parado. No se
      * esta prometiendo distancia, se esta cobrando la que ya se tiene.</p>
      *
-     * <h2>Y por qué su fraccion es 1,0</h2>
+     * <h2>Y por quÃ© su fraccion es 1,0</h2>
      *
      * <p>Porque <b>no es un golpe encima del lunge: es el golpe del lunge, adelantado al press.</b>
      * El cubo que barre la marcha atras esta centrado en el jugador y sin direccion, asi que lo que
      * quedo adelante tambien lo alcanzaria -- y por eso cada objetivo va a {@link Lunge#prehit},
      * que es lo que impide que el mismo cuerpo cobre dos veces.</p>
      *
-     * <p>Lo que Retirada compra no es daño. Es que <b>el golpe se cobra aunque la retirada la corte
+     * <p>Lo que Retirada compra no es daÃ±o. Es que <b>el golpe se cobra aunque la retirada la corte
      * una pared</b> -- que es exactamente lo que el lunge normal no puede prometer, porque su golpe
      * depende de que el cuerpo llegue -- y el intercambio es el mismo en las dos direcciones: dos
      * bloques que no gastas en acercarte son dos bloques que no te acercan.</p>
@@ -229,7 +229,7 @@ public final class SpecialHandler {
             // dos respuestas.
             //
             // Y la fraccion va MULTIPLICANDO aunque hoy sea 1,0, porque un 1,0 que no se aplica es
-            // una constante que nadie lee: el dia que el dueño baje el numero en el playtest no
+            // una constante que nadie lee: el dia que el dueÃ±o baje el numero en el playtest no
             // tendria donde tocarlo, y lo que el jugador ve y lo que el archivo dice serian dos
             // verdades distintas -- que es la forma de fallar que mas le cuesta detectar aca.
             float damage = LungeDamage.damageFor(
@@ -279,9 +279,9 @@ public final class SpecialHandler {
         if (!state.canActivate()) {
             return;
         }
-        // **Reflejo de Acero: el nivel entra, el cooldown sale de las reglas puras.** El número que
+        // **Reflejo de Acero: el nivel entra, el cooldown sale de las reglas puras.** El nÃºmero que
         // el cliente dibuja en la barra se lee de vuelta del estado armado y no se recalcula: un
-        // segundo cálculo del mismo cooldown es la copia que se desincroniza, y el jugador vería una
+        // segundo cÃ¡lculo del mismo cooldown es la copia que se desincroniza, y el jugador verÃ­a una
         // barra que dura una cosa y una ventana que se abre en otra.
         ParryState armed = state.activate(CombatEnchantments.level(level.registryAccess(),
                 player.getMainHandItem(), CombatEnchantments.STEEL_REFLEX));
@@ -400,8 +400,8 @@ public final class SpecialHandler {
                                      float chargeRatio) {
         int barredor = CombatEnchantments.level(player.level().registryAccess(),
                 player.getMainHandItem(), CombatEnchantments.BARREDOR);
-        // **El barrido pega EXACTAMENTE el cono de la stance, no el ×1.35 viejo.** Ese ×1.35 era
-        // del boton derecho retirado y llevaba el arco a 156°. Aca el cono ya es el del modo; lo
+        // **El barrido pega EXACTAMENTE el cono de la stance, no el Ã—1.35 viejo.** Ese Ã—1.35 era
+        // del boton derecho retirado y llevaba el arco a 156Â°. Aca el cono ya es el del modo; lo
         // unico que crece es lo que vende Barredor, medido desde 1.0. (o_o)
         float scale = CombatEnchantRules.sweepScale(barredor, 1.0F);
         ReachProfile stanceReach = stats.reach();
@@ -490,7 +490,7 @@ public final class SpecialHandler {
      *
      * <h2>Y lo que NO esta hecho, dicho aca</h2>
      *
-     * <p>El diseño pide <b>cuarenta ticks de carga</b> antes de soltarlo, y eso no esta. La carga
+     * <p>El diseÃ±o pide <b>cuarenta ticks de carga</b> antes de soltarlo, y eso no esta. La carga
      * del proyecto es un canal del <em>click izquierdo</em> ({@code ChargeState} contra el
      * {@code ChargeProfile} del arma) y el arcabuz tiene el suyo por el lado de la mecha; una
      * tercera via para un solo encantamiento seria un segundo reloj que mantener en paralelo con
@@ -509,7 +509,7 @@ public final class SpecialHandler {
         // Imprime la puerta y su veredicto, que es el patron de `/cc input`: el numero que consulta
         // y lo que contesto. Sin eso, "no sale el orbe" sigue significando ocho cosas.
         boolean ready = AttackCooldown.isReady(player);
-        if (com.cortes.combat.config.ServerConfig.debug()) com.cortes.combat.CortesCombat.LOGGER.info("[pala] orbe: listo={} item={} nivel={}",
+        if (com.cortes.combat.CombatTrace.on()) com.cortes.combat.CortesCombat.LOGGER.info("[pala] orbe: listo={} item={} nivel={}",
                 ready, player.getMainHandItem().getItem().getDescriptionId(),
                 CombatEnchantments.level(level.registryAccess(), player.getMainHandItem(),
                         CombatEnchantments.PALA_ANTIMATERIAL));

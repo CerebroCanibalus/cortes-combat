@@ -32,7 +32,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class PotionCooldownMixin {
 
     /** Al acabar de beber: 3 s de cooldown de item. (o_o) */
-    @Inject(method = "finishUsingItem", at = @At("TAIL"))
+    @Inject(require = 1, method = "finishUsingItem", at = @At("TAIL"))
     private void cortescombat$potionCooldown(ItemStack stack, Level level, LivingEntity entity,
             CallbackInfoReturnable<ItemStack> cir) {
         if (entity instanceof Player player && ServerConfig.survivalRework()) {
@@ -41,7 +41,7 @@ public abstract class PotionCooldownMixin {
     }
 
     /** En cooldown no se empieza a beber: devuelve fail, como un item bloqueado. (o_o) */
-    @Inject(method = "use", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "use", at = @At("HEAD"), cancellable = true)
     private void cortescombat$potionUseGate(Level level, Player player, InteractionHand hand,
             CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
         if (!ServerConfig.survivalRework()) {

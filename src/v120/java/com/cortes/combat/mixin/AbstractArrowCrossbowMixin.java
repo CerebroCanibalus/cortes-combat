@@ -37,7 +37,7 @@ public abstract class AbstractArrowCrossbowMixin implements CrossbowArrowSync {
     private static final EntityDataAccessor<Byte> CC_ROPE =
             SynchedEntityData.defineId(AbstractArrow.class, EntityDataSerializers.BYTE);
 
-    @Inject(method = "defineSynchedData", at = @At("TAIL"))
+    @Inject(require = 1, method = "defineSynchedData", at = @At("TAIL"))
     private void cc$define(CallbackInfo ci) {
         SynchedEntityData data = ((AbstractArrow) (Object) this).getEntityData();
         data.define(CC_MODULE, (byte) 0);

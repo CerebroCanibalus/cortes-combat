@@ -6,6 +6,7 @@ import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
+import com.cortes.combat.platform.ResourceIds;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
@@ -25,7 +26,7 @@ import java.util.concurrent.CompletableFuture;
  * planks -- a gun built like a tool, which is what the shape says. Unlocked by holding a
  * dispenser: the entry appears at roughly the moment the gun becomes craftable. Own
  * description line rather than the shared "Hecho a mano.", because this one has to say
- * what the gun is. (⌒‿⌒)</p>
+ * what the gun is. (ÃƒÂ¢Ã…â€™Ã¢â‚¬â„¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¿ÃƒÂ¢Ã…â€™Ã¢â‚¬â„¢)</p>
  */
 public final class ArcabuzRecipes implements DataProvider {
 
@@ -38,7 +39,7 @@ public final class ArcabuzRecipes implements DataProvider {
         KEY.put('O', Ingredient.of(Items.DISPENSER));
         // Any wood. `#minecraft:planks` rather than logs: the cell is two planks' worth of stock.
         KEY.put('M', Ingredient.of(TagKey.create(net.minecraft.core.registries.Registries.ITEM,
-                ResourceLocation.withDefaultNamespace("planks"))));
+                ResourceIds.mc("planks"))));
     }
 
     private final PackOutput output;

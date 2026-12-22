@@ -597,7 +597,7 @@ public final class ProjectilePreview {
         }
         // **Sin linea de vista, porque el disparo tampoco la pide.** Ver `ConeTargeting#allInCone`:
         // con rayo, un cuerpo tapado por una pared se golpeaba y no se pintaba. (o_o)
-        List<LivingEntity> found = ConeTargeting.allInCone(player, reach, false);
+        List<Entity> found = ConeTargeting.allInCone(player, reach, false);
         found.sort(Comparator.comparingDouble(body -> body.distanceToSqr(player)));
         int cap = Math.min(found.size(), ArcabuzShot.MAX_TARGETS);
         for (int i = 0; i < cap; i++) {

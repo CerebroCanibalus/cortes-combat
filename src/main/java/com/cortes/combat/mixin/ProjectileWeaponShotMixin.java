@@ -39,7 +39,7 @@ public abstract class ProjectileWeaponShotMixin {
                                             float velocity, float inaccuracy, float angle,
                                             LivingEntity target);
 
-    @Redirect(method = "shoot",
+    @Redirect(require = 1, method = "shoot",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/item/ProjectileWeaponItem;shootProjectile"
                             + "(Lnet/minecraft/world/entity/LivingEntity;"

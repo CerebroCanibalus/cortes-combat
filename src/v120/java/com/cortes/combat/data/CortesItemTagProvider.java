@@ -178,17 +178,17 @@ public class CortesItemTagProvider extends net.minecraft.data.tags.ItemTagsProvi
     }
 
     /**
-     * Los nueve tags de categoría -- la llave por la que un tercero entra sin escribir YAML.
+     * Los nueve tags de categorÃ­a -- la llave por la que un tercero entra sin escribir YAML.
      *
-     * <p><b>La lista sale de {@code ArchetypeSpec.builtins()}, no de un literal acá</b>: un
-     * arquetipo nuevo sin su tag (o al revés) sería dos listas que divergen en silencio, y esta
-     * es exactamente la clase de divergencia que sólo se nota cuando un packmate mete su item
+     * <p><b>La lista sale de {@code ArchetypeSpec.builtins()}, no de un literal acÃ¡</b>: un
+     * arquetipo nuevo sin su tag (o al revÃ©s) serÃ­a dos listas que divergen en silencio, y esta
+     * es exactamente la clase de divergencia que sÃ³lo se nota cuando un packmate mete su item
      * en un tag que nadie consulta.
      *
-     * <p><b>Los nueve nacen vacíos, y es la especificación</b> (decisión #9): el archivo es el
-     * camino donde un datapack escribe después -- el patrón de los cuatro vacíos de
+     * <p><b>Los nueve nacen vacÃ­os, y es la especificaciÃ³n</b> (decisiÃ³n #9): el archivo es el
+     * camino donde un datapack escribe despuÃ©s -- el patrÃ³n de los cuatro vacÃ­os de
      * {@code profile/}, donde {@code tag(...)} sin miembros es lo correcto y en
-     * {@code materialTags()} era el bug. Vacío aquí significa "nadie lo pobló todavía", no
+     * {@code materialTags()} era el bug. VacÃ­o aquÃ­ significa "nadie lo poblÃ³ todavÃ­a", no
      * "este tipo no existe".
      */
     private void categoryTags() {
@@ -199,31 +199,31 @@ public class CortesItemTagProvider extends net.minecraft.data.tags.ItemTagsProvi
     }
 
     /**
-     * Las clases de encantamiento: qué arma nuestra hereda cuáles.
+     * Las clases de encantamiento: quÃ© arma nuestra hereda cuÃ¡les.
      *
-     * <h2>Lo que este método reemplaza, y por qué era un problema de diseño</h2>
+     * <h2>Lo que este mÃ©todo reemplaza, y por quÃ© era un problema de diseÃ±o</h2>
      *
-     * <p>Antes estaba {@code everyWeaponIsABlade()}, que metía <b>las treinta</b> en
+     * <p>Antes estaba {@code everyWeaponIsABlade()}, que metÃ­a <b>las treinta</b> en
      * {@code #minecraft:swords}. Como {@code #minecraft:enchantable/sword} <em>es</em> ese tag, y de
-     * ahí cuelgan Knockback, Looting y Sweeping Edge (más Sharpness por {@code sharp_weapon} y
+     * ahÃ­ cuelgan Knockback, Looting y Sweeping Edge (mÃ¡s Sharpness por {@code sharp_weapon} y
      * Smite/Bane por {@code weapon}), cada arma nuestra heredaba el set de espada entero: un martillo
-     * con Sweeping Edge, una alabarda que saquea mejor. <b>El tag es la decisión</b>, así que
+     * con Sweeping Edge, una alabarda que saquea mejor. <b>El tag es la decisiÃ³n</b>, asÃ­ que
      * discriminar es dejar de usar el de vanilla.
      *
-     * <h2>Cómo se discrimina</h2>
+     * <h2>CÃ³mo se discrimina</h2>
      *
      * <p>Estos tags son la mitad; la otra son <b>seis overrides</b> en
-     * {@code src/main/resources/data/minecraft/enchantment/} — copias completas del JSON de vanilla
-     * con <b>sólo</b> {@code supported_items} (y {@code primary_items} en Fire Aspect) apuntando a la
-     * <b>unión</b> con estos tags. Unión y no reemplazo: lo vanilla queda como estaba y lo nuestro se
-     * agrega. {@code sharpness} y {@code smite} lo hacen por eso; {@code fire_aspect} es el único que
-     * <b>quita</b> algo, y es una decisión del dueño (el quemado va a lo contundente, que no tiene
+     * {@code src/main/resources/data/minecraft/enchantment/} â€” copias completas del JSON de vanilla
+     * con <b>sÃ³lo</b> {@code supported_items} (y {@code primary_items} en Fire Aspect) apuntando a la
+     * <b>uniÃ³n</b> con estos tags. UniÃ³n y no reemplazo: lo vanilla queda como estaba y lo nuestro se
+     * agrega. {@code sharpness} y {@code smite} lo hacen por eso; {@code fire_aspect} es el Ãºnico que
+     * <b>quita</b> algo, y es una decisiÃ³n del dueÃ±o (el quemado va a lo contundente, que no tiene
      * Sharpness con el que competir).
      *
-     * <p><b>La durabilidad sí es para todas.</b> Unbreaking, Mending y Vanishing cuelgan de
-     * {@code #minecraft:enchantable/durability}, que incluye {@code #swords}: sacar las armas de ahí
-     * sin reponerlas les habría quitado los tres en silencio, que es la forma de bug que este archivo
-     * ya pagó una vez ({@code materialTags}).
+     * <p><b>La durabilidad sÃ­ es para todas.</b> Unbreaking, Mending y Vanishing cuelgan de
+     * {@code #minecraft:enchantable/durability}, que incluye {@code #swords}: sacar las armas de ahÃ­
+     * sin reponerlas les habrÃ­a quitado los tres en silencio, que es la forma de bug que este archivo
+     * ya pagÃ³ una vez ({@code materialTags}).
      */
     private void enchantClasses() {
         TagKey<Item> blade = own("enchantable/blade");
@@ -232,7 +232,7 @@ public class CortesItemTagProvider extends net.minecraft.data.tags.ItemTagsProvi
         TagKey<Item> loot = own("enchantable/loot");
         TagKey<Item> shove = own("enchantable/shove");
         TagKey<Item> sword = own("enchantable/sword");
-        // La clase del hacha, por la misma razón que la de la espada: el hacha del juego es la de
+        // La clase del hacha, por la misma razÃ³n que la de la espada: el hacha del juego es la de
         // vanilla reworkeada, y `profile/axe` es la lista canonica de las NUESTRAS que usan ese
         // molde -- meterle las de vanilla la ensuciaria para su otro lector (WeaponStats).
         TagKey<Item> axe = own("enchantable/axe");
@@ -258,7 +258,7 @@ public class CortesItemTagProvider extends net.minecraft.data.tags.ItemTagsProvi
         // generico, y su tag es `#minecraft:shovels` mas las nuestras del molde.
         TagKey<Item> shovel = own("enchantable/shovel");
         // **Y las dos clases del ORO, que son lo que los once encantamientos de oro necesitan para no
-        // repetir siete ids once veces.** Son dos y no una porque el diseño tambien son dos: los seis
+        // repetir siete ids once veces.** Son dos y no una porque el diseÃ±o tambien son dos: los seis
         // de arma y los cinco de herramienta, y una lista unica de once items dejaria que Manos
         // Doradas se pusiera en una espada.
         //
@@ -267,7 +267,7 @@ public class CortesItemTagProvider extends net.minecraft.data.tags.ItemTagsProvi
         TagKey<Item> goldenWeapon = own("enchantable/golden_weapon");
         TagKey<Item> goldenTool = own("enchantable/golden_tool");
         TagKey<Item> durability = TagKey.create(Registries.ITEM,
-                ResourceLocation.withDefaultNamespace("enchantable/durability"));
+                ResourceIds.mc("enchantable/durability"));
 
         for (WeaponFamily family : WeaponFamily.values()) {
             for (WeaponMaterial material : family.materialsInOrder()) {
@@ -293,12 +293,12 @@ public class CortesItemTagProvider extends net.minecraft.data.tags.ItemTagsProvi
         // de durabilidad, y a ninguna otra -- no es filo, no es contundente y no saquea.
         tag(all).add(ModItems.ARCABUZ.get());
         tag(durability).add(ModItems.ARCABUZ.get());
-        // **Y ya no hay clase `gun`.** Existía para darle a Quick Charge de vanilla el alcance del
-        // arcabuz, y esa reutilización se cayó en playtest: el efecto de Quick Charge es un número
-        // absoluto (−0,25 s por nivel) y sobre nuestra base de 2,5 s da la mitad de lo que el diseño
-        // pedía. La recarga es ahora **Pólvora Seca**, un encantamiento nuestro que se pone por
-        // MOLDE (`#cortescombat:profile/arcabuz`) como toda identidad -- así que la clase de arma de
-        // fuego no la lee nadie, y un tag que nada lee es una línea que hay que mantener sin motivo.
+        // **Y ya no hay clase `gun`.** ExistÃ­a para darle a Quick Charge de vanilla el alcance del
+        // arcabuz, y esa reutilizaciÃ³n se cayÃ³ en playtest: el efecto de Quick Charge es un nÃºmero
+        // absoluto (âˆ’0,25 s por nivel) y sobre nuestra base de 2,5 s da la mitad de lo que el diseÃ±o
+        // pedÃ­a. La recarga es ahora **PÃ³lvora Seca**, un encantamiento nuestro que se pone por
+        // MOLDE (`#cortescombat:profile/arcabuz`) como toda identidad -- asÃ­ que la clase de arma de
+        // fuego no la lee nadie, y un tag que nada lee es una lÃ­nea que hay que mantener sin motivo.
 
         // El empuje es de lo pesado, y lo pesado incluye lo vanilla reworkeado: hacha, pala y maza.
         // Con `blunt` ya completo (martillos + maza + pala), el empuje es hacha + lo contundente, y
@@ -308,7 +308,7 @@ public class CortesItemTagProvider extends net.minecraft.data.tags.ItemTagsProvi
 
         // **Y cada clase se COMPLETA con los tags de vanilla que su encantamiento ya tenia.**
         //
-        // <p><b>Esto no es cosmético: es la unica forma en que el override del JSON carga.</b> El
+        // <p><b>Esto no es cosmÃ©tico: es la unica forma en que el override del JSON carga.</b> El
         // campo {@code supported_items} de un encantamiento acepta UN tag ({@code "#ns:tag"}) o una
         // lista de ids <em>directos</em> -- pero <b>no una lista de tags</b>: el {@code #} de una
         // lista se parsea como id de item y el registro entero falla al cargar el mundo, con un
@@ -322,7 +322,7 @@ public class CortesItemTagProvider extends net.minecraft.data.tags.ItemTagsProvi
         // `#minecraft:enchantable/*` does not exist on 1.20.1 (it arrived with the
         // data-driven enchantments of 1.21), so its three uses resolve to what those tags
         // contain on the other leg: vanilla swords, and swords plus axes for the two that
-        // cover them. `ItemTags.SWORDS` is vanilla's own tag and exists here. (⌒‿⌒)
+        // cover them. `ItemTags.SWORDS` is vanilla's own tag and exists here. (âŒ’â€¿âŒ’)
         tag(blade).addTag(ItemTags.SWORDS).addTag(ItemTags.AXES);
         tag(all).addTag(ItemTags.SWORDS).addTag(ItemTags.AXES);
         // Lo "contundente" del diseno es martillo + maza + pala, y no solo los cinco martillos: es
@@ -356,7 +356,7 @@ public class CortesItemTagProvider extends net.minecraft.data.tags.ItemTagsProvi
         // que su clase es `#minecraft:shovels` mas las nuestras del molde.
         tag(shovel).addTag(ItemTags.SHOVELS);
         tag(shovel).addTag(own("profile/shovel"));
-        // Y la clase del oro: la de vanilla que el diseño incluye -- la espada y el hacha doradas
+        // Y la clase del oro: la de vanilla que el diseÃ±o incluye -- la espada y el hacha doradas
         // son armas que el rework ya come -- mas las cuatro doradas de vanilla que son herramientas.
         tag(goldenWeapon).add(Items.GOLDEN_SWORD);
         tag(goldenWeapon).add(Items.GOLDEN_AXE);

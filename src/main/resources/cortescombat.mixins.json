@@ -17,6 +17,7 @@
     "GoldDurabilityMixin",
     "ItemStackDrinkDurationMixin",
     "MobEffectInstanceAccessor",
+    "LivingEntityTickerAccessor",
     "RedStoneWireBlockMixin",
     "BowItemMixin",
     "BowArrowMixin",

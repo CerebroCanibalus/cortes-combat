@@ -50,7 +50,7 @@ public class WardenEmissiveLayerMixin {
      * progreso del blanco no son la pregunta aca, el reloj del golpe si. La firma tiene que coincidir
      * con {@code getOverlayCoords(LivingEntity, float)} o el injector no engancha.</p>
      */
-    @Redirect(
+    @Redirect(require = 1, 
             method = "render",
             at = @At(
                     value = "INVOKE",

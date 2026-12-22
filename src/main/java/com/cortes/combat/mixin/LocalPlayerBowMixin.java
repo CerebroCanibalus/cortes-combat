@@ -58,7 +58,7 @@ public abstract class LocalPlayerBowMixin {
      * su 0.2, y falta todo el resto de {@code aiStep} -- incluido {@code super.aiStep()}, que es
      * donde el movimiento usa de verdad estos dos numeros. (o_o)</p>
      */
-    @Inject(method = "aiStep",
+    @Inject(require = 1, method = "aiStep",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/player/LocalPlayer;canStartSprinting()Z",
                     shift = At.Shift.BEFORE))
@@ -100,7 +100,7 @@ public abstract class LocalPlayerBowMixin {
      * tecla de sprint la agrega {@code LocalPlayer.java.patch}. En un entorno con el bytecode de
      * vanilla (Kilt/Fabric) la llamada no existe, Mixin escanea 0 objetivos y con {@code require}
      * por defecto tumba el arranque entero. Aca no se pierde nada: sin esa llamada tampoco hay
-     * puerta que abrir, y en NeoForge se aplica igual. (⌒‿⌒)</p>
+     * puerta que abrir, y en NeoForge se aplica igual. (âŒ’â€¿âŒ’)</p>
      */
     @Redirect(method = "aiStep",
             at = @At(value = "INVOKE",
@@ -112,7 +112,7 @@ public abstract class LocalPlayerBowMixin {
     }
 
     /** Y la puerta de adentro de {@code canStartSprinting}, que es la otra mitad. (o_o) */
-    @Redirect(method = "canStartSprinting",
+    @Redirect(require = 1, method = "canStartSprinting",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z"))
     private boolean cortescombat$canStartSprintingWhileReloading(LocalPlayer self) {

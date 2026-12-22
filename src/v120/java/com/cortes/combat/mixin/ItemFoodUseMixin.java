@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Item.class)
 public abstract class ItemFoodUseMixin {
 
-    @Inject(method = "use", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "use", at = @At("HEAD"), cancellable = true)
     private void cortescombat$foodUse(Level level, Player player, InteractionHand hand,
             CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
         if (!ServerConfig.survivalRework()) {

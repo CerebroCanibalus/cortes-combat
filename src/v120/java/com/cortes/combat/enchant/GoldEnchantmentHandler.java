@@ -41,7 +41,7 @@ import java.util.UUID;
  *       operations are called {@code ADDITION}/{@code MULTIPLY_TOTAL}.</li>
  *   <li>The tick gates on {@code END} and reads {@code event.player}.</li>
  * </ul>
- * (⌒‿⌒)
+ * (âŒ’â€¿âŒ’)
  */
 public final class GoldEnchantmentHandler {
 
@@ -164,7 +164,7 @@ public final class GoldEnchantmentHandler {
         // **Una linea cada cinco bloques, y existe porque "no lo noto" no se contesta mirando.**
         if (grown.stacks() > current.stacks()
                 && grown.stacks() % GoldEnchantRules.FRENZY_LOG_EVERY == 0) {
-            com.cortes.combat.CortesCombat.LOGGER.info("[frenzy] stacks={} bonus={}%",
+            if (com.cortes.combat.CombatTrace.on()) com.cortes.combat.CortesCombat.LOGGER.info("[frenzy] stacks={} bonus={}%",
                     grown.stacks(),
                     Math.round(GoldEnchantRules.frenzyBonus(frenzy, grown.stacks()) * 100.0F));
         }

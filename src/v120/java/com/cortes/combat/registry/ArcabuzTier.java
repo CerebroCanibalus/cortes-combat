@@ -3,6 +3,7 @@ package com.cortes.combat.registry;
 import com.cortes.combat.item.ArcabuzStats;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import com.cortes.combat.platform.ResourceIds;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -97,6 +98,6 @@ public record ArcabuzTier() implements Tier {
     @Override
     public Ingredient getRepairIngredient() {
         return Ingredient.of(TagKey.create(Registries.ITEM,
-                ResourceLocation.withDefaultNamespace(REPAIR_TAG)));
+                ResourceIds.mc(REPAIR_TAG)));
     }
 }

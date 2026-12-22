@@ -10,6 +10,7 @@ import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
+import com.cortes.combat.platform.ResourceIds;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
@@ -27,7 +28,7 @@ import java.util.concurrent.CompletableFuture;
  * ({@code cortescombat:shiftable_shaped}, read back by the runtime twin), and files land
  * in {@code data/<ns>/recipes/} and {@code data/<ns>/advancements/}. The grids still come
  * from {@code WeaponShape}, so a grid edited in one place still cannot disagree with the
- * thirty. (⌒‿⌒)</p>
+ * thirty. (ÃƒÂ¢Ã…â€™Ã¢â‚¬â„¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¿ÃƒÂ¢Ã…â€™Ã¢â‚¬â„¢)</p>
  */
 public class CortesRecipeProvider implements DataProvider {
 
@@ -84,7 +85,7 @@ public class CortesRecipeProvider implements DataProvider {
                 new net.minecraft.world.item.ItemStack(result, family.stackSize()), true);
 
         TagKey<Item> bodyTag = TagKey.create(Registries.ITEM,
-                ResourceLocation.withDefaultNamespace(material.repairTag()));
+                ResourceIds.mc(material.repairTag()));
         String titleKey = "item." + BuiltInRegistries.ITEM.getKey(result)
                 .toString().replace(':', '.');
         com.google.gson.JsonObject advancement = RecipeJson.advancement(
@@ -101,7 +102,7 @@ public class CortesRecipeProvider implements DataProvider {
     private static Ingredient ingredient(WeaponFamily.IngredientRef ref) {
         ResourceLocation id = ref.id().contains(":")
                 ? ResourceLocation.parse(ref.id())
-                : ResourceLocation.withDefaultNamespace(ref.id());
+                : ResourceIds.mc(ref.id());
         if (ref.tag()) {
             return Ingredient.of(TagKey.create(Registries.ITEM, id));
         }

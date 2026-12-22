@@ -31,7 +31,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class SculkHearingMixin {
 
     /** La respuesta de la clase escalada un 30 %; el entero se redondea para arriba. (o_o) */
-    @Inject(method = "getListenerRadius", at = @At("RETURN"), cancellable = true)
+    @Inject(require = 1, method = "getListenerRadius", at = @At("RETURN"), cancellable = true)
     private void cortes$hearingThirtyPercentFurther(CallbackInfoReturnable<Integer> callback) {
         callback.setReturnValue(SculkHearing.listenerRadius(callback.getReturnValue()));
     }

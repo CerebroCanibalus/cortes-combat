@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(Minecraft.class)
 public abstract class CrossbowDuelMixin {
 
-    @Redirect(method = "startUseItem",
+    @Redirect(require = 1, method = "startUseItem",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;useItem"
                             + "(Lnet/minecraft/world/entity/player/Player;"

@@ -82,7 +82,7 @@ public abstract class PlayerModelMixin {
      * <p>HEAD rather than TAIL because there is no other choice: the field is assigned by the
      * renderer before this method is called, and {@code setupAnim} does not recompute it.</p>
      */
-    @Inject(method = "setupAnim", at = @At("HEAD"))
+    @Inject(require = 1, method = "setupAnim", at = @At("HEAD"))
     private void cortescombat$cancelVanillaSwing(net.minecraft.world.entity.LivingEntity entity,
                                                   float limbSwing, float limbSwingAmount,
                                                   float ageInTicks, float netHeadYaw,
@@ -117,7 +117,7 @@ public abstract class PlayerModelMixin {
      * <p>So: every signature a mixin names has to be read out of the sources first. {@code javap}
      * confirms it exists, reading the method is what confirms its shape.</p>
      */
-    @Inject(method = "setupAnim", at = @At("TAIL"))
+    @Inject(require = 1, method = "setupAnim", at = @At("TAIL"))
     private void cortescombat$applyBodyPose(net.minecraft.world.entity.LivingEntity entity,
                                              float limbSwing, float limbSwingAmount,
                                              float ageInTicks, float netHeadYaw,

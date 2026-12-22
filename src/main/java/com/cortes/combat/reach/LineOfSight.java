@@ -63,7 +63,7 @@ public final class LineOfSight {
      * <p>El rayo va contra {@code COLLIDER} y no contra la forma visual: lo que tapa un golpe es
      * lo que tapa un cuerpo, y de los liquidos no se dice nada ({@code Fluid.NONE}).</p>
      */
-    public static boolean reaches(Level level, Entity viewer, LivingEntity target) {
+    public static boolean reaches(Level level, Entity viewer, Entity target) {
         if (level == null || viewer == null || target == null) {
             return false;
         }

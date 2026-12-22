@@ -142,6 +142,8 @@ public final class CombatTicker {
         if (event.getEntity() instanceof ServerPlayer player) {
             AttackCooldown.endCharge(player);
             AttackCooldown.resetCooldown(player);
+            // El promedio de velocidad de la sesión anterior no se hereda. (o_o)
+            com.cortes.combat.compat.AttackTickerRate.clear(player);
             // **Y la offhand**, que tiene sus propios dos estados desde el duelo. Una sesion que
             // abre con la izquierda a medio enfriar es la misma confusion que con la derecha. (^_^)
             AttackCooldown.endCharge(player, com.cortes.combat.core.weapon.Hand.OFF);

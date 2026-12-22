@@ -24,11 +24,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *
  * <p><b>La version vieja estaba en {@code CrossbowArrowData} y la primera flecha reventaba con
  * {@code ArrayIndexOutOfBoundsException}.</b> {@code SynchedEntityData.defineId} saca el id de una
- * tabla por arbol de clases, y el {@code Builder} de cada entidad toma el tamaño de esa tabla en su
+ * tabla por arbol de clases, y el {@code Builder} de cada entidad toma el tamaÃ±o de esa tabla en su
  * constructor (que corre en {@code Entity.<init>}, o sea, antes de {@code defineSynchedData}). Al
  * llamar {@code defineId} desde otra clase, la primera vez que se creaba una flecha el id quedaba
  * por afuera del arreglo ya dimensionado, y todas las veces siguientes el arbol cacheado seguia
- * congelado en el mismo tamaño. Como campo estatico de este mixin, Mixin mueve el inicializador al
+ * congelado en el mismo tamaÃ±o. Como campo estatico de este mixin, Mixin mueve el inicializador al
  * {@code <clinit>} de {@code AbstractArrow}: el id se reserva cuando la clase se inicializa, antes
  * de que exista ningun {@code Builder}, y la llamada queda a nombre de la clase correcta. (o_o)</p>
  */
@@ -51,7 +51,7 @@ public abstract class AbstractArrowCrossbowMixin implements CrossbowArrowSync {
     private static final EntityDataAccessor<Byte> CC_ROPE =
             SynchedEntityData.defineId(AbstractArrow.class, EntityDataSerializers.BYTE);
 
-    @Inject(method = "defineSynchedData", at = @At("TAIL"))
+    @Inject(require = 1, method = "defineSynchedData", at = @At("TAIL"))
     private void cc$define(SynchedEntityData.Builder builder, CallbackInfo ci) {
         builder.define(CC_MODULE, (byte) 0);
         builder.define(CC_LEVEL, (byte) 0);

@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>La forma del bug en los cuatro casos es la misma: <b>algo que existe y nadie usa</b> -- tres
  * {@code clear()} sin llamador, una {@code WeaponStats.of} de mas por frame, una id de item que se
  * alocaba en cada consulta, y trazas de playtest que logueaban en el camino del combate para
- * siempre. Ninguno tira un error; todos se leen como "anda bien". (⌒‿⌒)</p>
+ * siempre. Ninguno tira un error; todos se leen como "anda bien". (âŒ’â€¿âŒ’)</p>
  */
 class PerfWiringTest {
 
@@ -77,19 +77,19 @@ class PerfWiringTest {
         }
         Site[] sites = {
                 new Site(V120_ROOT.resolve("guard/GuardHandler.java"), "[guardia] golpe",
-                        "ServerConfig.debug()"),
+                        "CombatTrace.on()"),
                 new Site(V120_ROOT.resolve("guard/GuardHandler.java"), "[guardia] mis-swing",
-                        "ServerConfig.debug()"),
+                        "CombatTrace.on()"),
                 new Site(V120_ROOT.resolve("guard/GuardHandler.java"), "[guardia] cobro",
-                        "ServerConfig.debug()"),
+                        "CombatTrace.on()"),
                 new Site(MAIN_ROOT.resolve("particle/CurarOnHeal.java"), "[curar]",
-                        "ServerConfig.debug()"),
+                        "CombatTrace.on()"),
                 new Site(MAIN_ROOT.resolve("special/SpecialHandler.java"), "[pala]",
-                        "ServerConfig.debug()"),
+                        "CombatTrace.on()"),
                 new Site(MAIN_ROOT.resolve("special/SpecialCharges.java"), "[carga]",
-                        "ServerConfig.debug()"),
+                        "CombatTrace.on()"),
                 new Site(MAIN_ROOT.resolve("enchant/GoldEnchantmentHandler.java"), "[frenzy]",
-                        "ServerConfig.debug()"),
+                        "CombatTrace.on()"),
         };
         for (Site site : sites) {
             String body = code(site.file());

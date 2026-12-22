@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ItemStack.class)
 public abstract class ItemStackDrinkDurationMixin {
 
-    @Inject(method = "getUseDuration()I",
+    @Inject(require = 1, method = "getUseDuration()I",
             at = @At("HEAD"), cancellable = true)
     private void cortescombat$drinkTicks(CallbackInfoReturnable<Integer> cir) {
         if (!ServerConfig.survivalRework()) {

@@ -90,7 +90,7 @@ public abstract class FoodDataMixin implements FoodDataSeam {
      * it, so the cast that a mixin needs -- {@code this} has no declared relation to the
      * target at compile time -- happens exactly once, here, next to the thing it is for.
      */
-    @Inject(method = "tick(Lnet/minecraft/world/entity/player/Player;)V",
+    @Inject(require = 1, method = "tick(Lnet/minecraft/world/entity/player/Player;)V",
             at = @At("HEAD"), cancellable = true)
     private void cortescombat$survivalTick(Player player, CallbackInfo ci) {
         // El unico interruptor es la config (`survivalRework` en cortescombat-server.toml): en
@@ -102,7 +102,7 @@ public abstract class FoodDataMixin implements FoodDataSeam {
         SurvivalTicker.tick(player, (FoodData) (Object) this);
     }
 
-    @Inject(method = "addExhaustion(F)V", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "addExhaustion(F)V", at = @At("HEAD"), cancellable = true)
     private void cortescombat$noExhaustion(float exhaustion, CallbackInfo ci) {
         if (!ServerConfig.survivalRework()) {
             return;
@@ -120,7 +120,7 @@ public abstract class FoodDataMixin implements FoodDataSeam {
      * <p>{@code FoodProperties} effects are applied elsewhere ({@code LivingEntity#eat}); this only
      * replaces the {@code add(nutrition, saturation)} half. (o_o)</p>
      */
-    @Inject(method = "eat(Lnet/minecraft/world/food/FoodProperties;)V",
+    @Inject(require = 1, method = "eat(Lnet/minecraft/world/food/FoodProperties;)V",
             at = @At("HEAD"), cancellable = true)
     private void cortescombat$eatFood(FoodProperties food, CallbackInfo ci) {
         if (!ServerConfig.survivalRework()) {
@@ -136,7 +136,7 @@ public abstract class FoodDataMixin implements FoodDataSeam {
      * saturacion. Lo usa el pastel ({@code CakeBlock#eat} llama {@code eat(2, 0.1F)} directo).
      * (o_o)
      */
-    @Inject(method = "eat(IF)V", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "eat(IF)V", at = @At("HEAD"), cancellable = true)
     private void cortescombat$eatRaw(int nutrition, float saturationModifier, CallbackInfo ci) {
         if (!ServerConfig.survivalRework()) {
             return;
@@ -153,7 +153,7 @@ public abstract class FoodDataMixin implements FoodDataSeam {
      * <p>Es la puerta de vanilla ({@code needsFood()}); el caso fino de "la comida mejoraria lo que
      * ya tengo" lo resuelve {@code ItemFoodUseMixin}, que si conoce el item. (o_o)</p>
      */
-    @Inject(method = "needsFood", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "needsFood", at = @At("HEAD"), cancellable = true)
     private void cortescombat$needsFood(CallbackInfoReturnable<Boolean> cir) {
         if (!ServerConfig.survivalRework()) {
             return;
@@ -165,7 +165,7 @@ public abstract class FoodDataMixin implements FoodDataSeam {
     }
 
     /** Satiedad y saturacion viajan al guardado; los dos relojes cortos no. (o_o) */
-    @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
+    @Inject(require = 1, method = "addAdditionalSaveData", at = @At("TAIL"))
     private void cortescombat$saveMeal(CompoundTag tag, CallbackInfo ci) {
         if (!ServerConfig.survivalRework()) {
             return;
@@ -176,7 +176,7 @@ public abstract class FoodDataMixin implements FoodDataSeam {
     }
 
     /** Al cargar, la digestion vuelve y los dos relojes cortos empiezan de cero. (o_o) */
-    @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
+    @Inject(require = 1, method = "readAdditionalSaveData", at = @At("TAIL"))
     private void cortescombat$loadMeal(CompoundTag tag, CallbackInfo ci) {
         int satiety = Math.max(0, tag.getInt("cortescombat_satiety_ticks"));
         int saturation = satiety > 0 ? Math.max(0, tag.getInt("cortescombat_saturation_units")) : 0;

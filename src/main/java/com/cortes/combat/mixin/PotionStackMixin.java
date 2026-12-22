@@ -26,7 +26,7 @@ public abstract class PotionStackMixin {
     /** Tope de pila de las pociones segun el diseno. (o_o) */
     private static final int POTION_STACK = 8;
 
-    @Inject(method = "getMaxStackSize", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "getMaxStackSize", at = @At("HEAD"), cancellable = true)
     private void cortescombat$potionStack(CallbackInfoReturnable<Integer> cir) {
         if (!ServerConfig.survivalRework()) {
             return;

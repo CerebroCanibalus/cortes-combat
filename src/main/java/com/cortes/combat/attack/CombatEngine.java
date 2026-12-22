@@ -290,7 +290,7 @@ public final class CombatEngine {
      *         where the arm already swung when the window opened and a second one would read as a
      *         second attack.
      */
-    static void landTheHit(Player player, LivingEntity target, WeaponStats stats,
+    static void landTheHit(Player player, Entity target, WeaponStats stats,
                            float chargeRatio, boolean swingNow, ItemStack weapon, Hand hand) {
         debug(player, "objetivo " + target.getId() + " (" + target.getName().getString()
                 + ") VALIDO, aplicando dano");
@@ -382,10 +382,10 @@ public final class CombatEngine {
             // **The weapon's own cone, not a derived one.** The halberd's sweep deliberately reads a
             // wider and longer reach because it costs four swings; this costs one, and a weapon that
             // is also the strongest in the game does not need reach on top of six targets.
-            List<LivingEntity> others = com.cortes.combat.reach.ConeTargets.nearestInCone(
+            List<Entity> others = com.cortes.combat.reach.ConeTargets.nearestInCone(
                     player.level(), player, com.cortes.combat.attack.MaceAir.reachFor(stats, player), extra);
             int landed = 0;
-            for (LivingEntity other : others) {
+            for (Entity other : others) {
                 // Skipped, never re-resolved: the aimed mob has already paid and paying it twice
                 // would be a hit the player cannot see the second half of.
                 if (other == target) {

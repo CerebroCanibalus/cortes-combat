@@ -42,4 +42,35 @@ public final class WeaponAttr {
         });
         return new Hand(damage[0], speed[0]);
     }
+
+    /**
+     * <b>El empujón externo sobre la velocidad: lo que el jugador tiene por encima de su base,
+     * sin el modificador del item en la mano.</b> Es el puente genérico del brazo que no lee el
+     * atributo (la offhand sale del item): cualquier mod que sume a {@code ATTACK_SPEED} del
+     * jugador cuenta, sin nombrarlo. Se excluye solo el modificador del item de la MAIN, que ya
+     * está contado en la otra mano y no debe prestarse. (o_o)
+     */
+    public static double externalSpeedup(net.minecraft.world.entity.player.Player player) {
+        net.minecraft.world.entity.ai.attributes.AttributeInstance instance =
+                player.getAttribute(Attributes.ATTACK_SPEED);
+        if (instance == null) {
+            return 1.0D;
+        }
+        double base = instance.getBaseValue();
+        double addition = 0.0D;
+        double multipliedBase = 0.0D;
+        double multipliedTotal = 1.0D;
+        for (AttributeModifier modifier : instance.getModifiers()) {
+            if (modifier.id().equals(net.minecraft.world.item.Item.BASE_ATTACK_SPEED_ID)) {
+                continue;
+            }
+            switch (modifier.operation()) {
+                case ADD_VALUE -> addition += modifier.amount();
+                case ADD_MULTIPLIED_BASE -> multipliedBase += modifier.amount();
+                case ADD_MULTIPLIED_TOTAL -> multipliedTotal *= 1.0D + modifier.amount();
+            }
+        }
+        double withoutItem = (base + addition) * (1.0D + multipliedBase) * multipliedTotal;
+        return withoutItem <= 0.0D || base <= 0.0D ? 1.0D : withoutItem / base;
+    }
 }

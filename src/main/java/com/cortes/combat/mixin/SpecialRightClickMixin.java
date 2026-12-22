@@ -59,7 +59,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class SpecialRightClickMixin {
 
     /** The block under the crosshair was given the click; if it declined, the weapon takes it. */
-    @Inject(method = "useItemOn", at = @At("RETURN"))
+    @Inject(require = 1, method = "useItemOn", at = @At("RETURN"))
     private void cortescombat$specialAfterTheBlock(LocalPlayer player, InteractionHand hand,
                                                     BlockHitResult hit,
                                                     CallbackInfoReturnable<InteractionResult> cir) {
@@ -70,7 +70,7 @@ public class SpecialRightClickMixin {
     }
 
     /** Same question for an entity: consumed, or the weapon's. */
-    @Inject(method = "interact", at = @At("RETURN"))
+    @Inject(require = 1, method = "interact", at = @At("RETURN"))
     private void cortescombat$specialAfterTheEntity(Player player, Entity target, InteractionHand hand,
                                                     CallbackInfoReturnable<InteractionResult> cir) {
         if (cir.getReturnValue().consumesAction()) {

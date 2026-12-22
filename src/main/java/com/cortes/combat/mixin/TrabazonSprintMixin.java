@@ -41,7 +41,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LocalPlayer.class)
 public abstract class TrabazonSprintMixin {
 
-    @Inject(method = "canStartSprinting", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "canStartSprinting", at = @At("HEAD"), cancellable = true)
     private void cortescombat$trabazonBlocksSprint(CallbackInfoReturnable<Boolean> cir) {
         LocalPlayer self = (LocalPlayer) (Object) this;
         MobEffectInstance effect = self.getEffect(ModEffects.trabazon());

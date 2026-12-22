@@ -166,7 +166,7 @@ public final class ItemViewModel {
         if (!sweepWeapon) {
             MOTION.clearSweep();
         }
-        // Quinto gate, misma regla: el impacto es del arma que lo causó. Cambiar a un escudo en
+        // Quinto gate, misma regla: el impacto es del arma que lo causÃ³. Cambiar a un escudo en
         // medio de la sacudida no puede dejar al escudo temblando. (o_o)
         if (!profile.reads(Channel.IMPACT)) {
             MOTION.clearImpact();
@@ -279,12 +279,12 @@ public final class ItemViewModel {
     }
 
     /**
-     * El servidor confirmó que el golpe de esta mano ENTRÓ: arranca la reacción de impacto.
+     * El servidor confirmÃ³ que el golpe de esta mano ENTRÃ“: arranca la reacciÃ³n de impacto.
      * (o_o)
      *
      * <p><b>Confirmado y no predicho.</b> Es la misma regla que la mira: un arma que sacude en
-     * cada click también sacude contra una pared, y un impacto que miente se aprende a ignorar.
-     * Sólo se llama desde el paquete de feedback, con HIT o KILL.</p>
+     * cada click tambiÃ©n sacude contra una pared, y un impacto que miente se aprende a ignorar.
+     * SÃ³lo se llama desde el paquete de feedback, con HIT o KILL.</p>
      */
     public static void onImpact() {
         MOTION.onImpact();
@@ -295,7 +295,7 @@ public final class ItemViewModel {
         // log del servidor, de un paquete que nunca llego. (o_o)
         LocalPlayer player = Minecraft.getInstance().player;
         ViewModelProfile profile = player == null ? null : resolve(player.getMainHandItem());
-        com.cortes.combat.CortesCombat.LOGGER.info(
+        if (com.cortes.combat.CombatTrace.on()) com.cortes.combat.CortesCombat.LOGGER.info(
                 "[impacto] mano=main item={} leeIMPACT={} vacio={}",
                 player == null ? "?" : player.getMainHandItem().getItem(),
                 profile != null && profile.reads(Channel.IMPACT),
@@ -452,7 +452,7 @@ public final class ItemViewModel {
      * like a cut and the reason was the frame, not the numbers. Keeping both seams would apply
      * the offset twice, once in each frame, so the old handler is gone rather than disabled.</p>
      *
-     * <p><b>La mano, y no un {@code HumanoidArm} adivinado.</b> La version anterior traducía
+     * <p><b>La mano, y no un {@code HumanoidArm} adivinado.</b> La version anterior traducÃ­a
      * {@code MAIN_HAND} a {@code RIGHT} y {@code OFF_HAND} a {@code LEFT}, y esa traduccion
      * miente cuando el jugador tiene la mano principal <b>izquierda</b> en las opciones: vanilla
      * dibuja la main con {@code player.getMainArm()} (que seria {@code LEFT}), asi que el
@@ -675,7 +675,7 @@ public final class ItemViewModel {
      *
      * <p><b>Public porque la offhand lo necesita.</b> La version de este numero es distinta en
      * cada pata ({@code getTimer()} en 1.21.1, {@code getFrameTime()} en 1.20.1) y esta clase ya
-     * era la que la tenía: el viewmodel de la offhand es compartido entre las dos patas, asi
+     * era la que la tenÃ­a: el viewmodel de la offhand es compartido entre las dos patas, asi
      * que no puede preguntar el numero por su cuenta.</p>
      */
     public static float partialTick() {

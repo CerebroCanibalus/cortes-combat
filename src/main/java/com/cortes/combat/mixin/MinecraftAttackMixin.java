@@ -34,7 +34,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Minecraft.class)
 public abstract class MinecraftAttackMixin {
 
-    @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "startAttack", at = @At("HEAD"), cancellable = true)
     private void cortescombat$claimThePress(CallbackInfoReturnable<Boolean> cir) {
         if (!ModGameRules.combatRework(Minecraft.getInstance().level)) {
             return;
@@ -63,7 +63,7 @@ public abstract class MinecraftAttackMixin {
      * swing opens, and mining runs exactly as vanilla intends. Only the button that is
      * committed to an attack stops mining, which is the only button that should.</p>
      */
-    @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "continueAttack", at = @At("HEAD"), cancellable = true)
     private void cortescombat$noMiningWhileCharging(boolean pSwingStart, CallbackInfo ci) {
         if (!ModGameRules.combatRework(Minecraft.getInstance().level)) {
             return;

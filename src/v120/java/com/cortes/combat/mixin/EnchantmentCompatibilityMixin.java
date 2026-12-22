@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Enchantment.class)
 public abstract class EnchantmentCompatibilityMixin {
 
-    @Inject(method = "isCompatibleWith", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "isCompatibleWith", at = @At("HEAD"), cancellable = true)
     private void cortescombat$twoShotsOneGun(Enchantment other,
                                              CallbackInfoReturnable<Boolean> ci) {
         Enchantment self = (Enchantment) (Object) this;

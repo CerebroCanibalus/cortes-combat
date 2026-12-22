@@ -40,7 +40,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ItemStack.class)
 public abstract class ItemStackDrinkDurationMixin {
 
-    @Inject(method = "getUseDuration(Lnet/minecraft/world/entity/LivingEntity;)I",
+    @Inject(require = 1, method = "getUseDuration(Lnet/minecraft/world/entity/LivingEntity;)I",
             at = @At("HEAD"), cancellable = true)
     private void cortescombat$drinkTicks(LivingEntity entity, CallbackInfoReturnable<Integer> cir) {
         if (!ServerConfig.survivalRework()) {

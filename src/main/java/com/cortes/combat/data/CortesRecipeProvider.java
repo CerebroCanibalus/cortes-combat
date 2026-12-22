@@ -209,7 +209,7 @@ public class CortesRecipeProvider implements DataProvider {
                 .json(recipeId);
 
         TagKey<Item> bodyTag = TagKey.create(Registries.ITEM,
-                ResourceLocation.withDefaultNamespace(material.repairTag()));
+                ResourceIds.mc(material.repairTag()));
 
         Advancement advancement = Advancement.Builder.recipeAdvancement()
                 // Vanilla's own root for every recipe. Hard-coding "minecraft:recipes/root" would
@@ -284,7 +284,7 @@ public class CortesRecipeProvider implements DataProvider {
     private static Ingredient ingredient(WeaponFamily.IngredientRef ref) {
         ResourceLocation id = ref.id().contains(":")
                 ? ResourceLocation.parse(ref.id())
-                : ResourceLocation.withDefaultNamespace(ref.id());
+                : ResourceIds.mc(ref.id());
         if (ref.tag()) {
             return Ingredient.of(TagKey.create(Registries.ITEM, id));
         }

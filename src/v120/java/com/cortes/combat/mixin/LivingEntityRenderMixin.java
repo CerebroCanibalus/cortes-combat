@@ -21,10 +21,10 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * Convierte el flash en <b>una barra de vida</b>: envuelve el buffer del modelo para que el rojo
- * cubra sólo la parte del cuerpo que todavía tiene vida, y se retire hacia abajo a medida que el mob
- * se vacía.
+ * cubra sÃ³lo la parte del cuerpo que todavÃ­a tiene vida, y se retire hacia abajo a medida que el mob
+ * se vacÃ­a.
  *
- * <h2>El seam, y el dueño verificado con {@code javap}</h2>
+ * <h2>El seam, y el dueÃ±o verificado con {@code javap}</h2>
  *
  * <p>{@code LivingEntityRenderer.render} arma el buffer y se lo pasa al modelo:</p>
  *
@@ -32,14 +32,14 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * int i = getOverlayCoords(entity, ...);
  * this.model.renderToBuffer(poseStack, vertexconsumer, packedLight, i, ...);</pre>
  *
- * <p><b>Y la entidad está en scope justo ahí</b> -- que es lo que hace que la vida del mob esté a
- * mano sin ningún estado global ni un attachment: el umbral se calcula en el sitio de render y se
+ * <p><b>Y la entidad estÃ¡ en scope justo ahÃ­</b> -- que es lo que hace que la vida del mob estÃ© a
+ * mano sin ningÃºn estado global ni un attachment: el umbral se calcula en el sitio de render y se
  * hornea en el envoltorio.</p>
  *
- * <p><b>El dueño del {@code invokevirtual} se leyó del bytecode, igual que en el
+ * <p><b>El dueÃ±o del {@code invokevirtual} se leyÃ³ del bytecode, igual que en el
  * gemelo:</b> {@code javap -c} sobre {@code LivingEntityRenderer} da
  * {@code Method net/minecraft/client/model/EntityModel.renderToBuffer:(...PoseStack;...VertexConsumer;IIFFFF)V}.
- * Mismo dueño, ocho argumentos: el color viaja como cuatro floats en vez de un int.</p>
+ * Mismo dueÃ±o, ocho argumentos: el color viaja como cuatro floats en vez de un int.</p>
  *
  * <h2>Y el metodo del target tiene DOS descriptores, uno de ellos un bridge vacio</h2>
  *
@@ -74,14 +74,14 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * valida el handler contra la firma del metodo invocado</b> y con argumentos de contexto no cierra.
  * {@code @Redirect} es el injector que el proyecto <b>ya tiene probado</b> para esto
  * ({@code OverlayTextureMixin} redirige {@code setPixelRGBA} y recibe el receptor mas sus tres
- * argumentos), y es el correcto acá porque el reemplazo necesita <b>la entidad del contenedor</b>
- * para saber cuánta vida le queda.</p>
+ * argumentos), y es el correcto acÃ¡ porque el reemplazo necesita <b>la entidad del contenedor</b>
+ * para saber cuÃ¡nta vida le queda.</p>
  *
  * <p><b>Y se toma s\u00f3lo el primer argumento del contenedor</b> ({@code LivingEntity}): Mixin
- * permite declarar un prefijo de los argumentos del target, y pedir los seis sería declarar cinco
+ * permite declarar un prefijo de los argumentos del target, y pedir los seis serÃ­a declarar cinco
  * que nadie usa.</p>
  *
- * <h2>Cuándo NO se envuelve</h2>
+ * <h2>CuÃ¡ndo NO se envuelve</h2>
  *
  * <p>Dos casos, y los dos son <b>el cuerpo entero</b>:</p>
  *
@@ -91,13 +91,13 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  *   <li><b>La muerte.</b> El blanco es un hecho, no una barra.</li>
  * </ul>
  *
- * <p>Y cuando sí se envuelve, el corte sale del <b>rango medido</b> del modelo, no de la caja de
- * colisión: ver {@link DamageFlash#barCut} para las dos rondas que costó deducirlo.</p>
+ * <p>Y cuando sÃ­ se envuelve, el corte sale del <b>rango medido</b> del modelo, no de la caja de
+ * colisiÃ³n: ver {@link DamageFlash#barCut} para las dos rondas que costÃ³ deducirlo.</p>
  */
 @Mixin(LivingEntityRenderer.class)
 public class LivingEntityRenderMixin {
 
-    @Redirect(
+    @Redirect(require = 1, 
             method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
             at = @At(
                     value = "INVOKE",

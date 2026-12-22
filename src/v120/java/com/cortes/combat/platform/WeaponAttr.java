@@ -23,6 +23,10 @@ import java.util.Map;
  */
 public final class WeaponAttr {
 
+    /** El id del modificador de velocidad del item en la MAIN: en esta pata es un UUID y el campo de vanilla es protected. (o_o) */
+    private static final java.util.UUID BASE_ATTACK_SPEED_UUID =
+            java.util.UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
+
     private WeaponAttr() {
     }
 
@@ -46,5 +50,37 @@ public final class WeaponAttr {
             }
         }
         return new Hand(damage, speed);
+    }
+
+    /**
+     * <b>El empujón externo sobre la velocidad: lo que el jugador tiene por encima de su base,
+     * sin el modificador del item en la mano.</b> Es el puente genérico del brazo que no lee el
+     * atributo (la offhand sale del item): cualquier mod que sume a {@code ATTACK_SPEED} del
+     * jugador cuenta, sin nombrarlo. Se excluye solo el modificador del item de la MAIN, que ya
+     * está contado en la otra mano y no debe prestarse. En esta pata el id del modificador base
+     * es un UUID, no un ResourceLocation. (o_o)
+     */
+    public static double externalSpeedup(net.minecraft.world.entity.player.Player player) {
+        net.minecraft.world.entity.ai.attributes.AttributeInstance instance =
+                player.getAttribute(Attributes.ATTACK_SPEED);
+        if (instance == null) {
+            return 1.0D;
+        }
+        double base = instance.getBaseValue();
+        double addition = 0.0D;
+        double multipliedBase = 0.0D;
+        double multipliedTotal = 1.0D;
+        for (AttributeModifier modifier : instance.getModifiers()) {
+            if (modifier.getId().equals(BASE_ATTACK_SPEED_UUID)) {
+                continue;
+            }
+            switch (modifier.getOperation()) {
+                case ADDITION -> addition += modifier.getAmount();
+                case MULTIPLY_BASE -> multipliedBase += modifier.getAmount();
+                case MULTIPLY_TOTAL -> multipliedTotal *= 1.0D + modifier.getAmount();
+            }
+        }
+        double withoutItem = (base + addition) * (1.0D + multipliedBase) * multipliedTotal;
+        return withoutItem <= 0.0D || base <= 0.0D ? 1.0D : withoutItem / base;
     }
 }

@@ -46,7 +46,7 @@ public final class ModNetworking {
                         // **Y el segundo que escucha el boton derecho.** El flag es del BOTON y no
                         // del arcabuz, asi que cualquiera que tenga algo que hacer mientras este
                         // abajo tiene que enterarse: la pala carga el orbe asi. Que esto viva en el
-                        // handler del arcabuz es historia, no diseño.
+                        // handler del arcabuz es historia, no diseÃ±o.
                         com.cortes.combat.special.SpecialCharges.setHeld(sp, payload.held());
                         // **El Colimador ya no escucha el boton derecho**: dispara con el izquierdo
                         // por `ColimadorTriggerPayload`, para no abrir cofres por accidente. (o_o)
@@ -363,7 +363,7 @@ public final class ModNetworking {
             } else {
                 com.cortes.combat.client.ClientInfested.mark(payload.entityId());
             }
-            if (com.cortes.combat.config.ClientConfig.DEBUG.get()) {
+            if (com.cortes.combat.CombatTrace.on()) {
                 com.cortes.combat.CortesCombat.LOGGER.info(
                         "[warden] tinte en el cliente: id {}", payload.entityId());
             }
@@ -410,7 +410,7 @@ public final class ModNetworking {
         // **La offhand tambien reporta.** Sin esta linea, un "la espada de la izquierda no pega"
         // no se puede distinguir de "el paquete no llego", "el press se rechazo" o "el release
         // llego sin press abierto": tres causas y ninguna huella. (o_o)
-        org.slf4j.LoggerFactory.getLogger("cortescombat").info(
+        if (com.cortes.combat.CombatTrace.on()) org.slf4j.LoggerFactory.getLogger("cortescombat").info(
                 "[server] offhand de " + player.getName().getString()
                         + " press=" + payload.pressed()
                         + " objetivo=" + payload.entityId()
@@ -660,10 +660,10 @@ public final class ModNetworking {
         // deberia haber estado. (o_O)
         context.enqueueWork(() -> {
             com.cortes.combat.client.CrosshairFeedback.onEvent(payload.kind());
-            // **El arma reacciona al golpe que ENTRÓ, en la mano que lo tiró.** Es la misma
-            // confirmación del servidor que pinta la mira: si sólo se animara el swing, un
-            // hachazo al aire y uno que parte a un zombie se verían idénticos. En el hilo del
-            // juego, y ruteado por la mano del último tajo para no sacudir las dos en un duelo.
+            // **El arma reacciona al golpe que ENTRÃ“, en la mano que lo tirÃ³.** Es la misma
+            // confirmaciÃ³n del servidor que pinta la mira: si sÃ³lo se animara el swing, un
+            // hachazo al aire y uno que parte a un zombie se verÃ­an idÃ©nticos. En el hilo del
+            // juego, y ruteado por la mano del Ãºltimo tajo para no sacudir las dos en un duelo.
             // (o_o)
             if (payload.kind() == com.cortes.combat.core.CombatFeedback.HIT
                     || payload.kind() == com.cortes.combat.core.CombatFeedback.KILL) {
@@ -735,14 +735,14 @@ public final class ModNetworking {
             if (!opened) {
                 // **Press estacionado en el server.** El press del cliente no fue escuchado: el
                 // cooldown del server esta un par de ticks por detras del del cliente (su copia
-                // es mas estricta a proposito), así que un press legal aca puede llegar "antes
+                // es mas estricta a proposito), asÃ­ que un press legal aca puede llegar "antes
                 // de tiempo". Dos ticks: si el gate pasa en ese rango, el buffer abre la carga;
                 // si no, muere y el click fue un click temprano de verdad.
                 CombatState.setSwingBuffer(player, player.level().getGameTime());
             }
             return;
         }
-        org.slf4j.LoggerFactory.getLogger("cortescombat").info(
+        if (com.cortes.combat.CombatTrace.on()) org.slf4j.LoggerFactory.getLogger("cortescombat").info(
                 "[server] release de " + player.getName().getString()
                         + " objetivo=" + payload.entityId()
                         + " boton=" + hand

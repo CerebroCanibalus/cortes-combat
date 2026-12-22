@@ -108,7 +108,7 @@ public abstract class ItemInHandRendererMixin {
      * and the second is the frame vanilla puts its own swing arc in. One invocation, one arm, one
      * frame.</p>
      */
-    @Inject(method = "renderArmWithItem", at = @At(value = "INVOKE",
+    @Inject(require = 1, method = "renderArmWithItem", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;"
                     + "applyItemArmAttackTransform(Lcom/mojang/blaze3d/vertex/PoseStack;"
                     + "Lnet/minecraft/world/entity/HumanoidArm;F)V",
@@ -119,7 +119,7 @@ public abstract class ItemInHandRendererMixin {
             float equipProgressAnimation, PoseStack pose,
             MultiBufferSource buffers, int packedLight, CallbackInfo ci) {
         logSeam("item");
-        // **La mano, y no un brazo adivinado.** La version anterior traducía MAIN_HAND a
+        // **La mano, y no un brazo adivinado.** La version anterior traducÃ­a MAIN_HAND a
         // RIGHT y OFF_HAND a LEFT, y eso miente cuando el jugador tiene la mano principal
         // izquierda en las opciones: vanilla dibuja la main con `player.getMainArm()`, asi que
         // el viewmodel se aplicaba a la mano equivocada y el guardia lo rechazaba entero --
@@ -169,7 +169,7 @@ public abstract class ItemInHandRendererMixin {
      * because positioning and drawing are separate methods there; here they are one, and the
      * injection point has to name the draw rather than the end.</p>
      */
-    @Inject(method = "renderPlayerArm", at = @At(value = "INVOKE",
+    @Inject(require = 1, method = "renderPlayerArm", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;"
                     + "getRenderer(Lnet/minecraft/world/entity/Entity;)"
                     + "Lnet/minecraft/client/renderer/entity/EntityRenderer;",

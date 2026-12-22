@@ -3,6 +3,7 @@ package com.cortes.combat.registry;
 import com.cortes.combat.core.weapon.WeaponMaterial;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import com.cortes.combat.platform.ResourceIds;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -98,7 +99,7 @@ public record CortesTier(WeaponMaterial material) implements Tier {
     /** The item tag whose members this material repairs. Public because the recipes read it. */
     public static TagKey<Item> repairTag(WeaponMaterial material) {
         return TagKey.create(Registries.ITEM,
-                ResourceLocation.withDefaultNamespace(material.repairTag()));
+                ResourceIds.mc(material.repairTag()));
     }
 
     /**

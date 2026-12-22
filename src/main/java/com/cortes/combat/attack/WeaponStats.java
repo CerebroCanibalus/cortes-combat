@@ -559,7 +559,8 @@ public final class WeaponStats {
         // Este multiplicador aplica la reduccion extra sobre el cooldown duro.
         int hasteLevel = hasteLevelOf(holder);
         double multiplier = AttackTiming.hasteCooldownMultiplier(hasteLevel);
-        return Math.max(1, (int) Math.round(interval * multiplier));
+        return Math.max(1, (int) Math.round(interval * multiplier
+                * com.cortes.combat.compat.AttackTickerRate.multiplier(holder)));
     }
 
     /**
@@ -591,7 +592,16 @@ public final class WeaponStats {
         }
         int hasteLevel = hasteLevelOf(holder);
         double multiplier = AttackTiming.hasteCooldownMultiplier(hasteLevel);
-        return Math.max(1, (int) Math.round(interval * multiplier));
+        // **Y el empujón externo del atributo, que la offhand no hereda.** El intervalo de la
+        // izquierda sale del item, así que un mod que suma ATTACK_SPEED al jugador (poción,
+        // skill, encantamiento) acelera la derecha y no la izquierda. La proporción se mide
+        // contra la base del propio jugador, sin nombrar al mod: todo lo que no es el
+        // modificador del item en la mano cuenta. (o_o)
+        double external = holder instanceof net.minecraft.world.entity.player.Player player
+                ? com.cortes.combat.platform.WeaponAttr.externalSpeedup(player)
+                : 1.0D;
+        return Math.max(1, (int) Math.round(interval * multiplier
+                * com.cortes.combat.compat.AttackTickerRate.multiplier(holder) / external));
     }
 
     /**

@@ -61,7 +61,7 @@ public final class CombatTrace {
 
     /** From the client thread. Cheap when off: a volatile read and nothing else. */
     public static void client(String message) {
-        if (enabled) {
+        if (on()) {
             LOG.info("[client] {}", message);
         }
     }

@@ -19,4 +19,9 @@ public final class ResourceIds {
     public static ResourceLocation rl(String path) {
         return new ResourceLocation(CortesCombat.MODID, path);
     }
+
+    /** A resource location in the default (minecraft) namespace, spelled once per leg. */
+    public static ResourceLocation mc(String path) {
+        return new ResourceLocation(path);
+    }
 }

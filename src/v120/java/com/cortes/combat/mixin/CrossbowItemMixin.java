@@ -39,7 +39,7 @@ import java.util.function.Consumer;
 public abstract class CrossbowItemMixin {
 
     /** Los ticks de carga. En 1.20.1 no hay tirador en la firma, asi que vale para todos. (o_o) */
-    @Inject(method = "getChargeDuration", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "getChargeDuration", at = @At("HEAD"), cancellable = true)
     private static void cortescombat$chargeTicks(ItemStack stack,
                                                  CallbackInfoReturnable<Integer> cir) {
         CrossbowTuning tuning = CrossbowRework.tuning();
@@ -52,7 +52,7 @@ public abstract class CrossbowItemMixin {
     /**
      * El perno: dano base por nivel, perforacion, silencio, rebotes y velocidad. (o_o)
      */
-    @Redirect(method = "shootProjectile",
+    @Redirect(require = 1, method = "shootProjectile",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/entity/projectile/Projectile;shoot(DDDFF)V"))
     private static void cortescombat$bolt(Projectile projectile, double x, double y, double z,
@@ -101,7 +101,7 @@ public abstract class CrossbowItemMixin {
     }
 
     /** Lo que gasta la ballesta: 0, 1 o 2 puntos, segun el modulo. (o_o) */
-    @Redirect(method = "shootProjectile",
+    @Redirect(require = 1, method = "shootProjectile",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/item/ItemStack;hurtAndBreak"
                             + "(ILnet/minecraft/world/entity/LivingEntity;"
@@ -121,7 +121,7 @@ public abstract class CrossbowItemMixin {
     }
 
     /** El silencio del Sigilo. (o_o) */
-    @Redirect(method = "shootProjectile",
+    @Redirect(require = 1, method = "shootProjectile",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/level/Level;playSound"
                             + "(Lnet/minecraft/world/entity/player/Player;DDD"

@@ -48,7 +48,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(ItemInHandRenderer.class)
 public abstract class CrossbowHoldMixin {
 
-    @Redirect(method = "renderArmWithItem",
+    @Redirect(method = "renderArmWithItem", require = 0,
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/item/CrossbowItem;"
                             + "isCharged(Lnet/minecraft/world/item/ItemStack;)Z"))
@@ -68,7 +68,7 @@ public abstract class CrossbowHoldMixin {
      * delega en {@code selectionUsingItemWhileHoldingBowLike}, que devuelve "solo la mano que se
      * usa". Con dos ballestas, la respuesta honesta es "las dos". (^_^)</p>
      */
-    @Redirect(method = "evaluateWhichHandsToRender",
+    @Redirect(method = "evaluateWhichHandsToRender", require = 0,
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z"))
     private static boolean cortescombat$usingACrossbowKeepsBothHands(LocalPlayer player) {
@@ -78,7 +78,7 @@ public abstract class CrossbowHoldMixin {
     }
 
     /** La segunda: una ballesta cargada en la main ya no significa "solo la main". (o_o) */
-    @Redirect(method = "evaluateWhichHandsToRender",
+    @Redirect(method = "evaluateWhichHandsToRender", require = 0,
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;"
                             + "isChargedCrossbow(Lnet/minecraft/world/item/ItemStack;)Z"))
@@ -87,7 +87,7 @@ public abstract class CrossbowHoldMixin {
     }
 
     /** Y la misma pregunta dentro del camino de "estoy usando un arco o una ballesta". (o_o) */
-    @Redirect(method = "selectionUsingItemWhileHoldingBowLike",
+    @Redirect(method = "selectionUsingItemWhileHoldingBowLike", require = 0,
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;"
                             + "isChargedCrossbow(Lnet/minecraft/world/item/ItemStack;)Z"))

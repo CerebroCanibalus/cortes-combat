@@ -4,6 +4,7 @@ import com.cortes.combat.ranged.BowRework;
 import com.cortes.combat.ranged.BowRules;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
+import com.cortes.combat.platform.ResourceIds;
 import net.minecraft.world.item.Items;
 
 /**
@@ -29,7 +30,7 @@ public final class BowPull {
 
     /** La puerta: se llama una vez, desde el client setup de la pata. */
     public static void install() {
-        ItemProperties.register(Items.BOW, ResourceLocation.withDefaultNamespace("pull"),
+        ItemProperties.register(Items.BOW, ResourceIds.mc("pull"),
                 (stack, level, entity, seed) -> {
                     if (entity == null || entity.getUseItem() != stack) {
                         return 0.0F;

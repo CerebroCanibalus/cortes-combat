@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(WrittenBookItem.class)
 public abstract class WrittenBookNameMixin {
 
-    @Inject(method = "getName", at = @At("RETURN"), cancellable = true)
+    @Inject(require = 1, method = "getName", at = @At("RETURN"), cancellable = true)
     private void cortescombat$animateManyfold(ItemStack stack,
                                               CallbackInfoReturnable<Component> callback) {
         Component current = callback.getReturnValue();

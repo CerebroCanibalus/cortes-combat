@@ -42,7 +42,7 @@ public abstract class BowItemMixin {
      * modifier of handler method does not match target} -- y el build compila igual. Lo cazo el
      * server de 1.20.1 real, que es para lo que esta. (o_o)</p>
      */
-    @Redirect(method = "releaseUsing",
+    @Redirect(require = 1, method = "releaseUsing",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/item/BowItem;getPowerForTime(I)F"))
     private float cortescombat$bowPower(int charge, ItemStack stack, Level level,

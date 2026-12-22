@@ -4,6 +4,7 @@ import com.cortes.combat.attack.WeaponStats;
 import com.cortes.combat.core.weapon.ReachProfile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
@@ -85,7 +86,7 @@ public final class CombatAim {
      */
     private static final double TURN_DOT_THRESHOLD = 0.9999;
 
-    private static LivingEntity target;
+    private static Entity target;
     private static LocalPlayer tracked;
     private static Item trackedItem;
     private static ReachProfile trackedReach;

@@ -37,7 +37,7 @@ public abstract class SmithingKitMixin {
     /** El slot de la base en la mesa de herreria, en las dos patas. (o_o) */
     private static final int BASE_SLOT = 1;
 
-    @Inject(method = "onTake", at = @At("HEAD"))
+    @Inject(require = 1, method = "onTake", at = @At("HEAD"))
     private void cortescombat$returnTheOldKit(Player player, ItemStack result, CallbackInfo ci) {
         if (player == null || player.level().isClientSide() || !result.is(Items.CROSSBOW)) {
             return;

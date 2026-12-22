@@ -56,7 +56,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ItemStack.class)
 public abstract class GoldDurabilityMixin {
 
-    @Inject(method = "getMaxDamage", at = @At("RETURN"), cancellable = true)
+    @Inject(require = 1, method = "getMaxDamage", at = @At("RETURN"), cancellable = true)
     private void cortescombat$goldLastsLonger(CallbackInfoReturnable<Integer> cir) {
         // `(Object)` because a mixin's `this` is the mixin class at compile time and has no declared
         // relation to the target. At runtime `this` IS the stack, which is the whole point of a

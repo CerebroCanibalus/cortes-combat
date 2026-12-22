@@ -30,7 +30,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(MultiPlayerGameMode.class)
 public abstract class FoodPriorityMixin {
 
-    @Inject(method = "useItem", at = @At("HEAD"), cancellable = true)
+    @Inject(require = 1, method = "useItem", at = @At("HEAD"), cancellable = true)
     private void cortescombat$offhandFoodFirst(Player player, InteractionHand hand,
             CallbackInfoReturnable<InteractionResult> cir) {
         if (hand != InteractionHand.MAIN_HAND || !DuelInput.offhandFoodHasPriority(player)) {

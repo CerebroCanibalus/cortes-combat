@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * <h2>Por que aca y no en un evento</h2>
  *
  * <p>No hay evento de disparo: NeoForge 21.1.250 no tiene {@code ProjectileShootEvent} (verificado
- * para el diseno del ranged, §9). El evento de proyectil que existe es el de impacto, y ahi ya es
+ * para el diseno del ranged, Â§9). El evento de proyectil que existe es el de impacto, y ahi ya es
  * tarde para la velocidad. Asi que el hook es el metodo que crea y lanza: 1.21.1 lo refactorizo en
  * {@code BowItem#shootProjectile}, que recibe el proyectil, la velocidad y el tirador juntos.</p>
  *
@@ -45,7 +45,7 @@ public abstract class BowArrowMixin {
      * Un impacto por flecha (multishot llama a esto una vez por proyectil), con la velocidad ya
      * resuelta por la potencia de la tension.
      */
-    @Redirect(method = "shootProjectile",
+    @Redirect(require = 1, method = "shootProjectile",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/entity/projectile/Projectile;shootFromRotation(Lnet/minecraft/world/entity/Entity;FFFFF)V"))
     private void cortescombat$bowArrow(Projectile arrow, Entity shooter, float xRot, float yRot,

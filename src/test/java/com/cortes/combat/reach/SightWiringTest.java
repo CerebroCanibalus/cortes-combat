@@ -44,7 +44,7 @@ class SightWiringTest {
                         + "player.level(),player,candidate))){"),
                 "**el escaneo del cono no puede elegir un cuerpo escondido**: la mira prometeria un "
                         + "golpe que el server rechaza, o peor, lo cobraria a traves del muro");
-        assertTrue(targeting.contains("publicstaticList<LivingEntity>allInCone(LocalPlayerplayer,"
+        assertTrue(targeting.contains("publicstaticList<Entity>allInCone(LocalPlayerplayer,"
                         + "ReachProfilereach){returnallInCone(player,reach,true);}"),
                 "el camino de mele tiene que seguir pidiendo la linea de vista: el default es true");
         assertTrue(targeting.contains("returninCone(player.getEyePosition(),player.getLookAngle(),"

@@ -110,7 +110,7 @@ public final class GuardHandler {
     /**
      * Whether the guard is up, which is what stops an attack.
      *
-     * <p>The playtest called attacking while covered "un gravísimo error", and the reason it
+     * <p>The playtest called attacking while covered "un gravÃ­simo error", and the reason it
      * matters is not that it looks wrong. It removes the only cost the guard has. A guard that
      * lets you swing is not a stance, it is a passive buff you hold with a button, and every
      * other decision in the design -- points that are only spent by a blocked hit, a stagger
@@ -274,10 +274,10 @@ public final class GuardHandler {
         // **Playtest 2026-10-26: el reporte fue "bloqueo y me da el golpe como si nada", y la
         //leccion de la ronda de los FX manda el paso siguiente al retunear: MEDIR.** Un solo
         //log por golpe a jugador con las tres preguntas que deciden el bloqueo -- item,
-        //postura, arco -- para que la próxima misión muestre qué rama se falla sin adivinar
-        //(una rama que no tracea es exactamente el `[flash/bar]` que nunca imprimió).
-        //Instrumento de misión; se saca cuando el playtest del bloqueo cierre. (⌒‿⌒)
-        if (com.cortes.combat.config.ServerConfig.debug()) org.slf4j.LoggerFactory.getLogger("cortescombat").info(
+        //postura, arco -- para que la prÃ³xima misiÃ³n muestre quÃ© rama se falla sin adivinar
+        //(una rama que no tracea es exactamente el `[flash/bar]` que nunca imprimiÃ³).
+        //Instrumento de misiÃ³n; se saca cuando el playtest del bloqueo cierre. (âŒ’â€¿âŒ’)
+        if (com.cortes.combat.CombatTrace.on()) org.slf4j.LoggerFactory.getLogger("cortescombat").info(
                 "[guardia] golpe: arma={} perfil:{} postura(held={},max={},stam={}) dano={}",
                 guard.item().toString(),
                 guard.profile().points(),
@@ -324,11 +324,11 @@ public final class GuardHandler {
         // offsets 303-317 del jar mapeado 1.20.1) muestra que vanilla la sube a 20 en la rama
         // else ANTES de llamar a `actuallyHurt`, y `LivingHurtEvent` corre dentro de
         // `actuallyHurt` -- o sea que CADA golpe nuevo llegaba con 20 puesto y este gate lo
-        // leia como "ventana abierta". Ese fue el "sí cubre pero no se consume" del playtest:
+        // leia como "ventana abierta". Ese fue el "sÃ­ cubre pero no se consume" del playtest:
         // el primer bloqueo cobro, y desde entonces ninguno volvio a pagar nada. El valor
         // que decide es el PREVIO -- el que la pata 1.21.1 ve por el orden de su evento --
         // y en esta pata llega via `onAttackStart`, que captura al TOP de `hurt()`.
-        // (μ_μ)
+        // (Î¼_Î¼)
         boolean inIFrames = CombatState.guardPreInvuln(player) > 10
                 && !event.getSource().is(DamageTypeTags.BYPASSES_COOLDOWN);
         GuardStamp last = CombatState.lastBlock(player);
@@ -341,7 +341,7 @@ public final class GuardHandler {
             event.setAmount(incoming - GuardRules.blockedAmount(incoming, blocked));
             // Instrumento de mision: la rama que decide sin cobra era el punto ciego del
             // trace anterior -- cachaba el valor de postura pero nunca decia por que.
-            if (com.cortes.combat.config.ServerConfig.debug()) org.slf4j.LoggerFactory.getLogger("cortescombat").info(
+            if (com.cortes.combat.CombatTrace.on()) org.slf4j.LoggerFactory.getLogger("cortescombat").info(
                     "[guardia] mis-swing: preInvuln={} dano={} -> no cobra",
                     CombatState.guardPreInvuln(player), incoming);
             return;
@@ -349,9 +349,9 @@ public final class GuardHandler {
 
         // **Guardia Firme: el primer bloqueo de cada tres segundos no gasta aguante.**
         //
-        // Va acá y no en la rama de arriba a propósito: el segundo corte del mismo swing tampoco
-        // gasta -- `shouldCharge` ya lo cortó -- y ése no es "el primer bloqueo", es el mismo. El
-        // gratis se cobra donde se cobra el punto, que es el único lugar donde "cuánto cuesta este
+        // Va acÃ¡ y no en la rama de arriba a propÃ³sito: el segundo corte del mismo swing tampoco
+        // gasta -- `shouldCharge` ya lo cortÃ³ -- y Ã©se no es "el primer bloqueo", es el mismo. El
+        // gratis se cobra donde se cobra el punto, que es el Ãºnico lugar donde "cuÃ¡nto cuesta este
         // golpe" tiene una respuesta.
         GuardFree free = CombatState.guardFree(player);
         boolean gratis = free.isReady(now) && CombatEnchantRules.guardiaFirme(
@@ -378,10 +378,10 @@ public final class GuardHandler {
         }
         CombatState.setLastBlock(player,
                 last.charged(now, attackerId, targetId));
-        // **Contragolpe: el bloqueo que costó aguante abre una ventana ofensiva.** Se arma acá y no
-        // en la rama de arriba, y esa es la distinción entera del encantamiento: el segundo corte
+        // **Contragolpe: el bloqueo que costÃ³ aguante abre una ventana ofensiva.** Se arma acÃ¡ y no
+        // en la rama de arriba, y esa es la distinciÃ³n entera del encantamiento: el segundo corte
         // del mismo swing bloquea igual -- la guardia se sostiene -- pero no rearma nada. El premio
-        // es por el golpe que se pagó, no por el que ya estaba pagado.
+        // es por el golpe que se pagÃ³, no por el que ya estaba pagado.
         CombatState.setContragolpe(player,
                 com.cortes.combat.state.ContragolpeWindow.armedAt(now));
 
@@ -389,7 +389,7 @@ public final class GuardHandler {
         // Instrumento de mision: una linea por golpe cobrado, con la aguante despues del
         // cobro -- el trace viejo imprimia la postura ANTES y la ronda anterior lo dejo
         // sin primer. Se saca cuando el playtest del bloqueo cierre. (^o^)
-        if (com.cortes.combat.config.ServerConfig.debug()) org.slf4j.LoggerFactory.getLogger("cortescombat").info(
+        if (com.cortes.combat.CombatTrace.on()) org.slf4j.LoggerFactory.getLogger("cortescombat").info(
                 "[guardia] cobro: dano={} gratis={} preInvuln={} stam={} -> {}",
                 incoming, gratis, CombatState.guardPreInvuln(player),
                 state.stamina(), after.stamina());
