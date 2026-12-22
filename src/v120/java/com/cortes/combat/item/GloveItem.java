@@ -10,41 +10,49 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TieredItem;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 
 import com.google.common.collect.ImmutableMultimap;
 import net.minecraft.world.entity.EquipmentSlot;
 
 /**
- * The 1.20.1 body of the gloves: a pair of gauntlets that is NOT a sword.
+ * Los guanteletes de la pata 1.20.1: el par de guantes, no una espada. (o_o)
  *
- * <p>Same rule as the shared twin and for the same reason: {@code TieredItem} writes the
- * durability into the properties, and an item with durability cannot have a stack size above
- * one in 1.21.1. The General asked for the pair to stack in two.</p>
+ * <p><b>Extiende {@code TieredItem} y no {@code SwordItem}.</b> La durabilidad la escribe
+ * {@code TieredItem} desde el tier con los usos de la familia (factor 0.70: menos que la ropera
+ * y mas que la daga). Apilan de a dos por {@code getMaxStackSize(ItemStack)}, sin llamar
+ * {@code stacksTo} (que lanza con damage): el componente queda en 1 y la receta usa
+ * {@link WeaponFamily#stackSize()} para entregar el par en una pila. Seguir fuera de
+ * {@code SwordItem} mantiene el nombre del Guardian y las reglas de manos duales.</p>
  *
- * <p>1.20.1 has no components, so the two attributes are a hand-written multimap, exactly like
- * the 1.20.1 body of the sword.</p>
+ * <p><b>Encantamientos genericos.</b> En 1.20.1 las categorias de vanilla miran la clase del
+ * item (WEAPON pide {@code SwordItem}, BREAKABLE pide durabilidad), asi que los genericos que le
+ * quedan bien se enumeran en {@link #canApplyAtEnchantingTable}: Unbreaking, Mending, Vanishing,
+ * Sharpness, Smite, Bane of Arthropods y Knockback. Son los mismos que la pata 1.21.1 deja pasar
+ * por sus tags. (o_o)</p>
  */
-public final class GloveItem extends Item {
+public final class GloveItem extends TieredItem {
 
     private final WeaponFamily family;
     private final WeaponMaterial material;
 
     private GloveItem(WeaponFamily family, WeaponMaterial material,
                       Item.Properties properties) {
-        super(properties);
+        super(CortesTier.of(material, family.durabilityFor(material)), properties);
         this.family = family;
         this.material = material;
     }
 
-    /** The properties of one exact pair. */
+    /** The properties of one exact pair; la durabilidad la pone el constructor de TieredItem. (o_o) */
     public static Item.Properties propertiesFor(WeaponFamily family, WeaponMaterial material) {
-        return com.cortes.combat.platform.WeaponData.tagWeapon(new Item.Properties()
-                .stacksTo(family.stackSize()), family);
+        return com.cortes.combat.platform.WeaponData.tagWeapon(new Item.Properties(), family);
     }
 
     /**
      * The two attributes with the project's exact numbers: family damage plus the material's
-     * bonus, and the tempo offset straight from the family.
+     * bonus, and the tempo offset straight from the family. (o_o)
      */
     @Override
     public com.google.common.collect.Multimap<net.minecraft.world.entity.ai.attributes.Attribute,
@@ -52,7 +60,12 @@ public final class GloveItem extends Item {
         if (slot != EquipmentSlot.MAINHAND) {
             return super.getDefaultAttributeModifiers(slot);
         }
-        float damage = family.attackDamage() + CortesTier.of(material).getAttackDamageBonus();
+        // **Mismo factor x0.8 que la pata 1.21.1, sobre el total.** El modificador sale hacia
+        // atras porque la base 1.0 del jugador no es nuestra para escalarla; la pata vieja se
+        // habia quedado sin el factor y pegaba de mas. (o_o)
+        float total = 1.0F + family.attackDamage()
+                + CortesTier.of(material).getAttackDamageBonus();
+        float damage = total * family.damageFactor() - 1.0F;
         ImmutableMultimap.Builder<net.minecraft.world.entity.ai.attributes.Attribute,
                 AttributeModifier> builder = ImmutableMultimap.builder();
         builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_UUID,
@@ -82,7 +95,7 @@ public final class GloveItem extends Item {
     }
 
     /**
-     * El nombre del guantelete del Guardian, <b>en su color</b>.
+     * El nombre del guantelete del Guardian, <b>en su color</b>. (o_o)
      *
      * <p>Es el unico par del sexto tier y el unico que se consigue con un Warden: el color
      * en el nombre es la senal de que no es un guantelete mas. El resto de los tiers se
@@ -98,20 +111,46 @@ public final class GloveItem extends Item {
     private static final Style WARDEN_NAME =
             Style.EMPTY.withColor(TextColor.fromRgb(0xFF3DD6C4));
 
-    /** The enchantability of the tier. */
+    /** La encantabilidad del tier, la misma que el resto de las armas del material. (o_o) */
     @Override
     public int getEnchantmentValue() {
         return material.enchantmentValue();
     }
 
     /**
-     * Whether the table will take them.
-     *
-     * <p>Vanilla's rule is "a stack of one with durability", and a pair of gauntlets is
-     * neither. The 1.20.1 body of the shared rule.</p>
+     * El stack de dos: el componente maxStackSize queda en 1 porque vanilla no deja
+     * durabilidad y pila juntas, y esta puerta devuelve el stack de la familia. (o_o)
      */
+    @Override
+    public int getMaxStackSize(ItemStack stack) {
+        return family.stackSize();
+    }
+
+    /** Un guantelete se encanta como cualquier arma. (o_o) */
     @Override
     public boolean isEnchantable(ItemStack stack) {
         return true;
+    }
+
+    /**
+     * Los genericos de vanilla que le quedan bien a un par de guanteletes. (o_o)
+     *
+     * <p>En 1.20.1 no existen los tags de encantamiento de 1.21.1; la categoria de vanilla es
+     * {@code WEAPON -> SwordItem} y {@code BREAKABLE -> canBeDepleted}, asi que sin esta puerta
+     * los guanteletes solo verian la durabilidad y nada de dano ni empuje. La lista es corta a
+     * proposito: Unbreaking/Mending/Vanishing, Sharpness/Smite/Bane y Knockback.</p>
+     */
+    @Override
+    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+        if (enchantment == Enchantments.UNBREAKING
+                || enchantment == Enchantments.MENDING
+                || enchantment == Enchantments.VANISHING_CURSE
+                || enchantment == Enchantments.SHARPNESS
+                || enchantment == Enchantments.SMITE
+                || enchantment == Enchantments.BANE_OF_ARTHROPODS
+                || enchantment == Enchantments.KNOCKBACK) {
+            return true;
+        }
+        return enchantment.category.canEnchant(this);
     }
 }

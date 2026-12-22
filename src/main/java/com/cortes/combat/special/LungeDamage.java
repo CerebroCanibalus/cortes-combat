@@ -142,7 +142,8 @@ public final class LungeDamage {
      * number per button. Eight swings at ten ticks each is over a second and a half of downtime,
      * which is what makes it a decision rather than a habit.</p>
      */
-    public static final float COOLDOWN_FACTOR = 8.0F;
+    // Retune 1.7.1b: -25% cooldown por lunge, de ocho swings a seis (60 ticks base en la ropera). (o_o)
+    public static final float COOLDOWN_FACTOR = 6.0F;
 
     /**
      * How long the player cannot be hurt during a lunge.

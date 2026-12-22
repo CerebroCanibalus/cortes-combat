@@ -102,9 +102,11 @@ public final class WeaponTables {
 // The vertical at twenty five is the tightest in the game after the ropera. An axe
 // lifts things and a wide vertical would make it a thing that hits everything in
 // front of it at once, which is the halberd.
-REACH.put(WeaponProfile.AXE, new ReachProfile(3.4F, 35.0F, 25.0F));
+        // Retune 1.7.1b: -50% radio y -10% rango (3.4 * 0.9 = 3.06; 35 * 0.5; 25 * 0.5). (o_o)
+        REACH.put(WeaponProfile.AXE, new ReachProfile(3.06F, 17.5F, 12.5F));
         REACH.put(WeaponProfile.PICKAXE, new ReachProfile(3.0F, 35.0F, 30.0F));
-        REACH.put(WeaponProfile.SHOVEL, new ReachProfile(3.0F, 35.0F, 30.0F));
+                // Retune 1.7.1b: +20% radio y +10% rango (3.0 * 1.1 = 3.3; 35 * 1.2; 30 * 1.2). (o_o)
+        REACH.put(WeaponProfile.SHOVEL, new ReachProfile(3.3F, 42.0F, 36.0F));
         REACH.put(WeaponProfile.MACE, new ReachProfile(3.4F, 30.0F, 40.0F));
         // The trident: 4.0 -> 5.3, the longest reach in the game, on the narrowest cone here at fifteen.
 //
@@ -127,7 +129,8 @@ REACH.put(WeaponProfile.TRIDENT, new ReachProfile(5.3F, 15.0F, 25.0F));
         // **The vertical is the widest here too**, at fifty, and that is deliberate: a crowd of mobs
         // is at your feet as often as at your chest, and a ground weapon that cannot hit what is
         // directly in front of it is not an area weapon.
-        REACH.put(WeaponProfile.HOE, new ReachProfile(3.2F, 60.0F, 50.0F));
+                // Retune 1.7.1b: -10% radio y +5% rango (3.2 * 1.05 = 3.36; 60 * 0.9; 50 * 0.9). (o_o)
+        REACH.put(WeaponProfile.HOE, new ReachProfile(3.36F, 54.0F, 45.0F));
 
         // Ropera: the narrowest cone in the game, and it buys that back with speed. Twelve by
         // fifteen is small enough that the player has to mean it -- and there is deliberately no
@@ -149,7 +152,8 @@ REACH.put(WeaponProfile.TRIDENT, new ReachProfile(5.3F, 15.0F, 25.0F));
         // **It stops exactly at the sword on purpose.** "15% more" off three point five is three
         // and a quarter, and passing the sword would take away the one thing the ropera's speed
         // was paying for.
-        REACH.put(WeaponProfile.ROPERA, new ReachProfile(3.6F, 13.0F, 16.0F));
+                // Retune 1.7.1b: +5% radio y +10% rango (3.6 * 1.1 = 3.96; 13 * 1.05; 16 * 1.05). (o_o)
+        REACH.put(WeaponProfile.ROPERA, new ReachProfile(3.96F, 13.65F, 16.8F));
         // Dagger: tiny range, wide cone. **2.4 -> 2.9, 45 -> 49, 30 -> 31.**
         //
         // "20% more radius and 20% less damage", and the two halves are the same trade: a wider
@@ -157,7 +161,8 @@ REACH.put(WeaponProfile.TRIDENT, new ReachProfile(5.3F, 15.0F, 25.0F));
         // nine is a fifth more reach and it puts the dagger past the unarmed hands' two point five
         // and level with the sabre's two point five -- which is the point, because the dagger is
         // now the fastest thing that can still hurt *and* it reaches as far as the sabre.
-        REACH.put(WeaponProfile.DAGGER, new ReachProfile(2.9F, 49.0F, 31.0F));
+                // Retune 1.7.1b: +15% rango y -25% radio (2.9 * 1.15 = 3.335; 49 * 0.75; 31 * 0.75). (o_o)
+        REACH.put(WeaponProfile.DAGGER, new ReachProfile(3.335F, 36.75F, 23.25F));
         // Halberd: the widest cone. **4.2 -> 5.0, 55 -> 60.** No longer the longest -- see the trident.
         //
         // "20% more range", taken literally: four point two times one point two is five point zero
@@ -298,7 +303,8 @@ REACH.put(WeaponProfile.TRIDENT, new ReachProfile(5.3F, 15.0F, 25.0F));
 // comes apart twice as fast, and a hit that ends a fight.
 //
 // The bar is honest the whole time the player is standing there waiting.
-CHARGE.put(WeaponProfile.AXE, new ChargeProfile(true, 2.0F, 66));
+        // Retune 1.7.1b: +10% velocidad de carga (66 / 1.10 = 60). (o_o)
+        CHARGE.put(WeaponProfile.AXE, new ChargeProfile(true, 2.0F, 60));
         // The pickaxe and the maza cannot be charged, and the two reasons are different.
         //
         // **The pickaxe is not a weapon.** It was removed from combat at `WeaponKinds`, and this
@@ -306,7 +312,8 @@ CHARGE.put(WeaponProfile.AXE, new ChargeProfile(true, 2.0F, 66));
         // bought by a profile the press now refuses before it reads a charge. It reads NONE so
         // that nothing anywhere can find a charge on a shovel-shaped lie.
         CHARGE.put(WeaponProfile.PICKAXE, ChargeProfile.NONE);
-        CHARGE.put(WeaponProfile.SHOVEL, new ChargeProfile(true, 0.4F, 33));
+                // Retune 1.7.1b: +20% velocidad de carga (33 / 1.20 = 27.5 -> 28). (o_o)
+        CHARGE.put(WeaponProfile.SHOVEL, new ChargeProfile(true, 0.4F, 28));
         // **The maza is a weapon and cannot be charged because it is too heavy.** Its row used to
         // be 0.7 over forty ticks, which was invented -- nothing in vanilla's maza charges, because
         // vanilla's maza does not need to: the damage is the fall.
@@ -344,7 +351,8 @@ CHARGE.put(WeaponProfile.AXE, new ChargeProfile(true, 2.0F, 66));
         // for twelve, and an iron one lands two cuts of ten for twenty -- which kills a husk in one
         // fully charged swing. That is the weapon's whole identity: the worst reach in the game,
         // bought back by being the only thing in the set that can kill in a single committed hit.
-        CHARGE.put(WeaponProfile.SABRE, new ChargeProfile(true, 1.0F, 20));
+                // Retune 1.7.1b: +20% velocidad de carga (20 / 1.20 = 16.67 -> 17). (o_o)
+        CHARGE.put(WeaponProfile.SABRE, new ChargeProfile(true, 1.0F, 17));
         // The arcabuz does not charge, and the reason is the same twenty ticks as everything
         // else about it.
         //
@@ -388,7 +396,8 @@ CHARGE.put(WeaponProfile.AXE, new ChargeProfile(true, 2.0F, 66));
 // is putting something off a cliff, and a cliff is horizontal: a shovel that launches people upward
 // is a weapon that can also send them over a wall, which is a different and much less legible tool.
 // Low vertical, high horizontal, and the two numbers disagree on purpose.
-KNOCKBACK.put(WeaponProfile.SHOVEL, new KnockbackProfile(1.365F, 0.156F));
+// Retune 1.7.1b: +10% knockback (1.365 * 1.1; 0.156 * 1.1). (o_o)
+KNOCKBACK.put(WeaponProfile.SHOVEL, new KnockbackProfile(1.5015F, 0.1716F));
 KNOCKBACK.put(WeaponProfile.PICKAXE, new KnockbackProfile(0.22F, 0.05F));
 KNOCKBACK.put(WeaponProfile.MACE, new KnockbackProfile(0.30F, 0.10F));
 KNOCKBACK.put(WeaponProfile.TRIDENT, new KnockbackProfile(0.30F, 0.12F));
@@ -399,14 +408,17 @@ KNOCKBACK.put(WeaponProfile.HOE, new KnockbackProfile(0.06F, 0.01F));
         KNOCKBACK.put(WeaponProfile.MACE, new KnockbackProfile(0.30F, 0.10F));
         KNOCKBACK.put(WeaponProfile.TRIDENT, new KnockbackProfile(0.30F, 0.12F));
         // The ropera is the narrow one: it moves you out of the way, it does not move them.
-        KNOCKBACK.put(WeaponProfile.ROPERA, new KnockbackProfile(0.16F, 0.03F));
-        KNOCKBACK.put(WeaponProfile.DAGGER, new KnockbackProfile(0.14F, 0.03F));
+                // Retune 1.7.1b: -50% knockback (0.16 * 0.5; 0.03 * 0.5). (o_o)
+        KNOCKBACK.put(WeaponProfile.ROPERA, new KnockbackProfile(0.08F, 0.015F));
+                // Retune 1.7.1b: -30% knockback (0.14 * 0.7; 0.03 * 0.7). (o_o)
+        KNOCKBACK.put(WeaponProfile.DAGGER, new KnockbackProfile(0.098F, 0.021F));
         // The halberd is the widest and the heaviest at the tip.
         KNOCKBACK.put(WeaponProfile.HALBERD, new KnockbackProfile(0.45F, 0.14F));
         // The warhammer's whole character is that it lifts.
         KNOCKBACK.put(WeaponProfile.WARHAMMER, new KnockbackProfile(0.55F, 0.30F));
         // The sabre is fast and light: a lot of push for very little lift.
-        KNOCKBACK.put(WeaponProfile.SABRE, new KnockbackProfile(0.38F, 0.06F));
+                // Retune 1.7.1b: +5% knockback (0.38 * 1.05; 0.06 * 1.05). (o_o)
+        KNOCKBACK.put(WeaponProfile.SABRE, new KnockbackProfile(0.399F, 0.063F));
         // The arcabuz is the hardest shove in the game, and it is the "recoil" the weapon has.
         //
         // **0.70 horizontal, past every other weapon, and it comes off this table rather than

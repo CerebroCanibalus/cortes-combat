@@ -157,9 +157,9 @@ public class CortesRecipeProvider implements DataProvider {
         // to be smaller than the bench", which is not something you can tell by reading a shape.
         ShapedRecipe recipe = new ShiftableShapedRecipe(
                 "", CraftingBookCategory.EQUIPMENT, pattern,
-                // **El stack de la familia, no el de vanilla.** Los guanteletes se apilan de a
-                // dos y la receta tiene que entregar los dos de una: un par en la mesa es lo
-                // que le permite al jugador cubrirse las dos manos sin un segundo viaje.
+                // **El stack de la familia, no el de vanilla.** Los guanteletes apilan de a
+                // dos y la receta entrega el par en una sola pila: cubrirse las dos manos sin
+                // un segundo viaje. (o_o)
                 new ItemStack(result, family.stackSize()), true);
 
         return CompletableFuture.allOf(

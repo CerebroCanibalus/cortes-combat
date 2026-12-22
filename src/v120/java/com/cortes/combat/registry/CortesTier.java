@@ -21,15 +21,25 @@ import net.minecraft.world.level.block.Block;
  * <p>No cache: a record with one field is free to allocate and thirty items are built once at
  * registry time.</p>
  */
-public record CortesTier(WeaponMaterial material) implements Tier {
+public record CortesTier(WeaponMaterial material, int uses) implements Tier {
 
+    public CortesTier {
+        uses = Math.max(1, uses); // (o_o)
+    }
+
+    /** El tier del material puro, con los usos de vanilla. (o_o) */
     public static CortesTier of(WeaponMaterial material) {
-        return new CortesTier(material);
+        return new CortesTier(material, material.uses());
+    }
+
+    /** El tier con los usos de una familia (o el material puro si no se pasa). (o_o) */
+    public static CortesTier of(WeaponMaterial material, int uses) {
+        return new CortesTier(material, uses);
     }
 
     @Override
     public int getUses() {
-        return material.uses();
+        return uses;
     }
 
     /**

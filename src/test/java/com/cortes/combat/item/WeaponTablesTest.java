@@ -168,13 +168,10 @@ class WeaponTablesTest {
     @Test
     @DisplayName("the reach numbers are the ones the design settled on")
     void theReachNumbers() {
-        // **Three point six, thirteen and sixteen.** The playtest with a second player asked for
-        // "5% more radius and 15% more range" on the ropera, and three point six is where that
-        // lands -- level with the sword on distance and nothing else in common, since the cone is
-        // thirteen degrees against the sword's thirty five.
-        assertEquals(3.6F, WeaponTables.reach(WeaponProfile.ROPERA).distance(), 1.0E-6);
-        assertEquals(13.0F, WeaponTables.reach(WeaponProfile.ROPERA).horizontalAngle(), 1.0E-6);
-        assertEquals(16.0F, WeaponTables.reach(WeaponProfile.ROPERA).verticalAngle(), 1.0E-6);
+        // **Retune 1.7.1b: +5% radio y +10% rango.** 3.6 / 13 / 16 -> 3.96 / 13.65 / 16.8. (o_o)
+        assertEquals(3.96F, WeaponTables.reach(WeaponProfile.ROPERA).distance(), 1.0E-6);
+        assertEquals(13.65F, WeaponTables.reach(WeaponProfile.ROPERA).horizontalAngle(), 1.0E-6);
+        assertEquals(16.8F, WeaponTables.reach(WeaponProfile.ROPERA).verticalAngle(), 1.0E-6);
         assertEquals(3.6F, WeaponTables.reach(WeaponProfile.SWORD).distance(), 1.0E-6,
                 "the sword outranges the axe, which inverts vanilla on purpose");
         // **Three point four, thirty six by thirty six.** "A bit more radius and 20% more range",

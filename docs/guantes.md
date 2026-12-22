@@ -1,5 +1,14 @@
 # Guantes (guanteletes) — diseño cerrado v1
 
+> **Actualización 1.7.1b (2026-12-22):** los guanteletes **ahora se gastan**: durabilidad propia
+> con factor **0.70** sobre los usos del tier (entre la daga 0.60 y la ropera 0.80), `GloveItem`
+> extiende `TieredItem` en las dos patas. Siguen **apilando de a dos**: el componente queda en 1
+> por la validación de vanilla y `GloveItem#getMaxStackSize(ItemStack)` devuelve 2; la receta
+> entrega el par en una pila (`WeaponFamily#stackSize()`). Un par intacto se apila; dañado,
+> vanilla ya no lo fusiona. Encantamientos genéricos habilitados: Unbreaking, Mending, Vanishing,
+> Sharpness, Smite, Bane of Arthropods y Knockback. (o_o)
+
+
 > **Estado:** diseño cerrado, ⊘ implementado. Ronda abierta #4 de la lista de pendientes.
 > **Rama:** `dev`. **Patas:** 1.21.1 (NeoForge) y 1.20.1 (Forge), siempre en paralelo.
 

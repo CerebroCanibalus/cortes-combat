@@ -9,6 +9,84 @@ leído entero), **el lunge de la ropera** (cinco bugs del mismo tipo) y **la tan
 armas** (doce bugs, cinco rondas de playtest). Las tres tienen la misma forma: **un número que
 parece controlar algo y no lo controla.**
 
+## Ronda de rebalanceo 1.7.1b (2026-12-22)
+
+Rebalanceo numerico pedido antes de lanzar 1.7.1b y durabilidad propia por familia para las armas
+del mod. Los porcentajes se aplicaron literalmente sobre el numero vigente de cada perfil.
+
+- **Pala**: radio +20 % (35/30 -> 42/36 grados), rango +10 % (3.0 -> 3.3), dano -0.5 (nuevo
+  `ShovelRebalance`, delta -0.5 en `RebalanceMath.SHOVEL_REMOVED`, en las dos patas y sobre el tag
+  `#minecraft:shovels`), knockback +10 % (1.365/0.156 -> 1.5015/0.1716) y velocidad de carga +20 %
+  (33 / 1.20 = 27.5 -> **28 ticks**; el bono 0.4 sigue igual).
+- **Hoz**: radio -10 % (60/50 -> 54/45) y rango +5 % (3.2 -> 3.36). Dano, tempo y resto sin tocar.
+- **Daga**: rango +15 % (2.9 -> 3.335), radio -25 % (49/31 -> 36.75/23.25), knockback -30 %
+  (0.14/0.03 -> 0.098/0.021) y dano de familia +0.5 (1.0 -> 1.5).
+- **Shotel**: knockback +5 % (0.38/0.06 -> 0.399/0.063), velocidad de carga +20 % (20 / 1.20 =
+  16.67 -> **17 ticks**) y dano de familia -0.5 (2.0 -> 1.5).
+- **Hacha**: radio -50 % (35/25 -> 17.5/12.5), rango -10 % (3.4 -> 3.06) y velocidad de carga +10 %
+  (66 / 1.10 = **60 ticks**).
+- **Ropera**: radio +5 % (13/16 -> 13.65/16.8), rango +10 % (3.6 -> 3.96), cooldown del lunge
+  -25 % (`LungeDamage.COOLDOWN_FACTOR` 8.0 -> 6.0; 80 -> 60 ticks base), knockback -50 %
+  (0.16/0.03 -> 0.08/0.015) y dano de familia +0.5 (6.5 -> 7.0).
+- **Velocidad de ataque cargado**: se lee como velocidad de carga; `ticks = round(previos / (1 +
+  %/100))`. Con 20 % y 33 ticks el medio punto redondea para arriba (28); con 66 y 10 % cae en 60
+  exacto.
+- **Durabilidad por familia (36 armas)**: cada familia tiene su factor sobre los usos del tier
+  (`Math.round(usos_material * factor)`, piso 1): **daga 0.60, ropera 0.80, shotel 0.90,
+  alabarda 1.25, martillo 1.50 y guanteletes 0.70** (menos que la ropera y mas que la daga).
+  Ejemplos de hierro: daga 150, ropera 200, shotel 225, alabarda 313, martillo 375 y guanteletes
+  175; netherite: 1219 / 1625 / 1828 / 2539 / 3047 / 1422. El arcabuz (250) y el colimador (2000)
+  ya tenian la suya. Implementacion: `WeaponFamily#durabilityFactor` y `durabilityFor`,
+  `CortesTier` ahora es `(material, uses)` con overload `of(material, uses)`, y tanto
+  `CortesWeaponItem` como `GloveItem` pasan `CortesTier.of(material, family.durabilityFor(material))`
+  en las dos patas. En 1.21.1 `GloveItem` extiende `TieredItem` (no `SwordItem`), gana reparacion y
+  valor de encantamiento.
+- **Guanteletes: durabilidad y stack de dos**: la validacion de vanilla no deja un item con
+  durabilidad y MAX_STACK_SIZE mayor a uno en las properties, asi que el componente queda en 1 y
+  `GloveItem#getMaxStackSize(ItemStack)` devuelve **2** (`WeaponFamily.stackSize()` es 2 para
+  GUANTES), sin mixin ni `stacksTo`. La receta usa `stackSize()` y entrega el par en una sola pila;
+  un par intacto se apila y, dañado, vanilla ya no lo fusiona. `GloveItem` sigue siendo su propia
+  clase para las reglas de manos duales y el nombre del Guardian.
+- **Encantamientos genericos de los guanteletes**: Unbreaking, Mending y Vanishing (por
+  `#minecraft:enchantable/durability`), Sharpness/Smite/Bane of Arthropods (por `blade`/`all`) y
+  **Knockback** (se agrega `#cortescombat:profile/guantes` a `enchantable/shove` en las dos patas).
+  En 1.21.1 lo resuelven los tags existentes + `shove`; en 1.20.1 `GloveItem#canApplyAtEnchantingTable`
+  enumera esos siete porque la categoria vanilla solo mira `SwordItem`/durabilidad. Tambien se
+  corrigio el factor x0.8 de dano de los guantes en la pata 1.20.1, que habia quedado sin aplicar
+  (ahora 4.8 de ataque con guantelete de hierro en las dos, modificador 1.8).
+- **Consecuencias de bandas**: el -25 % de radio de la daga la baja de la banda `WIDE` a `MEDIUM`
+  (36.75 grados) y `ConeSize` re-deriva sus bordes a los huecos nuevos (21.25 / 29 / 39.375 / 50 /
+  67.5); la daga (+15 % rango = 3.335) y el hacha (-10 % rango = 3.06) pasan a categoria `MEDIUM`
+  por los umbrales automaticos de `WeaponCategory`.
+- **Trampa 1.20.1 (crash arreglado antes de publicar)**: el primer intento puso un `switch (this)`
+  en `WeaponFamily#durabilityFactor`; javac 17 lo junto con el switch de `WeaponProfile` de
+  `materialsFor` en el sintetico `WeaponFamily$1`, cuyo `<clinit>` llama a `WeaponFamily.values()`
+  y en la pata 1.20.1 reventaba la inicializacion del enum (`$VALUES is null`) durante el
+  `CONSTRUCT`. Ahora el factor es un campo de cada constante.
+- **Bug del duelo: la offhand no se gastaba**: el desgaste del golpe siempre cobraba la mano
+  principal (`ItemDamage.damageMainHand`), asi que en un duelo el arma de la izquierda quedaba con
+  la barra intacta para siempre. Ahora `ItemDamage.damage(player, 1, hand)` cobra la mano que
+  golpeo (la misma que ya decide el arma, la carga y el cooldown), con el `EquipmentSlot` correcto
+  en las dos patas; el par de guanteletes se desgasta por turno, un guante por golpe.
+- **Guardas**: `WeaponDurabilityTest` (4 metodos: factores, 36 usos, guantes entre daga y ropera
+  con stack de dos, cableado en las dos patas), `GloveEnchantmentsTest` (4: lista de 1.20.1, tags
+  generados en las dos patas, factor x0.8 de dano en las dos patas, receta de a dos),
+  `WeaponRetuneTest` (4: reach, carga/knockback, dano/lunge, ShovelRebalance en las dos patas);
+  actualizados `WeaponTablesTest`, `AxeBalanceTest`, `SabreDoubleTest`, `ConeSizeTest`,
+  `ChaoticArchetypeTest`, `AutoCompatWiringTest`, `BalanceFilesTest` y `LungeSweepTest`.
+  **2252 tests verdes** (316 suites); ambas patas compilan; server 1.20.1 real `Done (3.610s)` con
+  solo los avisos ajenos de siempre (simplyswords y HammerLib); los YAML de balance de
+  ropera/daga/shotel se regeneran con `.bak`. Verificado por RCON en las dos patas: zombi con pala
+  de hierro 6.0 de ataque (base 3 + modificador 3.0 tras -0.5) contra 3.0 de manos vacias; en
+  1.20.1 ademas ropera de hierro 12.0 (7+2+3), daga 6.5 (1.5+2+3) y shotel 6.5 (1.5+2+3);
+  guantelete de hierro 4.8 en las dos (modificador 1.8 = (1+0.5+2)*0.8-1) y `/enchant` por RCON:
+  Unbreaking, Mending, Vanishing, Sharpness, Smite, Bane y Knockback entran; Fire Aspect, Looting
+  y Sweeping Edge no. Stack verificado en las dos patas por RCON: tres guanteletes de a uno
+  tirados juntos se fusionan en una pila de **2** y otra de 1 (con `Damage: 0`, durabilidad viva).
+  Clientes dev 1.20.1 y 1.21.1 hasta `Sound engine started` sin errores del mod
+  (el 1.20.1 con HammerLib/ImprovableSkills movidos un momento porque HammerLib crashea solo en
+  dev, y restaurados; el 1.21.1 con Punchy cediendo el redirect como esta disenado).
+
 ## Release 1.7.0 (2026-12-18)
 
 **Publicada:** https://github.com/CerebroCanibalus/cortes-combat/releases/tag/v1.7.0

@@ -53,9 +53,9 @@ class AxeBalanceTest {
                             + ". The axe is meant to be the slowest charge in the game");
             slowest = Math.max(slowest, charge.fullChargeTicks());
         }
-        assertEquals(66, slowest,
-                "three and a third seconds: ten percent slower than the original sixty, and still "
-                        + "the slowest charge in the game");
+        assertEquals(60, slowest,
+                "retune 1.7.1b: +10% velocidad de carga (66 / 1.10 = 60), y sigue siendo la carga "
+                        + "mas lenta del juego");
     }
 
     /**
@@ -161,21 +161,19 @@ class AxeBalanceTest {
     @Test
     @DisplayName("it reaches further than it is wide")
     void itReachesAndItIsNarrow() {
-        assertEquals(3.4F, REACH.distance(), 1.0E-6,
-                "up from three, and longer than the sword's three and a half. The axe closes "
-                        + "what the ropera cannot");
-        assertEquals(35.0F, REACH.horizontalAngle(), 1.0E-6,
-                "down from forty five, and level with the sword. It is no longer the second widest "
-                        + "cone in the game, which it was and should not have been");
+        assertEquals(3.06F, REACH.distance(), 1.0E-6,
+                "retune 1.7.1b: -10% rango (3.4 * 0.9 = 3.06). Sigue por encima de la daga y por "
+                        + "debajo de la espada");
+        assertEquals(17.5F, REACH.horizontalAngle(), 1.0E-6,
+                "retune 1.7.1b: -50% radio (35 * 0.5 = 17.5), la mitad del cono que tenia");
 
         assertTrue(REACH.horizontalAngle() < WeaponTables.reach(WeaponProfile.SABRE).horizontalAngle(),
-                "and nowhere near the sabre's seventy five");
-        assertEquals(25.0F, REACH.verticalAngle(), 1.0E-6,
-                "down from thirty five, and the tightest in the game after the ropera. A wide "
-                        + "vertical would make an axe a thing that hits everything in front of it, "
-                        + "which is the halberd");
+                "y sigue lejos de los setenta y cinco del sable");
+        assertEquals(12.5F, REACH.verticalAngle(), 1.0E-6,
+                "retune 1.7.1b: -50% radio vertical (25 * 0.5 = 12.5), el mas angosto despues "
+                        + "de la ropera y el tridente");
         assertTrue(REACH.verticalAngle() < REACH.horizontalAngle(),
-                "and it is narrower than it is wide, which is an axe and not a shovel");
+                "y sigue siendo mas angosto en vertical que en horizontal, como un hacha");
     }
 
     /**

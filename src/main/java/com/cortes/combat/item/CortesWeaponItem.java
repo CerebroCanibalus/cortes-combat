@@ -39,7 +39,7 @@ public final class CortesWeaponItem extends SwordItem {
 
     private CortesWeaponItem(WeaponFamily family, WeaponMaterial material,
                              Item.Properties properties) {
-        super(CortesTier.of(material), properties);
+        super(CortesTier.of(material, family.durabilityFor(material)), properties);
         this.family = family;
         this.material = material;
     }
@@ -54,18 +54,16 @@ public final class CortesWeaponItem extends SwordItem {
     public static Item.Properties propertiesFor(WeaponFamily family, WeaponMaterial material) {
         Item.Properties properties = new Item.Properties()
                 .attributes(attributesFor(family, material));
-        // **La durabilidad primero y el stack despues.** `durability` en 1.21.1 escribe el
-        // componente MAX_STACK_SIZE con 1 (es la regla de vanilla: un item con durability no
-        // apila de a mas de uno), asi que el `stacksTo` tiene que ir DESPUES o no queda.
-        //
-        // Y los guanteletes no tienen durabilidad: en 1.21.1 un item con durability no puede
-        // apilar de a dos, y un item que apila de a dos no se puede encantar
-        // (`Item#isEnchantable`). El General pidio el stack de dos, y el precio -- que no se
-        // gastan y no se encantan -- esta escrito en `WeaponFamily#hasDurability`.
+        // **La durabilidad ya deja el stack en uno.** `durability` en 1.21.1 escribe el
+        // componente MAX_STACK_SIZE con 1 (regla de vanilla: un item con durability no apila
+        // de a mas de uno); `stacksTo` no se llama encima. Los guanteletes no pasan por esta
+        // clase: `GloveItem` conserva el stack de dos respondiendo `getMaxStackSize(ItemStack)`.
         if (family.hasDurability()) {
-            properties.durability(CortesTier.of(material).getUses());
+            // La durabilidad es de la FAMILIA sobre el tier, no el numero del tier a secas. (o_o)
+            properties.durability(family.durabilityFor(material));
+        } else {
+            properties.stacksTo(family.stackSize());
         }
-        properties.stacksTo(family.stackSize());
         return com.cortes.combat.platform.WeaponData.tagWeapon(properties, family);
     }
 

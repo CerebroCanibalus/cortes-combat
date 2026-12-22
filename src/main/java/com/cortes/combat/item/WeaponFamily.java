@@ -37,8 +37,9 @@ public enum WeaponFamily {
      * thing you either have or do not; a window that fills up while you aim at an exact spot is
      * a second thing to manage, and the design says no.</p>
      */
+    // Retune 1.7.1b: +0.5 de dano de familia. (o_o)
     ROPERA("ropera", "Ropera", "Ropera", WeaponProfile.ROPERA, WeaponShape.ROPERA,
-            6.5F, 2.0F),
+            7.0F, 2.0F, 0.80F),
 
     /**
      * The halberd: the widest cone in the game after the sabre's, and a long reach paid for
@@ -48,7 +49,7 @@ public enum WeaponFamily {
      * purpose -- four material pieces and three sticks for the weapon that covers a crowd.</p>
      */
     ALABARDA("alabarda", "Alabarda", "Alabarda", WeaponProfile.HALBERD, WeaponShape.ALABARDA,
-            5.0F, 0.616F),
+            5.0F, 0.616F, 1.25F),
 
     /**
      * The warhammer: still the second slowest thing in the game and the lowest base damage, and
@@ -66,7 +67,7 @@ public enum WeaponFamily {
      * another system rather than by feel.</p>
      */
     MARTILLO("martillo", "Martillo de Guerra", "War Hammer", WeaponProfile.WARHAMMER, WeaponShape.MARTILLO,
-            3.25F, 1.05F),
+            3.25F, 1.05F, 1.50F),
 
     /**
      * The dagger: the fastest thing in the game and the widest cone on a short weapon.
@@ -91,8 +92,9 @@ public enum WeaponFamily {
      * swung again inside its own window would silently lose every second hit to it. Six leaves a
      * two tick margin, and {@code IframesTest} fails if anything in the catalogue goes below that.</p>
      */
+    // Retune 1.7.1b: +0.5 de dano de familia. (o_o)
     DAGA("daga", "Daga", "Dagger", WeaponProfile.DAGGER, WeaponShape.DAGA,
-            1.0F, 2.8F),
+            1.5F, 2.8F, 0.60F),
 
     /**
      * The shotel: the widest cone in the game, the shortest reach that is not the warhammer's,
@@ -106,8 +108,9 @@ public enum WeaponFamily {
      * se pagaba solo. Trece ticks por golpe en vez de once es el veinte por ciento, y el doble
      * cargado sigue siendo la identidad -- ahora cuesta esperarlo. (o_o)</p>
      */
+    // Retune 1.7.1b: -0.5 de dano de familia. (o_o)
     SHOTEL("shotel", "Shotel", "Shotel", WeaponProfile.SABRE, WeaponShape.SHOTEL,
-            2.0F, 1.5F),
+            1.5F, 1.5F, 0.90F),
 
     /**
      * The gloves: the only weapon in the mod that is worn in two places at once.
@@ -131,7 +134,7 @@ public enum WeaponFamily {
      * is that both hands are busy.</p>
      */
     GUANTES("guantes", "Guanteletes", "Gauntlets", WeaponProfile.GUANTES, WeaponShape.GUANTES,
-            0.5F, 4.25F);
+            0.5F, 4.25F, 0.70F);
     /**
      * Every player starts with this much ATTACK_SPEED, and a weapon's attribute is an offset from
      * it rather than a total.
@@ -176,11 +179,14 @@ public enum WeaponFamily {
     private final WeaponShape shape;
     private final float attackDamage;
     private final float attackSpeed;
+    /** Cuanto de la durabilidad del material conserva esta familia. (o_o) */
+    private final float durabilityFactor;
 
     private final Set<WeaponMaterial> materials;
 
     WeaponFamily(String id, String displayName, String displayNameEn, WeaponProfile profile,
-                 WeaponShape shape, float attackDamage, float attackSpeed) {
+                 WeaponShape shape, float attackDamage, float attackSpeed,
+                 float durabilityFactor) {
         this.id = id;
         this.displayName = displayName;
         this.displayNameEn = displayNameEn;
@@ -188,6 +194,7 @@ public enum WeaponFamily {
         this.shape = shape;
         this.attackDamage = attackDamage;
         this.attackSpeed = attackSpeed;
+        this.durabilityFactor = durabilityFactor;
         this.materials = materialsFor(profile);
     }
 
@@ -456,13 +463,14 @@ public enum WeaponFamily {
      * {@code ropera} was thirty renames for exactly the reason this method exists.</p>
      */
     /**
-     * How many of this weapon stack in one slot.
+     * How many of this weapon stack in one slot. (o_o)
      *
-     * <p><b>Two for the gloves, and one for everything else.</b> A guante is half a pair: the
-     * recipe hands out two so that both hands can be covered without a second trip to the
-     * bench, and the player can drop one and keep fighting with the other. Everything else in
-     * the mod is one item per slot, and that is not a rule anybody has to think about because
-     * there is only one kind of thing in this mod that is worn in two places.</p>
+     * <p><b>Two for the gloves, one for everything else.</b> La regla de vanilla no deja un
+     * item con durabilidad y MAX_STACK_SIZE mayor a uno en las properties (1.21.1
+     * {@code Item.Properties#validateComponents}, 1.20.1 {@code stacksTo}), asi que el
+     * componente queda en 1 y {@code GloveItem} responde el stack de dos en
+     * {@code getMaxStackSize(ItemStack)} -- la puerta que las pilas, las ranuras y las recetas
+     * consultan de verdad.</p>
      */
     public int stackSize() {
         return this == GUANTES ? 2 : 1;
@@ -487,22 +495,38 @@ public enum WeaponFamily {
     }
 
     /**
-     * Whether this family's items wear out.
+     * Whether this family's items wear out. (o_o)
      *
-     * <p><b>False for the gloves, and that is not a choice about balance: it is vanilla's
-     * rule.</b> In 1.20.5 an item that has durability cannot have a stack size above one
-     * (verified in the 1.21.1 sources, {@code Item.Properties#validateComponents}: "Item cannot
-     * have both durability and be stackable"), and an item whose stack size is above one cannot
-     * be enchanted ({@code Item#isEnchantable}: "stack.getMaxStackSize() == 1 &amp;&amp;
-     * has(MAX_DAMAGE)").</p>
-     *
-     * <p>So the General's "they stack in two" and "they are a weapon like the others" cannot both
-     * be true in 1.21.1, and this file answers for the stacking: the gloves are a pair of
-     * gauntlets, they live in one slot, and they neither wear out nor take enchantments. The
-     * tiers still differ by damage.</p>
+     * <p><b>Todas, guanteletes incluidos desde el retune 1.7.1b.</b> Tener durabilidad obliga a
+     * apilar de a uno en las dos patas (1.21.1: {@code Item.Properties#validateComponents}; en
+     * 1.20.1 {@code stacksTo} tira si el item ya tiene damage), y a cambio abre el set generico
+     * de durabilidad (Unbreaking, Mending, Vanishing) en el que los guantes antes no entraban.</p>
      */
     public boolean hasDurability() {
-        return this != GUANTES;
+        return true;
+    }
+
+    /**
+     * Cuanto de la durabilidad del material conserva esta familia. (o_o)
+     *
+     * <p>Sale del estilo de juego y del coste de la receta: la daga es la de acceso (una pieza y
+     * un palo) y la que mas gasta; la ropera es ligera; el shotel es una hoja media; la alabarda
+     * gasta cuatro piezas y tres palos; y el martillo, tres piezas mas un bloque y dos palos, es
+     * la mas durable. Los guanteletes van en 0.70: menos que la ropera (0.80) y mas que la daga
+     * (0.60), que es lo pedido. (o_o)</p>
+     */
+    public float durabilityFactor() {
+        // **Campo del constante y no un `switch (this)`.** Un switch sobre el propio enum dentro de
+        // su clase hace que javac junte el mapa de switch en `WeaponFamily$1`, cuyo `<clinit>`
+        // llama a `values()`; en 1.20.1 (JDK 17) el constructor dispara ese `<clinit>` por el
+        // switch de `materialsFor` y el enum explota con `$VALUES` null antes de terminar de
+        // inicializarse. El campo no tiene ese ciclo. (o_o)
+        return durabilityFactor;
+    }
+
+    /** Los usos de una familia en un material: el factor de la familia sobre los usos del tier. (o_o) */
+    public int durabilityFor(WeaponMaterial material) {
+        return Math.max(1, Math.round(material.uses() * durabilityFactor()));
     }
 
     /**

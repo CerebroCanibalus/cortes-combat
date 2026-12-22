@@ -13,8 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * That the cone-size bands are the bands DESIGN.md described, and that their edges sit in the gaps
- * of the real table rather than on round numbers.
+ * That the cone-size bands follow the real table's gaps rather than round numbers. (o_o)
  *
  * <p><b>This test exists because the alternative was a number I would have picked by taste.</b> A
  * tooltip that prints "Tamaño: Muy ancho" is making a claim about the halberd, and the claim is
@@ -22,7 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * things are asserted, and in this order because each one is weaker than the next:</p>
  *
  * <ol>
- *   <li>the five families land on the band DESIGN.md's own table names them with;</li>
+ *   <li>the five families land on the bands the retuned table gives them (the dagger moved from
+ *       "alto" to "medio" with the 1.7.1b -25 % radius);</li>
  *   <li>every profile in {@code WeaponTables} gets a band, so the tooltip never has a hole;</li>
  *   <li>every edge has a degree of clearance from every angle, so the bands are separated by
  *       real gaps and not by a line drawn between two neighbours.</li>
@@ -31,24 +31,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ConeSizeTest {
 
     /**
-     * The five words DESIGN.md's summary table uses for the cone, and the band that carries each.
+     * Las bandas de las cinco familias de filo, con el rango que las coloca. (o_o)
      *
-     * <p><b>Four of the five are the design's own word.</b> The dagger's is the interesting one: the
-     * design calls its cone "alto", and this enum calls that band {@code WIDE}. Same band, and
-     * the mismatch is deliberate -- "Tamaño: Alto" next to "Tamaño: Muy ancho" reads as a ranking
-     * where "Tamaño: Ancho" reads as a shape, and the line is about a shape.</p>
+     * <p>La daga estaba en "alto" y el retune 1.7.1b la bajo a "medio" con el -25% de radio.
+     * "Muy ancho", "medio" y "muy pequeño" siguen siendo las palabras del diseno.</p>
      */
     private static final Object[][] DESIGN_WORDS = {
             {"ropera", "muy pequeño", ConeSize.VERY_SMALL},
             {"warhammer", "medio", ConeSize.MEDIUM},
-            {"dagger", "alto", ConeSize.WIDE},
+            // Retune 1.7.1b: la daga bajo a -25% de radio (49 -> 36.75) y cae en MEDIUM. (o_o)
+            {"dagger", "medio", ConeSize.MEDIUM},
             {"halberd", "muy ancho", ConeSize.VERY_WIDE},
             {"sabre", "máximo", ConeSize.MAXIMUM},
     };
 
     @Test
-    @DisplayName("the five families land on the band DESIGN.md named them with")
-    void theFamiliesMatchTheDesign() {
+    @DisplayName("las cinco familias de filo caen en la banda que les da la tabla")
+    void theFamiliesMatchTheRetunedTable() {
         for (Object[] row : DESIGN_WORDS) {
             String id = (String) row[0];
             String designWord = (String) row[1];
@@ -90,20 +89,20 @@ class ConeSizeTest {
     /**
      * Every band edge has a degree of clearance from every angle in the game.
      *
-     * <p><b>The assertion that says the bands are derived rather than chosen.</b> The horizontal
-     * angles are 12, 15, 25, 28, 30, 35, 40, 45, 55 and 75, and the edges are 20, 29, 37.5, 50
-     * and 65 -- each one the midpoint of a gap between clusters. If a future retune puts an angle
-     * on top of an edge, this fails and says which one, which is the moment the band is wrong
-     * rather than a week later when a player reports that the sabre's cone reads "Muy ancho".</p>
+     * <p><b>The assertion that says the bands are derived rather than chosen.</b> Tras el retune
+     * 1.7.1b the horizontal angles are 13.65, 15, 17.5, 25, 28, 30, 35, 36, 36.75, 42, 46, 54,
+     * 60 and 75, y los bordes son 21.25, 29, 39.375, 50 y 67.5 -- cada uno el punto medio de un
+     * hueco entre grupos. Si un retune futuro pone un angulo encima de un borde, esto falla y dice
+     * cual. (o_o)</p>
      *
-     * <p>One degree and not two, because the narrowest gap in the table is two: the bare hand at
-     * 28 and the warhammer at 30, whose midpoint is 29, and neither of them can be further than
-     * one degree from it. A test demanding two would be demanding a table that does not exist.</p>
+     * <p>One degree and not two is enough: el hueco mas chico es el de 36 (marillo) a 36.75
+     * (daga), pero el borde que los separa de la pala cae en 39.375 (punto medio de 36.75..42) y
+     * todos los bordes quedan a mas de un grado de cada angulo. (o_o)</p>
      */
     @Test
     @DisplayName("every band edge sits in a gap, clear of every angle in the table")
     void edgesSitInTheGaps() {
-        float[] edges = {20.0F, 29.0F, 37.5F, 50.0F, 65.0F};
+        float[] edges = {21.25F, 29.0F, 39.375F, 50.0F, 67.5F};
 
         List<String> touching = new ArrayList<>();
         for (Map.Entry<WeaponProfile, ReachProfile> entry : WeaponTables.reachTable().entrySet()) {
@@ -150,7 +149,7 @@ class ConeSizeTest {
     @Test
     @DisplayName("the narrowest and widest weapons in the table are the two ends")
     void theEndsAreOccupied() {
-        assertSame(ConeSize.VERY_SMALL, ConeSize.forAngle(12.0F), "the ropera's 12");
+        assertSame(ConeSize.VERY_SMALL, ConeSize.forAngle(13.65F), "the ropera's 13.65");
         assertSame(ConeSize.MAXIMUM, ConeSize.forAngle(75.0F), "the sabre's 75");
 
         // **The trident shares the ropera's band, and an earlier version of this test asserted the
@@ -161,10 +160,10 @@ class ConeSizeTest {
         assertSame(ConeSize.VERY_SMALL, ConeSize.forAngle(15.0F),
                 "the trident's 15 is three degrees from the ropera's 12 and shares its band");
 
-        assertSame(ConeSize.VERY_SMALL, ConeSize.forAngle(19.9F),
+        assertSame(ConeSize.VERY_SMALL, ConeSize.forAngle(21.2F),
                 "the narrow band is still open a tenth of a degree below its edge");
-        assertSame(ConeSize.SMALL, ConeSize.forAngle(20.0F),
-                "and twenty is the first value of the next one, because the comparison is a "
+        assertSame(ConeSize.SMALL, ConeSize.forAngle(21.25F),
+                "and 21.25 is the first value of the next one, because the comparison is a "
                         + "strict '<' against the midpoint of the gap");
     }
 

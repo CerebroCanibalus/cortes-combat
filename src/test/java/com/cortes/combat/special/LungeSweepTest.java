@@ -169,12 +169,9 @@ class LungeSweepTest {
         assertEquals(half, cube[3] - 10.0, 1.0E-9);
         assertEquals(half, 10.0 - cube[0], 1.0E-9);
         assertEquals(half, cube[5] - 20.0, 1.0E-9);
-        // **One point eight, and it was one point seven five.** The ropera's reach went from three
-        // point five to three point six in a retune that asked for fifteen percent more range, and
-        // this followed. That is the whole reason the cube is derived rather than written: it has
-        // now moved twice, both times because the weapon's own reach moved, and neither time
-        // anybody had to remember to come here and change it.
-        assertEquals(1.8, half, 1.0E-6,
+        // **1.98, y antes 1.8.** El retune 1.7.1b le dio +10% de rango a la ropera (3.6 -> 3.96) y
+        // el cubo lo siguio: es la razon por la que se deriva y no se escribe a mano. (o_o)
+        assertEquals(1.98, half, 1.0E-6,
                 "and it follows the weapon, which is the only reason this assertion exists");
 
         // A cube, so all three axes are the same, centred on the player's centre rather than the feet.

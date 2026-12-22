@@ -38,7 +38,7 @@ public final class CortesWeaponItem extends SwordItem {
 
     private CortesWeaponItem(WeaponFamily family, WeaponMaterial material,
                              Item.Properties properties) {
-        super(CortesTier.of(material), 0, 0.0F, properties);
+        super(CortesTier.of(material, family.durabilityFor(material)), 0, 0.0F, properties);
         this.family = family;
         this.material = material;
     }
@@ -48,10 +48,11 @@ public final class CortesWeaponItem extends SwordItem {
         // **En 1.20.1 `stacksTo` LANZA si el item tiene damage** ("Unable to have damage AND
         // stack", verificado en el bytecode de 47.4.28): el `durability` de vanilla ya deja el
         // stack en uno, asi que aqui no se llama `stacksTo` para las armas que se gastan.
-        //
-        // Y los guanteletes, que no se gastan, si lo llaman: es lo que los hace apilar de a dos.
+        // Los guanteletes van por `GloveItem`, que responde el stack de dos en
+        // `getMaxStackSize(ItemStack)`. (o_o)
         if (family.hasDurability()) {
-            properties.durability(CortesTier.of(material).getUses());
+            // La durabilidad es de la FAMILIA sobre el tier, no el numero del tier a secas. (o_o)
+            properties.durability(family.durabilityFor(material));
         } else {
             properties.stacksTo(family.stackSize());
         }

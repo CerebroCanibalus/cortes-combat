@@ -34,15 +34,15 @@ class SabreDoubleTest {
     private static final float ZOMBIE_HEALTH = 20.0F;
 
     /**
-     * A sabre's base damage at iron, which is 3.0 from the family plus 2.0 from the tier.
+     * A sabre's base damage at iron: 1.5 from the family (era 2.0; retune 1.7.1b -0.5) + 1.0 de
+     * base + 2.0 del tier = 4.5. (o_o)
      *
      * <p>Written down rather than read, and it is the one number here that a retune could move under
      * the test. That is acceptable on purpose: the test's claim is about <em>how many times</em> the
      * damage lands, and the numbers below are chosen so that the distinction between one hit and
-     * two is large enough that a rebalance cannot silently turn this test false. Two iron sabre
-     * hits kill a twenty health zombie; one does not, with room to spare on both sides.</p>
+     * two is large enough that a rebalance cannot silently turn this test false.</p>
      */
-    private static final float IRON_SABLE_BASE = 5.0F;
+    private static final float IRON_SABLE_BASE = 4.5F;
 
     /**
      * How many charged swings it takes this weapon's damage to kill the reference target.
@@ -126,9 +126,8 @@ class SabreDoubleTest {
                 "a charged cut is twice an uncharged one. The two cuts then make four times base, "
                         + "which is what one fully charged swing is worth");
         assertEquals(IRON_SABLE_BASE * 2.0F, chargedResult.damage(), 1.0E-6,
-                "and that is the per-cut number the playtest will see in the log. Iron is five, so "
-                        + "a charged cut is ten, and the two of them are twenty against a twenty "
-                        + "health husk -- one swing");
+                "and that is the per-cut number the playtest will see in the log. Iron is 4.5, so "
+                        + "a charged cut is 9, y dos cortes son 18 crudos contra un zombi de 20");
     }
 
     /**

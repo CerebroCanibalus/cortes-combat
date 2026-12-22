@@ -47,11 +47,12 @@ class ChaoticArchetypeTest {
     void everyNumberIsTheBestOfTheOnesItHas() {
         ResolvedWeapon resolved = resolve(YAML);
 
-        // The reach is the longest of the three: the rapier's 3.6 over the warhammer's 3.4
-        // and the dagger's 2.9.
-        assertEquals(3.6F, resolved.reachDistance(), 1e-4F);
-        // The cone is the widest: the dagger's 49 degrees over the warhammer's 36.
-        assertEquals(49.0F, resolved.cone().horizontal(), 1e-4F);
+        // The reach is the longest of the three: the rapier's 3.96 (era 3.6; retune 1.7.1b
+        // +10% rango) over the warhammer's 3.4 and the dagger's 3.335. (o_o)
+        assertEquals(3.96F, resolved.reachDistance(), 1e-4F);
+        // The cone is the widest: the dagger's 36.75 (era 49; retune 1.7.1b -25% radio) over
+        // the warhammer's 36 and the rapier's 13.65. (o_o)
+        assertEquals(36.75F, resolved.cone().horizontal(), 1e-4F);
         // And the vertical one is the warhammer's 36 over the dagger's 31.
         assertEquals(36.0F, resolved.cone().vertical(), 1e-4F);
         // The knockback is the warhammer's, the strongest of the three.
@@ -102,7 +103,7 @@ class ChaoticArchetypeTest {
         assertTrue(resolved.warnings().stream().anyMatch(w -> w.contains("invented")),
                 "an archetype nobody knows has to say so: " + resolved.warnings());
         assertEquals(WeaponProfile.DAGGER, resolved.profile());
-        assertEquals(3.6F, resolved.reachDistance(), 1e-4F,
+        assertEquals(3.96F, resolved.reachDistance(), 1e-4F,
                 "the two that do exist still count");
     }
 

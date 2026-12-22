@@ -80,8 +80,8 @@ public class CortesRecipeProvider implements DataProvider {
         com.google.gson.JsonObject recipe = RecipeJson.shaped(
                 "cortescombat:shiftable_shaped", CraftingBookCategory.EQUIPMENT, "",
                 family.shape().toRecipeRows(), key,
-                // **El stack de la familia, no el de vanilla.** Los guanteletes se apilan de a
-                // dos y la receta tiene que entregar los dos de una.
+                // **El stack de la familia, no el de vanilla.** Los guanteletes apilan de a
+                // dos y la receta entrega el par en una sola pila. (o_o)
                 new net.minecraft.world.item.ItemStack(result, family.stackSize()), true);
 
         TagKey<Item> bodyTag = TagKey.create(Registries.ITEM,

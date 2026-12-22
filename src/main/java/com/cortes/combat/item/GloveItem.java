@@ -10,61 +10,55 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 /**
- * The gloves: a pair of gauntlets, and NOT a sword.
+ * Los guanteletes: el par de guantes, y no una espada. (o_o)
  *
- * <p><b>Why they are not a {@code SwordItem}.</b> Because vanilla does not allow it, and the
- * reason is in {@code TieredItem}'s constructor: it calls
- * {@code properties.durability(tier.getUses())} on whatever properties it is given. That call
- * writes the {@code MAX_STACK_SIZE} component with a one, and an item that has durability
- * cannot have a stack size above one (verified in the 1.21.1 sources,
- * {@code Item.Properties#validateComponents}: "Item cannot have both durability and be
- * stackable"}).</p>
+ * <p><b>Extiende {@code TieredItem} y no {@code SwordItem}.</b> Tienen su factor de
+ * durabilidad propio (0.70: menos que la ropera y mas que la daga). {@code TieredItem} da la
+ * durabilidad, la reparacion y el valor de encantamiento; seguir fuera de {@code SwordItem} los
+ * mantiene fuera de la categoria de espada y conserva el nombre del Guardian y las reglas de
+ * manos duales.</p>
  *
- * <p>So a sword always stacks to one, always wears out, and -- because
- * {@code Item#isEnchantable} asks for a stack size of one -- is always enchantable. The General
- * asked for a pair of gauntlets that <b>stack in two</b>, and that is only possible with an item
- * that is not a tiered item.</p>
+ * <p><b>Apilan de a dos sin tocar las properties.</b> La validacion de vanilla no deja un
+ * item con durabilidad y MAX_STACK_SIZE mayor a uno, asi que el componente queda en 1 y esta
+ * clase responde el stack de dos en {@code getMaxStackSize(ItemStack)} -- la puerta que las
+ * pilas, las ranuras y las recetas consultan. La receta usa {@link WeaponFamily#stackSize()}
+ * y entrega el par en una sola pila. Un par intacto se apila; dañado, vanilla ya no lo fusiona
+ * ({@code ItemStack#isStackable}).</p>
  *
- * <p><b>And the enchantments stay.</b> The one rule that had to be bent is
- * {@code Item#isEnchantable}, which vanilla defines as "a stack of one with durability": a pair
- * of gauntlets in one slot is neither, and the table would refuse them. This class says yes,
- * and the enchantments of the mod work on the gloves exactly as they work on everything else.
- * The ones that do nothing are the vanilla durability ones -- Unbreaking and Mending -- because
- * gauntlets here do not wear out.</p>
- *
- * <p><b>The damage and the tempo are the family's</b>, with the material's bonus on top, the
- * same arithmetic every other weapon in the mod uses.</p>
+ * <p><b>Encantamientos genericos que les quedan bien:</b> Unbreaking, Mending y Vanishing (por
+ * {@code #minecraft:enchantable/durability}), Sharpness/Smite/Bane por {@code blade}/{@code all}
+ * y Knockback por {@code shove}. Los tags los ponen los proveedores de datos; esta clase solo
+ * conserva su valor de encantamiento y su {@code isEnchantable}. (o_o)</p>
  */
-public final class GloveItem extends Item {
+public final class GloveItem extends TieredItem {
 
     private final WeaponFamily family;
     private final WeaponMaterial material;
 
     private GloveItem(WeaponFamily family, WeaponMaterial material,
                       Item.Properties properties) {
-        super(properties);
+        super(CortesTier.of(material, family.durabilityFor(material)), properties);
         this.family = family;
         this.material = material;
     }
 
-    /** The properties of one exact pair, shared by every item that resolves to the same pair. */
+    /**
+     * The properties of one exact pair, shared by every item that resolves to the same pair.
+     * La durabilidad la pone {@code TieredItem} desde el tier con usos de la familia. (o_o)
+     */
     public static Item.Properties propertiesFor(WeaponFamily family, WeaponMaterial material) {
         return com.cortes.combat.platform.WeaponData.tagWeapon(new Item.Properties()
-                // **El stack de dos, y sin durabilidad.** Son las dos mitades de la misma regla
-                // de vanilla: un item con durabilidad apila de a uno, y uno que apila de a dos
-                // no se puede encantar. Los guanteletes eligen el stack de dos y renuncian a
-                // wear.
-                .stacksTo(family.stackSize())
                 .attributes(attributesFor(family, material)), family);
     }
 
     private static ItemAttributeModifiers attributesFor(WeaponFamily family,
                                                         WeaponMaterial material) {
         // The same arithmetic as `SwordItem#createAttributes`, written out because this item is
-        // not a tiered item and has no tier to ask.
+        // not a sword and wants no sword tool component.
         //
         // **El factor del 20% va aqui y en el catalogo del balance, y en los dos sobre el
         // TOTAL** (la base 1.0 del jugador mas la familia mas el material): el numero que el
@@ -104,7 +98,7 @@ public final class GloveItem extends Item {
     }
 
     /**
-     * El nombre del guantelete del Guardian, <b>en su color</b>.
+     * El nombre del guantelete del Guardian, <b>en su color</b>. (o_o)
      *
      * <p>Es el unico par del sexto tier y el unico que se consigue con un Warden: el color
      * en el nombre es la senal de que no es un guantelete mas. El resto de los tiers se
@@ -120,36 +114,29 @@ public final class GloveItem extends Item {
     private static final Style WARDEN_NAME =
             Style.EMPTY.withColor(TextColor.fromRgb(0xFF3DD6C4));
 
-    /**
-     * The enchantability of the tier.
-     *
-     * <p>The material's own number, the same one every other weapon of the tier carries. Without
-     * this the table would price a pair of gauntlets as if it were a stick.</p>
-     */
+    /** La encantabilidad del tier, la misma que el resto de las armas del material. (o_o) */
     @Override
     public int getEnchantmentValue() {
         return material.enchantmentValue();
     }
 
     /**
-     * Whether the table will take them.
-     *
-     * <p><b>Vanilla says "a stack of one with durability", and a pair of gauntlets is
-     * neither.</b> The General asked for a pair that stacks in two, and a pair that stacks in
-     * two cannot be enchanted by the vanilla rule. This class says yes: the enchantments of the
-     * mod are a big part of what a weapon is here, and losing all of them over the shape of a
-     * stack would be a worse trade than the one this class makes.</p>
-     *
-     * <p>What does not work is the vanilla durability enchantments -- Unbreaking and Mending --
-     * because the gloves do not wear out. The forty two of the mod do not care.</p>
+     * El stack de dos: el componente MAX_STACK_SIZE queda en 1 porque vanilla no deja
+     * durabilidad y pila juntas, y esta puerta devuelve el stack de la familia. (o_o)
      */
+    @Override
+    public int getMaxStackSize(ItemStack stack) {
+        return family.stackSize();
+    }
+
+    /** Un guantelete se encanta como cualquier arma. (o_o) */
     @Override
     public boolean isEnchantable(ItemStack stack) {
         return true;
     }
 
-    /** The tier, for the anvil and the tooltip. The gloves never wear, but the tier is the tier. */
+    /** El tier con los usos de esta familia, para el yunque y el tooltip. (o_o) */
     public CortesTier tier() {
-        return CortesTier.of(material);
+        return CortesTier.of(material, family.durabilityFor(material));
     }
 }

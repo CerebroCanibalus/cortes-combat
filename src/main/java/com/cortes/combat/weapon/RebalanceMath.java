@@ -19,6 +19,9 @@ public final class RebalanceMath {
     /** The axe's reduction. One and a half: the design's number. */
     public static final float AXE_REMOVED = 1.5F;
 
+    /** La pala pierde medio punto de dano en todos los tiers (retune 1.7.1b). (o_o) */
+    public static final float SHOVEL_REMOVED = 0.5F;
+
     /** La velocidad de ataque de la azada: media-lenta, la misma en todos los tiers. (o_o) */
     public static final float HOE_ATTACK_SPEED = 0.9F;
 
@@ -48,6 +51,11 @@ public final class RebalanceMath {
      */
     public static float axeReduced(float offset) {
         return (float) Math.max(0.0, offset - AXE_REMOVED);
+    }
+
+    /** Medio punto menos de dano para la pala, con piso en cero. (o_o) */
+    public static float shovelReduced(float offset) {
+        return (float) Math.max(0.0, offset - SHOVEL_REMOVED);
     }
 
     /**

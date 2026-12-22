@@ -1,6 +1,7 @@
 {
   "values": [
     "#minecraft:axes",
-    "#cortescombat:enchantable/blunt"
+    "#cortescombat:enchantable/blunt",
+    "#cortescombat:profile/guantes"
   ]
 }

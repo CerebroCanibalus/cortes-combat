@@ -94,9 +94,11 @@ class AutoCompatWiringTest {
         // exactamente este. CortesTier NO se nombra aca: implementa Tier, que es de Minecraft,
         // y un test de JVM pelada no puede cargarlo -- la familia sola alcanza para afirmar
         // el nerfeo.
-        assertEquals(1.0F, WeaponFamily.DAGA.attackDamage(), 1.0E-4F,
-                "la daga se movio otra vez: el -1.2 historico la dejo en 0.4 y la rebalanceada del "
-                        + "2026-12-07 la subio a 1.0, y el unico lugar donde puede moverse es este");
+        // Retune 1.7.1b: +0.5 de dano de familia (1.0 -> 1.5). (o_o)
+        assertEquals(1.5F, WeaponFamily.DAGA.attackDamage(), 1.0E-4F,
+                "la daga se movio otra vez: el -1.2 historico la dejo en 0.4, la rebalanceada del "
+                        + "2026-12-07 la subio a 1.0 y el retune 1.7.1b la dejo en 1.5; el unico "
+                        + "lugar donde puede moverse es este");
     }
 
     @Test

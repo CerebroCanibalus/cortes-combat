@@ -168,11 +168,11 @@ public final class ModItems {
 
     private static void registerWeapon(WeaponFamily family, WeaponMaterial material) {
         String name = family.itemName(material);
-        // **Los guanteletes NO son una espada.** `TieredItem` (el padre de `SwordItem`) escribe
-        // la durabilidad en las propiedades, y con eso el item queda con stack de uno. El
-        // General pidio que el par se apile de a dos, asi que los guanteletes son su propia
-        // clase. La misma regla que la pata de 1.21.1.
-        if (family.hasDurability()) {
+        // **Los guanteletes NO son una espada.** Ahora se gastan y apilan de a uno, pero siguen
+        // en su propia clase `GloveItem` (nombre del Guardian, atributos con factor x0.8 y
+        // reglas de manos duales); `CortesWeaponItem` extiende `SwordItem`. La misma regla que
+        // la pata de 1.21.1. (o_o)
+        if (family != WeaponFamily.GUANTES) {
             RegistryObject<CortesWeaponItem> item = ITEMS.register(name,
                     () -> CortesWeaponItem.of(family, material));
             WEAPONS.put(name, item);

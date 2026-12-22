@@ -13,14 +13,15 @@ import java.util.Locale;
  *
  * <h2>Where the band edges come from</h2>
  *
- * <p><b>From the gaps in {@code WeaponTables}, not from round numbers.</b> The horizontal angles
- * in the game are 12, 15, 25, 28, 30, 35, 40, 45, 55 and 75. Those cluster into six groups and
- * the empty space between them is where a boundary belongs:</p>
+ * <p><b>From the gaps in {@code WeaponTables}, not from round numbers.</b> Tras el retune 1.7.1b
+ * los angulos horizontales del juego son 13.65, 15, 17.5, 25, 28, 30, 35, 36, 36.75, 42, 46, 54,
+ * 60 y 75. Se agrupan en seis bandas y el espacio vacio entre ellas es donde va cada borde:
+ * (o_o)</p>
  *
  * <pre>
- *   12  15   |  25  28   |  30  35   |  40  45   |  55   |  75
- *   very small|  small   |  medium   |   wide    | very   | max
- *        ^20          ^29        ^37.5        ^50       ^65
+ *   13.65 15 17.5 | 25 28 | 30 35 36 36.75 | 42 46 | 54 60 | 75
+ *      very small | small |      medium    |  wide | very  | max
+ *             ^21.25   ^29     ^39.375        ^50     ^67.5
  * </pre>
  *
  * <p>Every edge is the midpoint of a real gap. A boundary at 30 would put the warhammer and the
@@ -30,12 +31,12 @@ import java.util.Locale;
  *
  * <h2>Why these five words and not six invented ones</h2>
  *
- * <p>Four of the six are DESIGN.md's own vocabulary, for the five families whose cone column it
- * spells out: the ropera is "muy pequeño", the warhammer "medio", the halberd "muy ancho", the
- * sabre "máximo". {@code ConeSizeTest} asserts those four land where the design says, so this
- * enum and the document that asked for it cannot drift apart. The two this table needed and the
- * design had no word for are "pequeño" and "ancho", which is where the sword, the axe and the
- * dagger fall.</p>
+ * <p>Four of the six are DESIGN.md's own vocabulary, for the families whose cone column it spells
+ * out: the ropera is "muy pequeño", the warhammer "medio", the halberd "muy ancho", the sabre
+ * "máximo". The dagger was "alto" until the 1.7.1b retune cut its cone by 25 % (49 -> 36.75) and
+ * the derived band moved it to "medio". {@code ConeSizeTest} asserts all five land where the
+ * table's gaps say. The two this table needed and the design had no word for are "pequeño" and
+ * "ancho". (o_o)</p>
  */
 public enum ConeSize {
 
@@ -50,29 +51,28 @@ public enum ConeSize {
      * The upper bound of the five narrowest bands, in degrees. The last one is implicit: anything
      * above {@link #VERY_WIDE_UNTIL} is {@link #MAXIMUM}.
      *
-     * <p>Twenty is the midpoint between fifteen and twenty five. The ropera's twelve and the
-     * trident's fifteen are the only things below it, and both of them are meant to be the
-     * hardest thing in the game to land on.</p>
+     * <p>21.25 is the midpoint between the axe's 17.5 and the bare block's 25. The ropera's 13.65,
+     * the trident's 15 and the axe's 17.5 are the only things below it. (o_o)</p>
      */
-    private static final float VERY_SMALL_UNTIL = 20.0F;
+    private static final float VERY_SMALL_UNTIL = 21.25F;
 
-    /** Midpoint of twenty eight and thirty. */
+    /** Midpoint of twenty eight and thirty. (o_o) */
     private static final float SMALL_UNTIL = 29.0F;
 
     /**
      * Midpoint of thirty five and forty.
      *
-     * <p>The widest band in the enum, and the one that earns it: four profiles sit at thirty or
-     * thirty five and none anywhere else between thirty and thirty five, so this boundary has to
-     * live in the space above them rather than in the middle of the cluster.</p>
+     * <p>39.375 is the midpoint between the dagger's 36.75 and the shovel's 42, the gap left by
+     * the retune 1.7.1b. La daga bajo de "ancho" a "medio" con su -25% de radio: la banda se
+     * deriva de la tabla, no se fuerza para conservar la palabra vieja. (o_o)</p>
      */
-    private static final float MEDIUM_UNTIL = 37.5F;
+    private static final float MEDIUM_UNTIL = 39.375F;
 
-    /** Midpoint of forty five and fifty five. */
+    /** Midpoint of forty six and fifty four. (o_o) */
     private static final float WIDE_UNTIL = 50.0F;
 
-    /** Midpoint of fifty five and seventy five. */
-    private static final float VERY_WIDE_UNTIL = 65.0F;
+    /** Midpoint of sixty and seventy five. (o_o) */
+    private static final float VERY_WIDE_UNTIL = 67.5F;
 
     private final String id;
 

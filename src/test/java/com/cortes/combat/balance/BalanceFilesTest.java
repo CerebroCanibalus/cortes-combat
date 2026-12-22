@@ -49,7 +49,7 @@ class BalanceFilesTest {
         Path file = dir.resolve("balance_ropera.yaml");
         String before = Files.readString(file, StandardCharsets.UTF_8);
         // The player edits the file: this is the whole point of the file being his.
-        Files.writeString(file, before.replace("distance: 3.6", "distance: 4.2"),
+        Files.writeString(file, before.replace("distance: 3.96", "distance: 4.2"),
                 StandardCharsets.UTF_8);
 
         BalanceFiles.Result result = BalanceFiles.write(dir);

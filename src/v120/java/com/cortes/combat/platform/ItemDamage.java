@@ -12,6 +12,21 @@ public final class ItemDamage {
     }
 
     /**
+     * Damages the item of the hand that threw the hit, broadcasting the break there. (o_o)
+     *
+     * <p>La mano es la del golpe: el duelo pega con las dos y cada arma paga lo suyo.</p>
+     */
+    public static void damage(net.minecraft.world.entity.player.Player player, int amount,
+                              com.cortes.combat.core.weapon.Hand hand) {
+        if (hand == com.cortes.combat.core.weapon.Hand.OFF) {
+            player.getOffhandItem().hurtAndBreak(amount, player,
+                    p -> p.broadcastBreakEvent(net.minecraft.world.entity.EquipmentSlot.OFFHAND));
+        } else {
+            damageMainHand(player, amount);
+        }
+    }
+
+    /**
      * Damages the player's held item by {@code amount}, broadcasting the break in the
      * main hand if it snaps.
      */

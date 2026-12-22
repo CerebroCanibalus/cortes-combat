@@ -370,7 +370,8 @@ public final class CombatEngine {
         // the same way -- see `MaceSmash.Landing`. Created here, before the bodies are applied.
         MaceSmash.Landing smash = smashLanding(player, stats);
 
-        apply(player, target, stats, result, chargeRatio, smash, tuning, weapon, finisher);
+        apply(player, target, stats, result, chargeRatio, smash, tuning, weapon, finisher,
+                hand);
 
         // **La onda de filo NO se dispara acá, a propósito.** Este método corre dos veces para un
         // solo tajo cuando la ventana de coyote confirma el golpe diferido, así que dispararla acá
@@ -396,7 +397,8 @@ public final class CombatEngine {
                 AttackResult otherResult = DamageResolver.resolve(base, stats.charge(),
                         stats.profile(), chargeRatio, streak, player.fallDistance, density,
                         enchantBonus(player, weapon, other, source, base), tuning);
-                apply(player, other, stats, otherResult, chargeRatio, smash, tuning, weapon, false);
+                apply(player, other, stats, otherResult, chargeRatio, smash, tuning, weapon, false,
+                        hand);
                 landed++;
             }
             debug(player, "area: " + landed + "/" + extra + " objetivos extra (tope "
@@ -488,7 +490,8 @@ public final class CombatEngine {
 
     private static void apply(Player player, Entity target, WeaponStats stats,
                               AttackResult result, float chargeRatio, MaceSmash.Landing smash,
-                              WarhammerTuning tuning, ItemStack weapon, boolean finisher) {
+                              WarhammerTuning tuning, ItemStack weapon, boolean finisher,
+                              Hand hand) {
         // Read before the hit: afterwards a dead mob reads 0 health and there is no way to tell
         // "the swing killed it" from "the swing finished it off". Only a living thing has health
         // to read, and only a living thing can be in the cone to be hit, so the cast is safe
@@ -629,7 +632,7 @@ public final class CombatEngine {
                 // point per landed hit for every weapon, which is vanilla's sword rule generalised,
                 // and per HIT rather than per swing so the sabre's double cut is paid for twice:
                 // it lands twice.
-                com.cortes.combat.platform.ItemDamage.damageMainHand(player, 1);
+                com.cortes.combat.platform.ItemDamage.damage(player, 1, hand);
                 // The knockback goes on the first cut only. Twice the push would throw a mob
                 // across the room, and a second cut that shoves is not a second cut.
                 if (i == 0) {

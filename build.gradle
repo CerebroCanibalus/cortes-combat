@@ -702,6 +702,7 @@ if (!mc121) {
                 'com/cortes/combat/attack/HoeRebalance.java',
                 'com/cortes/combat/attack/MaceRebalance.java',
                 'com/cortes/combat/attack/AxeRebalance.java',
+    'com/cortes/combat/attack/ShovelRebalance.java',
                 'com/cortes/combat/attack/MaceSmash.java',
                 'com/cortes/combat/core/crafting/ShiftableShapedRecipe.java',
                 // La receta de herreria del kit: `SmithingRecipeInput` y los codecs de receta son

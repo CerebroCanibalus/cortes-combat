@@ -320,6 +320,9 @@ public class CortesItemTagProvider extends IntrinsicHolderTagsProvider<Item> {
         // la maza y la pala entran por ahi sin nombrarlas dos veces.
         tag(shove).addTag(ItemTags.AXES);
         tag(shove).addTag(blunt);
+        // **Y los guanteletes entran al empuje**: Knockback es el encantamiento generico
+        // que mejor les queda ademas de durabilidad y dano; van por su tag de molde. (o_o)
+        tag(shove).addTag(own("profile/guantes"));
 
         // **Y cada clase se COMPLETA con los tags de vanilla que su encantamiento ya tenia.**
         //

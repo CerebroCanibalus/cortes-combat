@@ -40,7 +40,7 @@ class WeaponWearTest {
     void aLandedHitWearsTheWeapon() {
         String engine = read();
 
-        assertTrue(engine.contains("ItemDamage.damageMainHand(player, 1)"),
+        assertTrue(engine.contains("ItemDamage.damage(player, 1, hand)"),
                 "**`CombatEngine` tiene que desgastar el arma en cada golpe que aterriza.** "
                         + "Vanilla lo hace en `Item.postHurtEnemy`, que vive en el item, y este "
                         + "mod reemplaza el flujo de ataque entero -- asi que ese camino nunca "
@@ -49,9 +49,11 @@ class WeaponWearTest {
                         + "baje: se ve bien desde todos los lados menos desde 'pega cien veces y "
                         + "contá'");
 
-        assertTrue(readItemDamage().contains("EquipmentSlot.MAINHAND"),
-                "y sobre la mano principal, que es lo que vanilla pasa: la durabilidad del arma "
-                        + "que se esta usando, no la de otra cosa");
+        assertTrue(readItemDamage().contains("EquipmentSlot.MAINHAND")
+                        && readItemDamage().contains("EquipmentSlot.OFFHAND")
+                        && readItemDamage().contains("Hand.OFF"),
+                "y sobre la mano que golpeo: la main por defecto y la OFFHAND en un duelo, porque "
+                        + "el arma de la izquierda tambien se gasta");
     }
 
     private static String read() {

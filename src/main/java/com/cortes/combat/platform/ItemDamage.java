@@ -14,6 +14,24 @@ public final class ItemDamage {
     }
 
     /**
+     * Damages the item of the hand that threw the hit by {@code amount}, broadcasting the
+     * break in that same hand if it snaps. (o_o)
+     *
+     * <p><b>La mano es la del golpe, no la del boton.</b> El duelo pega con las dos manos y cada
+     * arma tiene que pagar su propio golpe: desgastar siempre la main dejaba a la offhand con la
+     * barra intacta para siempre.</p>
+     */
+    public static void damage(net.minecraft.world.entity.player.Player player, int amount,
+                              com.cortes.combat.core.weapon.Hand hand) {
+        if (hand == com.cortes.combat.core.weapon.Hand.OFF) {
+            player.getOffhandItem().hurtAndBreak(amount, player,
+                    net.minecraft.world.entity.EquipmentSlot.OFFHAND);
+        } else {
+            damageMainHand(player, amount);
+        }
+    }
+
+    /**
      * Damages the player's held item by {@code amount}, broadcasting the break in the
      * main hand if it snaps.
      */
