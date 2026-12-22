@@ -45,7 +45,18 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * se redirigen: devolver {@code false} con una ballesta en cada mano deja la seleccion en
  * {@code RENDER_BOTH_HANDS} sin nombrar el enum, que es paquete-privado en las dos patas. (o_o)</p>
  */
-@Mixin(ItemInHandRenderer.class)
+/**
+ * Prioridad BAJA a propósito: ante un conflicto de {@code @Redirect} gana el mixin de otro mod
+ * y el nuestro se saltea sin romper el arranque -- los cuatro redirects de acá son
+ * {@code require = 0} justamente por eso. Un mod de viewmodel instalado es intencionalidad del
+ * jugador: reemplaza el sistema, no lo pelea. (o_o)
+ *
+ * <p><b>500 se midió, no se dedujo.</b> Con 1500 el nuestro aplicaba primero y Punchy quedaba
+ * sin target (su {@code require} default tumbaba el cliente); con 500 Punchy aplica primero y
+ * el nuestro se saltea. En esta pila la prioridad MAYOR se aplica primero, al revés de lo que
+ * dice el javadoc de {@code Mixin#priority}.</p>
+ */
+@Mixin(value = ItemInHandRenderer.class, priority = 500)
 public abstract class CrossbowHoldMixin {
 
     @Redirect(method = "renderArmWithItem", require = 0,

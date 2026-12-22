@@ -39,7 +39,10 @@ class GloveWornWiringTest {
                 "GloveInHandLayerMixin.java");
         assertTrue(Files.isRegularFile(mixin), "falta el mixin del guante en la mano");
         String body = code(mixin.toString());
-        assertTrue(body.contains("@Mixin(ItemInHandLayer.class)"),
+        // La forma exacta de la anotacion cambia (la prioridad 1500 es parte del arreglo de
+        // convivencia con mods de viewmodel), lo que no cambia es el objetivo. (o_o)
+        assertTrue(body.contains("@Mixin(ItemInHandLayer.class)")
+                        || body.contains("@Mixin(value=ItemInHandLayer.class,priority="),
                 "el mixin no apunta a la capa que dibuja el item en la mano");
         assertTrue(body.contains("renderArmWithItem"), "el punto de inyeccion no es el de la mano");
         // **No estatico**: Forge 1.20.1 trae Mixin 0.8.5 y ahi el handler de un @Redirect tiene

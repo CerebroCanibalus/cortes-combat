@@ -31,7 +31,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * the end of {@code startAttack}, behind {@code ClientHooks#onClickInput}, which is why the
  * input handler plays the local one itself.</p>
  */
-@Mixin(Minecraft.class)
+/**
+ * Prioridad 500: los mixins de otros mods se aplican antes que el nuestro (medido: en esta pila
+ * la prioridad mayor se aplica primero), y eso importa acá porque el de Punchy registra el gesto
+ * de ataque en HEAD de {@code startAttack}. Si nosotros cancelamos primero, su tracker nunca ve
+ * el ataque, no anima, y el arma queda en idle al golpear mientras minar (otro camino) sí se
+ * mueve. Cedemos el orden y seguimos cancelando el ataque vanilla: el gesto se registra, el
+ * golpe es nuestro. (o_o)
+ */
+@Mixin(value = Minecraft.class, priority = 500)
 public abstract class MinecraftAttackMixin {
 
     @Inject(require = 1, method = "startAttack", at = @At("HEAD"), cancellable = true)

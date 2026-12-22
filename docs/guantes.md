@@ -257,3 +257,25 @@ vanilla. El *gameplay* no se toca (es client-side), y **no hay crash**.
 - [ ] Con Punchy **encendido**: no hay crash, no hay dos brazos, el guante se ve como ítem en su
       mano, y el log avisa una sola vez.
 - [ ] El resto del mod (combate, HUD, red) no cambia: es client-side.
+
+## Punchy y el viewmodel ajeno (2026-12-22, verificado en el cliente de dev)
+
+- **El conflicto real era un crash y se arreglo cediendo**: `CrossbowHoldMixin` y
+  `GloveInHandLayerMixin` redirigen llamadas que Punchy tambien redirige. Gana el mixin que se
+  aplica primero y el que pierde se saltea: si perdia Punchy, su `require` default tumbaba el
+  cliente. Nuestra prioridad de mixin paso a **500** (medido: en esta pila la prioridad mayor se
+  aplica primero, al reves del javadoc de Mixin) y nuestros redirects ya eran `require = 0`.
+- **Primera persona**: Punchy envuelve y cancela `renderArmWithItem`, asi que nuestro seam no
+  corre y sus animaciones ganan. Es lo que se quiere: el jugador lo instalo. No hay doble
+  animacion ni doble brazo.
+- **Excepcion por item**: Punchy no tiene animaciones por item salvo su **blacklist**
+  (`PunchyConfig.isItemBlacklisted`): un item listado ahi vuelve al camino vanilla y entonces
+  nuestra pose corre. El matcher acepta glob (`*`, `?`) y una entrada sin path cubre todo el
+  namespace, asi que `cortescombat` (o `cortescombat:`) en la blacklist devuelve nuestras
+  animaciones por familia de un saque. Es la via soportada para nuestras armas.
+- **Disparo/carga (arco, ballesta, arcabuz)**: en primera persona las dibuja Punchy mientras la
+  mano este en uso; nuestros hooks de mecanica (carga, disparo) son server-side y no se tocan.
+  En tercera persona Punchy inyecta en `LivingEntityRenderer#render`, despues de nuestro
+  `setupAnim`, asi que tambien gana donde anima.
+- **Aviso**: `ViewmodelOwner` escribe una linea una sola vez por sesion cuando el seam no corre
+  mientras hay un item en la mano. Detecta el resultado, no al mod.

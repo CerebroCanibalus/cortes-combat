@@ -67,7 +67,13 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * esta ruta y no una capa propia. El {@code display} de tercera persona del modelo queda en
  * identidad -- si empujara, volveria a flotar. (^_^)</p>
  */
-@Mixin(ItemInHandLayer.class)
+/**
+ * Prioridad 500: ante un conflicto de {@code @Redirect} gana el mixin de otro mod y el nuestro
+ * se saltea sin romper el arranque -- el redirect de acá es {@code require = 0} por eso. Un mod
+ * de viewmodel instalado es intencionalidad del jugador. En esta pila la prioridad mayor se
+ * aplica primero (medido; ver {@code CrossbowHoldMixin}). (o_o)
+ */
+@Mixin(value = ItemInHandLayer.class, priority = 500)
 public abstract class GloveInHandLayerMixin {
 
     /**

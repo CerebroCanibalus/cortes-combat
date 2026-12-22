@@ -49,6 +49,8 @@ public final class ClientTasks {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         announceFlagsOnce();
+        // Aviso unico si otro mod se queda con el viewmodel de primera persona. (o_o)
+        ViewmodelOwner.tick(Minecraft.getInstance());
         // Ahead of the feedback tick, so a flash that arrived this tick is already counted as
         // one tick old and decays on schedule rather than sitting at full strength for an extra
         // frame.

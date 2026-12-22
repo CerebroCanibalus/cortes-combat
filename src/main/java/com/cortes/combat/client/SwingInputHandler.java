@@ -557,13 +557,18 @@ public final class SwingInputHandler {
         lastAnnouncedHand = strike;
         if (strike == com.cortes.combat.core.weapon.Hand.OFF) {
             OffhandViewModel.onStrike(charge, interval);
-            if (!OffhandViewModel.ownsSwing(player.getOffhandItem())) {
+            if (!OffhandViewModel.ownsSwing(player.getOffhandItem())
+                    || ViewmodelOwner.foreignOwnsTheHand()) {
                 player.swing(InteractionHand.OFF_HAND);
             }
             return;
         }
         ItemViewModel.onStrike(charge, interval);
-        if (!ItemViewModel.ownsSwing(player.getMainHandItem())) {
+        // **Y el swing de vanilla también cuando el viewmodel no dibuja**: con otro mod de
+        // reanimación instalado, el perfil "es dueño" del tajo pero la animación nuestra está
+        // cancelada; sin el swing de vanilla el arma queda en idle. Ver `ViewmodelOwner`. (o_o)
+        if (!ItemViewModel.ownsSwing(player.getMainHandItem())
+                || ViewmodelOwner.foreignOwnsTheHand()) {
             player.swing(InteractionHand.MAIN_HAND);
         }
     }
@@ -713,7 +718,8 @@ public final class SwingInputHandler {
         // to contribute nothing to the viewmodel. Now it does, so the test is gone: a profile that
         // draws its own strike must not also get vanilla's underneath it, or the two play at
         // different lengths and the item looks like it is being dragged.
-        if (!ItemViewModel.ownsSwing(player.getMainHandItem())) {
+        if (!ItemViewModel.ownsSwing(player.getMainHandItem())
+                || ViewmodelOwner.foreignOwnsTheHand()) {
             player.swing(InteractionHand.MAIN_HAND);
         }
         predictedTicks = 0;
