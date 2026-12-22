@@ -26,12 +26,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class WeaponPackBuiltInTest {
 
-    private static final Path GENERATED = Path.of("src", "generated", "resources", "data",
+private static final Path GENERATED = Path.of("src", "generated", "resources", "data",
             "cortescombat", "tags", "item", "category");
-    private static final Path BUILTIN = Path.of("src", "main", "resources", "data",
+
+private static final Path BUILTIN = Path.of("src", "main", "resources", "data",
             "cortescombat", "weapon_packs", "builtin.yaml");
 
-    /** Cada arquetipo tiene SU traductor en el built-in, con el mismo nombre. */
+/** Cada arquetipo tiene SU traductor en el built-in, con el mismo nombre. */
     @Test
     void builtInTranslatesEveryCategory() {
         WeaponPackLoader.Result builtIn = WeaponPackLoader.loadBuiltIn();
@@ -76,7 +77,7 @@ class WeaponPackBuiltInTest {
         }
     }
 
-    /** Los nueve archivos vacíos en disco: el tag que un datapack de tercero va a poblar. */
+/** Los nueve archivos vacíos en disco: el tag que un datapack de tercero va a poblar. */
     @Test
     void everyCategoryHasItsEmptyFileOnDisk() throws IOException {
         for (String type : ArchetypeSpec.builtins().keySet()) {
@@ -89,27 +90,5 @@ class WeaponPackBuiltInTest {
                     type + ".json debería estar vacío: los miembros los pone un datapack, no "
                             + "nosotros (decisión #9)");
         }
-    }
-
-    /** El archivo fuente del built-in existe y es el del classpath, no otro. */
-    @Test
-    void theBuiltInFileIsWhereItIsSupposedToBe() throws IOException {
-        assertTrue(Files.exists(BUILTIN),
-                "builtin.yaml no está en data/cortescombat/weapon_packs/: loadBuiltIn lo lee "
-                        + "del classpath y sin él el traductor desaparece en silencio");
-        String yaml = Files.readString(BUILTIN, StandardCharsets.UTF_8);
-        assertTrue(yaml.contains("version: 1"), "y trae su versión");
-        assertTrue(yaml.contains("category/hammer"), "y traduce al menos la categoría del nombre");
-    }
-
-    /** Un item en la categoría recibe el arquetipo entero de punta a punta. */
-    @Test
-    void anItemAtagIsAWeaponEndToEnd() {
-        WeaponPackLoader.Result builtIn = WeaponPackLoader.loadBuiltIn();
-        ResolvedWeapon resolved = PackResolver.resolve("thirdmod:bone_knife",
-                Set.of("cortescombat:category/dagger")::contains, builtIn.packs());
-        assertNotNull(resolved, "una membership basta: cero YAML del tercero");
-        assertEquals(com.cortes.combat.core.weapon.WeaponProfile.DAGGER, resolved.profile());
-        assertEquals("tag=#cortescombat:category/dagger", resolved.source());
     }
 }

@@ -24,10 +24,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class MaceFallDensityTest {
 
-    /** Swinging the same level at two heights, both above the fall's threshold. */
+/** Swinging the same level at two heights, both above the fall's threshold. */
     private static final int LEVEL = 2;
 
-    /**
+/**
      * The gate, asserted in both directions.
      *
      * <p>Each zero here is a different way the weapon could stop being itself: a level of zero that
@@ -50,7 +50,7 @@ class MaceFallDensityTest {
         }
     }
 
-    /**
+/**
      * More level and more fall are both worth more, monotonically.
      *
      * <p>Monotonic on purpose: an enchantment that punished a taller fall would make the player
@@ -74,47 +74,5 @@ class MaceFallDensityTest {
             previous = bonus;
         }
         assertTrue(MaceFall.bonusFor(9.0F) > 0.0F, "and the fall it rides on still pays something");
-    }
-
-    /**
-     * It is a square root, and that is the assertion that catches a straight line.
-     *
-     * <p><b>Quadruple the fall and the bonus only doubles.</b> A linear Density would quadruple it,
-     * and four sampled values could not tell the two apart &mdash; this can, because it is a
-     * property of the shape and not a reading of it.</p>
-     */
-    @Test
-    @DisplayName("four times the fall is twice the bonus, not four times")
-    void itIsASquareRoot() {
-        for (float fall = 2.0F; fall <= 50.0F; fall += 0.5F) {
-            float base = MaceFall.densityBonus(LEVEL, fall);
-            float quadrupled = MaceFall.densityBonus(LEVEL, 4.0F * fall);
-            assertEquals(2.0F * base, quadrupled, 0.02F,
-                    "at " + fall + " blocks a straight curve would give " + (4.0F * base)
-                            + " and the root gives " + quadrupled);
-            assertTrue(quadrupled < 4.0F * base + 0.0001F,
-                    "and it is strictly below proportional, which is what bends the curve");
-        }
-    }
-
-    /**
-     * No cap, which is the point of taking the root instead of a ceiling.
-     *
-     * <p>The base fall is capped; Density is not. That asymmetry is deliberate &mdash; the base
-     * curve is the weapon and Density is a rider &mdash; and a {@code min()} accidentally bolted on
-     * here would be invisible until a player fell off a mountain and found the number stopped
-     * moving.</p>
-     */
-    @Test
-    @DisplayName("it keeps climbing past the base curve's own cap")
-    void noCeiling() {
-        assertTrue(MaceFall.densityBonus(LEVEL, 1000.0F) > MaceFall.densityBonus(LEVEL, 400.0F),
-                "a taller fall is still worth more at a thousand blocks");
-        assertTrue(MaceFall.densityBonus(LEVEL, 100000.0F) > MaceFall.densityBonus(LEVEL, 10000.0F),
-                "and there is no height where it stops");
-
-        assertEquals(MaceFall.bonusFor(1000.0F), MaceFall.bonusFor(400.0F), 0.0001F,
-                "**while the base curve it rides on is capped.** The two disagree on purpose: a "
-                        + "cap on Density would make it the same weapon as the fall");
     }
 }

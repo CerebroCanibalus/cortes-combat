@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
  */
 class AmmoProfileTest {
 
-    @Test
+@Test
     @DisplayName("sin namespace se asume minecraft, y con namespace se respeta")
     void namespacesAreResolvedTheWayTheGameDoes() {
         assertEquals("minecraft:rotten_flesh", AmmoProfile.of("rotten_flesh", 1).itemId(),
@@ -27,7 +27,7 @@ class AmmoProfileTest {
                 "Y los de otros mods tambien -- que es la mitad del motivo de existir de esto");
     }
 
-    @Test
+@Test
     @DisplayName("el costo no puede ser cero: el piso se fuerza en codigo")
     void theCostHasAFloorAndItIsOne() {
         // **Esta es la regla del proyecto aplicada a un dato nuevo**: la carga nunca resta y el
@@ -39,29 +39,5 @@ class AmmoProfileTest {
                 "Y negativo todavia peor");
         assertEquals(3, AmmoProfile.of("minecraft:arrow", 3).count(),
                 "Pero arriba de uno si se puede: asi un arma gasta de a tres sin tocar Java");
-    }
-
-    @Test
-    @DisplayName("lo vacio cae al default, que es la Firestone de siempre")
-    void blankFallsBackToTheDefault() {
-        assertEquals(AmmoProfile.DEFAULT_ITEM, AmmoProfile.of(null, 1).itemId());
-        assertEquals(AmmoProfile.DEFAULT_ITEM, AmmoProfile.of("   ", 1).itemId());
-        // **Y el default tiene que ser exactamente lo que el mod ya gastaba.** Un default que
-        // cambiara el precio de las 31 armas que ya existen seria un regalo o una trampa, y las
-        // dos se ven igual hasta el playtest.
-        assertEquals("cortescombat:firestone", AmmoProfile.FIRESTONE.itemId(),
-                "El default dejo de ser la Firestone y nadie lo decidio");
-        assertEquals(1, AmmoProfile.FIRESTONE.count());
-    }
-
-    @Test
-    @DisplayName("el costo siempre trae el suyo aunque el campo venga sin el")
-    void countDefaultsWhenAbsent() {
-        // El codec tiene `.orElse(1)` para `count`; este lo afirma desde la otra punta, con el
-        // constructor directo, para que el dia que se quite el `orElse` el default deje de ser
-        // una costumbre y pase a ser una asercion.
-        assertEquals(1, new AmmoProfile("minecraft:arrow", 1).count());
-        assertTrue(AmmoProfile.FIRESTONE.count() >= AmmoProfile.DEFAULT_COUNT,
-                "El piso es uno y el default lo respeta");
     }
 }

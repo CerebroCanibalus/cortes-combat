@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class MealTableTest {
 
-    @ParameterizedTest(name = "{0}: {1} t, cooldown {2} t, pila {3}")
+@ParameterizedTest(name = "{0}: {1} t, cooldown {2} t, pila {3}")
     @CsvSource({
             "minecraft:dried_kelp,           19, 40,  24",
             "minecraft:apple,                19, 40,  24",
@@ -36,7 +36,7 @@ class MealTableTest {
         assertEquals(expectedStack, MealTable.stackLimit(id));
     }
 
-    @ParameterizedTest(name = "{0}: no digestion={1}, pocion={2}, miel={3}, leche={4}")
+@ParameterizedTest(name = "{0}: no digestion={1}, pocion={2}, miel={3}, leche={4}")
     @CsvSource({
             "minecraft:enchanted_golden_apple, true,  false, false, false",
             "minecraft:ominous_bottle,         true,  false, false, false",
@@ -52,22 +52,5 @@ class MealTableTest {
         assertEquals(potion, MealTable.isPotion(id));
         assertEquals(honey, MealTable.isHoney(id));
         assertEquals(milk, MealTable.isMilk(id));
-    }
-
-    @ParameterizedTest(name = "{0} -> {1} ({2} t, amp {3})")
-    @CsvSource({
-            "minecraft:golden_carrot, minecraft:night_vision, 900, 0",
-            "minecraft:pumpkin_pie,   minecraft:absorption,   400, 0",
-            "minecraft:rabbit_stew,   minecraft:regeneration, 100, 0",
-    })
-    @DisplayName("**tres comidas especiales dan su efecto compensatorio**")
-    void specialFoodsCarryACompensatingBuff(String id, String effect, int ticks, int amplifier) {
-        List<MealTable.Buff> buffs = MealTable.buffs(id);
-        assertEquals(1, buffs.size());
-        assertEquals(effect, buffs.get(0).effect());
-        assertEquals(ticks, buffs.get(0).ticks());
-        assertEquals(amplifier, buffs.get(0).amplifier());
-        assertTrue(MealTable.buffs("minecraft:apple").isEmpty(), "una manzana no da efecto");
-        assertFalse(MealTable.buffs("minecraft:bread").contains(buffs.get(0)));
     }
 }

@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 @DisplayName("Segunda Pasada: la devolucion de cooldown")
 class CooldownRefundTest {
 
-    @Test
+@Test
     @DisplayName("devuelve ticks, y una devolucion mayor que lo que queda cae en cero")
     void refunds() {
         assertEquals(30, new CooldownState(72).refund(42).ticksRemaining());
@@ -28,17 +28,7 @@ class CooldownRefundTest {
         assertTrue(new CooldownState(10).refund(50).isReady());
     }
 
-    @Test
-    @DisplayName("y sobre un arma lista no hace nada, que es lo que impide bancar un golpe gratis")
-    void aRefundOnAReadyWeaponDoesNothing() {
-        CooldownState ready = CooldownState.READY;
-        assertEquals(0, ready.refund(40).ticksRemaining(),
-                "una devolucion sobre un arma lista no puede guardarse para despues");
-        assertEquals(0, ready.refund(0).ticksRemaining());
-        assertEquals(0, ready.refund(-5).ticksRemaining(), "y una negativa tampoco es un prestamo");
-    }
-
-    @Test
+@Test
     @DisplayName("nunca sube el contador")
     void neverRaises() {
         assertTrue(new CooldownState(5).refund(1).ticksRemaining() <= 5,

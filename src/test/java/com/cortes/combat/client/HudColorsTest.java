@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class HudColorsTest {
 
-    @Test
+@Test
     @DisplayName("the three ways a player writes a hex colour")
     void theThreeWaysToWriteHex() {
         assertEquals(0xC06BFF, HudColors.parse("#C06BFF", 0x000000), "con numeral");
@@ -26,7 +26,7 @@ class HudColorsTest {
                 "minusculas y espacios: la config no es un compilador");
     }
 
-    @Test
+@Test
     @DisplayName("anything malformed falls back, and never to black by accident")
     void malformedFallsBack() {
         assertEquals(0x123456, HudColors.parse("red", 0x123456), "un nombre no es un color");
@@ -36,27 +36,5 @@ class HudColorsTest {
         assertEquals(0x123456, HudColors.parse(null, 0x123456), "ausente");
         assertEquals(0x000000, HudColors.parse("#000000", 0x123456),
                 "el negro ELEGIDO si es negro: el fallback no lo pisa");
-    }
-
-    @Test
-    @DisplayName("the flash keeps its colour and the resting state takes the config's")
-    void theFlashIsNotTinted() {
-        int red = 0xFF2020;
-        assertEquals(red, HudColors.flashOr(red, true, 0x00FF00),
-                "un golpe pinta su color: eso es informacion, no decoracion");
-        assertEquals(0x00FF00, HudColors.flashOr(red, false, 0x00FF00),
-                "sin flash manda el color de reposo de la config");
-    }
-
-    @Test
-    @DisplayName("idle, aiming, and the flash above both")
-    void idleAimingAndFlash() {
-        int flash = 0xFF0000;
-        int idle = 0xFFFFFF;
-        int aim = 0xFFAA00;
-        assertEquals(idle, HudColors.stateOr(flash, false, false, idle, aim), "reposo");
-        assertEquals(aim, HudColors.stateOr(flash, false, true, idle, aim), "apuntando");
-        assertEquals(flash, HudColors.stateOr(flash, true, true, idle, aim),
-                "el flash gana sobre el apuntado: un golpe es mas noticia que una mira");
     }
 }

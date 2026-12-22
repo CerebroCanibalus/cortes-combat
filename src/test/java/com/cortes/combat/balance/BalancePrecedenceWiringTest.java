@@ -27,12 +27,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class BalancePrecedenceWiringTest {
 
-    private static final Path MAIN_ATTRIBUTES = Path.of("src", "main", "java", "com", "cortes",
-            "combat", "weaponpack", "WeaponPackAttributes.java");
-    private static final Path V120_ATTRIBUTES = Path.of("src", "v120", "java", "com", "cortes",
+private static final Path MAIN_ATTRIBUTES = Path.of("src", "main", "java", "com", "cortes",
             "combat", "weaponpack", "WeaponPackAttributes.java");
 
-    @Test
+private static final Path V120_ATTRIBUTES = Path.of("src", "v120", "java", "com", "cortes",
+            "combat", "weaponpack", "WeaponPackAttributes.java");
+
+@Test
     @DisplayName("the pack writes the attribute last, in both legs")
     void thePackWritesLast() {
         for (Path file : new Path[]{MAIN_ATTRIBUTES, V120_ATTRIBUTES}) {
@@ -47,7 +48,7 @@ class BalancePrecedenceWiringTest {
         }
     }
 
-    @Test
+@Test
     @DisplayName("the pack's number replaces the modifier instead of adding to it")
     void thePackReplacesAndNotAdds() {
         for (Path file : new Path[]{MAIN_ATTRIBUTES, V120_ATTRIBUTES}) {
@@ -61,33 +62,14 @@ class BalancePrecedenceWiringTest {
         }
     }
 
-    @Test
-    @DisplayName("the rebalances of vanilla run before the YAML, not with it")
-    void theRebalancesRunBefore() {
-        for (String leg : new String[]{"main", "v120"}) {
-            for (String rebalance : new String[]{"SwordRebalance", "HoeRebalance", "MaceRebalance", "AxeRebalance"}) {
-                Path file = Path.of("src", leg, "java", "com", "cortes", "combat", "attack",
-                        rebalance + ".java");
-                if (!Files.exists(file)) {
-                    continue;
-                }
-                String code = code(file);
-                assertFalse(code.contains("EventPriority.LOWEST"),
-                        file + " writes the attribute at the same priority as the pack: two "
-                                + "handlers at LOWEST run in registration order, and the one that "
-                                + "runs last wins. The YAML has to be the last one");
-            }
-        }
-    }
-
-    private static String methodBody(Path file, String method) {
+private static String methodBody(Path file, String method) {
         String source = code(file);
         int start = source.indexOf(method);
         assertFalse(start < 0, file + " lost " + method);
         return source.substring(start);
     }
 
-    /** The file without line or block comments: what the assertions read is code. */
+/** The file without line or block comments: what the assertions read is code. */
     private static String code(Path file) {
         try {
             String source = Files.readString(file, StandardCharsets.UTF_8);

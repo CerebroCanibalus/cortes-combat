@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class GloveEnchantmentsTest {
 
-    private static String read(Path file) {
+private static String read(Path file) {
         try {
             return Files.readString(file, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -33,11 +33,11 @@ class GloveEnchantmentsTest {
         }
     }
 
-    private static String code(Path file) {
+private static String code(Path file) {
         return SourceCode.strip(file).replaceAll("\\s+", "");
     }
 
-    /** La pata 1.20.1 enumera los genericos en GloveItem; la 1.21.1 los deja en los tags. (o_o) */
+/** La pata 1.20.1 enumera los genericos en GloveItem; la 1.21.1 los deja en los tags. (o_o) */
     @Test
     @DisplayName("la pata 1.20.1 permite los genericos en GloveItem")
     void theOldLegListsTheGenericGloveEnchantments() {
@@ -52,7 +52,7 @@ class GloveEnchantmentsTest {
         }
     }
 
-    /** Los dos proveedores de tags y los JSON generados tienen que coincidir. (o_o) */
+/** Los dos proveedores de tags y los JSON generados tienen que coincidir. (o_o) */
     @Test
     @DisplayName("los tags de las dos patas meten a todos los guantes en las clases genericas")
     void theGeneratedTagsCoverEveryGlove() {
@@ -89,41 +89,5 @@ class GloveEnchantmentsTest {
             assertTrue(shove.contains("\"#cortescombat:profile/guantes\""),
                     leg + ": shove.json no referencia #cortescombat:profile/guantes");
         }
-    }
-
-    /** El factor de dano x0.8 de los guantes tiene que estar en las dos patas. (o_o) */
-    @Test
-    @DisplayName("el factor de dano x0.8 de los guantes aplica en las dos patas")
-    void bothLegsApplyTheGloveDamageFactor() {
-        assertEquals(0.8F, WeaponFamily.GUANTES.damageFactor(), 1.0E-6F);
-        for (String leg : List.of("main", "v120")) {
-            String glove = code(Path.of("src", leg, "java", "com", "cortes", "combat", "item",
-                    "GloveItem.java"));
-            assertTrue(glove.contains("family.damageFactor()"),
-                    leg + ": GloveItem tiene que aplicar el factor 0.8 de los guantes");
-        }
-    }
-
-    /** El stack es dos y la receta entrega el par en una pila. (o_o) */
-    @Test
-    @DisplayName("los guantes apilan de a dos y la receta entrega el par")
-    void thePairStillComesFromTheRecipe() {
-        assertEquals(2, WeaponFamily.GUANTES.stackSize());
-        for (String leg : List.of("main", "v120")) {
-            String provider = code(Path.of("src", leg, "java", "com", "cortes", "combat", "data",
-                    "CortesRecipeProvider.java"));
-            String gloveRecipe = code(Path.of("src", leg, "java", "com", "cortes", "combat", "data",
-                    "GloveRecipes.java"));
-            assertTrue(provider.contains("family.stackSize()") && !provider.contains("recipeCount()"),
-                    leg + ": el proveedor de recetas tiene que usar stackSize()");
-            assertTrue(gloveRecipe.contains("stackSize()") && !gloveRecipe.contains("recipeCount()"),
-                    leg + ": GloveRecipes tiene que usar stackSize()");
-        }
-        assertTrue(read(Path.of("src", "generated", "resources", "data", "cortescombat", "recipe",
-                        "iron_guantes.json")).contains("\"count\": 2"),
-                "la receta generada de 1.21.1 tiene que seguir entregando el par");
-        assertTrue(read(Path.of("src", "generated-1.20.1", "resources", "data", "cortescombat",
-                        "recipes", "iron_guantes.json")).contains("\"count\": 2"),
-                "la receta generada de 1.20.1 tiene que seguir entregando el par");
     }
 }

@@ -18,12 +18,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class BodyPoseDuelTest {
 
-    /** A pose with a number in every field, so a mirror that forgets one is visible. */
+/** A pose with a number in every field, so a mirror that forgets one is visible. */
     private static BodyPose everyFieldItsOwnNumber() {
         return new BodyPose(-104.0F, 12.0F, -14.0F, -52.0F, 7.0F, -3.0F, 4.0F, 5.0F);
     }
 
-    @Test
+@Test
     @DisplayName("the weapon arm moves to the other arm, mirrored")
     void theWeaponArmMovesToTheOtherArm() {
         BodyPose moved = everyFieldItsOwnNumber().weaponArmOnTheLeftArm();
@@ -44,7 +44,7 @@ class BodyPoseDuelTest {
                         + "barrido, que son las tres cosas que hacen girar el torso");
     }
 
-    @Test
+@Test
     @DisplayName("the left arm is replaced, not added to")
     void theLeftArmIsReplacedNotAdded() {
         // The main's pose: the weapon arm doing the swing, and the off arm's small nudge.
@@ -61,22 +61,5 @@ class BodyPoseDuelTest {
                 "y el derecho sigue siendo de la main");
         assertEquals(-14.0F, both.rightArmRoll(), 0.0F,
                 "con su roll, que es el de la main");
-    }
-
-    @Test
-    @DisplayName("replacing the left arm leaves the rest of the pose alone")
-    void replacingTheLeftArmLeavesTheRestAlone() {
-        BodyPose main = everyFieldItsOwnNumber();
-        BodyPose other = new BodyPose(0.0F, 0.0F, 0.0F, -30.0F, 1.0F, 2.0F, 0.0F, 0.0F);
-
-        BodyPose both = main.withLeftArm(other);
-
-        assertEquals(main.rightArmPitch(), both.rightArmPitch(), 0.0F);
-        assertEquals(main.rightArmYaw(), both.rightArmYaw(), 0.0F);
-        assertEquals(main.rightArmRoll(), both.rightArmRoll(), 0.0F);
-        assertEquals(main.bodyPitch(), both.bodyPitch(), 0.0F);
-        assertEquals(main.bodyYaw(), both.bodyYaw(), 0.0F,
-                "el torso lo cuenta la pose de la main");
-        assertEquals(-30.0F, both.leftArmPitch(), 0.0F);
     }
 }

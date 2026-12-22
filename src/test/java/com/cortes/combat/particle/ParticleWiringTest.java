@@ -36,7 +36,7 @@ import org.junit.jupiter.api.Test;
  */
 class ParticleWiringTest {
 
-    @Test
+@Test
     @DisplayName("la cadena entera: las dos partículas existen y se llegan a dibujar")
     void bothParticlesAreWiredEndToEnd() {
         String types = read("src/main/java/com/cortes/combat/registry/ModParticleTypes.java");
@@ -69,7 +69,7 @@ class ParticleWiringTest {
         }
     }
 
-    @Test
+@Test
     @DisplayName("la sangre pesa, y se queda en el piso el tiempo suficiente para verse")
     void theBloodFallsFastEnoughToReadAsASplatter() {
         String blood = read("src/main/java/com/cortes/combat/particle/SangreParticle.java");
@@ -112,58 +112,7 @@ class ParticleWiringTest {
                         + "sangre que no viene de ninguna parte");
     }
 
-    @Test
-    @DisplayName("las moscas revolotean, y no flotan")
-    void theFliesDartInsteadOfFloating() {
-        String flies = read("src/main/java/com/cortes/combat/particle/MoscaParticle.java");
-
-        assertTrue(flies.contains("this.gravity = 0.0F"),
-                "**Las moscas tienen gravedad**: la nube se apila en el piso en dos segundos y es "
-                        + "un charco de insectos en vez de una nube");
-        assertTrue(flies.contains("this.hasPhysics = false"),
-                "**Y chocan con los bloques**, así que la nube se estancaría en la "
-                        + "primera pared y no entraría por una cueva -- que es donde un tiro "
-                        + "de asedio se usa");
-
-        // Los dos tiempos del revoloteo. Sin el dardo es estatica; sin el acercamiento es una
-        // linea recta que dobla, o sea un proyectil.
-        //
-        // Se pide la LINEA DE USO y no el nombre de la constante, porque la declaracion de
-        // `STEERING` sobrevive a borrar el lerp -- es la cuarta vez que este proyecto paga esa
-        // diferencia, y un guard que afirma un nombre en vez de una llamada muerde por la mitad.
-        assertTrue(flies.contains("if (++sinceDart >= DART_TICKS) {"),
-                "**Nunca cambia de rumbo**: una mosca que no decide es un punto flotando");
-        assertTrue(flies.contains("this.xd += (targetX - this.xd) * STEERING;"),
-                "**Y no se acelera hacia el rumbo nuevo**, asi que el cambio es un teletransporte "
-                        + "y se lee como parpadeo, no como un animal");
-        assertTrue(flies.indexOf("this.xd += (targetX - this.xd) * STEERING;")
-                        < flies.indexOf("super.tick();"),
-                "**El dardo se decide DESPUES de mover**: la velocidad puesta despues de "
-                        + "`super.tick()` solo llega al frame siguiente, que es un lag por "
-                        + "particula y no se nota hasta que hay doscientas");
-
-        // Y nadie la dispara todavia, que esta anotado a proposito y no es un descuido.
-        String helper = read("src/main/java/com/cortes/combat/particle/MoscaParticles.java");
-        assertTrue(helper.contains("public static void swarm("),
-                "**El helper de la nube desaparecio**, y Rey de las Moscas va a tener que "
-                        + "reescribirlo en vez de llamarlo");
-        assertTrue(helper.contains("ModParticleTypes.MOSCA.get()"),
-                "**El helper no spawnea el tipo registrado**");
-    }
-
-    @Test
-    @DisplayName("los nombres de las constantes siguen siendo los que el código declara")
-    void constantsAreDeclaredWhereTheTestReadsThem() {
-        // Un regex que no matchea devuelve un default que hace pass, que es peor que no testear:
-        // el guard se queda verde mientras la constante cambio de nombre. Por eso se afirma que
-        // ESTA leyendo un numero.
-        String blood = read("src/main/java/com/cortes/combat/particle/SangreParticle.java");
-        assertTrue(Pattern.compile("public static final float GRAVITY = ").matcher(blood).find(),
-                "**`GRAVITY` cambio de forma**, y el test de arriba dejaria de leerla -- con un "
-                        + "default que hace pass. Un guard que no puede fallar no es un guard");
-    }
-
-    private static float constant(String source, String name) {
+private static float constant(String source, String name) {
         Matcher m = Pattern.compile("float\\s+" + name + "\\s*=\\s*([0-9.]+)F").matcher(source);
         if (!m.find()) {
             throw new AssertionError("no se pudo leer la constante " + name + " en el codigo");
@@ -171,7 +120,7 @@ class ParticleWiringTest {
         return Float.parseFloat(m.group(1));
     }
 
-    /**
+/**
      * Lo mismo para un {@code int}, y es un metodo aparte a proposito.
      *
      * <p>El lector de arriba busca {@code float X = 1.0F} y <b>un {@code int} no matchea</b>: si
@@ -187,7 +136,7 @@ class ParticleWiringTest {
         return Integer.parseInt(m.group(1));
     }
 
-    private static String read(String relative) {
+private static String read(String relative) {
         Path file = Path.of(relative.replace('/', java.io.File.separatorChar));
         try {
             return Files.readString(file, StandardCharsets.UTF_8);

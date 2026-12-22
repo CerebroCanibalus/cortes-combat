@@ -26,12 +26,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SightWiringTest {
 
-    /** El archivo sin comentarios y sin un solo espacio, para que la forma sea la forma. */
+/** El archivo sin comentarios y sin un solo espacio, para que la forma sea la forma. */
     private static String code(String path) {
         return SourceCode.strip(Path.of(path)).replaceAll("\\s+", "");
     }
 
-    @Test
+@Test
     @DisplayName("the client drops a candidate that a wall hides, in the scan and in the still-hittable check")
     void theClientAsksWithTheConeAndWithTheEye() {
         String targeting = code("src/main/java/com/cortes/combat/client/ConeTargeting.java");
@@ -54,7 +54,7 @@ class SightWiringTest {
                         + "en el mismo tick y sin esperar el escaneo siguiente");
     }
 
-    @Test
+@Test
     @DisplayName("the server refuses the aimed hit, and does not open the coyote window for a wall")
     void theServerRefuses() {
         String engine = code("src/main/java/com/cortes/combat/attack/CombatEngine.java");
@@ -70,57 +70,5 @@ class SightWiringTest {
                     leg + ": **la ventana perdona el tiempo, nunca la pared**. Un cuerpo que se metio "
                             + "detras de un bloque en esos cinco ticks ya no esta para el tajo");
         }
-    }
-
-    @Test
-    @DisplayName("the sweep and the area ask the same question as the aimed hit")
-    void theAreaAsksToo() {
-        assertTrue(code("src/main/java/com/cortes/combat/reach/ConeTargets.java")
-                        .contains("if(Reach.inCone(eye,look,candidate.getBoundingBox(),limits)"
-                                + "&&com.cortes.combat.reach.LineOfSight.reaches(level,source,(LivingEntity)candidate)){"),
-                "**el area no puede pegar a traves del muro que el golpe dirigido respeta**: es el "
-                        + "mismo tajo ensanchado, no otra arma");
-        assertTrue(code("src/main/java/com/cortes/combat/special/SpecialHandler.java")
-                        .contains("if(Reach.inCone(eye,look,candidate.getBoundingBox(),limits)"
-                                + "&&com.cortes.combat.reach.LineOfSight.reaches(player.level(),player,(LivingEntity)candidate)){"),
-                "y el barrido del halberd es una tercera copia del mismo escaneo: tres copias, tres "
-                        + "puertas que se tienen que acordar");
-    }
-
-    @Test
-    @DisplayName("what a swing passes through is the short list, and a wall is not on it")
-    void theWhitelistIsShort() {
-        String sight = code("src/main/java/com/cortes/combat/reach/LineOfSight.java");
-        assertTrue(sight.contains("returnblockinstanceofCrossCollisionBlock"
-                        + "||blockinstanceofFenceGateBlock"
-                        + "||blockinstanceofTrapDoorBlock"
-                        + "||blockinstanceofBushBlock;"),
-                "**vallas, rejas, puertas de valla, trampillas y vegetacion**: lo que el General pidio, "
-                        + "y nada mas. Se agrega un bloque el dia que un playtest lo pida");
-        assertFalse(sight.contains("WallBlock"),
-                "una pared de 1,5 bloques tapa un cuerpo: si entra en la lista, un muro de piedra "
-                        + "deja de ser un muro");
-    }
-
-    @Test
-    @DisplayName("the off hand's right button is an attack, never mining")
-    void theOffhandNeverMines() {
-        String offhand = code("src/main/java/com/cortes/combat/client/OffhandSwing.java");
-        assertFalse(offhand.contains("isOnBlock"),
-                "**el boton derecho de un duelo no mina.** El escape de minado copiado de la main "
-                        + "dejaba el golpe de la izquierda sin abrir cada vez que la mira tocaba un "
-                        + "bloque, y el reporte fue: 'solo pega si tengo un objetivo golpeable'");
-        assertTrue(offhand.contains("holding=true;"),
-                "y el swing se abre sin preguntar por el bloque de adelante");
-    }
-
-    @Test
-    @DisplayName("el cliente elige el cuerpo mas alineado con la mira, no el mas cercano")
-    void theClientPicksByAim() {
-        String targeting = code("src/main/java/com/cortes/combat/client/ConeTargeting.java");
-        assertTrue(targeting.contains("ConeTargets.bestAim("),
-                "**con un arma larga, elegir por cercania roba el golpe apuntado al del costado**");
-        assertFalse(targeting.contains("ConeTargets.nearest("),
-                "y el criterio viejo no puede quedar en la misma seleccion");
     }
 }

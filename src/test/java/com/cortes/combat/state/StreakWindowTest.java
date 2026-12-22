@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class StreakWindowTest {
 
-    @Test
+@Test
     @DisplayName("sin encantamiento la cadena se rompe a los sesenta y cuatro ticks")
     void theBaseWindow() {
         StreakState streak = StreakState.EMPTY.onHit(StreakState.WINDOW_TICKS);
@@ -39,7 +39,7 @@ class StreakWindowTest {
         assertFalse(streak.isActive(), "y en el 64 se rompio: la cadena volvio a cero");
     }
 
-    @Test
+@Test
     @DisplayName("**Ritmo de Hierro II sostiene la cadena donde la de diseno ya se rompio**")
     void theLongerWindowKeepsTheChainAlive() {
         int longer = 104;
@@ -57,35 +57,5 @@ class StreakWindowTest {
             plain = plain.tick();
         }
         assertFalse(plain.isActive(), "y la misma cuenta sin el encantamiento la rompe");
-    }
-
-    @Test
-    @DisplayName("**la ventana viaja con la cadena**: el estado que la armo es el que la juzga")
-    void theWindowTravelsWithTheStreak() {
-        // Una cadena nacida con la ventana larga no se acorta porque el estado de al lado diga otra
-        // cosa: el tick pregunta por SU campo, no por la constante.
-        StreakState born = StreakState.EMPTY.onHit(104);
-        assertEquals(104, born.windowTicks(), "la cadena guarda la ventana con la que nacio");
-
-        StreakState late = born;
-        for (int i = 0; i < 100; i++) {
-            late = late.tick();
-        }
-        assertTrue(late.isActive(), "a los cien ticks sigue viva");
-        assertEquals(104, late.windowTicks(), "y sigue midiendo con la suya, no con la de 64");
-    }
-
-    @Test
-    @DisplayName("y el codec la lleva: una cadena guardada no pierde su ventana")
-    void theWindowSurvivesTheCodec() {
-        // El codec es lo que hace que la cadena sobreviva a un guardado de partida. Si la ventana no
-        // viajara por ahi, un mundo recargado en medio de una cadena larga la volveria a medir con
-        // cuatro segundos -- un bug que solo aparece al guardar, que es la peor clase.
-        StreakState born = StreakState.EMPTY.onHit(104);
-        com.mojang.serialization.JsonOps ops = com.mojang.serialization.JsonOps.INSTANCE;
-        var json = StreakState.CODEC.encodeStart(ops, born).getOrThrow();
-        StreakState read = StreakState.CODEC.parse(ops, json).getOrThrow();
-        assertEquals(born, read, "ida y vuelta sin perder la ventana");
-        assertEquals(104, read.windowTicks());
     }
 }

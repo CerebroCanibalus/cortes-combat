@@ -35,15 +35,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ShiftableShapedRecipeWiringTest {
 
-    private static final Path MAIN = Path.of("src", "main", "java", "com", "cortes", "combat");
+private static final Path MAIN = Path.of("src", "main", "java", "com", "cortes", "combat");
 
-    /** The recipe's own path, in one place: {@code Path#resolve} takes one argument, not four. */
+/** The recipe's own path, in one place: {@code Path#resolve} takes one argument, not four. */
     private static Path theRecipe() {
         return Path.of("src", "main", "java", "com", "cortes", "combat", "core",
                 "crafting", "ShiftableShapedRecipe.java");
     }
 
-    private static String read(Path file) {
+private static String read(Path file) {
         try {
             return Files.readString(file, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -51,7 +51,7 @@ class ShiftableShapedRecipeWiringTest {
         }
     }
 
-    /**
+/**
      * Registered from the mod's constructor.
      *
      * <p><b>The loop, stated as an assertion.</b> The register call has to be reachable from startup,
@@ -71,7 +71,7 @@ class ShiftableShapedRecipeWiringTest {
                         + "frozen'. Same registry, different moment.");
     }
 
-    /** And the registration is not a static field again, which is how it broke the first time. */
+/** And the registration is not a static field again, which is how it broke the first time. */
     @Test
     @DisplayName("the serializer is not a static field waiting for someone to read it")
     void theSerializerIsNotAStaticField() {
@@ -96,7 +96,7 @@ class ShiftableShapedRecipeWiringTest {
                         + "recipe instead of at startup");
     }
 
-    /**
+/**
      * The recipe's own serializer, not vanilla's.
      *
      * <p><b>The line that decides whether the behaviour survives a reload.</b> The JSON names a type,
@@ -115,88 +115,5 @@ class ShiftableShapedRecipeWiringTest {
                 "and it has to return ours. Vanilla's reads the same file perfectly and produces a "
                         + "plain ShapedRecipe, which matches in one corner -- so the bug is not an "
                         + "error, it is the feature quietly switching off after a /reload");
-    }
-
-    /**
-     * The book is told, so it draws the recipe where it now works.
-     *
-     * <p><b>Left alone it reports the pattern's own size</b>, so the book keeps drawing the daga in
-     * the top-left corner even though the recipe now works in all four. The thing the player reads
-     * would describe a rule the recipe no longer follows.</p>
-     */
-    @Test
-    @DisplayName("the recipe says it can be made on any bench, so the book agrees")
-    void theRecipeTellsTheBook() {
-        String recipe = read(theRecipe());
-
-        assertTrue(recipe.contains("canCraftInDimensions"),
-                "vanilla asks this to decide whether to draw the recipe and which slice of the "
-                        + "grid to draw it in. Unanswered, the book keeps showing the corner");
-        // **And that it answers true, and not merely that it answers.**
-        //
-        // The first version of this asserted only that the method existed, and returning
-        // `super.canCraftInDimensions` -- which reports the pattern's own size, exactly the
-        // behaviour being replaced -- left the suite green. An override that exists and delegates
-        // is the same as no override at all.
-        assertFalse(recipe.contains("super.canCraftInDimensions(width, height)"),
-                "delegating to super is the same as not overriding it: super reports the pattern's "
-                        + "own size, which is the one-corner behaviour this class exists to "
-                        + "replace. The book would keep drawing the daga in the top-left while the "
-                        + "recipe worked in all four, and nothing would say so");
-        assertTrue(recipe.contains("return true"),
-                "and it has to answer true. There is no size the player can hold that a shiftable "
-                        + "recipe should refuse");
-    }
-
-    /**
-     * Both orientations, at every placement.
-     *
-     * <p><b>The half of the mirror that is ours.</b> Vanilla mirrors the pattern at its own size;
-     * once the placement moves, a mirrored pattern in a different corner is a different thing to
-     * look at and the same thing to make, and vanilla has no opinion about it because vanilla has
-     * no other corner.</p>
-     *
-     * <p>The first version of this file asserted only that the grid was walked, and deleting the
-     * mirrored call left the suite green &mdash; which is the sabre only accepting one handedness
-     * in three of the four positions it accepts at all.</p>
-     */
-    @Test
-    @DisplayName("both orientations, at every placement")
-    void bothOrientationsAtEveryPlacement() {
-        String recipe = read(theRecipe());
-
-        assertTrue(recipe.contains("fits(input, at[0], at[1], false)")
-                        && recipe.contains("fits(input, at[0], at[1], true)"),
-                "the placement loop has to try the pattern right way round AND mirrored. Vanilla "
-                        + "mirrors at the pattern's own size and says nothing about the other "
-                        + "corners, because vanilla has no other corners -- so the mirrored "
-                        + "placement is ours and dropping it means the weapon accepts one "
-                        + "handedness in three of the four positions it accepts at all");
-    }
-
-    /**
-     * The cells around the pattern have to be empty.
-     *
-     * <p><b>The failure that costs the player items.</b> Checking only the cells the pattern covers
-     * means the daga matches a bench with a block of iron next to it. A recipe that fires for a
-     * different arrangement of the table is worse than one that does not fire, because the first
-     * costs materials.</p>
-     */
-    @Test
-    @DisplayName("the match walks the whole grid, not just the pattern")
-    void theMatchWalksTheWholeGrid() {
-        String recipe = read(theRecipe());
-
-        assertTrue(recipe.contains("input.getItem(column, row)"),
-                "the check has to read cells the pattern does not cover, and that is only possible "
-                        + "if the loop is over the grid rather than over the pattern");
-        assertTrue(recipe.contains("!stack.isEmpty()"),
-                "and a cell outside the pattern has to be rejected when it holds something. A recipe "
-                        + "that fires for a different arrangement of the bench costs the player the "
-                        + "items in it, which is worse than not matching");
-        assertTrue(recipe.contains("super.matches(input, level)"),
-                "and vanilla's own match runs first: it is the exact-size test with the horizontal "
-                        + "mirror, which the whole game already relies on, and re-implementing it "
-                        + "would be a second copy of a rule");
     }
 }

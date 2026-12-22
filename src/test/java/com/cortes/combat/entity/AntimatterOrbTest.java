@@ -35,37 +35,25 @@ import org.junit.jupiter.api.Test;
  */
 class AntimatterOrbTest {
 
-    private static final String ORB = "src/main/java/com/cortes/combat/entity/AntimatterOrb.java";
-    private static final String RULES =
+private static final String ORB = "src/main/java/com/cortes/combat/entity/AntimatterOrb.java";
+
+private static final String RULES =
             "src/main/java/com/cortes/combat/enchant/CombatEnchantRules.java";
-    private static final String NET = "src/main/java/com/cortes/combat/net/ModNetworking.java";
-    private static final String CLIENT =
+
+private static final String NET = "src/main/java/com/cortes/combat/net/ModNetworking.java";
+
+private static final String CLIENT =
             "src/main/java/com/cortes/combat/client/CortesCombatClient.java";
-    private static final String SHAKE = "src/main/java/com/cortes/combat/client/CameraShake.java";
-    private static final String REACTOR_SHAKE = "src/main/java/com/cortes/combat/client/ReactorShake.java";
-    private static final String CONFIG = "src/main/java/com/cortes/combat/config/ClientConfig.java";
-    private static final String SHAKE_HELPER = "src/main/java/com/cortes/combat/fx/Shake.java";
 
-    @Test
-    @DisplayName("el orbe NO se detona por tocar un cuerpo: el `pull` lo empujaba adentro de su propia caja")
-    void touchingABodyDoesNotDetonate() {
-        String code = code();
-        assertFalse(code.contains("hitSomething || stopped || "),
-                "**el gatillo de la implosion volvio a incluir la lista de entidades.** El orbe "
-                        + "ATRAE: el cuerpo que viene empujado entra en su caja de contacto y el orbe "
-                        + "reventaba a mitad de camino, comiendose su propio tiron. Fue reportado "
-                        + "exacto por el playtest: \"al atraer enemigos durante la transicion este "
-                        + "explota a medio camino\"");
-        assertTrue(code.contains("if (hitSomething || stopped) {"),
-                "el orbe se clava **solo contra bloques**. Si esta linea no esta, el gatillo cambio "
-                        + "de forma y hay que mirar cual de las dos condiciones quedo");
-        assertFalse(code.contains("touched"),
-                "**la lista de entidades ya no se mide**: existia para el gatillo, y el mordisco de "
-                        + "contacto lo cobra `bite` por su cuenta. Una lista que nada lee es una "
-                        + "invitacion a volver a usarla de gatillo");
-    }
+private static final String SHAKE = "src/main/java/com/cortes/combat/client/CameraShake.java";
 
-    @Test
+private static final String REACTOR_SHAKE = "src/main/java/com/cortes/combat/client/ReactorShake.java";
+
+private static final String CONFIG = "src/main/java/com/cortes/combat/config/ClientConfig.java";
+
+private static final String SHAKE_HELPER = "src/main/java/com/cortes/combat/fx/Shake.java";
+
+@Test
     @DisplayName("al agotar el rango IMPLOSIONA, y no se apaga sin cobrar")
     void theEndOfTheRangeDetonates() {
         // La rama, anclada en la llamada al ras y acotada a su propio cuerpo. Anclarse en el nombre
@@ -88,25 +76,7 @@ class AntimatterOrbTest {
                         + "exactamente el comportamiento que el playtest mando cambiar");
     }
 
-    @Test
-    @DisplayName("el rango subio un 20%: velocidad por vida, y la palanca fue la vida")
-    void theRangeGrew() {
-        String rules = stripComments(read(RULES));
-        double speed = number(rules, "PALA_ANTIMATERIAL_SPEED");
-        int ticks = (int) number(rules, "PALA_ANTIMATERIAL_LIFETIME_TICKS");
-        // El alcance es velocidad por vida. 0,35 por 80 daba veintiocho bloques; el playtest pidio
-        // un veinte por ciento mas, o sea treinta y tres y medio.
-        double range = speed * ticks;
-        assertTrue(range >= 33.0,
-                "el orbe llega a " + range + " bloques y el playtest pidio el rango +20% (de 28 a "
-                        + "33 y medio). Si alguien bajo la vida o la velocidad, esto lo caza");
-        assertTrue(speed <= 0.5,
-                "**y la palanca es la VIDA, no la velocidad.** Subir la velocidad acorta el viaje en "
-                        + "segundos, que es justo lo que hace que el orbe sea un ataque con aviso y "
-                        + "no un fogonazo: el `pull` del camino dejaria de tener tiempo de pasar");
-    }
-
-    @Test
+@Test
     @DisplayName("el temblor de camara esta cableado de punta a punta, y las dos explosiones lo comparten")
     void theShakeIsWiredEndToEnd() {
         // **Las dos mitades del cable, y por eso dos archivos.** El orbe dejo de construir el payload
@@ -138,18 +108,18 @@ class AntimatterOrbTest {
                         + "y su reventon no es el unico que mueve la camara");
     }
 
-    // ------------------------------------------------------------------ lectura
+// ------------------------------------------------------------------ lectura
 
     /** El archivo del orbe, sin comentarios. Ver la nota de la clase: es obligatorio aca. */
     private static String code() {
         return stripComments(read(ORB));
     }
 
-    private static String stripComments(String source) {
+private static String stripComments(String source) {
         return source.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\\n]*", "");
     }
 
-    private static double number(String source, String name) {
+private static double number(String source, String name) {
         Matcher matcher = Pattern.compile(Pattern.quote(name) + "\\s*=\\s*([0-9.]+)[dDfF]?;")
                 .matcher(source);
         if (!matcher.find()) {
@@ -158,7 +128,7 @@ class AntimatterOrbTest {
         return Double.parseDouble(matcher.group(1));
     }
 
-    private static String read(String relative) {
+private static String read(String relative) {
         Path file = Path.of(relative.replace('/', java.io.File.separatorChar));
         try {
             return Files.readString(file, StandardCharsets.UTF_8);

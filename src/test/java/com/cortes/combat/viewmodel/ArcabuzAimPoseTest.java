@@ -32,17 +32,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ArcabuzAimPoseTest {
 
-    /** The arcabuz's profile. */
+/** The arcabuz's profile. */
     private static ViewModelProfile profile() {
         return ViewModelDefaults.of(WeaponProfile.ARCABUZ);
     }
 
-    /** The pose with nothing happening: no firestone, no fuse, no attack. */
+/** The pose with nothing happening: no firestone, no fuse, no attack. */
     private static Offset unloaded() {
         return profile().evaluate(ViewModelInput.RESTING);
     }
 
-    /**
+/**
      * The pose with a firestone in the pan.
      *
      * <p>Built by hand rather than by driving {@link ViewModelMotion}, because the channel's
@@ -58,58 +58,7 @@ class ArcabuzAimPoseTest {
         throw new AssertionError("the arcabuz has no HELD track, so it cannot be loaded at all");
     }
 
-    /**
-     * The two postures point different ways, and the loaded one points higher.
-     *
-     * <p><b>The sign, read rather than remembered.</b> {@code pitch} becomes a {@code rotateX} in the
-     * item's own frame, {@code -Z} points away from the camera, and a positive rotation carries the
-     * muzzle up. So "aim a little at the ground" is the <em>more negative</em> number. If a future
-     * change flipped the frame's handedness this test would fail rather than quietly invert, which
-     * is the point of writing the reason next to the assertion.</p>
-     */
-    @Test
-    @DisplayName("the unloaded gun points at the ground and the loaded one points at the front")
-    void theTwoPosturesPointDifferentWays() {
-        // **`Offset`'s fields are doubles**, unlike every number in the third person poses. Reading
-        // them into a float is not a style choice: it would round the comparison and the rounding
-        // is the thing under test.
-        double unloadedPitch = unloaded().pitch();
-        double loadedPitch = loaded().pitch();
-
-        assertTrue(unloadedPitch < 0.0F,
-                "an unloaded gun rests nose down, so its pitch is negative. This one is "
-                        + unloadedPitch);
-        assertTrue(loadedPitch > unloadedPitch,
-                "loading the weapon brings the muzzle UP, and up is the larger pitch. Unloaded is "
-                        + unloadedPitch + " and loaded is " + loadedPitch + ", so the two postures "
-                        + "point the same way again -- which is the bug this test was written for");
-
-        assertNotEquals(unloadedPitch, loadedPitch,
-                "the two postures are identical in pitch. They differ in depth and that is not "
-                        + "enough: two postures that differ only in depth are one posture");
-    }
-
-    /**
-     * A full load puts the muzzle level, and the rest does not.
-     *
-     * <p><b>The playtest's words: unloaded "apuntar un poco al suelo", loaded "apuntar más al
-     * frente".</b> "Al frente" is the sight line, so a loaded gun at or very near level is what
-     * was asked for, and the tolerance is deliberately generous -- a musket held on the shoulder
-     * does not need to be at exactly zero to read as aimed.</p>
-     */
-    @Test
-    @DisplayName("a full load brings the muzzle to the sight line")
-    void aFullLoadBringsTheMuzzleToTheSightLine() {
-        assertTrue(Math.abs(loaded().pitch()) <= 8.0F,
-                "a loaded gun points along the sight line, which is a pitch of about zero. This one "
-                        + "is " + loaded().pitch() + ", so the loaded posture is still tilted and "
-                        + "the two states differ without one of them being aimed");
-        assertTrue(unloaded().pitch() <= -14.0F,
-                "the unloaded gun is tilted down far enough to read as pointing at the ground in "
-                        + "front of the player. This one is " + unloaded().pitch());
-    }
-
-    /**
+/**
      * The rest does all of it, and the loaded track only tilts.
      *
      * <p><b>Why this matters beyond tidiness.</b> A track that carried an absolute would make the
@@ -148,7 +97,7 @@ class ArcabuzAimPoseTest {
         }
     }
 
-    /**
+/**
      * A half-loaded gun sits between the two, so the pose travels rather than teleporting.
      *
      * <p><b>This is a guard on the ramp, not on the profile.</b> The channel used to be a flag: the

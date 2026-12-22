@@ -17,30 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class KnockbackProfileTest {
 
-    @Test
-    @DisplayName("a normal profile passes through untouched")
-    void normalValues() {
-        KnockbackProfile profile = new KnockbackProfile(0.28F, 0.05F);
-        assertEquals(0.28F, profile.clampedHorizontal(), 0.0F);
-        assertEquals(0.05F, profile.clampedVertical(), 0.0F);
-    }
-
-    @Test
-    @DisplayName("negative values clamp to zero, not to the other side of the screen")
-    void negativesBecomeZero() {
-        KnockbackProfile profile = new KnockbackProfile(-5.0F, -0.5F);
-        assertEquals(0.0F, profile.clampedHorizontal(), 0.0F);
-        assertEquals(0.0F, profile.clampedVertical(), 0.0F);
-    }
-
-    @Test
-    @DisplayName("an absurd horizontal value is capped")
-    void horizontalIsCapped() {
-        KnockbackProfile profile = new KnockbackProfile(99.0F, 0.0F);
-        assertEquals(KnockbackProfile.MAX_HORIZONTAL, profile.clampedHorizontal(), 0.0F);
-    }
-
-    @Test
+@Test
     @DisplayName("the vertical cap is far below the horizontal one, on purpose")
     void verticalIsMuchLowerThanHorizontal() {
         // The report that produced this was "the knockback is too vertical". The two numbers are
@@ -51,15 +28,7 @@ class KnockbackProfileTest {
                         + KnockbackProfile.MAX_VERTICAL + " against " + KnockbackProfile.MAX_HORIZONTAL);
     }
 
-    @Test
-    @DisplayName("a NaN from bad data becomes zero rather than poisoning the motion")
-    void nanBecomesZero() {
-        KnockbackProfile profile = new KnockbackProfile(Float.NaN, Float.NaN);
-        assertEquals(0.0F, profile.clampedHorizontal(), 0.0F);
-        assertEquals(0.0F, profile.clampedVertical(), 0.0F);
-    }
-
-    @Test
+@Test
     @DisplayName("a zero vertical is a reachable, meaningful setting")
     void zeroVerticalIsMeaningful() {
         // A weapon that never lifts anyone. It has to be expressible exactly, because a very

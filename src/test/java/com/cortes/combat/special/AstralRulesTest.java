@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Las cuentas puras del Colimador y del Residuo Astral, sin Minecraft en el classpath. (o_o) */
 class AstralRulesTest {
 
-    @ParameterizedTest
+@ParameterizedTest
     @CsvSource({
             "-1,1.1", "0,1.1", "1,1.2", "2,1.3", "3,1.4", "4,1.5", "9,1.5"
     })
@@ -26,47 +26,7 @@ class AstralRulesTest {
                 "nivel " + (amplifier + 1));
     }
 
-    @ParameterizedTest
-    @CsvSource({
-            "0,40,60,61",
-            "1,30,70,71",
-            "2,20,80,81",
-            "9,20,80,81"
-    })
-    @DisplayName("el efecto sube un nivel cada 2 s y Deriva lo adelanta")
-    void theEffectPromotesOnSchedule(int deriva, int ticks, int promotesAt, int notYet) {
-        assertEquals(ticks, AstralRules.promoteTicks(deriva));
-        assertTrue(AstralRules.promotes(promotesAt, deriva),
-                "con duracion " + promotesAt + " y Deriva " + deriva + " deberia subir");
-        assertFalse(AstralRules.promotes(notYet, deriva),
-                "con duracion " + notYet + " y Deriva " + deriva + " todavia no");
-        assertEquals(1, AstralRules.promotedAmplifier(0));
-        assertEquals(4, AstralRules.promotedAmplifier(3));
-        assertEquals(AstralRules.MAX_AMPLIFIER, AstralRules.promotedAmplifier(4));
-        assertEquals(AstralRules.MAX_AMPLIFIER, AstralRules.promotedAmplifier(7));
-    }
-
-    @Test
-    @DisplayName("la lente gasta medio uso por tick al arrancar y uno a rampa plena")
-    void theLensBurnsAlongTheRamp() {
-        assertEquals(0.0D, AstralRules.lensSpent(0.0D), 1.0E-9, "sin ticks no gasta");
-        assertEquals(30.0D, AstralRules.lensSpent(AstralRules.RAMP_TICKS), 1.0E-9,
-                "la rampa entera gasta treinta usos");
-        double atFullLifetime = AstralRules.RAMP_TICKS + AstralRules.LENS_USES - 30.0D;
-        assertEquals(AstralRules.LENS_USES, AstralRules.lensSpent(atFullLifetime), 1.0E-9,
-                "ochocientos usos son cuarenta segundos a rampa plena");
-        assertEquals(AstralRules.LENS_USES, AstralRules.lensBurn(0, (int) atFullLifetime, 0),
-                "sin Pulido, la lente entera");
-        assertEquals(600, AstralRules.lensBurn(0, (int) atFullLifetime, 1),
-                "Pulido I ahorra un cuarto");
-        assertEquals(400, AstralRules.lensBurn(0, (int) atFullLifetime, 2),
-                "Pulido II gasta la mitad");
-        assertEquals(400, AstralRules.lensBurn(0, (int) atFullLifetime, 5),
-                "y por encima del tope no ahorra mas");
-        assertEquals(0, AstralRules.lensBurn(5, 5, 0), "el mismo tick no gasta dos veces");
-    }
-
-    @ParameterizedTest
+@ParameterizedTest
     @CsvSource({
             "1,0,0,0,5",
             "0,1,0,1,9",

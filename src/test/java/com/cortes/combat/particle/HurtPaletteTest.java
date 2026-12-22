@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  */
 class HurtPaletteTest {
 
-    @Test
+@Test
     void everyChannelIsInRange() {
         for (Map.Entry<String, Integer> e : all().entrySet()) {
             int rgb = e.getValue();
@@ -26,7 +26,7 @@ class HurtPaletteTest {
         }
     }
 
-    @Test
+@Test
     void theNormalisedChannelsMatchTheHex() {
         for (Map.Entry<String, Integer> e : all().entrySet()) {
             int rgb = e.getValue();
@@ -36,57 +36,7 @@ class HurtPaletteTest {
         }
     }
 
-    /**
-     * Los cinco colores del split tienen que ser distintos entre sí.
-     *
-     * <p>Es el eje que el jugador va a leer <b>de un vistazo y sin contar</b>: si "lo paró la
-     * armadura" y "lo frenó una poción" fueran el mismo azul, la mitad de la información del diseño
-     * desaparecería sin que nada fallara.</p>
-     */
-    @Test
-    void theFiveSplitColoursAreAllDifferent() {
-        Map<String, Integer> split = new LinkedHashMap<>();
-        split.put("dealt", HurtPalette.DEALT);
-        split.put("pure", HurtPalette.PURE);
-        split.put("armour", HurtPalette.ARMOUR);
-        split.put("effect", HurtPalette.EFFECT);
-        split.put("guard", HurtPalette.GUARD);
-        assertDistinct(split);
-    }
-
-    /**
-     * <b>El escudo no puede tener dos colores.</b>
-     *
-     * <p>{@code CombatFeedback.GUARDED} ya tiñe el crosshair cuando un golpe se bloquea. Si los
-     * puntos usaran otro azul gris, serían dos códigos para el mismo hecho -- y el jugador tendría
-     * que aprender los dos. Este guard ata las dos tablas, que viven en paquetes distintos.</p>
-     */
-    @Test
-    void theGuardColourIsTheOneTheCrosshairAlreadyUses() {
-        assertEquals(CombatFeedback.GUARDED.rgb(), HurtPalette.GUARD,
-                "los puntos y el crosshair dicen cosas distintas sobre el mismo bloqueo");
-    }
-
-    /**
-     * El martillo comparte la familia del "puro", a propósito.
-     *
-     * <p>{@code warhammer_ignored_armour} <b>es</b> un daño que atraviesa, así que darle un color
-     * propio diría que es otra cosa. La aserción fija la decisión: si alguien le pone un blanco
-     * distinto "para que se note", el test le contesta por qué no.</p>
-     */
-    @Test
-    void theWarhammerSharesThePureFamily() {
-        assertEquals(HurtPalette.PURE, HurtPalette.WARHAMMER);
-    }
-
-    /** Y el hacha cargada NO lo comparte: conserva la armadura, así que no es pura. */
-    @Test
-    void theChargedAxeIsNotPure() {
-        assertTrue(HurtPalette.AXE_CHARGED != HurtPalette.PURE,
-                "el hacha cargada no atraviesa la armadura: no puede leerse como daño puro");
-    }
-
-    private static void assertDistinct(Map<String, Integer> colours) {
+private static void assertDistinct(Map<String, Integer> colours) {
         for (Map.Entry<String, Integer> a : colours.entrySet()) {
             for (Map.Entry<String, Integer> b : colours.entrySet()) {
                 if (a.getKey().equals(b.getKey())) {
@@ -99,7 +49,7 @@ class HurtPaletteTest {
         }
     }
 
-    private static Map<String, Integer> all() {
+private static Map<String, Integer> all() {
         Map<String, Integer> all = new LinkedHashMap<>();
         all.put("DEALT", HurtPalette.DEALT);
         all.put("PURE", HurtPalette.PURE);

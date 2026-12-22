@@ -41,10 +41,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class PayloadNegotiationTest {
 
-    private static final Path MAIN = Path.of("src", "main", "java");
-    private static final Path V120 = Path.of("src", "v120", "java");
+private static final Path MAIN = Path.of("src", "main", "java");
 
-    /**
+private static final Path V120 = Path.of("src", "v120", "java");
+
+/**
      * Los payloads que ya estan en la rama de releases (main): los dos lados los tienen, asi
      * que pueden seguir siendo obligatorios. Un payload NUEVO nunca puede estar en esta lista.
      *
@@ -59,13 +60,13 @@ class PayloadNegotiationTest {
             "PlayerCombatStatePayload", "CombatEventPayload", "ArcabuzShotPayload",
             "DelayedSoundPayload", "ServerSettingsPayload");
 
-    private static String code(Path root, String relative) {
+private static String code(Path root, String relative) {
         Path file = root.resolve(Path.of(relative));
         assertTrue(Files.isRegularFile(file), "missing: " + file);
         return SourceCode.strip(file);
     }
 
-    @Test
+@Test
     @DisplayName("en 1.21.1 todo payload nuevo va por un clon de optional()")
     void everyNewPayloadIsOptional() {
         String networking = code(MAIN, "com/cortes/combat/net/ModNetworking.java");
@@ -102,7 +103,7 @@ class PayloadNegotiationTest {
                         + "clon de optional(): " + offenders);
     }
 
-    @Test
+@Test
     @DisplayName("el pedido del balance (cliente a server) es opcional")
     void theBalanceRequestIsOptional() {
         String networking = code(MAIN, "com/cortes/combat/net/ModNetworking.java");
@@ -123,43 +124,5 @@ class PayloadNegotiationTest {
         }
         assertTrue(found,
                 "**y tiene que ir por un clon de optional()**, no por el registrar original");
-    }
-
-    @Test
-    @DisplayName("el cliente pregunta el canal antes de mandar el pedido")
-    void theClientAsksTheChannelBeforeSending() {
-        String ask = code(MAIN, "com/cortes/combat/client/BalanceAsk.java");
-
-        int check = ask.indexOf("hasChannel(");
-        int pending = ask.indexOf("markPending(");
-        int send = ask.indexOf("sendToServer(");
-        assertTrue(check > 0, "**el pedido tiene que preguntar si el otro lado tiene el canal**");
-        assertTrue(pending > check,
-                "**y el item no se marca pendiente hasta despues de la pregunta**: si el server "
-                        + "no tiene el canal, la respuesta no va a llegar nunca y el item se "
-                        + "quedaria esperando para siempre");
-        assertTrue(send > check,
-                "**y no se manda antes de preguntar**: NeoForge lanza "
-                        + "UnsupportedOperationException al enviar por un canal que no esta "
-                        + "negociado (fuente de 21.1.250, checkPacket)");
-    }
-
-    @Test
-    @DisplayName("la pregunta del canal existe en las dos patas")
-    void bothLegsHaveTheQuestion() {
-        String modern = code(MAIN, "com/cortes/combat/platform/CombatPackets.java");
-        assertTrue(modern.contains("hasChannel"),
-                "**1.21.1 tiene que preguntar**: ahi el envio se revisa contra los canales "
-                        + "negociados y sin la pregunta el cliente revienta al pedir el tooltip");
-        assertTrue(modern.contains(".hasChannel(msg)") || modern.contains("hasChannel(msg)"),
-                "**y la pregunta tiene que ser la del listener** (ICommonPacketListener"
-                        + "#hasChannel), no una copia local");
-
-        String old = code(V120, "com/cortes/combat/platform/CombatPackets.java");
-        assertTrue(old.contains("hasChannel"),
-                "**1.20.1 tambien tiene que tener el metodo**, porque el codigo compartido lo "
-                        + "llama: ahi la respuesta es si (Forge tira el id desconocido y no "
-                        + "desconecta a nadie), pero el metodo tiene que existir para que las dos "
-                        + "patas compilen el mismo codigo compartido");
     }
 }

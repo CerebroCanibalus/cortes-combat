@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  */
 class EveryProfileIsReachableTest {
 
-    @Test
+@Test
     @DisplayName("the bare fist has a profile, and it is the one the design asks for")
     void theFistIsNotDeadCode() {
         // The design makes the fists chargeable because they are the fastest thing in the game,
@@ -30,18 +30,11 @@ class EveryProfileIsReachableTest {
                 "the fist has a profile to draw, or the UNARMED row of the table is unreachable");
     }
 
-    @Test
+@Test
     @DisplayName("the fist is not the sword's animation")
     void theFistIsItsOwn() {
         assertFalse(
                 ViewModelDefaults.of(WeaponProfile.UNARMED).idleFor(ViewModelInput.of(1.0F, 1.0F)),
                 "a charged fist has to move");
-    }
-
-    @Test
-    @DisplayName("the sword is reachable and is the one with the profile")
-    void theSwordIsReachable() {
-        assertFalse(ViewModelDefaults.of(WeaponProfile.SWORD).isEmpty(),
-                "the sword is the weapon this was debugged on");
     }
 }

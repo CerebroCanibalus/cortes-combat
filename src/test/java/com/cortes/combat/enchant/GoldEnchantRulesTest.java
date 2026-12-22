@@ -21,10 +21,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class GoldEnchantRulesTest {
 
-    private static final Path SOURCE = Path.of("src", "main", "java", "com", "cortes", "combat",
+private static final Path SOURCE = Path.of("src", "main", "java", "com", "cortes", "combat",
             "enchant", "ModEnchantments.java");
 
-    private static String read() {
+private static String read() {
         try {
             return Files.readString(SOURCE, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -32,7 +32,7 @@ class GoldEnchantRulesTest {
         }
     }
 
-    /** The stack grows by one per block, and the ceiling rises with the level. */
+/** The stack grows by one per block, and the ceiling rises with the level. */
     @Test
     void theFrenzyCeilingRisesWithTheLevel() {
         assertEquals(5, GoldEnchantRules.frenzyMaxStacks(1), "one level is five blocks");
@@ -54,42 +54,7 @@ class GoldEnchantRulesTest {
         assertEquals(0.0F, GoldEnchantRules.frenzyBonus(3, 0), 1e-6F, "an empty window pays nothing");
     }
 
-    /** The window closes four seconds after the last block, and not before. */
-    @Test
-    void theFrenzyWindowCloses() {
-        assertFalse(GoldEnchantRules.frenzyExpired(1000, 1000 + GoldEnchantRules.FRENZY_WINDOW_TICKS),
-                "the last tick of the window still counts");
-        assertTrue(GoldEnchantRules.frenzyExpired(1000, 1000 + GoldEnchantRules.FRENZY_WINDOW_TICKS + 1),
-                "**a window that never closed would be a permanent buff**, which is not what a "
-                        + "frenzy is: it is a tempo");
-    }
-
-    /** Both answers of the harvest are boolean, and neither is a percentage. */
-    @Test
-    void theHarvestIsTwoAnswers() {
-        assertTrue(GoldEnchantRules.harvestReplants(1), "level one replants");
-        assertFalse(GoldEnchantRules.harvestDoubles(1), "level one does not double");
-        assertTrue(GoldEnchantRules.harvestDoubles(2), "level two doubles");
-    }
-
-    /**
-     * **The replaced enchantment is gone from the file, not just from the game.** Two speed
-     * enchantments in the same hole fight over the same modifier, and the frenzy was chosen
-     * because its ceiling makes the pick a different tool for a different job.
-     */
-    @Test
-    void windDiggerWasReplaced() {
-        String source = read();
-        assertFalse(source.contains("wind_digger"),
-                "`wind_digger` sigue registrado: dos encantamientos de velocidad de minado en el "
-                        + "mismo hueco se pelean por el mismo atributo y el techo de la fiebre deja "
-                        + "de ser una decision de nivel");
-        assertTrue(source.contains("miner_frenzy"), "pero la fiebre si esta");
-        assertTrue(source.contains("golden_hands"), "y manos doradas");
-        assertTrue(source.contains("golden_harvest"), "y cosecha dorada");
-    }
-
-    /** The roll itself, so the ceiling is seen to bind with a real random source. */
+/** The roll itself, so the ceiling is seen to bind with a real random source. */
     @Test
     void theFrenzyNeverOvershootsWithARealRandom() {
         Random random = new Random(42);

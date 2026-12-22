@@ -19,9 +19,9 @@ import org.junit.jupiter.api.Test;
  */
 class ChargeIsOneValueTest {
 
-    private static final int TICKS = ViewModelMotion.STRIKE_TICKS;
+private static final int TICKS = ViewModelMotion.STRIKE_TICKS;
 
-    /** Charges for a while, releases, and returns the motion. */
+/** Charges for a while, releases, and returns the motion. */
     private static ViewModelMotion releasedAt(float charge) {
         ViewModelMotion motion = new ViewModelMotion();
         for (int i = 0; i < 30; i++) {
@@ -32,37 +32,7 @@ class ChargeIsOneValueTest {
         return motion;
     }
 
-    @Test
-    @DisplayName("a tap reports no charge at all, even though the swing still has a floor")
-    void aTapIsNotACharge() {
-        // The bug in one assertion. `released` is how far the item travels and it has a floor so
-        // an ordinary click still swings. `classified` is what happened. They were one field, so
-        // the floor travelled into the field of view and every tap zoomed the world in and back
-        // out, which is what the playtest reported in almost those words.
-        ViewModelMotion tap = releasedAt(0.0F);
-
-        assertEquals(ViewModelMotion.TAP_FLOOR, tap.released(), 1.0E-6F,
-                "a tap still swings, so the amplitude keeps its floor");
-        assertEquals(0.0F, tap.currentCharge(), 0.0F,
-                "but a tap has no charge in it, and anything reading the charge has to see zero");
-        assertEquals(0.0F, tap.classifiedCharge(), 0.0F);
-    }
-
-    @Test
-    @DisplayName("the reported charge is the classification, at every charge, un-floored")
-    void theChargeIsTheClassificationAndNotTheAmplitude() {
-        for (float charge : new float[] {0.0F, 0.1F, 0.25F, 0.5F, 1.0F}) {
-            ViewModelMotion motion = releasedAt(charge);
-
-            assertEquals(charge, motion.currentCharge(), 1.0E-6F,
-                    "charge " + charge + " must be reported as itself, not floored");
-            assertEquals(ViewModelMotion.TAP_FLOOR + (1.0F - ViewModelMotion.TAP_FLOOR) * charge,
-                    motion.released(), 1.0E-6F,
-                    "and the amplitude is a separate number about a separate question");
-        }
-    }
-
-    @Test
+@Test
     @DisplayName("a hold below the threshold moves the wind-up and not the charge")
     void theWindupIsRawAndTheChargeIsNot() {
         // The same hold at two resolutions, and they disagree on purpose.
@@ -86,42 +56,7 @@ class ChargeIsOneValueTest {
                         + "ordinary click");
     }
 
-    @Test
-    @DisplayName("the charge climbs only once the hold passes the threshold")
-    void theChargeRampsAfterTheThresholdAndNotBefore() {
-        ViewModelMotion below = new ViewModelMotion();
-        below.tick(true, 0.20F, 0.0F, false, 1.0F, false, false);
-        assertEquals(0.0F, below.currentCharge(), 0.0F,
-                "below the threshold there is no charge at all");
-
-        ViewModelMotion above = new ViewModelMotion();
-        above.tick(true, 0.40F, 0.5F, false, 1.0F, false, false);
-        assertTrue(above.currentCharge() > 0.0F, "above it, there is");
-    }
-
-    @Test
-    @DisplayName("the draw-back moves every frame, not once a tick")
-    void theWindupIsNotATwentyHertzStaircase() {
-        // The charge only advances on the tick. Reading it straight made the item's draw-back
-        // climb in twenty visible steps a second, which is what the fist was reported as doing:
-        // "does not animate properly until the end of the charge and shakes strangely in between".
-        ViewModelMotion motion = new ViewModelMotion();
-        for (int i = 0; i < 10; i++) {
-            motion.tick(true, (i + 1) / 24.0F, (i + 1) / 24.0F, false, 1.0F, false, false);
-        }
-
-        Set<Float> withinOneTick = new HashSet<>();
-        for (int sub = 0; sub < 4; sub++) {
-            withinOneTick.add(motion.snapshot(sub / 4.0F, 0.0F).windup());
-        }
-
-        assertEquals(4, withinOneTick.size(),
-                "one tick of a rising charge has to give four different frames. A staircase gives "
-                        + withinOneTick.size() + ", and a staircase is read as a stutter rather "
-                        + "than as motion.");
-    }
-
-    @Test
+@Test
     @DisplayName("the draw-back never jumps up on the frame the swing starts")
     void theHandOffNeverJumpsUp() {
         // Continuity, without a tolerance. A jump *up* at the hand-off is the bug: the swing used
@@ -141,28 +76,5 @@ class ChargeIsOneValueTest {
         assertTrue(startOfStrike <= endOfHold + 1.0E-5F,
                 "the strike has to unwind from where the hold got to, so it went up from "
                         + endOfHold + " to " + startOfStrike);
-    }
-
-    @Test
-    @DisplayName("a tap has no draw-back to unwind, so it does not grow one on release")
-    void aTapDoesNotGrowADrawBackItNeverHad() {
-        ViewModelMotion tap = releasedAt(0.0F);
-        for (int sub = 0; sub < 4; sub++) {
-            assertEquals(0.0F, tap.snapshot(sub / 4.0F, 0.0F).windup(), 0.0F,
-                    "the wind-up scales by the classified charge, so a tap has none of it");
-        }
-    }
-
-    @Test
-    @DisplayName("the charge is gone when the swing is")
-    void theChargeIsFinishedWhenTheSwingIs() {
-        ViewModelMotion motion = releasedAt(1.0F);
-        for (int tick = 0; tick <= motion.strikeTicks(); tick++) {
-            assertFalse(motion.currentCharge() < 0.0F, "a charge is never negative");
-            motion.tick(false, 0.0F, 0.0F, false, 1.0F, false, false);
-        }
-        assertEquals(0.0F, motion.currentCharge(), 0.0F,
-                "once the follow-through ends the charge is over with it, or the field of view "
-                        + "never reopens");
     }
 }

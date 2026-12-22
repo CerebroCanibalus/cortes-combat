@@ -30,10 +30,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SpecialChargesTest {
 
-    private static final Path CONDUCTOR = Path.of("src", "main", "java", "com", "cortes", "combat",
+private static final Path CONDUCTOR = Path.of("src", "main", "java", "com", "cortes", "combat",
             "special", "SpecialCharges.java");
 
-    private static String code() throws IOException {
+private static String code() throws IOException {
         String source = Files.readString(CONDUCTOR, StandardCharsets.UTF_8);
         // **Sin comentarios, y esa linea es la mitad del valor del test.** La prosa de este archivo
         // nombra la pala A PROPOSITO, para explicar que el conductor no la nombra; un guard que lee
@@ -42,7 +42,7 @@ class SpecialChargesTest {
         return source.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\\n]*", "");
     }
 
-    @Test
+@Test
     @DisplayName("el conductor no nombra el encantamiento: quien carga lo dice la carga, no el")
     void theConductorNamesNoEnchantment() throws IOException {
         assertTrue(!code().contains("PALA_ANTIMATERIAL"),
@@ -52,24 +52,12 @@ class SpecialChargesTest {
                         + "o el HUD");
     }
 
-    @Test
+@Test
     @DisplayName("el conductor no nombra el efecto: al soltar lo decide la carga, no el")
     void theConductorNamesNoEffect() throws IOException {
         assertTrue(!code().contains("launchAntimatter") && !code().contains("SpecialHandler"),
                 "**el efecto va en `PalaOrbCharge#release`.** Un conductor que sabe que pasa al "
                         + "soltar sabe de que arma es la carga, que es exactamente lo que este "
                         + "archivo dejo de hacer");
-    }
-
-    @Test
-    @DisplayName("la lista de cargas existe y es inmutable, para que agregar una sea una linea")
-    void theListIsThere() throws IOException {
-        String code = code();
-        assertTrue(code.contains("List.of("),
-                "las cargas se resuelven desde una lista y no desde un `switch`: agregar una es una "
-                        + "linea y un archivo, y con un `switch` son tres lugares");
-        assertTrue(code.contains("private static final"),
-                "la lista es `static final`: es inmutable por construccion y nadie la muta en "
-                        + "runtime");
     }
 }

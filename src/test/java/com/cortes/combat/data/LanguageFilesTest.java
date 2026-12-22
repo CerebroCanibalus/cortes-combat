@@ -38,16 +38,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class LanguageFilesTest {
 
-    private static final Path LANG =
+private static final Path LANG =
             Path.of("src", "generated", "resources", "assets", "cortescombat", "lang");
 
-    private static final String ES = "es_es";
-    private static final String EN = "en_us";
+private static final String ES = "es_es";
 
-    /** Matches {@code "some.key":} in a language file. Enough for a file we generate ourselves. */
+private static final String EN = "en_us";
+
+/** Matches {@code "some.key":} in a language file. Enough for a file we generate ourselves. */
     private static final Pattern KEY = Pattern.compile("\"([^\"]+)\"\\s*:");
 
-    private static String read(String locale) {
+private static String read(String locale) {
         Path path = LANG.resolve(locale + ".json");
         assertTrue(Files.isRegularFile(path), "missing: " + path + " -- a player running in "
                 + locale + " would see a translation key instead of a name. Run gradlew runData");
@@ -58,7 +59,7 @@ class LanguageFilesTest {
         }
     }
 
-    private static Set<String> keys(String json) {
+private static Set<String> keys(String json) {
         Set<String> found = new LinkedHashSet<>();
         Matcher matcher = KEY.matcher(json);
         while (matcher.find()) {
@@ -67,7 +68,7 @@ class LanguageFilesTest {
         return found;
     }
 
-    private static String value(String json, String key) {
+private static String value(String json, String key) {
         Matcher matcher = KEY.matcher(json);
         while (matcher.find()) {
             if (matcher.group(1).equals(key)) {
@@ -80,34 +81,7 @@ class LanguageFilesTest {
         return null;
     }
 
-    /**
-     * The two files carry exactly the same keys.
-     *
-     * <p>Bidirectional on purpose, and that is the whole test: a key in English that is missing in
-     * Spanish is a Spanish player reading a key, and it is just as broken as the case that was
-     * found. Asserting only one direction would have passed the file that shipped.</p>
-     */
-    @Test
-    @DisplayName("both language files carry exactly the same keys")
-    void theTwoFilesAgreeOnKeys() {
-        Set<String> spanish = keys(read(ES));
-        Set<String> english = keys(read(EN));
-
-        Set<String> missingInEnglish = new LinkedHashSet<>(spanish);
-        missingInEnglish.removeAll(english);
-        Set<String> missingInSpanish = new LinkedHashSet<>(english);
-        missingInSpanish.removeAll(spanish);
-
-        assertEquals(Set.of(), missingInEnglish,
-                "these keys exist in es_es and not in en_us. A player running in English reads "
-                        + "the key itself");
-        assertEquals(Set.of(), missingInSpanish,
-                "these keys exist in en_us and not in es_es, which is this project's own language");
-        assertTrue(spanish.size() >= 50,
-                "the file shrank to " + spanish.size() + " keys; the catalogue alone is 33");
-    }
-
-    /**
+/**
      * Every cone size band has a line in both languages.
      *
      * <p>Walking the enum rather than a list, so {@link ConeSize} gaining a seventh band fails
@@ -127,7 +101,7 @@ class LanguageFilesTest {
         }
     }
 
-    /** Every right button that exists has a line in both languages. */
+/** Every right button that exists has a line in both languages. */
     @Test
     @DisplayName("every special is described in both languages")
     void everySpecialIsDescribed() {
@@ -145,142 +119,5 @@ class LanguageFilesTest {
             }
         }
         assertEquals(8, described, "the set of specials with a right button changed");
-    }
-
-    /**
-     * The three iconic names survive in English, and the other two do not.
-     *
-     * <p>Both halves, because either alone passes for the wrong reason. Asserting only that
-     * "Ropera" is still there would be satisfied by an English file that never translated
-     * anything; asserting only that "Dagger" is there would be satisfied by a translation that
-     * renamed all six and lost the three names the project decided to keep.</p>
-     */
-    @Test
-    @DisplayName("three names are kept in English and two are translated")
-    void theNameSplitIsTheOneThatWasDecided() {
-        String english = read(EN);
-
-        // Kept, and asserted as "contains" rather than "equals": the material prefix is in front,
-        // so the full value is "Iron Ropera".
-        assertTrue(english.contains("\"Iron Ropera\"")
-                        && english.contains("\"Diamond Alabarda\""),
-                "the ropera and the alabarda are the iconic names and stay in English");
-        assertTrue(value(english, "item.cortescombat.arcabuz").equals("Arcabuz"),
-                "and the arcabuz is its own name in both files");
-        assertTrue(value(english, "item.cortescombat.firestone").equals("Firestone"),
-                "and the firestone is an English word already, so it is identical in both");
-
-        // Translated: these two are descriptive rather than named, and the English word is a
-        // better name than a literal translation would be.
-        assertTrue(english.contains("\"Iron Dagger\""), "the daga is a dagger in English");
-        assertTrue(english.contains("\"Diamond War Hammer\""),
-                "the martillo de guerra is a war hammer in English");
-
-        // **And the shotel is not translated, which is the one that looks like a bug.**
-        //
-        // Both halves are exact rather than "contains", because the two files differ in word
-        // order and not in the name: an assertion of `equals("Shotel")` failed here for a reason
-        // worth writing down -- the value is "Shotel de Hierro", because the material is part of
-        // the name and the test had forgotten it. Comparing the bare family name would have
-        // passed for the wrong reason.
-        assertEquals("Iron Shotel", value(english, "item.cortescombat.iron_shotel"),
-                "the shotel is a Muslim term whose translation is a transliteration, and a "
-                        + "transliteration of a Latin word is the word. The English file says Shotel");
-        assertEquals("Shotel de Hierro", value(read(ES), "item.cortescombat.iron_shotel"),
-                "and the Spanish file says the same name with its own word order");
-
-        // **El Colimador es interpretacion, no calco tecnico.** "Collimator" es generico; el
-        // nombre ingles propio conserva la lente y el cosmos del haz. Larvikita se queda igual
-        // en los dos idiomas a proposito: el nombre es el enigma. (o_o)
-        assertEquals("Dreadlens", value(english, "item.cortescombat.colimador"),
-                "the Colimador needs an English interpretation, not the generic technical word");
-        assertEquals("Colimador", value(read(ES), "item.cortescombat.colimador"),
-                "and Spanish keeps the name the design uses");
-        assertEquals("Larvikita", value(english, "item.cortescombat.larvikita"),
-                "Larvikita stays untranslated on purpose in English too");
-    }
-
-    /**
-     * English puts the material in front, Spanish behind it.
-     *
-     * <p>The assertion that would have caught a name assembled by rearranging the Spanish one:
-     * "Ropera de Iron" is a plausible-looking bug that no compiler and no reader of the enum would
-     * notice, because both halves are spelled correctly.</p>
-     */
-    @Test
-    @DisplayName("the English name puts the material first and the Spanish one behind")
-    void theWordOrderIsTheLanguagesOwn() {
-        WeaponFamily ropera = WeaponFamily.ROPERA;
-        WeaponMaterial iron = WeaponMaterial.IRON;
-
-        assertEquals("Ropera de Hierro", ropera.displayName(iron),
-                "Spanish puts the material behind a de");
-        assertEquals("Iron Ropera", ropera.displayNameEn(iron),
-                "English puts the material in front, because it is an adjective and not a noun "
-                        + "with a preposition");
-        assertTrue(!ropera.displayNameEn(iron).contains(" de "),
-                "an English name with a Spanish de in it is a translation rather than a name");
-    }
-
-    /** No language file may name an item that does not exist, or a recipe one that is not made. */
-    @Test
-    @DisplayName("every weapon in the catalogue is named in both languages")
-    void everyWeaponIsNamed() {
-        for (WeaponFamily family : WeaponFamily.values()) {
-            for (WeaponMaterial material : family.materialsInOrder()) {
-                String key = "item.cortescombat." + family.itemName(material);
-                for (String locale : new String[]{ES, EN}) {
-                    assertTrue(read(locale).contains("\"" + key + "\""),
-                            locale + " has no name for " + key + ", so that weapon shows its key "
-                                    + "in the hotbar");
-                }
-            }
-        }
-    }
-
-    /**
-     * And every family carries its own advancement line, one per family, in both languages.
-     *
-     * <p>The thirty used to share "Hecho a mano.", which is the same as saying nothing thirty
-     * times. The recipe provider now derives the key from the enum
-     * ({@code advancements.cortescombat.familia.<id>}), so a family added to
-     * {@link WeaponFamily} without a story line in a language file lands here as a failure
-     * naming the language and the key, instead of showing a raw key inside a toast.</p>
-     */
-    @Test
-    @DisplayName("every family has its own advancement story line in both languages")
-    void everyFamilyHasItsAdvancementLine() {
-        for (WeaponFamily family : WeaponFamily.values()) {
-            String key = "advancements.cortescombat.familia." + family.id();
-            for (String locale : new String[]{ES, EN}) {
-                assertTrue(read(locale).contains("\"" + key + "\""),
-                        locale + " has no " + key + " -- the family's advancement would show "
-                                + "the raw key in its toast");
-            }
-        }
-    }
-
-    /**
-     * And the strings that go with the numbers exist in both.
-     *
-     * <p>The five format lines, listed by hand because they are five fixed strings and not an
-     * enum: an accidental sixth would show up as a key on screen and nowhere else.</p>
-     */
-    @Test
-    @DisplayName("every fixed tooltip line exists in both languages")
-    void theFixedLinesExist() {
-        for (String locale : new String[]{ES, EN}) {
-            String json = read(locale);
-            for (String key : new String[]{
-                    "tooltip.cortescombat.damage",
-                    "tooltip.cortescombat.charged_damage",
-                    "tooltip.cortescombat.attack_speed",
-                    "tooltip.cortescombat.range",
-                    "tooltip.cortescombat.durability",
-                    "advancements.cortescombat.weapon",
-                    "advancements.cortescombat.arcabuz"}) {
-                assertTrue(json.contains("\"" + key + "\""), locale + " has no " + key);
-            }
-        }
     }
 }

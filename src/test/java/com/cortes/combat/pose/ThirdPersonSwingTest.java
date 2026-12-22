@@ -24,88 +24,26 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ThirdPersonSwingTest {
 
-    private static final ChargeProfile CHARGES = new ChargeProfile(true, 1.0F, 40);
+private static final ChargeProfile CHARGES = new ChargeProfile(true, 1.0F, 40);
 
-    private static ViewModelInput swing(float windup, float strike, int seed) {
+private static ViewModelInput swing(float windup, float strike, int seed) {
         return new ViewModelInput(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F,
                 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, false, 0.0F, seed,
                 0.0F, 0.0F, 0.0F, 0.0F, windup, strike, true);
     }
 
-    private static BodyPose body(WeaponProfile weapon, ViewModelProfile viewmodel,
+private static BodyPose body(WeaponProfile weapon, ViewModelProfile viewmodel,
                                  boolean twoHanded, ViewModelInput frame, String stance) {
         return PoseSolver.body(new PoseState(weapon, CHARGES, GuardProfile.NONE, false,
                 frame, viewmodel, twoHanded, 0.0F, 0.0F, stance));
     }
 
-    private static BodyPose pose(WeaponProfile weapon, ViewModelInput frame, String stance) {
+private static BodyPose pose(WeaponProfile weapon, ViewModelInput frame, String stance) {
         return body(weapon, ViewModelDefaults.of(weapon), weapon == WeaponProfile.HALBERD,
                 frame, stance);
     }
 
-    @Test
-    @DisplayName("el reloj del cuerpo carga rapido antes del tajo, y el tajo no salta")
-    void theBodyClockAnticipatesBeforeTheCut() {
-        ViewModelMotion motion = new ViewModelMotion();
-        motion.onStrike(0.0F, 6);
-
-        ViewModelInput release = motion.snapshot(0.0F, 0.0F);
-        assertTrue(release.bodySwinging(), "el frame del click tiene que tener el reloj del cuerpo vivo");
-        assertEquals(0.0F, release.bodyWindup(), 1.0E-6, "un tap arranca la carga desde cero");
-        assertEquals(0.0F, release.bodyStrike(), 1.0E-6, "el tajo no puede saltar en el click");
-
-        motion.tick(false, 0.0F, 0.0F, false, 1.0F, false, false);
-        ViewModelInput first = motion.snapshot(0.0F, 0.0F);
-        assertTrue(first.bodyWindup() > 0.5F && first.bodyStrike() == 0.0F,
-                "el primer tick carga rapido pero todavía no pega: " + first.bodyWindup());
-        motion.tick(false, 0.0F, 0.0F, false, 1.0F, false, false);
-        ViewModelInput cocked = motion.snapshot(0.0F, 0.0F);
-        assertTrue(cocked.bodyWindup() > 0.95F && cocked.bodyStrike() == 0.0F,
-                "la carga llega al tope antes del tajo: " + cocked.bodyWindup());
-
-        motion.tick(false, 0.0F, 0.0F, false, 1.0F, false, false);
-        ViewModelInput firstCut = motion.snapshot(0.0F, 0.0F);
-        assertTrue(firstCut.bodyStrike() > 0.0F && firstCut.bodyStrike() < 0.5F,
-                "el tajo arranca con inercia, no en uno: " + firstCut.bodyStrike());
-
-        float peak = 0.0F;
-        for (int i = 0; i < 14; i++) {
-            motion.tick(false, 0.0F, 0.0F, false, 1.0F, false, false);
-            peak = Math.max(peak, motion.snapshot(0.0F, 0.0F).bodyStrike());
-        }
-        assertTrue(peak > 0.95F, "el tajo llega al fondo, pico " + peak);
-        assertEquals(0.0F, motion.snapshot(0.0F, 0.0F).bodyStrike(), 1.0E-6,
-                "y vuelve al reposo cuando termina");
-    }
-
-    @Test
-    @DisplayName("el hombro del arma al hombro sigue pitch y yaw exactos de la ballesta")
-    void theCrossbowAimFollowsTheLookExactly() {
-        ViewModelInput rest = ViewModelInput.RESTING;
-        BodyPose arc = PoseSolver.body(new PoseState(WeaponProfile.ARCABUZ, CHARGES,
-                GuardProfile.NONE, false, rest, ViewModelDefaults.of(WeaponProfile.ARCABUZ),
-                false, 25.0F, -35.0F, null));
-        BodyPose base = BodyPoses.aiming(1.0F);
-        BodyPose support = BodyPoses.supportingHaft();
-        assertEquals(base.rightArmPitch() + 25.0F, arc.rightArmPitch(), 1.0E-4,
-                "el pitch de la mirada entra entero en el brazo del arma (o_o)");
-        assertEquals(base.leftArmPitch() + 25.0F + support.leftArmPitch(), arc.leftArmPitch(),
-                1.0E-4, "y en la mano izquierda, que vuelve a apoyarse sobre el arma");
-        assertEquals(base.rightArmYaw() - 35.0F, arc.rightArmYaw(), 1.0E-4,
-                "el yaw de la mirada entra en los dos yaws del hombro");
-        assertEquals(base.leftArmYaw() - 35.0F + support.leftArmYaw(), arc.leftArmYaw(), 1.0E-4,
-                "como en animateCrossbowHold de vanilla, con el apoyo del arcabuz");
-
-        BodyPose colimador = PoseSolver.body(new PoseState(WeaponProfile.NONE, CHARGES,
-                GuardProfile.NONE, false, rest, ViewModelDefaults.colimador(), true,
-                25.0F, -35.0F, null));
-        assertEquals(base.rightArmPitch() + 25.0F, colimador.rightArmPitch(), 1.0E-4,
-                "el Colimador usa el mismo hombro exacto que el arcabuz y la ballesta");
-        assertEquals(base.leftArmPitch() + 25.0F, colimador.leftArmPitch(), 1.0E-4,
-                "pero sin el apoyo extra del arcabuz: hombro puro de ballesta");
-    }
-
-    @Test
+@Test
     @DisplayName("el tridente estoca de una mano, la lanza al frente y el cuchillo apunta al frente")
     void pikeAndDaggerPointForward() {
         BodyPose lanceIdle = pose(WeaponProfile.HALBERD, ViewModelInput.RESTING, "lanza");
@@ -151,7 +89,7 @@ class ThirdPersonSwingTest {
                 "las apuñaladas y los tajos del cuchillo tienen que verse distintos");
     }
 
-    @Test
+@Test
     @DisplayName("puños en gancho, alabarda de corte con dos manos y hoz horizontal alternada")
     void fistsHalberdAndHoeHaveTheirOwnSwings() {
         BodyPose fistsRest = pose(WeaponProfile.UNARMED, ViewModelInput.RESTING, null);

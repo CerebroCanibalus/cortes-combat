@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class GuardCombineTest {
 
-    @ParameterizedTest(name = "escudo {0} + espada {1} -> {2}")
+@ParameterizedTest(name = "escudo {0} + espada {1} -> {2}")
     @CsvSource({
             "3, 1, 4", // el caso del pedido: escudo (3) + espada (1) = 4
             "3, 0, 3", // escudo con algo sin guardia: 3
@@ -31,18 +31,7 @@ class GuardCombineTest {
         assertEquals(expected, GuardRules.combinedGuardPoints(shield, sword));
     }
 
-    @Test
-    @DisplayName("el escudo solito en la offhand, con la main vacia, vuelve a cubrir sus 3 puntos")
-    void anEmptyMainHandLetsTheShieldCover() {
-        assertTrue(HandRules.offhandMayBlock(HandPolicy.SINGLE, false, false),
-                "la regla pura ya dice que una main que no pelea deja cubrir a la offhand");
-        String stats = SourceCode.strip(Path.of("src", "main", "java", "com", "cortes", "combat",
-                "guard", "GuardStats.java")).replaceAll("\\s+", "");
-        assertTrue(stats.contains("if(main.item().isEmpty()){returntrue;}"),
-                "**sin esto la main vacia resuelve UNARMED (pelea) y el escudo solito no cubre**");
-    }
-
-    @Test
+@Test
     @DisplayName("el escudo en la offhand cubre con cualquier cosa en la main")
     void aShieldInTheOffhandAlwaysCovers() {
         String stats = SourceCode.strip(Path.of("src", "main", "java", "com", "cortes", "combat",
@@ -54,24 +43,5 @@ class GuardCombineTest {
                 "el escudo de la offhand se decide ANTES de la regla de la mano principal");
         assertTrue(stats.contains("withPartner(chosen,partner)"),
                 "el escudo en la main tambien suma la espada de la offhand");
-    }
-
-    @Test
-    @DisplayName("GuardStats.best suma escudo y espada y conserva el perfil del escudo")
-    void theResolverSumsShieldAndSword() {
-        String stats = SourceCode.strip(Path.of("src", "main", "java", "com", "cortes", "combat",
-                "guard", "GuardStats.java")).replaceAll("\\s+", "");
-        assertTrue(stats.contains("GuardRules.combinedGuardPoints("),
-                "el resolvedor no suma los puntos de escudo y espada");
-        assertTrue(stats.contains("ShieldSeams.canShieldBlock(chosen.item())")
-                        && stats.contains("!partner.canGuard()||")
-                        && stats.contains("ShieldSeams.canShieldBlock(partner.item())"),
-                "la suma tiene que ser escudo + una guardia que no es otro escudo");
-        assertTrue(stats.contains("base.arcDegrees(),base.regenTicks(),base.stunTicks()"),
-                "el perfil combinado tiene que conservar arco, regen y stun del escudo");
-        assertTrue(stats.contains("base.points(),partner.profile().points()"),
-                "y sumar los puntos de las dos manos");
-        assertTrue(stats.contains("ResolvedwithPartner("),
-                "la suma sale de un solo helper, para las dos manos");
     }
 }

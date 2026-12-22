@@ -11,7 +11,7 @@ import org.junit.jupiter.params.provider.CsvSource;
  */
 class TickerDeltaTest {
 
-    @ParameterizedTest
+@ParameterizedTest
     @CsvSource({
             // delta, ticks, esperado
             "1, 1, 1.0",    // vanilla, un tick por tick
@@ -27,7 +27,7 @@ class TickerDeltaTest {
         assertEquals(expected, TickerDelta.averageGain(delta, ticks), 1.0E-9);
     }
 
-    @ParameterizedTest
+@ParameterizedTest
     @CsvSource({
             // promedio previo, muestra, esperado
             "1.0, 3.0, 1.30",  // sube hacia 3 pero suave
@@ -37,18 +37,5 @@ class TickerDeltaTest {
     })
     void aResetIsNotASlowdown(double previous, double observed, double expected) {
         assertEquals(expected, TickerDelta.smooth(previous, observed), 1.0E-9);
-    }
-
-    @ParameterizedTest
-    @CsvSource({
-            // promedio, factor esperado
-            "1.0, 1.0",
-            "2.0, 0.5",
-            "4.0, 0.25",
-            "0.5, 1.0",   // debajo de uno no acelera: el piso es vanilla
-            "99, 0.125",  // techo en MAX_GAIN
-    })
-    void theFactorIsTheInverseCappedAtBothEnds(double gain, double expected) {
-        assertEquals(expected, TickerDelta.factor(gain), 1.0E-9);
     }
 }

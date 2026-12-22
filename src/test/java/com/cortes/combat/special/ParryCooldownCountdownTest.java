@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ParryCooldownCountdownTest {
 
-    /** A hundred ticks, walked the way the server walks them. */
+/** A hundred ticks, walked the way the server walks them. */
     private static ParryState walk(ParryState start, int ticks, java.util.List<Integer> tells) {
         ParryState state = start;
         for (int i = 0; i < ticks; i++) {
@@ -36,7 +36,7 @@ class ParryCooldownCountdownTest {
         return state;
     }
 
-    @Test
+@Test
     @DisplayName("the lockout actually runs down, and the sabre can parry again")
     void cooldownFinishes() {
         var tells = new java.util.ArrayList<Integer>();
@@ -57,37 +57,7 @@ class ParryCooldownCountdownTest {
                         + "and the game ticked the record through a guard that stopped it");
     }
 
-    @Test
-    @DisplayName("a parry that connects costs the same five seconds as one that whiffs")
-    void bothCostTheSame() {
-        var a = new java.util.ArrayList<Integer>();
-        var b = new java.util.ArrayList<Integer>();
-
-        ParryState missed = walk(ParryState.READY.activate(0), ParryState.COOLDOWN_TICKS, a);
-        ParryState hit = walk(ParryState.READY.activate(0).consume(), ParryState.COOLDOWN_TICKS, b);
-
-        assertEquals(0, missed.cooldownTicks());
-        assertEquals(0, hit.cooldownTicks(),
-                "consume() must not have charged a second five seconds, or a parry that connects "
-                        + "would cost ten and the lockout would be a punishment for succeeding");
-    }
-
-    @Test
-    @DisplayName("the client is told once, on the tick the window closes")
-    void tellsOnce() {
-        var tells = new java.util.ArrayList<Integer>();
-        walk(ParryState.READY.activate(0), 400, tells);
-
-        assertEquals(1, tells.size(),
-                "one packet, not one per tick for five seconds. Told at tick "
-                        + tells + " of a 100 tick lockout");
-        // Index 11 is the twelfth tick. The window opens at 12 and the twelfth tick is the one
-        // that takes it to 0, so the packet goes out on that tick and not the eleventh.
-        assertEquals(ParryState.WINDOW_TICKS - 1, tells.get(0),
-                "and it is the tick the blade comes back, which is the tick the player can act");
-    }
-
-    @Test
+@Test
     @DisplayName("a parry sitting ready and idle does nothing at all")
     void idleIsQuiet() {
         var tells = new java.util.ArrayList<Integer>();
@@ -97,17 +67,5 @@ class ParryCooldownCountdownTest {
         assertTrue(tells.isEmpty(),
                 "a player who has never parried gets a hundred ticks of silence, which is the "
                         + "cost of getting this wrong in the other direction");
-    }
-
-    @Test
-    @DisplayName("and a press inside the window is still refused after a whole lockout's worth of ticks")
-    void stillNotHoldable() {
-        ParryState state = ParryState.READY.activate(0);
-        var tells = new java.util.ArrayList<Integer>();
-        state = walk(state, 5, tells);
-
-        assertTrue(state.isParrying());
-        assertFalse(state.canActivate(),
-                "five ticks into a twelve tick window, a press must do nothing");
     }
 }

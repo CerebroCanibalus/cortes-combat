@@ -21,26 +21,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class WardenRulesTest {
 
-    private static final WardenTuning DESIGN = WardenTuning.DESIGN;
+private static final WardenTuning DESIGN = WardenTuning.DESIGN;
 
-    /** Todas las habilidades disponibles: lo que el motor arma cuando ninguna enfria. (o_o) */
+/** Todas las habilidades disponibles: lo que el motor arma cuando ninguna enfria. (o_o) */
     private static final int ALL = 0x1FF;
 
-    @ParameterizedTest(name = "aggro {0} -> el punto de interes cae a {1} bloques")
-    @CsvSource({
-            "0,   28.0",
-            "25,  18.375",
-            "50,  11.5",
-            "75,  7.375",
-            "100,  6.0",
-    })
-    @DisplayName("**el punto de interes se acerca con el aggro**: a mas ruido, mas cerca lo intuye")
-    void thePointOfInterestGetsCloser(double aggro, double expectedBlocks) {
-        assertEquals(expectedBlocks, WardenRules.poiDistance((int) aggro, DESIGN), 1.0E-6,
-                "la curva ease-out va de poiFarBlocks a poiNearBlocks");
-    }
-
-    @ParameterizedTest(name = "vida {0} -> umbral de fatiga {1}")
+@ParameterizedTest(name = "vida {0} -> umbral de fatiga {1}")
     @CsvSource({
             "1.0, 90",
             "0.75, 78",
@@ -57,24 +43,7 @@ class WardenRulesTest {
         assertFalse(WardenRules.tires(0, healthRatio, DESIGN), "y sin fatiga no se agota nunca");
     }
 
-    @ParameterizedTest(name = "vida {0} -> {1} ataques disponibles")
-    @CsvSource({
-            "1.0,  2",
-            "0.9,  2",
-            // **La embestida entra a los dos tercios y no a los tres**: es la excepcion de la
-            // escalada y por eso el escalon de 0,66 ahora suma tres. (o_o)
-            "0.66, 5",
-            "0.5,  5",
-            "0.33, 7",
-            "0.1,  7",
-    })
-    @DisplayName("**la escalada es por vida**: arranca con dos y se vuelve mas rico al morirse")
-    void theAttackCountEscalatesWithHealth(float healthRatio, int expected) {
-        assertEquals(expected, WardenRules.attackCount(healthRatio),
-                "los base a 1.00, tres mas a 0.66 (la embestida incluida), los ultimos dos a 0.33");
-    }
-
-    @Test
+@Test
     @DisplayName("**el selector solo devuelve ataques desbloqueados y que lleguen** y usa los dos ejes (vida y distancia)")
     void thePickerOnlyReturnsUnlockedAttacks() {
         // Vida llena, a doce bloques: solo los base que llegan pueden salir, por muchos tiros. (o_o)

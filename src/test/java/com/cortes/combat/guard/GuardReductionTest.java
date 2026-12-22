@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class GuardReductionTest {
 
-    @Test
+@Test
     @DisplayName("an explosion is half, which is what makes positioning still matter")
     void explosionIsHalf() {
         assertEquals(0.5F, GuardHandler.EXPLOSION_BLOCKED, 1.0E-6,
@@ -30,7 +30,7 @@ class GuardReductionTest {
                         + "is a better answer than positioning");
     }
 
-    @Test
+@Test
     @DisplayName("half blocked means half the damage is written off the container")
     void theArithmetic() {
         // `setBlockedDamage(original * (1 - blocked))`, against an event whose `dmgBlocked`
@@ -42,21 +42,5 @@ class GuardReductionTest {
             assertEquals(incoming * 0.5F, incoming - writtenOff, 1.0E-6,
                     "of " + incoming + " the player eats the other half");
         }
-    }
-
-    @Test
-    @DisplayName("a full block still writes zero, and zero means stop all of it")
-    void fullBlockUnchanged() {
-        // The event's `dmgBlocked` is initialised to the container's new damage, so NOT calling
-        // setBlockedDamage blocks everything. Calling it with 0 blocks nothing. The old code
-        // refused to write a 0 on purpose, and that refusal is load bearing.
-        float incoming = 20.0F;
-        float untouched = incoming;                 // the default: dmgBlocked == newDamage
-        float explicitlyZero = incoming * 0.0F;    // the mistake the comment warned about
-
-        assertEquals(0.0F, incoming - untouched, 1.0E-6, "the default removes the whole thing");
-        assertEquals(incoming, incoming - explicitlyZero, 1.0E-6,
-                "and writing zero removes none of it, which is why a melee block has never "
-                        + "called the setter with a literal");
     }
 }

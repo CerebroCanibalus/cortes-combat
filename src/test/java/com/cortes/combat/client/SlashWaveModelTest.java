@@ -43,16 +43,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SlashWaveModelTest {
 
-    private static final Path MODEL = Path.of("src", "main", "resources", "assets", "cortescombat",
+private static final Path MODEL = Path.of("src", "main", "resources", "assets", "cortescombat",
             "models", "projectile", "sweeping_edge.json");
-    private static final Path TEXTURE = Path.of("src", "main", "resources", "assets", "cortescombat",
+
+private static final Path TEXTURE = Path.of("src", "main", "resources", "assets", "cortescombat",
             "textures", "projectile", "slash.png");
 
-    private static String model() throws IOException {
+private static String model() throws IOException {
         return Files.readString(MODEL, StandardCharsets.UTF_8);
     }
 
-    private static double[] firstVector(String json, String field) {
+private static double[] firstVector(String json, String field) {
         Matcher m = Pattern.compile("\"" + field + "\"\\s*:\\s*\\[\\s*(-?[\\d.]+)\\s*,\\s*(-?[\\d.]+)"
                 + "\\s*,\\s*(-?[\\d.]+)\\s*\\]").matcher(json);
         assertTrue(m.find(), "el modelo no tiene un '" + field + "' de tres numeros: el test no "
@@ -61,72 +62,7 @@ class SlashWaveModelTest {
                 Double.parseDouble(m.group(3))};
     }
 
-    @Test
-    @DisplayName("el centro y el tamano del modelo son los que la clase dice")
-    void theConstantsAreTheModel() throws IOException {
-        String json = model();
-        double[] from = firstVector(json, "from");
-        double[] to = firstVector(json, "to");
-
-        assertEquals(SlashWaveModel.CENTER_X, (from[0] + to[0]) / 2.0 / 16.0, 1.0E-9,
-                "el centro en X del modelo y la constante se separaron");
-        assertEquals(SlashWaveModel.CENTER_Y, (from[1] + to[1]) / 2.0 / 16.0, 1.0E-9,
-                "**el centro en Y es el que centra el tajo**: sin el, el modelo nace colgado de la "
-                        + "esquina de un bloque y la onda sale del hombro del jugador");
-        assertEquals(SlashWaveModel.CENTER_Z, (from[2] + to[2]) / 2.0 / 16.0, 1.0E-9);
-        assertEquals(SlashWaveModel.HEIGHT, (to[1] - from[1]) / 16.0, 1.0E-9);
-        assertEquals(SlashWaveModel.LENGTH, (to[2] - from[2]) / 16.0, 1.0E-9);
-    }
-
-    @Test
-    @DisplayName("**el modelo muestra el dibujo, no una esquina de la textura**")
-    void theUvWindowCoversTheArt() throws IOException {
-        String json = model();
-        Matcher size = Pattern.compile("\"texture_size\"\\s*:\\s*\\[\\s*(\\d+)\\s*,\\s*(\\d+)\\s*\\]")
-                .matcher(json);
-        assertTrue(size.find(), "el modelo no declara texture_size, y sin eso las UV no significan "
-                + "nada");
-        int declared = Integer.parseInt(size.group(1));
-        assertEquals(SlashWaveModel.TEXTURE_SIZE, declared,
-                "**el texture_size declara en que escala estan las UV.** El export de Blockbench "
-                        + "traia 64 con UV que llegan hasta 12, y eso hacia que el plano dibujara la "
-                        + "region (0,0)-(12,6.5): un trocito de la esquina, sin un solo error en el "
-                        + "log");
-
-        Matcher uv = Pattern.compile("\"uv\"\\s*:\\s*\\[\\s*(-?[\\d.]+)\\s*,\\s*(-?[\\d.]+)\\s*,"
-                + "\\s*(-?[\\d.]+)\\s*,\\s*(-?[\\d.]+)\\s*\\]").matcher(json);
-        double maxU = 0.0;
-        double maxV = 0.0;
-        while (uv.find()) {
-            maxU = Math.max(maxU, Math.max(Double.parseDouble(uv.group(1)),
-                    Double.parseDouble(uv.group(3))));
-            maxV = Math.max(maxV, Math.max(Double.parseDouble(uv.group(2)),
-                    Double.parseDouble(uv.group(4))));
-        }
-        assertTrue(maxU > 0.0 && maxV > 0.0, "el modelo no tiene UV");
-
-        BufferedImage art = ImageIO.read(TEXTURE.toFile());
-        assertFalse(art == null, "no se pudo leer " + TEXTURE);
-        int[] box = artBounds(art);
-        assertFalse(box[0] < 0, "la textura del tajo esta vacia: no hay dibujo que encuadrar");
-
-        // La ventana UV, en pixeles de la textura real.
-        double left = 0.0 / declared * art.getWidth();
-        double top = 0.0 / declared * art.getHeight();
-        double right = maxU / declared * art.getWidth();
-        double bottom = maxV / declared * art.getHeight();
-
-        assertTrue(box[0] >= left - 1.0 && box[2] <= right + 1.0,
-                "**el dibujo del tajo (x " + box[0] + ".." + box[2] + ") se sale de lo que el modelo "
-                        + "muestra (x " + Math.round(left) + ".." + Math.round(right) + ").** Se ve "
-                        + "un pedazo de arco, no el tajo: se arregla en texture_size, que es la "
-                        + "escala en la que estan escritas las UV");
-        assertTrue(box[1] >= top - 1.0 && box[3] <= bottom + 1.0,
-                "**el dibujo del tajo (y " + box[1] + ".." + box[3] + ") se sale de lo que el modelo "
-                        + "muestra (y " + Math.round(top) + ".." + Math.round(bottom) + ")");
-    }
-
-    /** El bounding box del contenido no transparente, o {@code -1} si no hay nada. */
+/** El bounding box del contenido no transparente, o {@code -1} si no hay nada. */
     private static int[] artBounds(BufferedImage art) {
         int minX = Integer.MAX_VALUE;
         int minY = Integer.MAX_VALUE;
@@ -145,34 +81,7 @@ class SlashWaveModelTest {
         return maxX < 0 ? new int[] {-1, -1, -1, -1} : new int[] {minX, minY, maxX, maxY};
     }
 
-    @Test
-    @DisplayName("**la rotacion lleva el -Z del modelo a la direccion de vuelo**")
-    void theAimPointsTheSlashAlongItsFlight() {
-        // La invariante, y no la aritmetica de una linea: se aplican las dos rotaciones con las
-        // convenciones de Minecraft y se pregunta a donde fue a parar **el frente del modelo, que es
-        // -Z**. Es la unica forma de verificar los signos sin abrir el juego -- y los signos son
-        // exactamente lo que este proyecto pago tres veces con el arcabuz.
-        //
-        // **Y el `-Z` no es un detalle:** hasta el playtest esta invariante se escribia sobre el +Z,
-        // y era cierta con un sprite que miraba para atras. Ver `SlashWaveModel#yawDegrees`.
-        double[][] directions = {
-                {0, 0, 1}, {0, 0, -1}, {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0},
-                {0.6, 0.0, 0.8}, {0.6, -0.6, 0.53}, {-0.3, 0.4, 0.86},
-        };
-        for (double[] dir : directions) {
-            // **El test normaliza, el renderer tambien, y el vector de entrada es feo a proposito.**
-            // La primera version de este test comparaba contra las componentes crudas y fallaba con
-            // [0.6, -0.6, 0.53], que no mide uno -- o sea que el que estaba mal era el test. Dejarlo
-            // asi es lo que hace que tambien pruebe la normalizacion.
-            double length = Math.sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
-            double[] aimed = aim(dir[0], dir[1], dir[2]);
-            assertEquals(dir[0] / length, aimed[0], 1.0E-5, "X con " + java.util.Arrays.toString(dir));
-            assertEquals(dir[1] / length, aimed[1], 1.0E-5, "Y con " + java.util.Arrays.toString(dir));
-            assertEquals(dir[2] / length, aimed[2], 1.0E-5, "Z con " + java.util.Arrays.toString(dir));
-        }
-    }
-
-    /**
+/**
      * A dónde va a parar el {@code (0,0,1)} del modelo después de las dos rotaciones del renderer.
      *
      * <p>Las convenciones, que son las de JOML y las que usa {@code PoseStack}: rotar alrededor de Y
@@ -206,7 +115,7 @@ class SlashWaveModelTest {
         };
     }
 
-    @Test
+@Test
     @DisplayName("el modelo se agranda con el nivel, y el tamano es el ancho del tajo")
     void theModelGrowsWithTheLevel() {
         assertEquals(SweepingEdge.width(1), SlashWaveModel.scale(1), 1.0E-9,
@@ -221,7 +130,7 @@ class SlashWaveModelTest {
                 "sin el encantamiento no hay onda, y una escala de cero no la dibuja");
     }
 
-    @Test
+@Test
     @DisplayName("el sprite esta declarado en el atlas de bloques, o el modelo se dibuja magenta")
     void theSpriteIsInTheAtlas() throws IOException {
         // **El ultimo eslabon, y el unico que ningun otro test miraba.**

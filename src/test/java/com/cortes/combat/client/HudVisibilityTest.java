@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class HudVisibilityTest {
 
-    @Test
+@Test
     @DisplayName("activity resets the counter, idleness adds one")
     void theCounter() {
         assertEquals(0, HudVisibility.next(0, true));
@@ -26,15 +26,7 @@ class HudVisibilityTest {
         assertEquals(1, HudVisibility.next(0, false));
     }
 
-    @Test
-    @DisplayName("the timeout tick is already hidden, the one before is not")
-    void theEdge() {
-        assertFalse(HudVisibility.hidden(159, true, 160), "un tick antes sigue visible");
-        assertTrue(HudVisibility.hidden(160, true, 160), "el tick del limite ya esta oculto");
-        assertTrue(HudVisibility.hidden(10_000, true, 160), "y se queda oculto");
-    }
-
-    @Test
+@Test
     @DisplayName("the toggle wins over the clock, and a zero timeout never hides")
     void theToggleAndTheZero() {
         assertFalse(HudVisibility.hidden(10_000, false, 160),

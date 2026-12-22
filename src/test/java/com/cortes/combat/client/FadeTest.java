@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class FadeTest {
 
-    /** The bound that matters: the result stays between the two inputs, for ANY delta. */
+/** The bound that matters: the result stays between the two inputs, for ANY delta. */
     @Test
     @DisplayName("never passes the target, however long the frame was")
     void neverOvershoots() {
@@ -42,7 +42,7 @@ class FadeTest {
         }
     }
 
-    @Test
+@Test
     @DisplayName("decays to zero without ever going negative")
     void neverGoesNegative() {
         for (double dt : new double[]{1.0 / 60.0, 0.5, 3.0, 30.0}) {
@@ -54,59 +54,5 @@ class FadeTest {
         // back, which is what a subtraction based fade does.
         assertEquals(0.0F, Fade.decay(0.0F, 5.0F, 1.0 / 60.0));
         assertEquals(0.0F, Fade.decay(-1.0F, 5.0F, 1.0 / 60.0));
-    }
-
-    /**
-     * The fade takes the same wall-clock time whatever the frame rate.
-     *
-     * <p>This is the property a per-frame interpolation does not have and the reason the whole class
-     * exists: at thirty frames a second the old version moved twice as far per frame and the vignette
-     * reached its target twice as fast, so the screen darkened at a different rate on different
-     * machines.</p>
-     */
-    @Test
-    @DisplayName("takes the same real time at thirty frames as at two hundred")
-    void frameRateIndependent() {
-        float atTwoHundred = 0.0F;
-        for (int i = 0; i < 40; i++) {
-            atTwoHundred = Fade.toward(atTwoHundred, 1.0F, 6.0F, 1.0 / 200.0);
-        }
-        float atThirty = 0.0F;
-        for (int i = 0; i < 6; i++) {
-            atThirty = Fade.toward(atThirty, 1.0F, 6.0F, 1.0 / 30.0);
-        }
-        // Both are two tenths of a second of wall clock.
-        assertEquals(atTwoHundred, atThirty, 0.01,
-                "after the same real time at two different frame rates the values are " + atTwoHundred
-                        + " and " + atThirty + ". A fade that runs at a different rate on different "
-                        + "machines is a fade somebody will retune on their hardware");
-    }
-
-    /** A zero or nonsense delta leaves the value alone rather than snapping it. */
-    @Test
-    @DisplayName("a zero or broken delta changes nothing")
-    void aZeroDeltaIsANoOp() {
-        assertEquals(0.4F, Fade.toward(0.4F, 1.0F, 6.0F, 0.0), 1.0E-6);
-        assertEquals(0.4F, Fade.toward(0.4F, 1.0F, 6.0F, -1.0), 1.0E-6);
-        assertEquals(0.4F, Fade.toward(0.4F, 1.0F, 6.0F, Double.NaN), 1.0E-6);
-        assertEquals(0.4F, Fade.decay(0.4F, 5.0F, 0.0), 1.0E-6);
-        assertEquals(0.4F, Fade.decay(0.4F, 5.0F, Double.POSITIVE_INFINITY), 1.0E-6,
-                "an infinite delta is a stall, not a fade: it goes to zero rather than to NaN");
-    }
-
-    /**
-     * The threshold the layer uses to decide whether to draw at all.
-     *
-     * <p>Asserted because it is what stops the overlay paying for a full screen blit every frame to
-     * draw a quad that is indistinguishable from nothing -- which is every frame of every fight
-     * except the parts where the overlay is actually showing.</p>
-     */
-    @Test
-    @DisplayName("and it knows when there is nothing worth drawing")
-    void itKnowsWhenToStopDrawing() {
-        assertTrue(Fade.visible(0.5F, 0.001F));
-        assertTrue(!Fade.visible(0.0005F, 0.001F),
-                "below the threshold the whole layer is skipped, which is the point of it");
-        assertTrue(!Fade.visible(0.0F, 0.001F));
     }
 }

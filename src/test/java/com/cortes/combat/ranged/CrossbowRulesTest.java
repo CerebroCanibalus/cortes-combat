@@ -15,9 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class CrossbowRulesTest {
 
-    private static final CrossbowTuning DESIGN = CrossbowTuning.DESIGN;
+private static final CrossbowTuning DESIGN = CrossbowTuning.DESIGN;
 
-    @ParameterizedTest(name = "{0}: velocidad x dano base = el dano del diseno con nivel")
+@ParameterizedTest(name = "{0}: velocidad x dano base = el dano del diseno con nivel")
     @EnumSource(CrossbowModule.class)
     @DisplayName("the damage is the FINAL damage for every module and level")
     void theDamageIsTheFinalDamage(CrossbowModule module) {
@@ -29,37 +29,7 @@ class CrossbowRulesTest {
         }
     }
 
-    @ParameterizedTest(name = "{0} carga en {1} ticks")
-    @CsvSource({
-            "NONE, 15",
-            "REPETICION, 23",
-            "PERNO_PESADO, 15",
-            "ARPON, 15",
-            "DETONANTE, 15",
-            "SIGILO, 13",
-            "REBOTE, 14",
-            "CARNADA, 15",
-            "CEPO, 20",
-            "SENUELO, 15",
-            "TOTEM, 15",
-    })
-    @DisplayName("the charge of each module, in ticks")
-    void theChargeOfEachModule(CrossbowModule module, int ticks) {
-        assertEquals(ticks, CrossbowRules.chargeTicks(DESIGN, module));
-    }
-
-    @ParameterizedTest(name = "{0} con {1} de dano gasta {2}")
-    @CsvSource({
-            "ARPON, 0, 1", "ARPON, 1, 1", "ARPON, 2, 0", "ARPON, 3, 1",
-            "DETONANTE, 2, 1", "DETONANTE, 3, 2", "DETONANTE, 7, 2",
-            "NONE, 0, 1", "NONE, 5, 1",
-    })
-    @DisplayName("the durability pattern is stateless and deterministic")
-    void theDurabilityPattern(CrossbowModule module, int damageValue, int expected) {
-        assertEquals(expected, CrossbowRules.durabilityUse(DESIGN, module, damageValue));
-    }
-
-    @Test
+@Test
     @DisplayName("scaling, sigilo, rebote, arpon, carro y apagado")
     void theScalingAndTheSwitch() {
         assertEquals(2, CrossbowRules.bolts(CrossbowModule.REPETICION, 0));

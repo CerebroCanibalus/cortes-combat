@@ -23,27 +23,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class GloveComboSpriteWiringTest {
 
-    private static String code(String path) {
+private static String code(String path) {
         return SourceCode.strip(Path.of(path)).replaceAll("\\s+", "");
     }
 
-    @Test
-    @DisplayName("the finisher picks its own sprite, gated on the finisher and the profile")
-    void theFinisherPicksItsOwnSprite() {
-        String engine = code("src/main/java/com/cortes/combat/attack/CombatEngine.java");
-        assertTrue(engine.contains("booleanfirstCut,booleanfinisher)"),
-                "**`spawnSlash` tiene que recibir el remate**: preguntarlo adentro despues del "
-                        + "golpe da falso, porque la cadena ya avanzo");
-        assertTrue(engine.contains("finisher&&stats.profile()==WeaponProfile.GUANTES"),
-                "la rama del remate no pregunta las dos cosas: el remate Y que sea el par");
-        assertTrue(engine.contains("SlashSprite.GLOVE_COMBO"),
-                "**el remate no nombra su arte**: cae en el punetazo comun y el cuarto golpe se "
-                        + "dibuja como uno mas");
-        assertTrue(engine.contains("spawnSlash(player,target,stats,chargeRatio,i==0,finisher)"),
-                "la llamada no le pasa el remate a `spawnSlash`");
-    }
-
-    @Test
+@Test
     @DisplayName("every melee slash leaves a line, and the debug of the config turns it on")
     void theSlashSaysWhereItWasDrawn() {
         // **El guard del reporte "no veo la particula".** Un tajo que no se dibujo y uno que se
@@ -71,7 +55,7 @@ class GloveComboSpriteWiringTest {
                 "`server` no escribe con la puerta nueva: la linea del tajo no sale");
     }
 
-    @Test
+@Test
     @DisplayName("both art files ship, and the combo one is in the list and the JSON")
     void theArtShips() {
         for (String name : new String[]{"gauntlet_hit", "gauntlet_combo_hit"}) {

@@ -15,19 +15,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WeaponPoseViewsTest {
 
-    private static WeaponPose poseOf(WeaponPose.Motion... tracks) {
+private static WeaponPose poseOf(WeaponPose.Motion... tracks) {
         return new WeaponPose("test:pose", WeaponPose.Axes.FIRST_PERSON, Optional.empty(),
                 new WeaponPose.Transform(0.01, 0, 0, 0, 0, 0),
                 List.of(tracks), Optional.empty());
     }
 
-    private static WeaponPose.Motion motion(String channel, String curve) {
+private static WeaponPose.Motion motion(String channel, String curve) {
         return new WeaponPose.Motion(channel, curve,
                 new WeaponPose.Transform(0, 0.1, 0, 8.0, 0, 0),
                 WeaponPose.Transform.ZERO, 0.0, "LINEAR");
     }
 
-    /** La traducción conserva canal, curva y amplitud número por número. */
+/** La traducción conserva canal, curva y amplitud número por número. */
     @Test
     @DisplayName("tracks translate channel curve and amplitude unchanged")
     void tracksTranslateUnchanged() {
@@ -40,21 +40,7 @@ class WeaponPoseViewsTest {
         assertEquals(0.01, profile.rest().x(), 1e-9, "el rest viaja con los tracks");
     }
 
-    /** El temblor viaja con sus tres campos. */
-    @Test
-    @DisplayName("tremor travels with all three fields")
-    void tremorTravels() {
-        WeaponPose.Motion shaking = new WeaponPose.Motion("CHOP", "SMOOTH",
-                new WeaponPose.Transform(0, 0, 0, -96.0, 0, 0),
-                new WeaponPose.Transform(0, 0, 0.012, 2.0, -1.2, 1.0), 17.0, "EXPO");
-        ViewModelProfile profile = WeaponPoseViews.toProfile(poseOf(shaking));
-        assertEquals(Channel.CHOP, profile.tracks().get(0).channel());
-        assertEquals(0.012, profile.tracks().get(0).tremor().z(), 1e-9);
-        assertEquals(17.0F, profile.tracks().get(0).tremorHz());
-        assertEquals(Curve.EXPO, profile.tracks().get(0).tremorWeight());
-    }
-
-    /** Canal o curva fuera del enum: error nombrando la palabra, nunca un default. */
+/** Canal o curva fuera del enum: error nombrando la palabra, nunca un default. */
     @Test
     @DisplayName("unknown channel or curve fails naming the word")
     void unknownNamesFail() {

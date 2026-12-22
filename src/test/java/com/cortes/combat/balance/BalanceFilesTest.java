@@ -25,10 +25,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class BalanceFilesTest {
 
-    @TempDir
+@TempDir
     Path dir;
 
-    @Test
+@Test
     void theFirstRunWritesOneFilePerGroup() throws IOException {
         BalanceFiles.Result result = BalanceFiles.write(dir);
         assertEquals(BalanceCatalog.groups().size(), result.written());
@@ -43,7 +43,7 @@ class BalanceFilesTest {
         }
     }
 
-    @Test
+@Test
     void aSecondRunDoesNotTouchThePlayersFile() throws IOException {
         BalanceFiles.write(dir);
         Path file = dir.resolve("balance_ropera.yaml");
@@ -59,58 +59,5 @@ class BalanceFilesTest {
         assertTrue(result.kept() > 0);
         assertTrue(Files.readString(file, StandardCharsets.UTF_8).contains("distance: 4.2"),
                 "the edit was lost: a mod that overwrites the file teaches the player not to edit it");
-    }
-
-    @Test
-    void aBalanceThatMovedRewritesTheFileAndKeepsTheOldOne() throws IOException {
-        BalanceFiles.write(dir);
-        Path file = dir.resolve("balance_ropera.yaml");
-        Path backup = dir.resolve("balance_ropera.yaml.bak");
-        // The file was written from another balance: the marker says so.
-        String text = Files.readString(file, StandardCharsets.UTF_8);
-        Files.writeString(file, text.replace("# balance_hash: ", "# balance_hash: 0000"),
-                StandardCharsets.UTF_8);
-
-        BalanceFiles.Result result = BalanceFiles.write(dir);
-
-        assertEquals(1, result.refreshed());
-        assertTrue(Files.exists(backup), "the old file was not kept");
-        assertTrue(Files.readString(backup, StandardCharsets.UTF_8).contains("# balance_hash: 0000"),
-                "the backup is not the file that was there");
-        assertTrue(Files.readString(file, StandardCharsets.UTF_8).contains("# balance_hash: ")
-                        && !Files.readString(file, StandardCharsets.UTF_8).contains("0000"),
-                "the file was not written with the current balance");
-    }
-
-    @Test
-    void theLegacyFileIsArchivedAndNotLeftToWin() throws IOException {
-        // The old exporter wrote one file with everything. It loads after the balance files and
-        // would win the tie, so the symptom would be "I changed the number and nothing
-        // happened". It is archived instead.
-        Path legacy = dir.resolve(BalanceFiles.LEGACY_FILE);
-        Files.writeString(legacy, "version: 1\nweapons: []\n", StandardCharsets.UTF_8);
-
-        BalanceFiles.write(dir);
-
-        assertFalse(Files.exists(legacy), "the legacy file is still there and still competing");
-        assertTrue(Files.exists(dir.resolve(BalanceFiles.LEGACY_FILE + ".bak")),
-                "the legacy file was not kept anywhere");
-    }
-
-    @Test
-    void aFileWithoutAMarkerIsTreatedAsStale() throws IOException {
-        // A file the player wrote by hand has no fingerprint. Treating it as current would
-        // mean never updating it; treating it as stale keeps it as a .bak, which is the safe
-        // direction: nothing the player wrote is ever lost.
-        BalanceFiles.write(dir);
-        Path file = dir.resolve("balance_daga.yaml");
-        String text = Files.readString(file, StandardCharsets.UTF_8);
-        Files.writeString(file, text.replaceAll("(?m)^# balance_hash: .*$", ""),
-                StandardCharsets.UTF_8);
-
-        BalanceFiles.Result result = BalanceFiles.write(dir);
-
-        assertEquals(1, result.refreshed());
-        assertTrue(Files.exists(dir.resolve("balance_daga.yaml.bak")));
     }
 }

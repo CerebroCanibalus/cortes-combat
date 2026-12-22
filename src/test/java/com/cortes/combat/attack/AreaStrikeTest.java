@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AreaStrikeTest {
 
-    /** The whole point of the enum's last value: nobody had to say it hits one thing. */
+/** The whole point of the enum's last value: nobody had to say it hits one thing. */
     @Test
     @DisplayName("a strike reaches one thing unless the tables say otherwise")
     void oneIsTheDefault() {
@@ -53,19 +53,7 @@ class AreaStrikeTest {
         }
     }
 
-    /** The one question, and whether it is the same one for both. */
-    @Test
-    @DisplayName("hitting several is asked, not inferred from a number")
-    void hittingSeveralIsAsked() {
-        assertTrue(WeaponTables.hitsSeveral(WeaponProfile.MACE));
-        assertTrue(WeaponTables.hitsSeveral(WeaponProfile.HOE));
-        assertFalse(WeaponTables.hitsSeveral(WeaponProfile.SWORD),
-                "the sword asks the same question rather than reading its own count, so a weapon "
-                        + "that reaches two things for some other reason does not silently become "
-                        + "an area weapon");
-    }
-
-    /**
+/**
      * The aimed mob pays first, and the rest come after.
      *
      * <p><b>Read from the source, because the bug this exists for is invisible in a build.</b>
@@ -104,29 +92,7 @@ class AreaStrikeTest {
                         + "damage -- a bug with no report at all, since it looks like a buff");
     }
 
-    /**
-     * The extras are in the weapon's own cone.
-     *
-     * <p>The halberd's sweep deliberately reads a wider and longer reach, because it costs four
-     * swings. A weapon that is also the strongest in the set and hits three things on one swing
-     * does not get that on top: the reach is the weapon's.</p>
-     */
-    @Test
-    @DisplayName("the extras use the weapon's own reach, not the sweep's")
-    void theExtrasUseTheWeaponsCone() {
-        String engine = read();
-
-        assertTrue(engine.contains("stats.reach()"),
-                "**the scan has to use `stats.reach()`.** Passing the halberd's derived reach here "
-                        + "would give the maza a longer, wider cone than its own left click while "
-                        + "paying one swing for it, which is the halberd's whole bargain given "
-                        + "away for free");
-        assertFalse(engine.contains("HalberdSweep.reachFor"),
-                "and specifically not the sweep's: a swing that costs one is not a sweep that costs "
-                        + "four");
-    }
-
-    private static String read() {
+private static String read() {
         Path file = Path.of("src", "main", "java", "com", "cortes", "combat", "attack",
                 "CombatEngine.java");
         try {

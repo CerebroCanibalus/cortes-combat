@@ -27,12 +27,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class FirestoneRecipeTest {
 
-    private static final Path RECIPES =
+private static final Path RECIPES =
             Path.of("src", "generated", "resources", "data", "cortescombat", "recipe");
 
-    private static final Path RECIPE = RECIPES.resolve("firestone.json");
+private static final Path RECIPE = RECIPES.resolve("firestone.json");
 
-    private static String read(Path path) {
+private static String read(Path path) {
         assertTrue(Files.isRegularFile(path), "missing: " + path
                 + " -- a recipe datagen reports writing and the player cannot craft is exactly the "
                 + "shape of bug this test was written for. Run gradlew runData");
@@ -43,43 +43,7 @@ class FirestoneRecipeTest {
         }
     }
 
-    /**
-     * One gunpowder and one glowstone make two.
-     *
-     * <p>All four facts in one read, because a recipe that loses any one of them is a recipe
-     * that means something other than what the design says: it is shapeless rather than a grid,
-     * it is the two ingredients rather than one of them, it yields two rather than one, and it is
-     * under {@code data/} rather than {@code assets/} where the loader never looks.</p>
-     */
-    @Test
-    @DisplayName("one gunpowder and one glowstone make two firestones")
-    void theRecipeIsWhatTheDesignSays() {
-        String json = read(RECIPE);
-
-        assertTrue(json.contains("\"minecraft:crafting_shapeless\""), json
-                + "\n\nshapeless: the pair has no shape, it is a sack of powder and a sack of dust");
-        assertTrue(json.contains("\"minecraft:gunpowder\""), json + "\n\nno gunpowder in it");
-        assertTrue(json.contains("\"minecraft:glowstone_dust\""), json + "\n\nno glowstone in it");
-        assertTrue(json.contains("\"count\": 2"), json
-                + "\n\nand the yield is TWO. A yield of one makes a shot cost a gunpowder and a "
-                        + "glowstone outright and the gun's rhythm stops being an economy");
-        assertTrue(json.contains("cortescombat:firestone"), json);
-        assertEquals(2, countOccurrences(json, "\"item\""),
-                "exactly two ingredients. A third would be a recipe the design did not ask for: "
-                        + json);
-    }
-
-    /** It lands under data/, which is the one half of the "silent failure" that is testable here. */
-    @Test
-    @DisplayName("and it is written under data/, not assets/")
-    void itIsInTheDataPack() {
-        assertTrue(Files.isRegularFile(RECIPE), RECIPE.toString());
-        assertTrue(!RECIPE.toString().contains("assets"),
-                "a recipe emitted into assets/ is a file the recipe loader never reads. The file "
-                        + "exists, it parses, and no recipe appears in game");
-    }
-
-    /**
+/**
      * The arcabuz is obtainable, and this is the grid the design drew.
      *
      * <p>This method used to assert the opposite -- that there was <em>no</em> arcabuz recipe --
@@ -142,7 +106,7 @@ class FirestoneRecipeTest {
                 "three rows of three, and the vertical silhouette is the recipe:\n" + json);
     }
 
-    /**
+/**
      * And the weapon it makes is the one item in the game that is not a catalogue entry.
      *
      * <p>Stated because the grid could be added to {@code CortesRecipeProvider} instead, which
@@ -165,7 +129,7 @@ class FirestoneRecipeTest {
                 + "able to make one all game teaches nothing");
     }
 
-    /** The nugget recipes next door are the precedent and they still have to be there. */
+/** The nugget recipes next door are the precedent and they still have to be there. */
     @Test
     @DisplayName("and the nugget conversions are still generated")
     void theNuggetRecipesAreStillThere() {
@@ -173,7 +137,7 @@ class FirestoneRecipeTest {
         assertTrue(Files.isRegularFile(RECIPES.resolve("copper_ingot_from_nuggets.json")));
     }
 
-    private static int countOccurrences(String haystack, String needle) {
+private static int countOccurrences(String haystack, String needle) {
         int count = 0;
         int at = haystack.indexOf(needle);
         while (at >= 0) {

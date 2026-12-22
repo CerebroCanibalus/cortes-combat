@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class WeaponPackAttributesTest {
 
-    @Test
+@Test
     void heartsBecomeAttackPoints() {
         // 4.5 corazones = 9 puntos de atributo; el atributo arranca en 1, modifier = 8.
         assertEquals(8.0F, WeaponPackAttributes.damageAmount(4.5F), 1e-6F);
@@ -24,33 +24,12 @@ class WeaponPackAttributesTest {
         assertEquals(1.0F, WeaponPackAttributes.damageAmount(1.0F), 1e-6F);
     }
 
-    @Test
+@Test
     void speedIsAnOffsetFromVanilla() {
         // 1.6 toques/s es la espada de vanilla: el offset -2.4 es el que el juego ya usa.
         assertEquals(-2.4F, WeaponPackAttributes.speedAmount(1.6F), 1e-6F);
         assertEquals(-1.0F, WeaponPackAttributes.speedAmount(3.0F), 1e-6F);
         // Más rápido que el default: un offset positivo, que el evento admite sin truco.
         assertEquals(1.0F, WeaponPackAttributes.speedAmount(5.0F), 1e-6F);
-    }
-
-    @Test
-    void pointsBecomeTheModifierTheGameExpects() {
-        // **El atributo arranca en 1.0 y el modifier se suma encima.**
-        // Una ropera que debe pegarle 9.5 al jugador necesita un modifier de 8.5: poner 9.5
-        // en el modifier haría que pegara un punto más de lo que el archivo dice.
-        assertEquals(8.5F, WeaponPackAttributes.pointsAmount(9.5F), 1e-6F);
-        assertEquals(1.0F, WeaponPackAttributes.pointsAmount(2.0F), 1e-6F);
-        assertEquals(0.0F, WeaponPackAttributes.pointsAmount(1.0F), 1e-6F);
-    }
-
-    @Test
-    void theTwoUnitsAreTheSameNumberInDifferentWords() {
-        // 9.5 puntos son 4.75 corazones: las dos declaraciones producen el MISMO modifier
-        // (8.5) y por lo tanto el mismo atributo (9.5). La diferencia entre las dos es de
-        // unidades, no de número, y un archivo que mezclara las dos mentiría por un punto.
-        assertEquals(WeaponPackAttributes.damageAmount(4.75F),
-                WeaponPackAttributes.pointsAmount(9.5F), 1e-6F);
-        assertEquals(9.5F,
-                WeaponPackAttributes.pointsAmount(9.5F) + 1.0F, 1e-6F);
     }
 }

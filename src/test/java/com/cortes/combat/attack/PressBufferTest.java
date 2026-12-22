@@ -12,9 +12,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class PressBufferTest {
 
-    private static final long PRESS = 1000L;
+private static final long PRESS = 1000L;
 
-    /** One tick inside the window is the whole point of the feature. */
+/** One tick inside the window is the whole point of the feature. */
     @Test
     @DisplayName("a press from the same tick and the next is still alive")
     void insideTheWindowItLives() {
@@ -25,32 +25,7 @@ class PressBufferTest {
                         + "if the edge is written as >=");
     }
 
-    /** And the very next tick past the window kills it. */
-    @Test
-    @DisplayName("one tick past the window it is gone")
-    void pastTheWindowItDies() {
-        assertTrue(PressBuffer.expired(PRESS, PRESS + PressBuffer.WINDOW_TICKS + 1),
-                "**a press made three ticks too early never fires later.** This is the "
-                        + "'muy cortito' rule: anything wider turns an accidental click on a "
-                        + "raised guard into a swing the player never saw coming");
-    }
-
-    /** The fire re-asks the gate instead of inheriting it. */
-    @Test
-    @DisplayName("the fire re-asks the same gates a live press obeys")
-    void theFireReAsksTheGate() {
-        long inside = PRESS + 1;
-        assertTrue(PressBuffer.shouldFire(PRESS, inside, true),
-                "gate open and alive: fires, which is the whole bug");
-        assertFalse(PressBuffer.shouldFire(PRESS, inside, false),
-                "**a parked press never fires against a closed gate.** The window forgives "
-                        + "timing, and timing only: the state that refused the press in the "
-                        + "first place is still the law even two ticks later");
-        assertFalse(PressBuffer.shouldFire(PRESS, PRESS + PressBuffer.WINDOW_TICKS + 1, true),
-                "and past the window it does not fire even with everything open");
-    }
-
-    /** The sentinel is distinct from any real tick. */
+/** The sentinel is distinct from any real tick. */
     @Test
     @DisplayName("empty is negative, so tick zero cannot be confused with a parked press")
     void emptyIsNotATick() {

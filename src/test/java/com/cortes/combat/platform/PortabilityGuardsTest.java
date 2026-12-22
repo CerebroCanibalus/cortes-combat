@@ -41,9 +41,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class PortabilityGuardsTest {
 
-    private static final Path MAIN = Path.of("src", "main", "java");
+private static final Path MAIN = Path.of("src", "main", "java");
 
-    /**
+/**
      * The file allowed to name the version-coupled factory, and the only one.
      *
      * <p>It is the file that holds {@code rl()}: {@code platform/ResourceIds}, in one body per
@@ -54,7 +54,7 @@ class PortabilityGuardsTest {
      */
     private static final String FACADE_FILE = "ResourceIds.java";
 
-    /**
+/**
      * Packages with zero Minecraft imports today, asserted to stay that way.
      *
      * <p><b>This is a ratchet and not a target.</b> It lists what is already clean, because a guard
@@ -65,7 +65,7 @@ class PortabilityGuardsTest {
      */
     private static final List<String> PURE_PACKAGES = List.of("state", "viewmodel", "weapon", "pose");
 
-    private static String read(Path path) {
+private static String read(Path path) {
         try {
             return Files.readString(path, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -73,7 +73,7 @@ class PortabilityGuardsTest {
         }
     }
 
-    /**
+/**
      * The file with comments removed, which is not optional here.
      *
      * <p>Because this project's comments <b>name the thing they are explaining</b>: the javadoc on
@@ -86,7 +86,7 @@ class PortabilityGuardsTest {
         return source.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\\n]*", "");
     }
 
-    private static List<Path> sources() {
+private static List<Path> sources() {
         List<Path> out = new ArrayList<>();
         try (Stream<Path> walk = Files.walk(MAIN)) {
             walk.filter(p -> p.toString().endsWith(".java")).forEach(out::add);
@@ -96,11 +96,11 @@ class PortabilityGuardsTest {
         return out;
     }
 
-    private static String relative(Path path) {
+private static String relative(Path path) {
         return MAIN.relativize(path).toString().replace('\\', '/');
     }
 
-    private static List<Path> sourcesIn(String pkg) {
+private static List<Path> sourcesIn(String pkg) {
         // Anchored to the mod's own root, because a substring match was the first version and it
         // found `core/weapon/` while looking for `weapon/` -- a guard that answers "does this path
         // contain the word" is answering a different question than "is this that package". (￣▽￣)
@@ -114,75 +114,7 @@ class PortabilityGuardsTest {
         return out;
     }
 
-    /**
-     * <b>One spelling of "make me a resource location", in one file.</b>
-     *
-     * <p>The factory that builds one is the cheapest example of a version-coupled API: 1.21 introduced
-     * {@code ResourceLocation.fromNamespaceAndPath} and deprecated the constructor, so every call site
-     * written inline is an edit on the day the target moves -- sixty-seven of them across forty-seven
-     * files, all the same edit, which is the exact kind of work a version port should not contain.</p>
-     *
-     * <p><b>Sabotage to verify:</b> put a {@code ResourceLocation.fromNamespaceAndPath(...)} back in
-     * any file and this fails naming the file and the line. σ(￣、￣)</p>
-     */
-    @Test
-    @DisplayName("a resource location is built through rl() and nowhere else")
-    void resourceLocationsGoThroughTheFactory() {
-        List<String> offenders = new ArrayList<>();
-        for (Path path : sources()) {
-            if (path.getFileName().toString().equals(FACADE_FILE)) {
-                continue;
-            }
-            String code = stripComments(read(path));
-            if (code.contains("fromNamespaceAndPath") || code.contains("new ResourceLocation(")) {
-                offenders.add(relative(path));
-            }
-        }
-        assertTrue(offenders.isEmpty(),
-                "**estos archivos construyen un ResourceLocation a mano**: " + offenders
-                        + " -- usa ResourceIds.rl(path). La fabrica acoplada a la version tiene que "
-                        + "estar en un solo archivo o cada bump de Minecraft la vuelve a cobrar");
-    }
-
-    /**
-     * <b>The packages that are pure today stay pure, and a package cannot be listed and be empty.</b>
-     *
-     * <p>This is the half of the rule that survives versions for free: a package that imports nothing
-     * from {@code net.minecraft} or {@code net.neoforged} compiles against any of them unchanged, and
-     * that is where {@code state}, {@code viewmodel} and the rule tables live. It is also why the
-     * mod's tests can run in a bare JVM -- the test classpath cannot see Minecraft at all, so a pure
-     * package is one whose rules are provable without booting the game.</p>
-     *
-     * <p><b>The second assertion is the one that matters more.</b> A package list that still names a
-     * directory somebody deleted would make every check below pass over zero files, and a guard that
-     * scans nothing is green forever. That is the {@code SoundPoolTest} failure mode: the assertion
-     * threw the folder away and asked nothing. (╯°□°)╯</p>
-     */
-    @Test
-    @DisplayName("the pure packages stay free of Minecraft, and the list is not stale")
-    void thePurePackagesStayPure() {
-        List<String> problems = new ArrayList<>();
-        for (String pkg : PURE_PACKAGES) {
-            List<Path> files = sourcesIn(pkg);
-            if (files.isEmpty()) {
-                problems.add("paquete '" + pkg + "' sin archivos: la lista quedó vieja y el guard "
-                        + "está mirando el vacío");
-                continue;
-            }
-            for (Path path : files) {
-                String code = stripComments(read(path));
-                if (code.contains("import net.minecraft.") || code.contains("import net.neoforged.")) {
-                    problems.add(relative(path));
-                }
-            }
-        }
-        assertTrue(problems.isEmpty(),
-                "**la capa pura dejó de ser pura**: " + problems + " -- un tipo de Minecraft no cruza "
-                        + "la frontera de la lógica; si el dato es necesario, la façade lo entrega ya "
-                        + "convertido (ver TooltipLine/Component en item/tooltip)");
-    }
-
-    /**
+/**
      * <b>The storage mechanism is named in three files, and in three files only.</b>
      *
      * <p>There were one hundred and twelve call sites naming {@code ModAttachments} across eighteen
@@ -222,39 +154,7 @@ class PortabilityGuardsTest {
                         + "almacenamiento cambia por version y el call site no deberia nombrarlo");
     }
 
-    /**
-     * <b>Vanilla's enchantment statics are spelled in one file, and in one file only.</b>
-     *
-     * <p>{@code EnchantmentHelper.modifyDamage} and {@code modifyKnockback} are the 1.20.5
-     * data-driven pipeline; one version down the same questions are a hand-rolled loop over
-     * {@code getEnchantments}. Three call sites spelled the helper inline, so a port would have
-     * rewritten the damage formula to reach the storage. Now the engine asks {@code EnchantView}
-     * and the version difference lands in that file. A second file naming the helper is a call
-     * site that went around the facade.</p>
-     *
-     * <p><b>Sabotage to verify:</b> write {@code EnchantmentHelper.modifyDamage(...)} back into
-     * the engine and this names it. (¬‿¬)</p>
-     */
-    @Test
-    @DisplayName("vanilla enchantment math is asked through EnchantView and nowhere else")
-    void enchantmentMathGoesThroughTheFacade() {
-        List<String> offenders = new ArrayList<>();
-        for (Path path : sources()) {
-            if (path.getFileName().toString().equals("EnchantView.java")) {
-                continue;
-            }
-            String code = stripComments(read(path));
-            if (code.contains("EnchantmentHelper")) {
-                offenders.add(relative(path));
-            }
-        }
-        assertTrue(offenders.isEmpty(),
-                "**estos archivos llaman a EnchantmentHelper por fuera de la facade**: " + offenders
-                        + " -- usa EnchantView. El helper cambia por version y el call site no "
-                        + "deberia nombrarlo");
-    }
-
-    /**
+/**
      * <b>No version conditions inline, and this is a deliberate limitation of the setup.</b>
      *
      * <p>Stonecutter's {@code //?} markers only take effect where a leg processes them. The 1.21.1

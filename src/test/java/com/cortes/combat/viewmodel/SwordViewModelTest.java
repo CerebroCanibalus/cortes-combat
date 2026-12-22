@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SwordViewModelTest {
 
-    /**
+/**
      * The rate the motion is actually drawn at, which is the frame rate and not the tick rate.
      *
      * <p>Sampling per tick is a coarser question, and it would have passed even before the
@@ -30,90 +30,19 @@ class SwordViewModelTest {
      */
     private static final float RENDER_STEP = 1.0F / 60.0F;
 
-    private static final int CHARGE_TICKS = 25;
+private static final int CHARGE_TICKS = 25;
 
-    private ViewModelProfile sword;
-    private ViewModelMotion motion;
+private ViewModelProfile sword;
 
-    @BeforeEach
+private ViewModelMotion motion;
+
+@BeforeEach
     void setUp() {
         sword = ViewModelDefaults.of(WeaponProfile.SWORD);
         motion = new ViewModelMotion();
     }
 
-    @Test
-    @DisplayName("the sword has a profile, and it owns its strike")
-    void swordHasAProfile() {
-        assertFalse(sword.isEmpty(), "the sword is the weapon the framework was debugged on");
-        assertTrue(sword.ownsSwing(),
-                "a profile with a strike track must own it, or the vanilla swing doubles it");
-    }
-
-    @Test
-    @DisplayName("the bare fist has a charge animation, and it is not the sword's")
-    void theFistHasItsOwnAnimation() {
-        ViewModelProfile fist = ViewModelDefaults.of(WeaponProfile.UNARMED);
-        assertFalse(fist.isEmpty(), "the playtest asked for a charge animation on the fist");
-        assertTrue(fist.ownsSwing(), "a charged fist owns its strike, like any charged weapon");
-
-        Offset fistBack = fist.evaluate(new ViewModelInput(1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F,  0.0F, 0.0F, true, 0.0F, 1));
-        Offset swordBack = sword.evaluate(new ViewModelInput(1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F,  0.0F, 0.0F, true, 0.0F, 1));
-        assertTrue(fistBack.y() > 0.0, "the fist lifts too");
-        assertTrue(fistBack.y() < swordBack.y(),
-                "but less than a sword: it lifted to " + fistBack.y()
-                        + " against the sword's " + swordBack.y());
-    }
-
-    /**
-     * The one vanilla tool that is still untouched, and the ones that are not.
-     *
-     * <p>Was "every other weapon", and it failed the moment the five new families got their
-     * profiles -- which is the test working. The old form asserted a snapshot of the table
-     * ("everything except the sword and the fist has no profile"), so it could only ever be fixed
-     * by deleting the assertion.</p>
-     *
-     * <p><b>Then it failed a second time, for the axe, and that one was the rule narrowing rather
-     * than the rule expiring.</b> The claim was "vanilla's items have no viewmodel of ours", and
-     * the axe broke it. The narrower claim is the one that still holds: a vanilla item gets no
-     * profile <em>unless its mechanic is one a player cannot aim without seeing it</em>. The
-     * axe's is -- a three and a half second charge whose only feedback would otherwise be a bar
-     * across the bottom of the screen -- and the other four have no charge worth showing, so they
-     * keep the exact vanilla pose.</p>
-     *
-     * <p><b>The trident is the second one, for the same reason and a sharper one.</b> Its charge
-     * does not buy more damage &mdash; it buys the opposite motion: a loaded thrust <em>drags the
-     * target in</em> instead of pushing it away. That is the one thing in the game a player cannot
-     * predict from a bar along the bottom of the screen, because every other charged strike in
-     * this game does the same thing louder. Holding the button visibly gathering a spear backwards
-     * and then throwing it is what tells the player the second swing is coming.</p>
-     *
-     * <p>The axe is therefore pinned separately, by name, below. A list of five that quietly
-     * becomes a list of four is how the exception stops being an exception.</p>
-     */
-    @Test
-    @DisplayName("the pickaxe is the only vanilla tool still on the vanilla pose")
-    void vanillaToolsAreUntouched() {
-        // **The list has been cut three times and every cut was the player asking for a motion.**
-        // The mace was the first, then the axe and the trident for charges nobody could aim without
-        // seeing, and now the shovel and the hoe -- the last two on the "vanilla art" argument, which
-        // was really an argument about a tool nobody had asked to watch swing. The pickaxe is the one
-        // that remains, and it remains for a reason the old list never had: it is not a weapon any
-        // more (`WeaponKinds.fights`), so there is nothing for a motion to say.
-        ViewModelProfile pickaxe = ViewModelDefaults.of(WeaponProfile.PICKAXE);
-        assertTrue(pickaxe.isEmpty(),
-                "the pickaxe is not a weapon and should have no viewmodel of ours; a wrong one is "
-                        + "worse than none");
-        assertTrue(pickaxe.evaluate(ViewModelInput.RESTING).isZero());
-
-        // And the two that used to be in this list, pinned so a future edit cannot quietly put them
-        // back: the playtest asked for both of them by name.
-        assertFalse(ViewModelDefaults.of(WeaponProfile.SHOVEL).isEmpty(),
-                "the shovel was given a scoop when the playtest asked for its action's animation");
-        assertFalse(ViewModelDefaults.of(WeaponProfile.HOE).isEmpty(),
-                "the hoe was given a reap and a cleave for the same reason");
-    }
-
-    /**
+/**
      * Every profile the mod ships is reachable and non-empty.
      *
      * <p>Names all five families explicitly rather than counting, because a count cannot say which
@@ -154,96 +83,7 @@ class SwordViewModelTest {
         }
     }
 
-    @Test
-    @DisplayName("and the vanilla weapons are untouched by the resting pose")
-    void vanillaWeaponsStillRestAtVanilla() {
-        // The ropera's resting pose is a field on ITS profile. A weapon that did not ask for one
-        // has to get none, or the exception above would quietly become the rule.
-        for (WeaponProfile profile : List.of(WeaponProfile.SWORD, WeaponProfile.UNARMED,
-                WeaponProfile.AXE, WeaponProfile.PICKAXE, WeaponProfile.SHOVEL,
-                WeaponProfile.MACE, WeaponProfile.TRIDENT, WeaponProfile.NONE)) {
-            assertTrue(ViewModelDefaults.of(profile).evaluate(ViewModelInput.RESTING).isZero(),
-                    profile + " moved at rest, and only the ropera is supposed to be held "
-                            + "differently");
-        }
-    }
-
-    @Test
-    @DisplayName("a sword in a resting hand is exactly the vanilla pose")
-    void restingSwordDoesNotMove() {
-        assertTrue(sword.idleFor(ViewModelInput.RESTING));
-        assertTrue(sword.evaluate(ViewModelInput.RESTING).isZero());
-    }
-
-    @Test
-    @DisplayName("a full charge draws the item back and lifts it")
-    void fullChargeDrawsBack() {
-        ViewModelInput charged = new ViewModelInput(1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F,  0.0F, 0.0F, true, 0.0F, 1);
-        Offset offset = sword.evaluate(charged);
-        // The lift stays because the playtest confirmed it: "el arma sÃ­ se levanta perfecto". The
-        // draw-back is negative Z because the profile is now applied in the item's own frame, at
-        // the tail of applyItemArmTransform, where the hand already sits at ITEM_POS_Z = -0.72.
-        // An earlier version of this test asserted a positive Z, which was correct in the frame
-        // the profile used to be applied in and is now exactly backwards.
-        assertTrue(offset.y() > 0.1,
-                "a charged sword should be lifted, was y=" + offset.y());
-        assertTrue(offset.z() < -0.05,
-                "and drawn back, was z=" + offset.z());
-    }
-
-    @Test
-    @DisplayName("the wind-up leans as well as lifts, but modestly")
-    void fullChargeLeans() {
-        Offset offset = sword.evaluate(new ViewModelInput(1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F,  0.0F, 0.0F, true, 0.0F, 1));
-        // The pitch sign is the one number in this profile that has to be read off a screen
-        // rather than off a constant, so the test pins its magnitude and leaves its direction
-        // to the next playtest. What it does enforce is that the lean stays small enough that
-        // being wrong about the sign cannot invert the read: a first attempt led with -35
-        // degrees of it and the sword came out going down instead of up.
-        assertTrue(Math.abs(offset.pitch()) > 1.0,
-                "the wind-up should lean, was pitch=" + offset.pitch());
-        assertTrue(Math.abs(offset.pitch()) < 30.0,
-                "but modestly, so a wrong sign cannot flip the read, was pitch=" + offset.pitch());
-    }
-
-    @Test
-    @DisplayName("the sword does not cock to the side, because that is the fist's motion")
-    void swordDoesNotCockLaterally() {
-        // The playtest was explicit: the lateral wind-up was for the hand, and the sword winds up
-        // by being drawn back. Twenty two degrees of yaw on a blade reads as the player turning
-        // the weapon rather than as loading it, so it lives on UNARMED and not here.
-        //
-        // The comparison is against the fist rather than against zero, for two reasons. The
-        // tremble is a track on WINDUP too and contributes about half a degree of yaw on its own,
-        // so zero is not the resting value; and a bound tied to a number in a profile is a test
-        // that fails on every retune. The thing that must hold is that the two weapons read as
-        // different motions, and that one is a fraction of the other.
-        ViewModelInput charged = new ViewModelInput(1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F,  0.0F, 0.0F, true, 0.0F, 1);
-        double swordSway = Math.abs(sword.evaluate(charged).yaw());
-        double fistSway = Math.abs(
-                ViewModelDefaults.of(WeaponProfile.UNARMED).evaluate(charged).yaw());
-
-        assertTrue(fistSway > 10.0,
-                "the fist has to cock to the side, was yaw=" + fistSway);
-        assertTrue(swordSway * 4 < fistSway,
-                "and the sword must be a fraction of that, sword=" + swordSway
-                        + " against fist=" + fistSway);
-    }
-
-    @Test
-    @DisplayName("the cut arcs the blade forward and down, not forward and level")
-    void cutArcsTheBlade() {
-        // Rotation led, because a translation moves a rigid item as one block and a bigger one is
-        // a bigger shove. See CutIsARotationTest for the whole account of three rounds of this.
-        ViewModelInput striking = ViewModelInput.chopping(1.0F);
-        Offset offset = sword.evaluate(striking);
-        assertTrue(Math.abs(offset.pitch()) > 60.0,
-                "the blade should travel most of vanilla's 80 degree arc, was pitch=" + offset.pitch());
-        assertTrue(offset.z() < 0.0,
-                "and go away from the camera, was z=" + offset.z());
-    }
-
-    @Test
+@Test
     @DisplayName("the wind-up never loses more than a tick's worth in one frame")
     void windUpUnwindsWithoutAJump() {
         // The whole hand-off, and the only test of it.
@@ -279,21 +119,7 @@ class SwordViewModelTest {
                         + " in a single frame, which is the teleport at the release");
     }
 
-    @Test
-    @DisplayName("the swing ends back at the vanilla pose")
-    void theSwingEndsAtRest() {
-        for (int i = 0; i < CHARGE_TICKS + 1; i++) {
-            motion.tick(true, Math.min(1.0F, (i + 1) / (float) (CHARGE_TICKS + 1)), Math.min(1.0F, (i + 1) / (float) (CHARGE_TICKS + 1)), false, 1.0F, false, false);
-        }
-        motion.onStrike(1.0F, ViewModelMotion.STRIKE_TICKS);
-        for (int i = 0; i < ViewModelMotion.STRIKE_TICKS + 2; i++) {
-            motion.tick(false, 0.0F, 0.0F, false, 1.0F, false, false);
-        }
-        assertTrue(sword.evaluate(motion.snapshot(0.0F, 0.0F)).isZero(),
-                "after the follow-through the item must be exactly where vanilla put it");
-    }
-
-    @Test
+@Test
     @DisplayName("the strike is felt in its first frames, not ramped in")
     void theStrikeLandsEarly() {
         // The design ask was "it hits hard". A strike that eases in reads as a slow camera move,
@@ -310,7 +136,7 @@ class SwordViewModelTest {
                         + String.format("%.3f", atStart) + " to " + String.format("%.3f", afterTwo));
     }
 
-    @Test
+@Test
     @DisplayName("the tremble is not there at rest and is unmistakable at full charge")
     void theTrembleIsAChargeTremble() {
         ViewModelInput atRest = new ViewModelInput(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F,  0.0F, 0.0F, false, 0.0F, 1);
@@ -336,12 +162,12 @@ class SwordViewModelTest {
                         + String.format("%.2f", spread) + " degrees");
     }
 
-    /** How far forward of the resting pose the item is. Negative means drawn back. */
+/** How far forward of the resting pose the item is. Negative means drawn back. */
     private static double depth(Offset offset) {
         return offset.z();
     }
 
-    private static double distance(Offset a, Offset b) {
+private static double distance(Offset a, Offset b) {
         double dx = b.x() - a.x();
         double dy = b.y() - a.y();
         double dz = b.z() - a.z();

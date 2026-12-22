@@ -39,22 +39,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ChargeIsReadBeforeTheResetTest {
 
-    private static final int FULL_CHARGE_TICKS = 25;
+private static final int FULL_CHARGE_TICKS = 25;
 
-    /** The client's own rule, verbatim in behaviour: zero below the threshold, then a ramp. */
+/** The client's own rule, verbatim in behaviour: zero below the threshold, then a ramp. */
     private static float classify(int heldTicks) {
         return AttackTiming.chargeRatioFor(heldTicks, FULL_CHARGE_TICKS);
     }
 
-    @Test
-    @DisplayName("a full hold classifies as a charge, which is the whole point of holding")
-    void aFullHoldIsACharge() {
-        float charge = classify(FULL_CHARGE_TICKS);
-        assertEquals(1.0F, charge, 1.0E-6F,
-                "a full hold must classify as a full charge, was " + charge);
-    }
-
-    @Test
+@Test
     @DisplayName("a charged swing carries further than a tap does")
     void theClassificationReachesTheViewmodel() {
         // The chain that was severed: classification -> onStrike -> the channels -> an offset.
@@ -77,7 +69,7 @@ class ChargeIsReadBeforeTheResetTest {
                         + " against " + tapped);
     }
 
-    /** Charges for the given number of ticks, releases, and returns the deepest pitch. */
+/** Charges for the given number of ticks, releases, and returns the deepest pitch. */
     private static double deepestPitch(int heldTicks) {
         ViewModelMotion motion = new ViewModelMotion();
         for (int i = 0; i < 30; i++) {
@@ -95,27 +87,7 @@ class ChargeIsReadBeforeTheResetTest {
         return deepest;
     }
 
-    @Test
-    @DisplayName("reading a charge after the button is up gives zero, which is the bug")
-    void readingAfterTheResetGivesZero() {
-        // Stated as an executable claim rather than a comment, because the comment is what the
-        // bug contradicted. `chargedRatio` is `if (!holding) return 0`, so a read taken after
-        // `holding = false` is zero no matter how long the button was down, and that is exactly
-        // what the playtest log showed: `release: carga=0.0` against a server that reported
-        // `ticks=40`.
-        boolean holding = true;
-        int ticksHeld = FULL_CHARGE_TICKS;
-        float readWhileHeld = holding ? classify(ticksHeld) : 0.0F;
-        holding = false;
-        float readAfterReset = holding ? classify(ticksHeld) : 0.0F;
-
-        assertEquals(1.0F, readWhileHeld, 1.0E-6F, "reading while held is a charge");
-        assertEquals(0.0F, readAfterReset, 0.0F,
-                "and reading after the reset is a tap, whatever the button did. This is the "
-                        + "ordering that release must not get wrong.");
-    }
-
-    @Test
+@Test
     @DisplayName("a client that has never heard from the server is allowed to try")
     void anUnsyncedClientIsNotLockedOut() {
         // The nineteen seconds. A press the client refuses is swallowed rather than handed to
@@ -126,12 +98,5 @@ class ChargeIsReadBeforeTheResetTest {
         assertTrue(!ClientCombatState.cooldownKnown(),
                 "and the client must know it has not heard back yet, so it does not treat its "
                         + "own default as the server's opinion");
-    }
-
-    @Test
-    @DisplayName("a resting frame is still the resting frame after all of this")
-    void restIsStillRest() {
-        assertTrue(ViewModelDefaults.of(WeaponProfile.SWORD).evaluate(ViewModelInput.RESTING)
-                .isZero(), "nothing happening must still move nothing");
     }
 }

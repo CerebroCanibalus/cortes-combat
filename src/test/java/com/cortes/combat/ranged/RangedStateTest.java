@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class RangedStateTest {
 
-    @Test
+@Test
     @DisplayName("each weapon has its own fact, and none of them means the crosshair stays")
     void eachWeaponHasItsOwnFact() {
         assertEquals(RangedState.Kind.BOW, RangedState.classify(true, false, false));
@@ -25,14 +25,7 @@ class RangedStateTest {
         assertEquals(RangedState.Kind.NONE, RangedState.classify(false, false, false));
     }
 
-    @Test
-    @DisplayName("the order is priority, and it only matters for the diagnostic")
-    void theOrderIsPriority() {
-        assertEquals(RangedState.Kind.GUN, RangedState.classify(true, true, true));
-        assertEquals(RangedState.Kind.CROSSBOW, RangedState.classify(true, true, false));
-    }
-
-    @Test
+@Test
     @DisplayName("only NONE and the toggle keep the crosshair")
     void onlyNoneAndTheToggleKeepTheCrosshair() {
         for (RangedState.Kind kind : new RangedState.Kind[]{

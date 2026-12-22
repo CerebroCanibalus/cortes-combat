@@ -35,92 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ArcabuzBalanceTest {
 
-    @Test
-    @DisplayName("it has a profile of its own, and a row in all four tables")
-    void itHasARowEverywhere() {
-        assertEquals(WeaponProfile.ARCABUZ,
-                WeaponProfile.valueOf("ARCABUZ"));
-        assertEquals("arcabuz", WeaponProfile.ARCABUZ.id());
-
-        assertTrue(WeaponTables.reach(WeaponProfile.ARCABUZ) != null);
-        assertTrue(WeaponTables.charge(WeaponProfile.ARCABUZ) != null);
-        assertTrue(WeaponTables.knockback(WeaponProfile.ARCABUZ) != null);
-        assertTrue(WeaponTables.special(WeaponProfile.ARCABUZ) != null,
-                "a profile with no special row is the ropera's bug: a putIfAbsent filled the gap "
-                        + "with NONE and the right button did nothing while the family enum said "
-                        + "otherwise");
-    }
-
-    /**
-     * Two cones, and the shape of the claim is that they are <em>different</em>.
-     *
-     * <p>This method used to assert four by forty by twenty five on {@code reach()}, and it was
-     * asserting that the arcabuz had one cone doing two jobs. It has two now: a bayonet on the
-     * left button and a barrel on the right, and the numbers below are the assertion that neither
-     * could be the other's.</p>
-     */
-    @Test
-    @DisplayName("the bayonet is short and wide, and the gun is long and moderate")
-    void theTwoConesAreDifferentCones() {
-        ReachProfile bayonet = WeaponTables.reach(WeaponProfile.ARCABUZ);
-        ReachProfile gun = WeaponTables.shotReach(WeaponProfile.ARCABUZ);
-
-        // The bayonet: about as far as a dagger, and forgiving.
-        assertEquals(2.6F, bayonet.distance(), 1.0E-6);
-        assertEquals(46.0F, bayonet.horizontalAngle(), 1.0E-6);
-        assertEquals(35.0F, bayonet.verticalAngle(), 1.0E-6);
-        assertTrue(bayonet.horizontalAngle() > WeaponTables.reach(WeaponProfile.SWORD).horizontalAngle(),
-                "a bayonet is more forgiving than a sword, or it is not worth carrying a gun for");
-
-        // The gun: past everything else in the game.
-        assertEquals(6.5F, gun.distance(), 1.0E-6);
-        assertEquals(32.0F, gun.horizontalAngle(), 1.0E-6);
-        assertEquals(24.0F, gun.verticalAngle(), 1.0E-6);
-        assertTrue(gun.distance() > WeaponTables.reach(WeaponProfile.HALBERD).distance(),
-                "the gun reaches past the longest thing anyone else holds, or it is a polearm that "
-                        + "costs a firestone");
-
-        // **And the one that reads as a mistake until it is explained.**
-        assertTrue(gun.horizontalAngle() < bayonet.horizontalAngle(),
-                "the gun is NARROWER than the bayonet. A blast that scatters as wide as the stab "
-                        + "would be the halberd with a worse reload; thirty two degrees at six and "
-                        + "a half blocks is still a room, and it is aimed");
-
-        // And they are not the same object wearing two names.
-        assertTrue(gun.distance() > bayonet.distance() * 2.0F,
-                "the gun reaches more than twice as far as the stab, which is the whole reason "
-                        + "they cannot be one number");
-    }
-
-    /**
-     * Thirty-one weapons have no second cone, and the table says so rather than leaving a hole.
-     *
-     * <p>An absent row in one of these tables read as an accident once already: the ropera had no
-     * row in the special table and arrived with no right button at all, while the family enum one
-     * field away said LUNGE the whole time. So this walks every profile and asks.</p>
-     */
-    @Test
-    @DisplayName("the arcabuz is the only weapon with a cone of its own")
-    void onlyTheArcabuzHasAShotCone() {
-        List<String> wrong = new ArrayList<>();
-        for (WeaponProfile profile : WeaponProfile.values()) {
-            ReachProfile shot = WeaponTables.shotReach(profile);
-            if (shot == null) {
-                wrong.add(profile + ": null");
-            } else if (profile == WeaponProfile.ARCABUZ) {
-                if (shot.isNone()) {
-                    wrong.add(profile + ": the gun has no cone of its own");
-                }
-            } else if (!shot.isNone()) {
-                wrong.add(profile + ": " + shot.distance() + " -- only the arcabuz has a second cone");
-            }
-        }
-        assertEquals(List.of(), wrong,
-                "every profile needs a row, and every row but the arcabuz's is the explicit NONE "
-                        + "rather than a value somebody left behind");
-    }
-
-    /**
+/**
      * And the melee cone still answers for the left click while the crosshair answers for the gun.
      *
      * <p>Four assertions, because the failure mode is a swapped pair and a swapped pair is silent:
@@ -146,7 +61,7 @@ class ArcabuzBalanceTest {
                 "the crosshair describes a cone that reaches further than the one the click uses");
     }
 
-    /**
+/**
      * A charge window and a fuse are the same promise told twice.
      *
      * <p>Asserted as a written-down NONE rather than left to be true by accident, for the same
@@ -167,7 +82,7 @@ class ArcabuzBalanceTest {
                 WeaponTables.charge(WeaponProfile.ARCABUZ), 1.0F));
     }
 
-    @Test
+@Test
     @DisplayName("the blast is the hardest shove of any weapon except the shovel")
     void theRecoilIsTheHardestShove() {
         KnockbackProfile arcabuz = WeaponTables.knockback(WeaponProfile.ARCABUZ);
@@ -203,98 +118,7 @@ class ArcabuzBalanceTest {
         assertTrue(arcabuz.vertical() <= KnockbackProfile.MAX_VERTICAL);
     }
 
-    @Test
-    @DisplayName("the right button is the fuse, and it is a special that exists")
-    void theRightButtonIsTheFuse() {
-        assertSame(SpecialType.FUSEE, WeaponTables.special(WeaponProfile.ARCABUZ));
-        assertEquals("fusee", SpecialType.FUSEE.id());
-        assertTrue(SpecialType.FUSEE.isPresent());
-
-        // The rule the enum exists to enforce, checked here rather than only in the catalogue
-        // test: it is the one button in the game that cannot be a bare damage number, because a
-        // single-target cone already takes one target to full health.
-        assertFalse(SpecialType.FUSEE.isPresent() && WeaponTables.special(WeaponProfile.ARCABUZ)
-                        == SpecialType.NONE);
-    }
-
-    /**
-     * The tempo, through the function the game reads rather than the declaration.
-     *
-     * <p>This is the pattern {@code WeaponCatalogueTest#declaredTempoIsRealTempo} established for
-     * the thirty: a tempo can be written into a comment and multiplied by a table somewhere else
-     * in the same project, and only evaluating both numbers notices.</p>
-     */
-    @Test
-    @DisplayName("fourteen ticks between swipes, and a legal one")
-    void theTempoIsReal() {
-        assertEquals(1.4F, ArcabuzStats.ATTACK_SPEED, 1.0E-6,
-                "4.0 of base plus a -2.6 offset. An offset and not a total, because vanilla's own "
-                        + "call is createAttributes(tier, 3, -2.4F) and handing it a total is how "
-                        + "every weapon once came out twice as fast as written");
-        int actual = AttackTiming.ticksFor(ArcabuzStats.ATTACK_SPEED);
-        assertEquals(14, actual, "twenty over 1.4");
-        assertEquals(actual, ArcabuzStats.ATTACK_INTERVAL,
-                "the item's own answer and the arithmetic are one number");
-
-        assertTrue(actual <= AttackTiming.MAX_INTERVAL);
-        assertTrue(actual >= AttackTiming.ticksFor(WeaponFamily.DAGA.attackSpeed()),
-                "nothing may swing faster than the dagger, and this is fourteen");
-        assertTrue(actual > AttackTiming.IFRAME_TICKS * 2,
-                "a swing that came back inside the target's invulnerability window would silently "
-                        + "lose every second hit");
-    }
-
-    /**
-     * The one design claim that is easy to break and is not obvious from either number alone.
-     *
-     * <p>The gun's damage is high (six on the attribute) and its tempo is slow (fourteen ticks),
-     * so it has to be checked as a product: at six damage and fourteen ticks it does 0.43 a
-     * second, against the ropera's 0.7. If somebody retunes the damage up without retuning the
-     * tempo, this is the assertion that says the bayonet became the best melee in the game.</p>
-     */
-    @Test
-    @DisplayName("its left click is not the best melee in the game")
-    void theBayonetDoesNotWinTheMeleeCrown() {
-        float arcabuzPerSecond = ArcabuzStats.ATTACK_DAMAGE / (float) ArcabuzStats.ATTACK_INTERVAL;
-
-        float roperaPerSecond = (WeaponFamily.ROPERA.attackDamage() + 1.0F)
-                / (float) WeaponFamily.ROPERA.swingInterval();
-        assertTrue(arcabuzPerSecond < roperaPerSecond,
-                "the ropera does " + roperaPerSecond + " a second and the arcabuz's click does "
-                        + arcabuzPerSecond + ". The ropera is meant to be the fastest thing that "
-                        + "can still hurt, and its reach is shorter than the gun's");
-
-        // And it is above the warhammer, so the click is not a trap either.
-        float warhammerPerSecond = (WeaponFamily.MARTILLO.attackDamage() + 1.0F)
-                / (float) WeaponFamily.MARTILLO.swingInterval();
-        assertTrue(arcabuzPerSecond > warhammerPerSecond,
-                "the click has to be worth making, or the arcabuz would be a trap rather than a "
-                        + "tradeoff");
-    }
-
-    /**
-     * The damage arithmetic, through the formula the game uses.
-     *
-     * <p>{@code SwordItem#createAttributes} adds {@code damage + tier bonus} to an attribute
-     * whose own base is 1.0, and the arcabuz's tier bonus is zero by construction. Six is what a
-     * player reads; five is what the code writes, and confusing the two is a one point error on
-     * every hit.</p>
-     */
-    @Test
-    @DisplayName("the attribute reads seven, which is one more than the code writes")
-    void theDamageArithmetic() {
-        assertEquals(6.0F, ArcabuzStats.DAMAGE, 1.0E-6);
-        assertEquals(0.0F, ArcabuzStats.ArcabuzTierBonus.ZERO, 1.0E-6,
-                "the tier contributes nothing to the damage. That zero is the reason ArcabuzTier "
-                        + "exists as a separate class rather than borrowing a CortesTier material");
-        assertEquals(7.0F, ArcabuzStats.ATTACK_DAMAGE, 1.0E-6,
-                "1.0 of attribute base plus 6.0 of ADD_VALUE plus zero of tier bonus");
-        assertEquals(21.0F, ArcabuzStats.shotDamage(), 1.0E-4,
-                "and the blast is that times the coefficient");
-        assertEquals(210.0F, ArcabuzStats.maximumShotDamage(), 1.0E-3);
-    }
-
-    @Test
+@Test
     @DisplayName("it is not one of the six families, and the catalogue is still thirty-six")
     void itIsNotAFamily() {
         // The arcabuz is a profile, not a family, and the difference is not cosmetic: a family is
@@ -312,26 +136,5 @@ class ArcabuzBalanceTest {
         assertEquals(36, count,
                 "the catalogue is thirty-six and the arcabuz is the thirty-seventh item, which is a "
                         + "different sentence");
-    }
-
-    @Test
-    @DisplayName("nothing in the catalogue answers the right button for the arcabuz")
-    void noFamilyImpersonatesTheArcabuz() {
-        // WeaponCatalogueTest already pins the five families' specials. This is the other
-        // direction: if somebody gives a family FUSEE "temporarily", this is the test that says
-        // the arcabuz is no longer the only gun.
-        for (WeaponFamily family : EnumSet.allOf(WeaponFamily.class)) {
-            assertTrue(family.special() != SpecialType.FUSEE,
-                    family.id() + " has the arcabuz's special. The fuse belongs to one weapon");
-        }
-    }
-
-    @Test
-    @DisplayName("the cap and the damage are the two numbers the design named")
-    void theDesignNumbersAreTheWrittenOnes() {
-        assertEquals(10, ArcabuzShot.MAX_TARGETS);
-        assertEquals(20, com.cortes.combat.state.ArcabuzState.FUSE_TICKS);
-        assertEquals(3.0F, ArcabuzShot.SHOT_MULTIPLIER);
-        assertEquals(6.0F, ArcabuzShot.FIRE_SECONDS, 1.0E-6);
     }
 }

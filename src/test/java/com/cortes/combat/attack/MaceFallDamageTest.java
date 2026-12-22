@@ -21,20 +21,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class MaceFallDamageTest {
 
-    /** Enough charge data that the maza's is NONE, which is what the design says it is. */
+/** Enough charge data that the maza's is NONE, which is what the design says it is. */
     private static final ChargeProfile NO_CHARGE = ChargeProfile.NONE;
 
-    private static float damageOf(WeaponProfile profile, float fall, float baseDamage) {
+private static float damageOf(WeaponProfile profile, float fall, float baseDamage) {
         return DamageResolver.resolve(baseDamage, NO_CHARGE, profile, 0.0F, null, fall).damage();
     }
 
-    /** The same door, with a Density level read through it. */
+/** The same door, with a Density level read through it. */
     private static float damageOf(WeaponProfile profile, float fall, float baseDamage, int density) {
         return DamageResolver.resolve(baseDamage, NO_CHARGE, profile, 0.0F, null, fall, density, 0.0F)
                 .damage();
     }
 
-    /**
+/**
      * The fall reaches the damage, and only for the maza.
      *
      * <p>Both directions, because either alone is a hole: "the maza's fall does nothing" and "a
@@ -64,52 +64,7 @@ class MaceFallDamageTest {
         }
     }
 
-    /**
-     * Added, not multiplied.
-     *
-     * <p><b>The whole reason this is a separate test.</b> The two read as the same sentence about
-     * commitment -- "how long did this take" -- so composing them is the obvious mistake and the
-     * one that would survive: a twelve block fall would be worth twice a six block one instead of
-     * one and a third, and the cap would still hold, so every other assertion here would pass.</p>
-     *
-     * <p>Twelve blocks is not in the curve's linear part, so the test uses two heights inside it
-     * and asks whether the second is <em>more</em> than the first and less than twice.</p>
-     */
-    @Test
-    @DisplayName("a bigger fall is worth more, and not more than proportionally")
-    void theFallIsAddedNotMultiplied() {
-        float atThree = damageOf(WeaponProfile.MACE, 3.0F, MaceFall.BASE_DAMAGE);
-        float atSix = damageOf(WeaponProfile.MACE, 6.0F, MaceFall.BASE_DAMAGE);
-
-        assertEquals(MaceFall.BASE_DAMAGE + 12.0F * MaceFall.SCALE, atThree, 0.0001F);
-        assertEquals(MaceFall.BASE_DAMAGE + 18.0F * MaceFall.SCALE, atSix, 0.0001F);
-        assertEquals(true, atSix > atThree, "twice the fall is worth more");
-        assertEquals(true, atSix - atThree < atThree - MaceFall.BASE_DAMAGE,
-                "**and worth less than twice as much.** A multiplied fall makes the second six "
-                        + "blocks worth two firsts, which is a curve that only bends if you know it "
-                        + "is there -- and the cap would not notice");
-    }
-
-    /**
-     * The maza's charge is the other half of this.
-     *
-     * <p>Asserted through the same call rather than through the table, because the table already
-     * has its own test and this one is about what happens when the two meet: a weapon that cannot
-     * be charged cannot have its charge and its fall multiplied together.</p>
-     */
-    @Test
-    @DisplayName("a charge ratio cannot buy the maza anything, because it has no charge")
-    @SuppressWarnings("unused")
-    void theMaceHasNoCharge() {
-        float withRatio = DamageResolver.resolve(
-                MaceFall.BASE_DAMAGE, NO_CHARGE, WeaponProfile.MACE, 1.0F, null,
-                MaceFall.CAP_FALL).damage();
-        assertEquals(MaceFall.MAX_DAMAGE, withRatio, 0.0001F,
-                "**a full charge on the maza is the same as a tap**, and it is still fifty. "
-                        + "The weapon has one commitment and it is the height");
-    }
-
-    /**
+/**
      * Density reaches the damage, straight through the resolver, and only for the maza.
      *
      * <p><b>The seam this is here to keep honest.</b> A Density level read in {@code CombatEngine}

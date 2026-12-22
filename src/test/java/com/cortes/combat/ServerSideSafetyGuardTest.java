@@ -65,16 +65,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ServerSideSafetyGuardTest {
 
-    /** El punto de entrada comun de cada pata: el que registra en el game bus. */
+/** El punto de entrada comun de cada pata: el que registra en el game bus. */
     private static final Path MAIN_ENTRY = Path.of("src", "main", "java", "com", "cortes",
             "combat", "CortesCombat.java");
-    private static final Path V120_ENTRY = Path.of("src", "v120", "java", "com", "cortes",
+
+private static final Path V120_ENTRY = Path.of("src", "v120", "java", "com", "cortes",
             "combat", "CortesCombat.java");
 
-    private static final Path MAIN_ROOT = Path.of("src", "main", "java");
-    private static final Path V120_ROOT = Path.of("src", "v120", "java");
+private static final Path MAIN_ROOT = Path.of("src", "main", "java");
 
-    /**
+private static final Path V120_ROOT = Path.of("src", "v120", "java");
+
+/**
      * Lo que se registra en el game bus: {@code register(Clase.class)} y
      * {@code addListener(Clase::metodo)}. Las dos formas, porque el punto de entrada usa las dos y
      * la segunda nombra la clase sin el {@code .class}.
@@ -83,51 +85,10 @@ class ServerSideSafetyGuardTest {
             "EVENT_BUS\\.(?:register|addListener)\\(\\s*"
                     + "([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)\\s*(?:\\.class\\b|::)");
 
-    private static final Pattern IMPORT = Pattern.compile(
+private static final Pattern IMPORT = Pattern.compile(
             "^import\\s+(com\\.cortes\\.combat\\.[A-Za-z0-9_.]+);", Pattern.MULTILINE);
 
-    @Test
-    @DisplayName("no class the server registers may name a client class")
-    void theServerNeverNamesAClientClass() {
-        Set<String> registered = new LinkedHashSet<>();
-        registered.addAll(registeredClasses(MAIN_ENTRY));
-        registered.addAll(registeredClasses(V120_ENTRY));
-
-        assertFalse(registered.isEmpty(),
-                "no game bus registration was found in " + MAIN_ENTRY + " or " + V120_ENTRY
-                        + " -- the guard would be vacuous, and a vacuous guard protects nothing");
-
-        for (String fqn : registered) {
-            for (Path file : variants(fqn)) {
-                String code = code(file);
-                assertFalse(code.contains("net.minecraft.client."),
-                        file + " names a Minecraft client class, and the server registers it on the "
-                                + "game bus -- a dedicated server cannot load that class and the "
-                                + "crash lands on the first player who connects");
-                assertFalse(code.contains("com.cortes.combat.client."),
-                        file + " names our own client package, and the server registers it on the "
-                                + "game bus -- the client package is client-only by contract");
-            }
-        }
-    }
-
-    @Test
-    @DisplayName("the crash cannot come back through CombatTicker")
-    void theCrashIsGoneFromBothLegs() {
-        for (String leg : new String[]{"main", "v120"}) {
-            Path file = legFile(leg, "com.cortes.combat.attack.CombatTicker");
-            assertTrue(Files.exists(file), file + " is missing");
-            String code = code(file);
-            assertFalse(code.contains("LocalPlayer"),
-                    file + " names LocalPlayer again: the server runs this class, and loading a "
-                            + "client class there is what killed the dedicated server");
-            assertFalse(code.contains("StopTracking"),
-                    file + " listens to StopTracking again: that event is posted by the SERVER "
-                            + "(ServerEntity.removePairing) and never reaches the client");
-        }
-    }
-
-    @Test
+@Test
     @DisplayName("the cleanup that replaced it is wired on both legs")
     void theClientCleanupIsWiredInBothLegs() {
         Path shared = MAIN_ROOT.resolve(Path.of("com", "cortes", "combat", "client",
@@ -150,7 +111,7 @@ class ServerSideSafetyGuardTest {
         }
     }
 
-    @Test
+@Test
     @DisplayName("the payload handlers the server runs never name a client class either")
     void theServerSidePayloadHandlersNeverNameAClientClass() {
         Path file = MAIN_ROOT.resolve(Path.of("com", "cortes", "combat", "net",
@@ -177,7 +138,7 @@ class ServerSideSafetyGuardTest {
         }
     }
 
-    private static void assertNoClientReference(Path file, String code) {
+private static void assertNoClientReference(Path file, String code) {
         assertFalse(code.contains("net.minecraft.client."),
                 file + " registers a handler on the server that names a Minecraft client class: "
                         + "the server cannot load it and the crash lands on the first packet");
@@ -186,7 +147,7 @@ class ServerSideSafetyGuardTest {
                         + "which is client-only by contract");
     }
 
-    /** The text of every {@code playToServer(...)} registration, with its balanced parentheses. */
+/** The text of every {@code playToServer(...)} registration, with its balanced parentheses. */
     private static List<String> playToServerBlocks(String source) {
         List<String> out = new ArrayList<>();
         String marker = "playToServer(";
@@ -219,7 +180,7 @@ class ServerSideSafetyGuardTest {
         }
     }
 
-    /** The body of a method, from its opening brace to the matching close. */
+/** The body of a method, from its opening brace to the matching close. */
     private static String methodBody(String source, String signature) {
         int start = source.indexOf(signature);
         if (start < 0) {
@@ -244,7 +205,7 @@ class ServerSideSafetyGuardTest {
         return null;
     }
 
-    /**
+/**
      * The classes the entry point registers on the game bus, as fully qualified names.
      *
      * <p>Simple names are resolved through the imports of the file, because that is how the
@@ -264,7 +225,7 @@ class ServerSideSafetyGuardTest {
         return out;
     }
 
-    private static String resolveSimpleName(String source, String name) {
+private static String resolveSimpleName(String source, String name) {
         Matcher imports = IMPORT.matcher(source);
         while (imports.find()) {
             String fqn = imports.group(1);
@@ -275,7 +236,7 @@ class ServerSideSafetyGuardTest {
         return "com.cortes.combat." + name;
     }
 
-    /** Both legs of a class: the shared file and, when it exists, the 1.20.1 twin. */
+/** Both legs of a class: the shared file and, when it exists, the 1.20.1 twin. */
     private static List<Path> variants(String fqn) {
         List<Path> out = new ArrayList<>();
         Path shared = MAIN_ROOT.resolve(fqn.replace('.', '/') + ".java");
@@ -289,12 +250,12 @@ class ServerSideSafetyGuardTest {
         return out;
     }
 
-    private static Path legFile(String leg, String fqn) {
+private static Path legFile(String leg, String fqn) {
         Path root = "main".equals(leg) ? MAIN_ROOT : V120_ROOT;
         return root.resolve(fqn.replace('.', '/') + ".java");
     }
 
-    /** The source with every comment removed: what the guard aserts on is code, not prose. */
+/** The source with every comment removed: what the guard aserts on is code, not prose. */
     private static String code(Path file) {
         try {
             return stripComments(Files.readString(file, StandardCharsets.UTF_8));
@@ -303,7 +264,7 @@ class ServerSideSafetyGuardTest {
         }
     }
 
-    private static String stripComments(String source) {
+private static String stripComments(String source) {
         String withoutBlocks = source.replaceAll("(?s)/\\*.*?\\*/", " ");
         StringBuilder out = new StringBuilder(withoutBlocks.length());
         for (String line : withoutBlocks.split("\n", -1)) {

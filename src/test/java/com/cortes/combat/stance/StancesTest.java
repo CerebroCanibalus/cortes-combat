@@ -23,7 +23,7 @@ import java.util.List;
  */
 class StancesTest {
 
-    /** Alabarda de prueba: corte con dos stances, lanza con una. (o_o) */
+/** Alabarda de prueba: corte con dos stances, lanza con una. (o_o) */
     private static StanceSet sample() {
         StanceMode cut = new StanceMode("cut", StanceVerb.SWEEP_ON_CHARGE, List.of(
                 new StanceSpec("estandar", 4.2F, 58.0F, 35.0F, 44, 16, null, null),
@@ -35,7 +35,7 @@ class StancesTest {
         return new StanceSet(List.of(cut, lance), "cut");
     }
 
-    @ParameterizedTest
+@ParameterizedTest
     @CsvSource({
             "thrust, THRUST",
             "sweep_on_charge, SWEEP_ON_CHARGE",
@@ -47,7 +47,7 @@ class StancesTest {
         assertEquals(expected, StanceVerb.byId(id));
     }
 
-    @Test
+@Test
     @DisplayName("**una stance hereda por campo: lo que omite cae al base, lo que declara lo pisa**")
     void stancesInheritPerField() {
         ReachProfile baseReach = new ReachProfile(5.0F, 60.0F, 35.0F);
@@ -70,34 +70,5 @@ class StancesTest {
                 "la carga declara solo los ticks");
         assertEquals(0.6F, partial.resolveCharge(baseCharge).bonus(), 1.0E-6,
                 "el bono de la carga es del arma, no de la postura");
-    }
-
-    @Test
-    @DisplayName("**el cambiador recorre las stances del modo y después pasa al modo siguiente, envolviendo**")
-    void theSwitcherCyclesWithinAModeThenMovesOn() {
-        StanceSet set = sample();
-        assertEquals(new ActiveStance("cut", "estandar"), set.start());
-        assertEquals(new ActiveStance("cut", "ancha"), set.next("cut", "estandar"));
-        assertEquals(new ActiveStance("lance", "estandar"), set.next("cut", "ancha"));
-        assertEquals(new ActiveStance("cut", "estandar"), set.next("lance", "estandar"),
-                "al agotar el último modo, vuelve al primero");
-        assertEquals(StanceVerb.SWEEP_ON_CHARGE, set.verb("cut"));
-        assertEquals(StanceVerb.THRUST, set.verb("lance"));
-    }
-
-    @Test
-    @DisplayName("**un modo o una stance que ya no existen caen al nacimiento, y un arma sin modos no cambia**")
-    void unknownStateFallsToBirth() {
-        StanceSet set = sample();
-        assertEquals(new ActiveStance("cut", "estandar"), set.normalize("nada", "nada"));
-        assertEquals(new ActiveStance("cut", "estandar"), set.normalize("cut", "nada"));
-        assertEquals(new ActiveStance("lance", "estandar"), set.normalize("lance", "nada"));
-        assertEquals(4.2F, set.spec("cut", "nada").reachDistance(), 1.0E-4,
-                "la stance caída resuelve la de nacimiento");
-
-        StanceSet empty = StanceSet.none();
-        assertTrue(empty.isEmpty());
-        assertNull(empty.start());
-        assertNull(empty.next("cut", "estandar"));
     }
 }

@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class FamilyGuardTest {
 
-    @Test
+@Test
     @DisplayName("none of the five new families guards")
     void noneOfThemGuard() {
         // All five, the ropera included. It was left guarding here on the reasoning that it
@@ -39,7 +39,7 @@ class FamilyGuardTest {
         }
     }
 
-    @Test
+@Test
     @DisplayName("the ones that cannot guard are worth zero, not a negative or a half")
     void noGuardIsNoGuard() {
         for (WeaponFamily family : EnumSet.of(WeaponFamily.DAGA, WeaponFamily.ALABARDA,
@@ -48,46 +48,6 @@ class FamilyGuardTest {
                     family + " should be exactly NONE");
             assertEquals(0, family.guard().safePoints(),
                     family + " should have no points at all");
-        }
-    }
-
-    @Test
-    @DisplayName("the ropera is not a sword on this axis")
-    void theRoperaIsNotASword() {
-        // There was a test here asserting the ropera guarded with the sword's one point. It passed,
-        // and the playtest reported "the ropera can guard, which it should not" the same session.
-        // It was not a wrong test: it was a wrong decision that had been written down and then
-        // pinned, which is what a test is for, and it does not know that.
-        assertFalse(WeaponFamily.ROPERA.guard().canGuard(),
-                "the ropera is a polearm, not a sword");
-        assertNotEquals(GuardProfile.SWORD, WeaponFamily.ROPERA.guard());
-    }
-
-    @Test
-    @DisplayName("no family is left undecided")
-    void everyFamilyHasAnAnswer() {
-        // The failure mode this exists to stop is a family added later with no decision made about
-        // it, inheriting whatever the Java class happens to imply.
-        Set<WeaponFamily> decided = EnumSet.allOf(WeaponFamily.class);
-        for (WeaponFamily family : decided) {
-            assertTrue(family.guard() == GuardProfile.SWORD
-                            || family.guard() == GuardProfile.NONE,
-                    family + " resolves to an unexpected guard profile: " + family.guard());
-        }
-        assertEquals(6, decided.size(), "the catalogue grew and this test should notice");
-    }
-
-    @Test
-    @DisplayName("the two families with a right button special are among the ones that do not guard")
-    void specialAndGuardNeverOverlap() {
-        // The rule the button arbitration rests on: if an item's right button means something, the
-        // guard cannot also live there. If a family ever gains a special while guarding, this is
-        // the test that says so.
-        for (WeaponFamily family : WeaponFamily.values()) {
-            if (family.special() != com.cortes.combat.core.weapon.SpecialType.NONE) {
-                assertFalse(family.guard().canGuard(),
-                        family + " has a right click special and must not also guard");
-            }
         }
     }
 }

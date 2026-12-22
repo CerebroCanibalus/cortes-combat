@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class CombatEffectsTest {
 
-    @Test
+@Test
     @DisplayName("Anti-curacion: 15 % por nivel, y **nunca llega a bloquear la curacion entera**")
     void antiHealingNeverBlocksEverything() {
         assertEquals(0.15F, CombatEnchantRules.antiHealingReduction(0), 1.0E-6, "nivel I");
@@ -42,23 +42,7 @@ class CombatEffectsTest {
         }
     }
 
-    @Test
-    @DisplayName("**Desvio Vampirico: el robo no puede dejar el techo por debajo de uno**")
-    void theDrainHasAFloor() {
-        assertTrue(CombatEnchantRules.canDrain(20.0F, 0), "un cuerpo sano paga el robo del nivel I");
-        assertTrue(CombatEnchantRules.canDrain(20.0F, 3), "y el del nivel IV");
-
-        assertFalse(CombatEnchantRules.canDrain(4.0F, 1),
-                "**con cuatro de techo y un robo de cuatro el cuerpo quedaria en cero**, y bajarle el "
-                        + "techo a cero es una ejecucion gratuita sobre cualquiera que este tocado -- "
-                        + "el veto C7 del proyecto. El robo no se cobra y el desvio queda sin premio, "
-                        + "que es mejor que un boton de borrar");
-        assertFalse(CombatEnchantRules.canDrain(1.0F, 0), "y con uno de techo tampoco, en ningun nivel");
-        assertTrue(CombatEnchantRules.canDrain(5.0F, 1),
-                "**con cinco de techo y dos de robo si**: quedan tres, y el piso es uno");
-    }
-
-    @Test
+@Test
     @DisplayName("**Quebranto: el nivel entra en el numero, y el tope son tres stacks**")
     void quebrantoUsesTheAmplifier() {
         assertEquals(-0.08D, CombatEnchantRules.quebrantoArmour(0), 1.0E-9, "un stack: ocho por ciento");

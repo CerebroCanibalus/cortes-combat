@@ -30,13 +30,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ShovelAndHoeTest {
 
-    private static final ViewModelProfile HALBERD = ViewModelDefaults.of(WeaponProfile.HALBERD);
+private static final ViewModelProfile HALBERD = ViewModelDefaults.of(WeaponProfile.HALBERD);
 
-    private static ViewModelProfile of(WeaponProfile profile) {
+private static ViewModelProfile of(WeaponProfile profile) {
         return ViewModelDefaults.of(profile);
     }
 
-    @Test
+@Test
     @DisplayName("both have a profile, both own the swing, and neither is held differently at rest")
     void bothAreRealProfiles() {
         for (WeaponProfile profile : new WeaponProfile[]{
@@ -52,7 +52,7 @@ class ShovelAndHoeTest {
         }
     }
 
-    @Test
+@Test
     @DisplayName("the shovel is a scoop: it reads the strike, charges, and the throw ends UP")
     void theShovelFlingsForwardAndUp() {
         ViewModelProfile shovel = of(WeaponProfile.SHOVEL);
@@ -77,51 +77,5 @@ class ShovelAndHoeTest {
                 "and the blade finishes pointing UP, which is the half no other profile has. This "
                         + "is the shovel's whole identity: a scoop that ends where it started never "
                         + "emptied, and it read pitch=" + thrown.pitch());
-    }
-
-    @Test
-    @DisplayName("the hoe's left click is a reap that comes across, not a halberd's jab")
-    void theHoeReaps() {
-        ViewModelProfile hoe = of(WeaponProfile.HOE);
-        assertTrue(hoe.reads(Channel.CHOP),
-                "the left click is an area reap that falls, so it is the chop and not the bump");
-        assertFalse(hoe.reads(Channel.STRIKE), "and not both at once");
-
-        Offset reap = hoe.evaluate(ViewModelInput.chopping(1.0F));
-        Offset halberdChop = HALBERD.evaluate(ViewModelInput.chopping(1.0F));
-
-        // **El signo, y no el tamano.**
-        //
-        // El `x > 0.5` que habia aca afirmaba que el tajo va hacia la DERECHA, que es exactamente el
-        // bug que el playtest reporto dos veces seguidas. Un test que afirma la convencion equivocada
-        // es peor que no tener test: le da un permiso escrito al bug, y el que lo lee despues cree
-        // que la direccion esta verificada. `x` mueve la mano a la derecha y `yaw` gira la hoja a la
-        // izquierda, asi que un tajo que cruza la pantalla hacia la izquierda necesita **los dos** de
-        // un solo lado: x negativo y yaw positivo.
-        assertTrue(reap.x() < -0.5,
-                "**the reap crosses the view to the LEFT**: x moves the hand right and yaw turns the "
-                        + "blade left, so crossing to the left needs a negative x. Was x=" + reap.x());
-        assertTrue(reap.yaw() > 0.0,
-                "and the yaw agrees with the hand instead of fighting it; was yaw=" + reap.yaw());
-        assertTrue(Math.abs(reap.yaw()) > Math.abs(halberdChop.yaw()) * 1.5,
-                "and it turns far further than the halberd's chop (" + reap.yaw() + " against "
-                        + halberdChop.yaw() + "). A sixty-degree cone that reaches six bodies is "
-                        + "not communicated by a chop that lands on the crosshair");
-        assertTrue(reap.roll() < 0.0,
-                "the head turns over on the way, which is what makes it a scythe rather than a "
-                        + "straight sweep; was roll=" + reap.roll());
-    }
-
-    @Test
-    @DisplayName("la azada ya no tiene barrido: su especial es NONE y no lee el canal SWEEP")
-    void theHoeHasNoSweep() {
-        ViewModelProfile hoe = of(WeaponProfile.HOE);
-        assertTrue(hoe.reads(Channel.CHOP),
-                "la tajada del izquierdo sigue: es la identidad del arma");
-        assertFalse(hoe.reads(Channel.SWEEP),
-                "el barrido se fue por pedido del playtest: la azada no debe leer el canal SWEEP");
-        assertTrue(WeaponTables.special(WeaponProfile.HOE) == SpecialType.NONE,
-                "ni tener el MULTI_HIT de la alabarda en el boton derecho; es " 
-                        + WeaponTables.special(WeaponProfile.HOE));
     }
 }

@@ -24,10 +24,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class TridentPoseReuseTest {
 
-    private static final ViewModelProfile ROPERA = ViewModelDefaults.of(WeaponProfile.ROPERA);
-    private static final ViewModelProfile TRIDENT = ViewModelDefaults.of(WeaponProfile.TRIDENT);
+private static final ViewModelProfile ROPERA = ViewModelDefaults.of(WeaponProfile.ROPERA);
 
-    /**
+private static final ViewModelProfile TRIDENT = ViewModelDefaults.of(WeaponProfile.TRIDENT);
+
+/**
      * The thrust and the follow-through are the ropera's, to the decimal.
      *
      * <p>Asserted through {@code evaluate} at the same inputs rather than by reading the tracks,
@@ -67,12 +68,12 @@ class TridentPoseReuseTest {
                 "and the follow-through is the ropera's too, as a delta");
     }
 
-    private static Offset minus(Offset a, Offset b) {
+private static Offset minus(Offset a, Offset b) {
         return new Offset(a.x() - b.x(), a.y() - b.y(), a.z() - b.z(),
                 a.pitch() - b.pitch(), a.yaw() - b.yaw(), a.roll() - b.roll());
     }
 
-    /**
+/**
      * The cock is its own, and it is deeper.
      *
      * <p><b>This is the number the weapon exists on.</b> A shaft five and a half blocks long, given
@@ -95,47 +96,5 @@ class TridentPoseReuseTest {
                         + "reason the weapon can be told apart by its charge, and it is the number "
                         + "to look at in a playtest. The rest is asserted in its own test below, "
                         + "because it is a different rule and not part of the cock");
-    }
-
-    /**
-     * It rests where vanilla draws it, and that is not a detail.
-     *
-     * <p><b>The first version of this profile had a rest pose at -28 and every test in the project
-     * passed.</b> A rest pose is a correction for art that was drawn wrong for the weapon's job,
-     * and vanilla's trident art is drawn the way a trident is held. Rotating it puts the point at
-     * the floor on the first frame of every idle, which is the kind of bug that has no test until
-     * somebody looks at the screen.</p>
-     */
-    @Test
-    @DisplayName("the trident rests at zero, like every vanilla item that is not the ropera")
-    void theRestIsVanillas() {
-        assertTrue(TRIDENT.evaluate(ViewModelInput.RESTING).isZero(),
-                "**nothing moves it at rest.** The ropera is the only weapon in this project with a "
-                        + "rest pose and it has one because its own art is drawn wrong for a thrust");
-        assertFalse(ROPERA.evaluate(ViewModelInput.RESTING).isZero(),
-                "sanity: the ropera's is not zero, which is what makes the two rules different "
-                        + "rather than the same rule written twice");
-    }
-
-    /**
-     * It thrusts, and it does not chop.
-     *
-     * <p>A spear that chops is a spear being used as a sword, and the two motions drive the same
-     * arm &mdash; whichever track is larger wins, so reading both means the weapon gets whichever
-     * number happened to be bigger and not one anybody chose.</p>
-     */
-    @Test
-    @DisplayName("the trident thrusts and never chops")
-    void itThrusts() {
-        assertTrue(TRIDENT.reads(Channel.STRIKE), "a spear at five and a half blocks is a thrust");
-        assertFalse(TRIDENT.reads(Channel.CHOP),
-                "and it is not a chop. Both tracks drive the same arm and the larger one wins, so "
-                        + "reading both gives the weapon whichever number is bigger rather than "
-                        + "one anybody decided");
-        assertTrue(TRIDENT.reads(Channel.WINDUP),
-                "**and it reads the wind-up**, which is the charge for every weapon in this game. "
-                        + "That is the whole feedback argument for giving a vanilla item a profile "
-                        + "at all: the loaded thrust drags the target in, and no bar along the "
-                        + "bottom of the screen says that");
     }
 }

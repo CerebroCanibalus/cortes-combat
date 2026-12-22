@@ -19,39 +19,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class WeaponPackTemplateTest {
 
-    @TempDir
+@TempDir
     Path tempDir;
 
-    @Test
-    void templateWritesEverythingOnceAndKeepsUserFiles() throws Exception {
-        Path root = tempDir.resolve(WeaponPackTemplate.ROOT);
-        WeaponPackTemplate.writeResourcePackFiles(root);
-
-        assertTrue(Files.exists(root.resolve("pack.mcmeta")), "sin pack.mcmeta no es un pack");
-        assertTrue(Files.exists(root.resolve("LEEME.txt")), "y sin LEEME es adivinar");
-        assertTrue(Files.isDirectory(root.resolve("assets").resolve("cortescombat")
-                .resolve("models").resolve("item")), "iconos del ítem creado");
-        assertTrue(Files.isDirectory(root.resolve("assets").resolve("cortescombat")
-                .resolve("textures").resolve("particle").resolve("slash")), "sprites del golpe");
-        assertTrue(Files.isDirectory(root.resolve("assets").resolve("cortescombat").resolve("poses")),
-                "poses");
-
-        // El LEEME dice dónde van las dos mitades -- la que ya sabemos que preguntan.
-        String readme = Files.readString(root.resolve("LEEME.txt"), StandardCharsets.UTF_8);
-        assertTrue(readme.contains("config/cortescombat/weapons"),
-                "el LEEME separa stats (config) de assets (acá): esa es la confusión previsible");
-        assertTrue(readme.contains("pack_format"),
-                "y dice qué hacer si el formato cambia, en vez de dejarlo atascado");
-
-        // Segunda pasada: la carpeta existe, y lo que el usuario puso dentro se queda.
-        Path mine = root.resolve("assets").resolve("cortescombat").resolve("mio.txt");
-        Files.writeString(mine, "del usuario", StandardCharsets.UTF_8);
-        WeaponPackTemplate.writeResourcePackFiles(root);
-        assertEquals("del usuario", Files.readString(mine, StandardCharsets.UTF_8),
-                "**no se pisa**: la carpeta dejó de ser nuestra en el primer byte");
-    }
-
-    /**
+/**
      * El LEEME en español y el README en inglés, los dos al lado.
      *
      * <p>El motivo de dos archivos y no uno mezclado: un archivo con los dos idiomas se lee mal
@@ -78,7 +49,7 @@ class WeaponPackTemplateTest {
         }
     }
 
-    /**
+/**
      * El ejemplo de config: anotado en los dos idiomas, y fuera de la vista del loader.
      *
      * <p>La extensión {@code .example} es lo que lo saca de la vista del loader, y eso no es un

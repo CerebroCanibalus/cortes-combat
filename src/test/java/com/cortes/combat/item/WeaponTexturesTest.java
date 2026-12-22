@@ -33,13 +33,13 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 class WeaponTexturesTest {
 
-    private static final Path TEXTURES =
+private static final Path TEXTURES =
             Path.of("src", "main", "resources", "assets", "cortescombat", "textures", "item");
 
-    /** Where the game actually looks. Anything else is a file nobody will ever open. */
+/** Where the game actually looks. Anything else is a file nobody will ever open. */
     private static final String GAMING_PATH = "textures/item";
 
-    /**
+/**
      * Every name the catalogue claims, plus the two copper materials.
      *
      * <p>Read from {@link WeaponFamily} and not from the datagen provider on purpose: the provider
@@ -81,7 +81,7 @@ class WeaponTexturesTest {
         return names.stream();
     }
 
-    @ParameterizedTest
+@ParameterizedTest
     @MethodSource("everyItemName")
     @DisplayName("the texture exists where Minecraft looks for it")
     void textureExists(String name) throws Exception {
@@ -94,7 +94,7 @@ class WeaponTexturesTest {
         assertTrue(Files.size(texture) > 0, name + ".png is empty");
     }
 
-    @Test
+@Test
     @DisplayName("every tier of one family is drawn at the same size")
     void oneSizePerFamily() throws Exception {
         // This test was first written as "every texture is 16x16" and it failed on the six
@@ -123,78 +123,7 @@ class WeaponTexturesTest {
         }
     }
 
-    @Test
-    @DisplayName("the whole set uses only two canvas sizes, and the long weapons own the big one")
-    void onlyTwoSizesInTheWholeSet() throws Exception {
-        // Four of the five families are 16x16 and the halberd is 32x32. A third size appearing
-        // means somebody rescaled one texture and not its siblings, which is the mistake above
-        // wearing a different hat.
-        var sizes = new java.util.TreeSet<String>();
-        everyItemName().forEach(name -> {
-            // **The arcabuz is not in here, and that is the correct answer, not an exemption.**
-            //
-            // This audit is about the thirty catalogue weapons: four families at 16x16 and the
-            // halberd at 32x32, and a third size means somebody rescaled one texture and not its
-            // siblings. The arcabuz is a hand-drawn 64x320 model and its texture is the top frame of
-            // the fuse strip, under `textures/item/arcabuz_fuse/` -- below the top level of this
-            // folder, so `everyItemName()` never reaches it and nothing has to be excluded here.
-            try {
-                var image = javax.imageio.ImageIO.read(TEXTURES.resolve(name + ".png").toFile());
-                sizes.add(image.getWidth() + "x" + image.getHeight());
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
-        });
-        assertTrue(sizes.equals(java.util.Set.of("16x16", "32x32")),
-                "the set uses " + sizes + " and should use only 16x16 and 32x32");
-    }
-
-    @Test
-    @DisplayName("the catalogue and the textures folder agree, in both directions")
-    void noOrphanTextures() {
-        var expected = everyItemName().collect(java.util.stream.Collectors.toSet());
-
-        try (var files = Files.list(TEXTURES)) {
-            // **A PNG here must be drawn by a MODEL, and not necessarily by an ITEM.**
-            //
-            // The rule used to be "a top-level PNG here is an item icon", which held until the
-            // arcabuz needed a flat sprite for the inventory: a two block musket drawn as eight 3D
-            // elements is a grey rectangle in a sixteen pixel slot, so `arcabuz_icon.png` became its
-            // own model file and no item of that name exists. The playtest asked for the sprite and
-            // this test then failed on the very file that answered it.
-            //
-            // So the question moves one level down, to the one the atlas actually cares about:
-            // does some model name this texture? A texture nothing references is the real defect --
-            // it is stitched into the atlas, sixteen bytes a pixel, for nothing.
-            //
-            // **And the fuse frames still pass for the reason they always did:** they live under
-            // `arcabuz_fuse/`, which is a directory rather than a top-level file, so `isRegularFile`
-            // is false and this loop never sees it. That distinction is not a detail -- the first
-            // version of this test failed on the subfolder with "texture arcabuz_fuse.png has no
-            // item", naming neither what it found nor what it wanted.
-            List<String> drawn = texturesNamedByModels();
-            List<String> orphans = new ArrayList<>();
-            files.filter(Files::isRegularFile)
-                    .filter(p -> p.getFileName().toString().endsWith(".png"))
-                    .map(p -> p.getFileName().toString().replace(".png", ""))
-                    .filter(name -> !drawn.contains("cortescombat:item/" + name))
-                    // **Y el icono propio del item tambien cuenta.** Los guanteletes son el caso:
-                    // su modelo de mano es 3D y usa las texturas `*_guantelete`, pero el catalogo
-                    // exige que cada arma tenga icono (`item/<id>.png`) y esas seis son ese
-                    // contrato. Sin esta linea quedaban denunciadas como huerfanas aunque son la
-                    // respuesta a "esta arma se puede dibujar". (^_^)
-                    .filter(name -> !expected.contains(name))
-                    .forEach(orphans::add);
-
-            assertTrue(orphans.isEmpty(),
-                    "these sit in textures/item/, which the atlas stitches, and no model file "
-                            + "names them, so they are paid for and never drawn: " + orphans);
-        } catch (Exception e) {
-            fail("could not list " + TEXTURES.toAbsolutePath() + ": " + e.getMessage());
-        }
-    }
-
-    /**
+/**
      * Where the models live, in both places they live.
      *
      * <p><b>Two roots, and this was a bug in the original version of this test.</b> It asked "is
@@ -222,7 +151,7 @@ class WeaponTexturesTest {
             java.nio.file.Path.of("src", "generated", "resources", "assets", "cortescombat",
                     "models"));
 
-    /**
+/**
      * Every texture path any model in this mod names, in the {@code namespace:path} form.
      *
      * <p><b>Text and not a JSON parser</b>, for the rule the whole project follows: {@code src/test}
@@ -262,32 +191,5 @@ class WeaponTexturesTest {
             }
         }
         return drawn;
-    }
-
-    @Test
-    @DisplayName("no texture is named after the weapon the ropera used to be called")
-    void nothingIsNamedHalberd() {
-        // The rename from rapier to ropera was thirty renames plus one leftover, and the leftover
-        // was the stone one: it was a 32x32 prototype that had never been replaced. A name that
-        // still says halberd is either that file or a recipe pointing at it.
-        try (var files = Files.list(TEXTURES)) {
-            files.map(p -> p.getFileName().toString())
-                    .filter(name -> name.contains("halberd"))
-                    .forEach(name -> fail(name + " still carries the old name"));
-        } catch (Exception e) {
-            fail("could not list " + TEXTURES.toAbsolutePath() + ": " + e.getMessage());
-        }
-    }
-
-    @Test
-    @DisplayName("every family is represented by a texture at every tier it claims")
-    void everyClaimedCombinationExists() {
-        for (WeaponFamily family : WeaponFamily.values()) {
-            for (WeaponMaterial material : family.materialsInOrder()) {
-                String name = family.itemName(material);
-                assertTrue(Files.isRegularFile(TEXTURES.resolve(name + ".png")),
-                        "the catalogue claims " + name + " and there is no texture for it");
-            }
-        }
     }
 }

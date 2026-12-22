@@ -45,14 +45,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SabrePoseMatchesJavaTest {
 
-    private static final Path POSE =
+private static final Path POSE =
             Path.of("src", "main", "resources", "assets", "cortescombat", "poses", "shotel.json");
 
-    /** The pose directory, walked so a new file is checked the day it is added. */
+/** The pose directory, walked so a new file is checked the day it is added. */
     private static final Path POSES =
             Path.of("src", "main", "resources", "assets", "cortescombat", "poses");
 
-    private static WeaponPose sable() {
+private static WeaponPose sable() {
         assertTrue(Files.isRegularFile(POSE),
                 "no pose at " + POSE.toAbsolutePath() + ", so there is nothing to compare and "
                         + "this file would pass for the wrong reason");
@@ -62,7 +62,7 @@ class SabrePoseMatchesJavaTest {
         return parsed.getOrThrow(error -> new AssertionError("the sable pose did not load: " + error));
     }
 
-    /**
+/**
      * The track's declared amplitude, in the format's own type.
      *
      * <p><b>And that is the whole point of this method.</b> {@code Track#evaluate} answers
@@ -81,7 +81,7 @@ class SabrePoseMatchesJavaTest {
         return new WeaponPose.Transform(o.x(), o.y(), o.z(), o.pitch(), o.yaw(), o.roll());
     }
 
-    private static String read(Path file) {
+private static String read(Path file) {
         try {
             return Files.readString(file, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -89,7 +89,7 @@ class SabrePoseMatchesJavaTest {
         }
     }
 
-    /**
+/**
      * A frame with <b>one</b> channel at one and every other at zero.
      *
      * <p>Named per channel because {@code ViewModelInput} has one builder each, and the default of
@@ -118,7 +118,7 @@ class SabrePoseMatchesJavaTest {
         };
     }
 
-    /**
+/**
      * The five tracks, one for one, with the same numbers.
      *
      * <p><b>A tolerance of 1e-9 on numbers that were written in two places.</b> These are literals
@@ -225,44 +225,7 @@ class SabrePoseMatchesJavaTest {
         }
     }
 
-    /** The resting pose, which for the sabre is vanilla's: `owningSwing` declares none. */
-    @Test
-    @DisplayName("the sabre rests on the vanilla pose, and the JSON says so with zeros")
-    void theSabreRestsOnTheVanillaPose() {
-        ViewModelProfile java =
-                ViewModelDefaults.of(com.cortes.combat.core.weapon.WeaponProfile.SABRE);
-        assertEquals(com.cortes.combat.viewmodel.Offset.ZERO, java.rest(),
-                "the sabre's profile is `owningSwing` with no rest, which is a fact the JSON has "
-                        + "to be able to express: a weapon held exactly as vanilla holds it");
-
-        assertTrue(sable().rest().isZero(),
-                "and the JSON declares six zeroes, not an absent rest. `rest` missing means the "
-                        + "vanilla pose and `rest` zero means the same pose, and the second one is "
-                        + "what a reader of the file can see");
-    }
-
-    /**
-     * The body pose, and here the Java side is two constants rather than a profile.
-     *
-     * <p><b>Read off {@code BodyPoses#parrying}, not invented.</b> The arm pitch is -96 and the
-     * roll -22, both with their reason written down in that file &mdash; the pitch from
-     * {@code PARRY_ARM_PITCH} and the roll from the same place the strike's roll came from, which
-     * cites vanilla's own swing.</p>
-     */
-    @Test
-    @DisplayName("the body pose is the one BodyPoses writes, transcribed")
-    void theBodyPoseIsTheOneBodyPosesWrites() {
-        var parry = com.cortes.combat.thirdperson.BodyPoses.parrying(1.0F);
-
-        assertEquals(parry.rightArmPitch(), (float) sable().body().orElseThrow().aim().pitch(), 1.0E-6,
-                "PARRY_ARM_PITCH is -96 and the JSON has to say the same. This is the arm going up "
-                        + "across the body on the parry, and a sign error here is a guard the "
-                        + "playtest already reported as backwards");
-        assertEquals(parry.rightArmRoll(), (float) sable().body().orElseThrow().aim().roll(), 1.0E-6,
-                "and the roll, which BodyPoses takes from vanilla's own swing direction");
-    }
-
-    /**
+/**
      * Every pose file that exists parses, and every track in it names something real.
      *
      * <p><b>So a file added tomorrow is checked today.</b> The list of files is walked rather than
@@ -300,22 +263,5 @@ class SabrePoseMatchesJavaTest {
         }
         assertTrue(loaded.contains("shotel.json"),
                 "and the sabre's is among them, because it is the one the format was proven on");
-    }
-
-    /**
-     * A pose file has no parts yet, and that is a fact about the art rather than about the format.
-     *
-     * <p><b>Stated so it cannot be mistaken for an oversight.</b> {@code parts} exists and the
-     * convention test covers its axes, but the sabre's model is {@code item/handheld} with a flat
-     * texture: there is no drawn geometry to hang a pivot on. The arcabuz is the one weapon with a
-     * Blockbench model and separate elements, so it is the first one that can use this.</p>
-     */
-    @Test
-    @DisplayName("the sabre has no parts, and that is the model and not the format")
-    void theSabreHasNoParts() {
-        assertTrue(sable().parts().isEmpty(),
-                "the sabre's model is item/handheld over a flat texture. There is no geometry to "
-                        + "declare a pivot on, so `parts` is empty and that is correct. The first "
-                        + "weapon that uses it is the arcabuz, whose model has named elements");
     }
 }

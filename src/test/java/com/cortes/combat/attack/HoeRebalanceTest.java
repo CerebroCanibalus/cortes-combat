@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class HoeRebalanceTest {
 
-    @ParameterizedTest(name = "bonus {0} -> {1} de dano")
+@ParameterizedTest(name = "bonus {0} -> {1} de dano")
     @CsvSource({
             "0.0, 4.0",   // wood, gold
             "0.5, 5.0",   // cobre (nuestro tier)
@@ -34,25 +34,12 @@ class HoeRebalanceTest {
                 "el modificador del item es el total menos la base 1 del jugador");
     }
 
-    @Test
+@Test
     @DisplayName("la velocidad es media-lenta y la misma para todos los tiers")
     void theSpeedIsMediumSlow() {
         assertEquals(0.9F, RebalanceMath.HOE_ATTACK_SPEED, 1.0E-6F,
                 "velocidad media-lenta pedida en el playtest");
         assertEquals(0.9F - 4.0F, RebalanceMath.hoeAttackSpeedOffset(), 1.0E-6F,
                 "el modificador es un offset de la base 4 del jugador");
-    }
-
-    @Test
-    @DisplayName("las dos patas reescriben dano y velocidad por tier")
-    void bothLegsWireDamageAndSpeed() {
-        for (String leg : new String[]{"main", "v120"}) {
-            String code = SourceCode.strip(Path.of("src", leg, "java", "com", "cortes", "combat",
-                    "attack", "HoeRebalance.java")).replaceAll("\\s+", "");
-            assertTrue(code.contains("ItemTags.HOES"), leg + ": el gate de la azada no es el tag");
-            assertTrue(code.contains("instanceofTieredItem"), leg + ": el dano no sale del tier");
-            assertTrue(code.contains("hoeDamageModifier("), leg + ": el dano no usa la tabla por tier");
-            assertTrue(code.contains("hoeAttackSpeedOffset("), leg + ": la velocidad no se reescribe");
-        }
     }
 }

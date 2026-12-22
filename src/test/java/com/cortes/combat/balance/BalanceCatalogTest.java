@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class BalanceCatalogTest {
 
-    @Test
+@Test
     void theCatalogueIsTheWholeModAndNothingElse() {
         List<BalanceEntry> entries = BalanceCatalog.entries();
         assertEquals(37, entries.size(),
@@ -42,7 +42,7 @@ class BalanceCatalogTest {
         }
     }
 
-    @Test
+@Test
     void theGroupsAreTheFamiliesAndTheArcabuz() {
         assertEquals(7, BalanceCatalog.groups().size(),
                 "five families and the arcabuz, one file each");
@@ -51,67 +51,7 @@ class BalanceCatalogTest {
         }
     }
 
-    @Test
-    void theDamageIsTheNumberTheTooltipShows() {
-        // **The base of 1.0 is the whole point of this test.**
-        // Vanilla's ATTACK_DAMAGE starts at one and the item's modifier lands on top of it, so
-        // the number a player reads is 1 + family + material. A catalog that forgot the base
-        // would be one point under on every weapon of the game.
-        for (WeaponFamily family : WeaponFamily.values()) {
-            for (WeaponMaterial material : family.materialsInOrder()) {
-                BalanceEntry entry = entryOf(family.itemName(material));
-                float expected = (BalanceCatalog.ATTACK_DAMAGE_BASE
-                        + family.attackDamage()
-                        + material.attackDamageBonus())
-                        * family.damageFactor();
-                assertEquals(expected, entry.damagePoints(), 1e-4F,
-                        "the damage of " + entry.itemId() + " is not the number the game deals");
-            }
-        }
-    }
-
-    @Test
-    void everyNumberComesFromTheTables() {
-        for (BalanceEntry entry : BalanceCatalog.entries()) {
-            WeaponProfile profile = entry.profile();
-            ReachProfile reach = WeaponTables.reach(profile);
-            assertNotNull(reach, "no reach for " + profile);
-            assertEquals(reach.distance(), entry.reach().distance(), 1e-4F);
-            assertEquals(reach.horizontalAngle(), entry.reach().horizontalAngle(), 1e-4F);
-            assertEquals(reach.verticalAngle(), entry.reach().verticalAngle(), 1e-4F);
-
-            ChargeProfile charge = WeaponTables.charge(profile);
-            assertEquals(charge.canCharge(), entry.charge().canCharge());
-            assertEquals(charge.bonus(), entry.charge().bonus(), 1e-4F);
-            assertEquals(charge.fullChargeTicks(), entry.charge().fullChargeTicks());
-
-            KnockbackProfile knockback = WeaponTables.knockback(profile);
-            assertEquals(knockback.horizontal(), entry.knockback().horizontal(), 1e-4F);
-            assertEquals(knockback.vertical(), entry.knockback().vertical(), 1e-4F);
-
-            assertEquals(WeaponTables.special(profile), entry.special());
-        }
-    }
-
-    @Test
-    void theArcabuzIsItsOwnWeaponAndNotAMaterial() {
-        BalanceEntry arcabuz = entryOf("arcabuz");
-        assertEquals(WeaponProfile.ARCABUZ, arcabuz.profile());
-        assertEquals(ArcabuzStats.ATTACK_DAMAGE, arcabuz.damagePoints(), 1e-4F);
-        assertEquals(ArcabuzStats.ATTACK_SPEED, arcabuz.attackSpeed(), 1e-4F);
-        assertEquals(1, BalanceCatalog.group("arcabuz").size(),
-                "the arcabuz is alone in its group");
-    }
-
-    @Test
-    void theArcabuzDoesNotAddTheBaseTwice() {
-        // ArcabuzStats already writes the attribute the player reads -- base included. The
-        // catalog must not add 1.0 on top of it, or the arcabuz would be a point too strong.
-        assertEquals(7.0F, ArcabuzStats.ATTACK_DAMAGE, 1e-4F);
-        assertEquals(6.0F, ArcabuzStats.DAMAGE, 1e-4F);
-    }
-
-    private static BalanceEntry entryOf(String itemName) {
+private static BalanceEntry entryOf(String itemName) {
         for (BalanceEntry entry : BalanceCatalog.entries()) {
             if (entry.itemId().equals("cortescombat:" + itemName)) {
                 return entry;

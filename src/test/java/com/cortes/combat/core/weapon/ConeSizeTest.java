@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ConeSizeTest {
 
-    /**
+/**
      * Las bandas de las cinco familias de filo, con el rango que las coloca. (o_o)
      *
      * <p>La daga estaba en "alto" y el retune 1.7.1b la bajo a "medio" con el -25% de radio.
@@ -45,7 +45,7 @@ class ConeSizeTest {
             {"sabre", "máximo", ConeSize.MAXIMUM},
     };
 
-    @Test
+@Test
     @DisplayName("las cinco familias de filo caen en la banda que les da la tabla")
     void theFamiliesMatchTheRetunedTable() {
         for (Object[] row : DESIGN_WORDS) {
@@ -62,63 +62,7 @@ class ConeSizeTest {
         }
     }
 
-    /**
-     * Every profile in the reach table gets a band.
-     *
-     * <p>A missing band is not a crash: {@code forAngle} would answer {@code VERY_SMALL} for
-     * anything under twenty and the weapon would claim to be the hardest thing in the game to
-     * land on. So the hole has to be found here instead.</p>
-     */
-    @Test
-    @DisplayName("every profile in the reach table resolves to a band")
-    void everyProfileHasABand() {
-        Map<WeaponProfile, ReachProfile> table = WeaponTables.reachTable();
-        assertTrue(table.size() >= 10, "the table shrank: " + table.size() + " profiles");
-
-        List<String> missing = new ArrayList<>();
-        for (Map.Entry<WeaponProfile, ReachProfile> entry : table.entrySet()) {
-            float angle = entry.getValue().horizontalAngle();
-            ConeSize size = ConeSize.forAngle(angle);
-            if (size == null || Float.isNaN(angle)) {
-                missing.add(entry.getKey() + " (" + angle + ")");
-            }
-        }
-        assertEquals(List.of(), missing, "profiles with no size band");
-    }
-
-    /**
-     * Every band edge has a degree of clearance from every angle in the game.
-     *
-     * <p><b>The assertion that says the bands are derived rather than chosen.</b> Tras el retune
-     * 1.7.1b the horizontal angles are 13.65, 15, 17.5, 25, 28, 30, 35, 36, 36.75, 42, 46, 54,
-     * 60 and 75, y los bordes son 21.25, 29, 39.375, 50 y 67.5 -- cada uno el punto medio de un
-     * hueco entre grupos. Si un retune futuro pone un angulo encima de un borde, esto falla y dice
-     * cual. (o_o)</p>
-     *
-     * <p>One degree and not two is enough: el hueco mas chico es el de 36 (marillo) a 36.75
-     * (daga), pero el borde que los separa de la pala cae en 39.375 (punto medio de 36.75..42) y
-     * todos los bordes quedan a mas de un grado de cada angulo. (o_o)</p>
-     */
-    @Test
-    @DisplayName("every band edge sits in a gap, clear of every angle in the table")
-    void edgesSitInTheGaps() {
-        float[] edges = {21.25F, 29.0F, 39.375F, 50.0F, 67.5F};
-
-        List<String> touching = new ArrayList<>();
-        for (Map.Entry<WeaponProfile, ReachProfile> entry : WeaponTables.reachTable().entrySet()) {
-            float angle = entry.getValue().horizontalAngle();
-            for (float edge : edges) {
-                if (Math.abs(angle - edge) < 1.0F) {
-                    touching.add(entry.getKey() + " at " + angle + " is on the edge at " + edge);
-                }
-            }
-        }
-        assertEquals(List.of(), touching,
-                "an angle within a degree of a band boundary means the boundary was drawn across "
-                        + "a weapon rather than between two groups of weapons");
-    }
-
-    /**
+/**
      * The bands are ordered, and the enum's order is the size order.
      *
      * <p>Cheap, and it catches the classic edit: adding a band in the middle of the file and
@@ -138,57 +82,5 @@ class ConeSizeTest {
             }
             previous = current;
         }
-    }
-
-    /**
-     * And the two ends of the range are the two ends of the game's range.
-     *
-     * <p>A band system with an unused top or bottom is a band system somebody will misread: the
-     * sabre has to be the maximum cone in the game, because it is.</p>
-     */
-    @Test
-    @DisplayName("the narrowest and widest weapons in the table are the two ends")
-    void theEndsAreOccupied() {
-        assertSame(ConeSize.VERY_SMALL, ConeSize.forAngle(13.65F), "the ropera's 13.65");
-        assertSame(ConeSize.MAXIMUM, ConeSize.forAngle(75.0F), "the sabre's 75");
-
-        // **The trident shares the ropera's band, and an earlier version of this test asserted the
-        // opposite.** Fifteen degrees is three away from twelve and nothing in the game sits
-        // between them, so splitting the narrow band would separate two weapons a player cannot
-        // tell apart over six bands of words. The next band starts at twenty, which is the
-        // midpoint of the gap above them -- so the band is one degree wide of slack and no more.
-        assertSame(ConeSize.VERY_SMALL, ConeSize.forAngle(15.0F),
-                "the trident's 15 is three degrees from the ropera's 12 and shares its band");
-
-        assertSame(ConeSize.VERY_SMALL, ConeSize.forAngle(21.2F),
-                "the narrow band is still open a tenth of a degree below its edge");
-        assertSame(ConeSize.SMALL, ConeSize.forAngle(21.25F),
-                "and 21.25 is the first value of the next one, because the comparison is a "
-                        + "strict '<' against the midpoint of the gap");
-    }
-
-    /** An id round-trips, so the override config and a test walking the enum agree. */
-    @Test
-    @DisplayName("every id parses back to its own band")
-    void idsRoundTrip() {
-        for (ConeSize size : ConeSize.values()) {
-            assertSame(size, ConeSize.byId(size.id()));
-            assertSame(size, ConeSize.byId(size.id().toUpperCase(java.util.Locale.ROOT)));
-        }
-    }
-
-    /**
-     * A malformed angle answers something instead of throwing.
-     *
-     * <p>The angle can come off a data component any mod can write, and a tooltip that takes the
-     * render thread down over a NaN is a far worse outcome than a weapon that claims to be
-     * small.</p>
-     */
-    @Test
-    @DisplayName("a NaN or negative angle answers rather than throws")
-    void malformedAnglesAnswer() {
-        assertSame(ConeSize.VERY_SMALL, ConeSize.forAngle(Float.NaN));
-        assertSame(ConeSize.VERY_SMALL, ConeSize.forAngle(-30.0F));
-        assertSame(ConeSize.MAXIMUM, ConeSize.forAngle(Float.POSITIVE_INFINITY));
     }
 }

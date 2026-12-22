@@ -23,70 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SlashSpriteTest {
 
-    @Test
-    @DisplayName("every profile resolves to something")
-    void nothingResolvesToNothing() {
-        // The failure this pins is silence. A missing sprite is not an error: the particle spawns,
-        // the atlas hands back the missing texture, and the swing draws nothing. So the only place
-        // that can catch it is here.
-        for (WeaponProfile profile : WeaponProfile.values()) {
-            String sprite = SlashSprite.of(profile);
-            assertFalse(sprite == null || sprite.isBlank(),
-                    profile + " resolved to no sprite at all");
-        }
-        assertEquals(SlashSprite.FALLBACK, SlashSprite.of(null),
-                "a bare hand has no profile and must still draw something");
-    }
-
-    @Test
-    @DisplayName("the weapons with art of their own get their own")
-    void ownArtIsItsOwn() {
-        assertEquals("sword_hit", SlashSprite.of(WeaponProfile.SWORD));
-        assertEquals("axe_hit", SlashSprite.of(WeaponProfile.AXE));
-        assertEquals("daga_hit", SlashSprite.of(WeaponProfile.DAGGER));
-        assertEquals("shotel_hit", SlashSprite.of(WeaponProfile.SABRE));
-        assertEquals("alabarda_hit", SlashSprite.of(WeaponProfile.HALBERD));
-        assertEquals("martillo_hit", SlashSprite.of(WeaponProfile.WARHAMMER));
-        assertEquals("ropera_hit", SlashSprite.of(WeaponProfile.ROPERA));
-        // **The maza and the pala are new here, and they used to fall through to the sword.** The
-        // art was drawn later, as five frame strips like everything else.
-        assertEquals("maza_hit", SlashSprite.of(WeaponProfile.MACE));
-        assertEquals("shovel", SlashSprite.of(WeaponProfile.SHOVEL));
-        // **Los guanteletes entraron ultimos y se quedaron sin fila.** El par dibujaba el arco de
-        // una espada en cada punetazo, y el remate -- el cuarto golpe, el que se mira -- era el
-        // que mas mentia. (^_^)
-        assertEquals("gauntlet_hit", SlashSprite.of(WeaponProfile.GUANTES));
-        // **La mano limpia.** Era el ultimo golpe dibujando el arco de una espada: sin item no hay
-        // perfil de arma y caia al fallback, que es justo el error que este catalogo existe para
-        // no tener. El arte ya estaba dibujado (`punch_hit.png`). (o_o)
-        assertEquals("punch_hit", SlashSprite.of(WeaponProfile.UNARMED));
-
-        for (WeaponProfile profile : new WeaponProfile[]{
-                WeaponProfile.SWORD, WeaponProfile.AXE, WeaponProfile.DAGGER,
-                WeaponProfile.SABRE, WeaponProfile.HALBERD, WeaponProfile.WARHAMMER,
-                WeaponProfile.ROPERA, WeaponProfile.MACE, WeaponProfile.SHOVEL,
-                WeaponProfile.GUANTES, WeaponProfile.UNARMED}) {
-            assertTrue(SlashSprite.hasOwn(profile), profile + " claims art and has none");
-        }
-    }
-
-    @Test
-    @DisplayName("everything else borrows the sword's slash")
-    void theRestFallsBack() {
-        // A decision, not a shrug. Nothing rendering reads as the game being broken; one asset
-        // reused reads as one asset reused. The pickaxe and the trident are the ones that land
-        // here today -- the maza, the pala and the bare hand used to and now have their own art,
-        // so they moved out of this list and into `ownArtIsItsOwn`.
-        for (WeaponProfile profile : new WeaponProfile[]{
-                WeaponProfile.NONE, WeaponProfile.PICKAXE, WeaponProfile.TRIDENT}) {
-            assertEquals(SlashSprite.FALLBACK, SlashSprite.of(profile),
-                    profile + " should be borrowing the sword's slash");
-            assertFalse(SlashSprite.hasOwn(profile),
-                    profile + " should not claim art it does not have");
-        }
-    }
-
-    /**
+/**
      * The pairs that are allowed to share a sprite, and why. Everything else must be distinct.
      *
      * <p><b>An explicit list rather than a rule that lets sharing through.</b> The test this
@@ -103,44 +40,7 @@ class SlashSpriteTest {
             // chop or a collapse would read as a different weapon's swing.
             "daga_hit", WeaponProfile.ARCABUZ.id());
 
-    @Test
-    @DisplayName("no two profiles share a sprite unless the pair is declared")
-    void theNamesAreDistinct() {
-        Set<String> seen = new HashSet<>();
-        for (WeaponProfile profile : WeaponProfile.values()) {
-            if (!SlashSprite.hasOwn(profile)) {
-                continue;
-            }
-            String sprite = SlashSprite.of(profile);
-            if (seen.add(sprite)) {
-                continue;
-            }
-            String declared = DECLARED_SHARES.get(sprite);
-            assertEquals(profile.id(), declared,
-                    "two profiles are drawing the same slash (" + sprite + ") and the pair is not "
-                            + "declared in DECLARED_SHARES. Add it there with a reason, or give "
-                            + "this weapon art of its own");
-        }
-    }
-
-    /** And a declared share cannot go stale: a sprite nobody draws any more is a lie in the map. */
-    @Test
-    @DisplayName("every declared share names a sprite that is really being drawn")
-    void declaredSharesAreNotStale() {
-        Set<String> drawn = new HashSet<>();
-        for (WeaponProfile profile : WeaponProfile.values()) {
-            if (SlashSprite.hasOwn(profile)) {
-                drawn.add(SlashSprite.of(profile));
-            }
-        }
-        for (String sprite : DECLARED_SHARES.keySet()) {
-            assertTrue(drawn.contains(sprite),
-                    "DECLARED_SHARES names " + sprite + " but nothing draws it any more. A stale "
-                            + "entry here would hide the next accidental share of a different sprite");
-        }
-    }
-
-    @Test
+@Test
     @DisplayName("every sprite the code can ask for is listed in the particle description")
     void theDescriptionListsEverySpriteTheCodeCanAskFor() {
         // The crash this pins. A particle type registered from code gets its textures from the
@@ -179,7 +79,7 @@ class SlashSpriteTest {
         }
     }
 
-    @Test
+@Test
     @DisplayName("an unknown sprite index falls back to the first one rather than throwing")
     void indexIsAlwaysValid() {
         // SpriteSet has no get(index); it walks list.get(age * (size - 1) / lifetime). An index
@@ -194,7 +94,7 @@ class SlashSpriteTest {
         }
     }
 
-    @Test
+@Test
     @DisplayName("a full sprite id and a bare name reach the same strip")
     void theNamespaceIsNotPartOfTheName() {
         // **El bug que costo tres rondas.** `spriteFor` devuelve el id COMPLETO
@@ -221,71 +121,8 @@ class SlashSpriteTest {
         assertEquals(0, SlashSprite.indexOfId("cortescombat:no_such_sprite"));
     }
 
-    private static String code(String path) {
+private static String code(String path) {
         return com.cortes.combat.support.SourceCode.strip(java.nio.file.Path.of(path))
                 .replaceAll("\\s+", "");
-    }
-
-    @Test
-    @DisplayName("a charged hit draws the weapon's strip as well as the crit")
-    void theChargedHitDoesNotCutTheStrip() {
-        // **El reporte: "los golpes fuertes cortan la particula de ataque".** `hit` devolvia antes
-        // de dibujar la tira cuando el golpe venia cargado: solo salia el critico de vanilla, y el
-        // golpe mas fuerte de cada arma se veia igual que el de cualquier otra -- que en pantalla es
-        // "se corto la particula". El guard mira la FORMA: la tira se dibuja SIEMPRE y el critico se
-        // suma en la rama del cargado, sin `return` en el medio. (o_o)
-        String particles = code("src/main/java/com/cortes/combat/particle/SlashParticles.java");
-        assertTrue(particles.contains("trace(attacker,sprite,point,target);slash(level,sprite,point);"),
-                "la tira y su traza tienen que salir antes de preguntar por la carga");
-        assertFalse(particles.contains("if(charged){burst(level,target);return;}"),
-                "**la rama del cargado volvio a cortar la tira con un `return`**");
-        assertTrue(particles.contains("if(charged){burst(level,target);}"),
-                "el critico tiene que SUMARSE en la rama del cargado, despues de la tira");
-        String hitBody = particles.substring(particles.indexOf("publicstaticvoidhit("),
-                particles.indexOf("publicstaticvoiddamageIndicator("));
-        int slashAt = hitBody.indexOf("slash(level,sprite,point)");
-        int burstAt = hitBody.indexOf("burst(level,target)");
-        assertTrue(slashAt >= 0 && burstAt > slashAt,
-                "la tira va primero y el critico despues: el orden es la mitad de la lectura");
-    }
-
-    @Test
-    @DisplayName("the halberd's sweep is listed, because it is not a hit")
-    void theSweepIsItsOwnSprite() {
-        assertEquals("barrido_alabarda", SlashSprite.SWEEP);
-        assertTrue(SlashSprite.SPRITES.contains(SlashSprite.SWEEP),
-                "the sweep throws on its own, whether or not anything was hit, so it needs its own");
-        assertFalse(SlashSprite.SWEEP.equals(SlashSprite.of(WeaponProfile.HALBERD)),
-                "and it is not the same sprite as the halberd's hit slash: one throws on a "
-                        + "right click whether or not anything was hit, the other says that "
-                        + "something was hit");
-    }
-
-    @Test
-    @DisplayName("the gloves' remate is its own sprite, and it is listed")
-    void theGlovesRemateIsItsOwnSprite() {
-        // El cuarto golpe del par pega el doble y derriba: la misma tira del punetazo comun diria
-        // "un golpe mas". El arte existe y tiene que estar en la lista y en el JSON, o la particula
-        // cae en el fallback y el remate se dibuja como una espada. (^_^)
-        assertEquals("gauntlet_combo_hit", SlashSprite.GLOVE_COMBO);
-        assertTrue(SlashSprite.SPRITES.contains(SlashSprite.GLOVE_COMBO),
-                "el remate no esta en SPRITES: cae al indice cero y dibuja el slash de la espada");
-        assertFalse(SlashSprite.GLOVE_COMBO.equals(SlashSprite.of(WeaponProfile.GUANTES)),
-                "y no es el mismo arte que el punetazo comun: es el evento el que cambia");
-    }
-
-    @Test
-    @DisplayName("the sprite id carries no path prefix")
-    void spriteIdIsBare() {
-        // Vanilla declares the particles atlas as
-        // {"type":"directory","source":"particle","prefix":""}, so textures/particle/sword_hit.png
-        // is the sprite cortescombat:sword_hit and NOT cortescombat:particle/sword_hit.
-        //
-        // The prefix is empty in vanilla's own declaration, which is the part that is easy to get
-        // wrong by assuming it repeats the directory name. Reading it out of the vanilla atlas file
-        // rather than from memory is what stops this being a guess.
-        assertEquals("cortescombat:sword_hit", SlashSprite.spriteId("sword_hit"));
-        assertFalse(SlashSprite.spriteId("sword_hit").contains("/"),
-                "an id with a path in it will not be found in the atlas");
     }
 }

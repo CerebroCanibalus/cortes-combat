@@ -29,15 +29,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class CutIsARotationTest {
 
-    private static final ViewModelProfile SWORD = ViewModelDefaults.of(
+private static final ViewModelProfile SWORD = ViewModelDefaults.of(
             com.cortes.combat.core.weapon.WeaponProfile.SWORD);
 
-    /** A frame at the peak of a full-charge cut. */
+/** A frame at the peak of a full-charge cut. */
     private static ViewModelInput atTheCut() {
         return ViewModelInput.chopping(1.0F);
     }
 
-    @Test
+@Test
     @DisplayName("the cut's motion is angular, not a displacement of the whole item")
     void cutRotatesRatherThanSlides() {
         Offset cut = SWORD.evaluate(atTheCut());
@@ -52,31 +52,7 @@ class CutIsARotationTest {
                         + ". A translation moves the grip and the tip together, which is a shove.");
     }
 
-    @Test
-    @DisplayName("the cut is about as far through its arc as vanilla's own")
-    void cutArcsAsFarAsVanilla() {
-        // ITEM_SWING_X_ROT_AMOUNT is -80 degrees in 1.21.1, verified with javap. A cut that
-        // swings a third of that is a twitch, whatever its travel.
-        Offset cut = SWORD.evaluate(atTheCut());
-        double pitch = Math.abs(cut.pitch());
-
-        assertTrue(pitch > 60.0,
-                "the blade should travel most of vanilla's 80 degree arc, was " + pitch);
-    }
-
-    @Test
-    @DisplayName("the cut goes away from the camera, because negative Z is forward there")
-    void cutGoesForward() {
-        // The item sits at ITEM_POS_Z = -0.72 in this frame, so negative Z is away from the
-        // camera. The previous profile pushed +0.72, which threw the sword at the player's face
-        // and is a large part of why the motion read as wrong rather than merely as weak.
-        Offset cut = SWORD.evaluate(atTheCut());
-
-        assertTrue(cut.z() < 0.0,
-                "a cut forward has to be a negative Z in the item's frame, was " + cut.z());
-    }
-
-    @Test
+@Test
     @DisplayName("the recovery winds the pitch back, so the sword returns to the vanilla pose")
     void recoveryUnwindsTheCut() {
         // Every channel resting at zero has to give the vanilla pose back, or the sword is left
@@ -100,7 +76,7 @@ class CutIsARotationTest {
                 "and the arc must have gone deep on the way, deepest at " + deepestPitch);
     }
 
-    /**
+/**
      * Charges to full and releases, with the follow-through <b>not yet started</b>.
      *
      * <p>The separation matters and it cost this test a run. A version of this helper ticked

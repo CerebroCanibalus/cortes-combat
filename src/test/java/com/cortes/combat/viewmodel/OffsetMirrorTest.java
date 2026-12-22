@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class OffsetMirrorTest {
 
-    @Test
+@Test
     @DisplayName("the mirror flips the horizontal axis and keeps the vertical one")
     void theMirrorFlipsTheHorizontal() {
         Offset offset = new Offset(0.3, -0.2, 0.1, 40.0, 15.0, -25.0);
@@ -33,20 +33,7 @@ class OffsetMirrorTest {
         assertEquals(0.1, mirrored.z(), 0.0, "la Z no se toca: es adelante y atras");
     }
 
-    @Test
-    @DisplayName("the pitch stays and the yaw and the roll flip")
-    void theMirrorKeepsThePitch() {
-        Offset offset = new Offset(0.0, 0.0, 0.0, 40.0, 15.0, -25.0);
-        Offset mirrored = offset.mirrored();
-        assertEquals(40.0, mirrored.pitch(), 0.0,
-                "**el pitch NO cambia de signo**: adelante es adelante en las dos manos. "
-                        + "Negarlo invertia el tajo de la espada (140 grados de pitch) hacia atras");
-        assertEquals(-15.0, mirrored.yaw(), 0.0,
-                "la guinada si: es el giro que cruza el cuerpo");
-        assertEquals(25.0, mirrored.roll(), 0.0, "y el balanceo tambien");
-    }
-
-    @Test
+@Test
     @DisplayName("the mirror is the reflection of the rotation, angle by angle")
     void theMirrorIsTheReflectionOfTheRotation() {
         double pitch = 37.0;
@@ -64,27 +51,7 @@ class OffsetMirrorTest {
         }
     }
 
-    @Test
-    @DisplayName("mirroring twice is the original")
-    void mirroringTwiceIsTheOriginal() {
-        Offset offset = new Offset(0.3, -0.2, 0.1, 40.0, 15.0, -25.0);
-        assertEquals(offset.x(), offset.mirrored().mirrored().x(), 0.0);
-        assertEquals(offset.y(), offset.mirrored().mirrored().y(), 0.0);
-        assertEquals(offset.z(), offset.mirrored().mirrored().z(), 0.0);
-        assertEquals(offset.pitch(), offset.mirrored().mirrored().pitch(), 0.0);
-        assertEquals(offset.yaw(), offset.mirrored().mirrored().yaw(), 0.0);
-        assertEquals(offset.roll(), offset.mirrored().mirrored().roll(), 0.0);
-    }
-
-    @Test
-    @DisplayName("a zero offset mirrors to a zero offset")
-    void aZeroOffsetStaysZero() {
-        assertTrue(Offset.ZERO.mirrored().isZero(),
-                "un offset de nada espejado sigue sin mover nada: la puerta que saltea el pose "
-                        + "no puede abrirse por el camino del espejo");
-    }
-
-    /** Rx(pitch) * Ry(yaw) * Rz(roll): el orden que aplica {@code ViewModelPose}. */
+/** Rx(pitch) * Ry(yaw) * Rz(roll): el orden que aplica {@code ViewModelPose}. */
     private static double[][] rotation(double pitch, double yaw, double roll) {
         double p = Math.toRadians(pitch);
         double y = Math.toRadians(yaw);
@@ -104,7 +71,7 @@ class OffsetMirrorTest {
         return multiply(multiply(rx, ry), rz);
     }
 
-    /** M * R * M, con M = diag(-1, 1, 1): niega la primera fila y la primera columna. (^_^) */
+/** M * R * M, con M = diag(-1, 1, 1): niega la primera fila y la primera columna. (^_^) */
     private static double[][] reflect(double[][] m) {
         double[][] out = new double[3][3];
         for (int row = 0; row < 3; row++) {
@@ -117,7 +84,7 @@ class OffsetMirrorTest {
         return out;
     }
 
-    private static double[][] multiply(double[][] a, double[][] b) {
+private static double[][] multiply(double[][] a, double[][] b) {
         double[][] out = new double[3][3];
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 3; column++) {

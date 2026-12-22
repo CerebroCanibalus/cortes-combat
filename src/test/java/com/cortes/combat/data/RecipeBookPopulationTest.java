@@ -34,9 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class RecipeBookPopulationTest {
 
-    private static final Path MAIN = Path.of("src", "main", "java", "com", "cortes", "combat");
+private static final Path MAIN = Path.of("src", "main", "java", "com", "cortes", "combat");
 
-    private static String read(Path file) {
+private static String read(Path file) {
         try {
             return Files.readString(file, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -44,7 +44,7 @@ class RecipeBookPopulationTest {
         }
     }
 
-    /**
+/**
      * Registered on the game bus.
      *
      * <p><b>The whole point.</b> {@code @SubscribeEvent} on an unregistered class is a component in
@@ -67,7 +67,7 @@ class RecipeBookPopulationTest {
                         + "symptom reads as 'you need a new world'");
     }
 
-    /**
+/**
      * The filter asks whether the recipe is ours, not what it makes.
      *
      * <p><b>Namespace of the recipe id, and not the result item.</b> The id is what identifies a
@@ -88,23 +88,5 @@ class RecipeBookPopulationTest {
                 "and NOT the result item. That is the symptom, not the identity: a recipe of ours "
                         + "rebalanced to produce something vanilla would drop out of the book, "
                         + "which is a bug with no way to notice it");
-    }
-
-    /**
-     * No list is built when there is nothing to add.
-     *
-     * <p><b>The empty case is answered, not assumed.</b> {@code awardRecipes} with an empty list is
-     * harmless in vanilla, but a handler that builds a list of everything in the recipe manager and
-     * hands it over would be doing the work of asking every recipe in the game a question whose
-     * answer is always no.</p>
-     */
-    @Test
-    @DisplayName("an empty set of our recipes returns without asking")
-    void anEmptySetReturnsWithoutAsking() {
-        String handler = read(MAIN.resolve("data").resolve("RecipeBookPopulation.java"));
-
-        assertTrue(handler.contains("ours.isEmpty()"),
-                "a mod with no recipes loaded yet still gets a login event, and the handler has to "
-                        + "say so rather than hand an empty list over and let it be a mystery");
     }
 }

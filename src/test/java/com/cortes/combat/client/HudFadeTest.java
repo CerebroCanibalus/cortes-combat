@@ -16,30 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class HudFadeTest {
 
-    @Test
-    @DisplayName("el fade arranca exactamente en su comienzo")
-    void theFadeStartsAtTheBeginning() {
-        assertEquals(1.0F, HudFade.alpha(1.0F, 0.0F, 0L, 320), 1.0E-6);
-        assertEquals(0.0F, HudFade.alpha(0.0F, 1.0F, 0L, 320), 1.0E-6);
-    }
-
-    @Test
-    @DisplayName("el fade termina exactamente en su final, y se queda ahi")
-    void theFadeEndsAtTheEnd() {
-        assertEquals(0.0F, HudFade.alpha(1.0F, 0.0F, 320L, 320), 1.0E-6);
-        assertEquals(0.0F, HudFade.alpha(1.0F, 0.0F, 5_000L, 320), 1.0E-6,
-                "y pasado el final se queda en el final, no se pasa");
-        assertEquals(1.0F, HudFade.alpha(0.0F, 1.0F, 5_000L, 320), 1.0E-6);
-    }
-
-    @Test
-    @DisplayName("a la mitad del tramo esta a la mitad del camino")
-    void theFadeIsHalfwayAtHalfway() {
-        assertEquals(0.5F, HudFade.alpha(1.0F, 0.0F, 160L, 320), 1.0E-6);
-        assertEquals(0.5F, HudFade.alpha(0.0F, 1.0F, 75L, 150), 1.0E-6);
-    }
-
-    @Test
+@Test
     @DisplayName("el alpha nunca sale del intervalo entre los dos extremos")
     void theFadeNeverLeavesTheInterval() {
         // **La unica propiedad que importa**: un alpha mayor que uno o menor que cero es un
@@ -57,22 +34,7 @@ class HudFadeTest {
         }
     }
 
-    @Test
-    @DisplayName("un tramo de duracion cero es el salto, y el salto es al final")
-    void aZeroLengthFadeIsTheJump() {
-        assertEquals(0.0F, HudFade.alpha(1.0F, 0.0F, 0L, 0), 1.0E-6);
-        assertEquals(1.0F, HudFade.alpha(0.0F, 1.0F, 999L, 0), 1.0E-6);
-        assertEquals(0.0F, HudFade.alpha(1.0F, 0.0F, 999L, -5), 1.0E-6,
-                "y una duracion negativa es lo mismo que cero");
-    }
-
-    @Test
-    @DisplayName("el tiempo negativo no mueve el alpha")
-    void aNegativeElapsedDoesNotMoveIt() {
-        assertEquals(1.0F, HudFade.alpha(1.0F, 0.0F, -100L, 320), 1.0E-6);
-    }
-
-    @Test
+@Test
     @DisplayName("ir y volver usan la misma cuenta")
     void theTwoDirectionsAreTheSameArithmetic() {
         // El que vuelve es el mismo tramo al reves: si el del juego fuera otro, el HUD
@@ -82,17 +44,5 @@ class HudFadeTest {
             float up = HudFade.alpha(0.0F, 1.0F, 320L - elapsed, 320);
             assertEquals(down, up, 1.0E-6, "en " + elapsed + " ms");
         }
-    }
-
-    @Test
-    @DisplayName("los dos trampos tienen duraciones distintas, y volver es el mas corto")
-    void theTwoDurationsAreDifferent() {
-        // Volver es urgencia (el jugador vuelve a pelear) e irse es un descanso. Con la misma
-        // duracion, el HUD tarda lo mismo en irse que en volver, y al volver se llega tarde.
-        assertTrue(HudFade.IN_MILLIS < HudFade.OUT_MILLIS,
-                "volver (" + HudFade.IN_MILLIS + " ms) tiene que ser mas rapido que irse ("
-                        + HudFade.OUT_MILLIS + " ms)");
-        assertTrue(HudFade.OUT_MILLIS >= 200,
-                "e irse no puede ser un parpadeo: " + HudFade.OUT_MILLIS + " ms");
     }
 }

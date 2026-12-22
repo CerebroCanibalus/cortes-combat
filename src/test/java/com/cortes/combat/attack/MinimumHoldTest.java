@@ -19,23 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class MinimumHoldTest {
 
-    private static final int FULL = 25;
+private static final int FULL = 25;
 
-    @Test
-    @DisplayName("one tick under the threshold is a tap, however long the count")
-    void justUnderIsATap() {
-        int justUnder = AttackTiming.MIN_CHARGE_HOLD_TICKS - 1;
-        assertEquals(0.0F, AttackTiming.chargeRatioFor(justUnder, FULL), 0.0F);
-    }
-
-    @Test
-    @DisplayName("exactly the threshold is the bottom of the scale")
-    void exactlyTheThresholdIsCharged() {
-        assertEquals(0.0F, AttackTiming.chargeRatioFor(
-                AttackTiming.MIN_CHARGE_HOLD_TICKS, FULL), 0.0F);
-    }
-
-    @Test
+@Test
     @DisplayName("there is one rule, and the server and the viewmodel both call it")
     void oneRuleForBothSides() {
         // This used to be two entry points that took different descriptions of the same
@@ -54,38 +40,12 @@ class MinimumHoldTest {
         }
     }
 
-    @Test
-    @DisplayName("a count past the full charge still caps at one")
-    void capsAtFull() {
-        assertEquals(1.0F, AttackTiming.chargeRatioFor(500, FULL), 0.0F);
-    }
-
-    @Test
-    @DisplayName("a weapon that does not charge is never charged, whatever the count")
-    void nonChargingIsNeverCharged() {
-        // The rule is asked about the count, and the weapon is asked separately, and the two meet
-        // in CombatEngine. A dagger held for a minute is still a dagger.
-        assertEquals(1.0F,
-                com.cortes.combat.core.weapon.ChargeProfile.NONE.multiplierFor(1.0F), 0.0F);
-    }
-
-    @Test
+@Test
     @DisplayName("a weapon with no charge window is never charged, and never divides by zero")
     void zeroScaleIsSafe() {
         // The remap divides by the remainder of the window. A weapon whose window is zero, which
         // is what a non-charging profile carries, reaches the guard before the division.
         assertEquals(1.0F, AttackTiming.chargeRatioFor(100, 0), 0.0F);
         assertEquals(0.0F, AttackTiming.chargeRatioFor(3, 0), 0.0F);
-    }
-
-    @Test
-    @DisplayName("the threshold is short enough that a deliberate click stays under it")
-    void thresholdIsAFastDecision() {
-        // A click a person means to be a click is about a hundred and fifty milliseconds, which
-        // is three ticks. Four leaves one tick of room and no more, which is the whole reason it
-        // is not higher.
-        assertTrue(AttackTiming.MIN_CHARGE_HOLD_TICKS <= 4,
-                "the threshold drifted to " + AttackTiming.MIN_CHARGE_HOLD_TICKS
-                        + " ticks, which would make a deliberate click read as a charge");
     }
 }

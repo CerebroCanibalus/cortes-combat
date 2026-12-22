@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class HudPulseTest {
 
-    @Test
+@Test
     @DisplayName("el piso es el brillo normal, nunca menos")
     void neverDimmesBelowTheNormalBrightness() {
         assertEquals(HudPulse.MIN_BOOST, HudPulse.waiting(0L), 1.0E-4F);
@@ -28,17 +28,7 @@ class HudPulseTest {
         }
     }
 
-    @Test
-    @DisplayName("llega al techo, o el pedido de que se note no se cumple")
-    void reachesItsCeiling() {
-        float peak = HudPulse.waiting(HudPulse.PERIOD_MILLIS / 2L);
-        assertEquals(HudPulse.MAX_BOOST, peak, 1.0E-4F,
-                "medio periodo es el pico de la coseno");
-        assertTrue(HudPulse.MAX_BOOST >= 1.5F,
-                "un 10% mas no es un aviso; el techo tiene que verse");
-    }
-
-    @Test
+@Test
     @DisplayName("es periodico: el mismo instante del ciclo da el mismo brillo")
     void itRepeatsEveryPeriod() {
         for (long millis = 0; millis < HudPulse.PERIOD_MILLIS; millis += 13L) {

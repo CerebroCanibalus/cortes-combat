@@ -41,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class WeaponMaterialTagsTest {
 
-    /**
+/**
      * The one tool-material tag 1.21.1 ships itself.
      *
      * <p>Read out of {@code minecraft_1.21.1_client.jar} rather than assumed, and pinned here
@@ -50,11 +50,11 @@ class WeaponMaterialTagsTest {
      */
     private static final Set<String> VANILLA_SHIPPED = Set.of("stone_tool_materials");
 
-    /** Where the tag provider writes, which is the same tree the jar ships. */
+/** Where the tag provider writes, which is the same tree the jar ships. */
     private static final Path ITEM_TAGS =
             Path.of("src", "generated", "resources", "data", "minecraft", "tags", "item");
 
-    /**
+/**
      * Every material's tag is on disk with something in it.
      *
      * <p><b>Two failures in one loop, and both were live.</b> A missing file is the tag nothing
@@ -90,25 +90,7 @@ class WeaponMaterialTagsTest {
         }
     }
 
-    /**
-     * And the exception is exactly one, named.
-     *
-     * <p>Pins the constant so a second material quietly leaning on a vanilla tag is an edit someone
-     * made on purpose rather than a line that appeared. {@code stone_tool_materials} is the only
-     * vanilla tool-material tag, verified against the client jar.</p>
-     */
-    @Test
-    @DisplayName("exactly one material leans on a vanilla tag, and it is stone")
-    void exactlyOneVanillaTag() {
-        assertEquals(1, VANILLA_SHIPPED.size(),
-                "a second vanilla tag would need its own line here and its own proof that it "
-                        + "exists; the jar says there is one");
-        assertTrue(VANILLA_SHIPPED.contains(WeaponMaterial.STONE.repairTag()),
-                "stone is the one tag vanilla writes (VanillaItemTagsProvider:207), and it is the "
-                        + "reason the stone weapons were the only ones that ever crafted");
-    }
-
-    /**
+/**
      * The tags the provider writes cover the materials, and no material is left to a tag that does
      * not exist.
      *

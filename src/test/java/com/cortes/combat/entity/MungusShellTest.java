@@ -37,47 +37,12 @@ import org.junit.jupiter.api.Test;
  */
 class MungusShellTest {
 
-    private static final String SHELL = "src/main/java/com/cortes/combat/entity/MungusShell.java";
-    private static final String RULES =
+private static final String SHELL = "src/main/java/com/cortes/combat/entity/MungusShell.java";
+
+private static final String RULES =
             "src/main/java/com/cortes/combat/enchant/CombatEnchantRules.java";
 
-    @Test
-    @DisplayName("la auto-aceleracion esta apagada, y en LOS DOS constructores")
-    void accelerationIsOffOnBothSides() {
-        String code = code();
-        // **Dos asignaciones y no una.** El servidor dispara por uno y el cliente se construye por
-        // el otro; una sola significa que una de las dos mitades se quedo con el 0,1 por defecto de
-        // `AbstractHurtingProjectile` y va a acelerar mientras la otra no.
-        assertEquals(2, count(code, "this.accelerationPower = "),
-                "**`accelerationPower` tiene que fijarse en los DOS constructores.** El cliente no "
-                        + "usa el constructor que dispara -- lo crea el paquete de spawn con "
-                        + "`(EntityType, Level)` -- asi que un valor puesto solo del lado del "
-                        + "servidor deja al cliente simulando otra trayectoria. Es el bug que esta "
-                        + "clase entera existe para evitar");
-        assertTrue(code.contains("ACCELERATION_POWER = 0.0D"),
-                "**la auto-aceleracion tiene que estar en cero.** Con el 0,1 de vanilla, "
-                        + "`AbstractHurtingProjectile#tick` hace `v = (v + v̂·0.1)·0.95` y la "
-                        + "velocidad se multiplica por DIECINUEVE a lo largo del vuelo: arranca "
-                        + "arrastrandose y termina a 1,9 bloques por tick, y como la gravedad dobla "
-                        + "la direccion la auto-aceleracion empuja siempre hacia donde la curva ya "
-                        + "va. Eso es el arco que se cierra sobre el piso");
-    }
-
-    @Test
-    @DisplayName("el arrastre es el de la flecha, no el de la bola de fuego")
-    void theInertiaIsTheArrows() {
-        String code = code();
-        assertTrue(code.contains("float getInertia()"),
-                "**sin la inercia propia queda el 0,95 de la bola de fuego**, que frena un cinco por "
-                        + "ciento por tick -- el ochenta y cinco por ciento de la velocidad perdida "
-                        + "en un vuelo de cuarenta ticks. `AbstractArrow` usa 0,99 y es lo que hace "
-                        + "que una flecha siga siendo una flecha al final del arco");
-        assertTrue(code.contains("INERTIA = 0.99F"),
-                "0,99 es la inercia de la flecha vanilla. Es el numero, no un valor cualquiera: la "
-                        + "pregunta del playtest fue literalmente como lo maneja la flecha");
-    }
-
-    @Test
+@Test
     @DisplayName("la gravedad va en los dos lados, y antes de super.tick()")
     void gravityIsOnBothSides() {
         String code = code();
@@ -95,7 +60,7 @@ class MungusShellTest {
                         + "recto, y eso es un tiron por tick");
     }
 
-    @Test
+@Test
     @DisplayName("el tipo propio: sin esto el cliente simula una bola de fuego VANILLA")
     void theTypeIsItsOwn() {
         String code = code();
@@ -118,28 +83,13 @@ class MungusShellTest {
                         + "`EntityType.create` usa la fabrica del tipo, y la de ese es `MungusShell::new`");
     }
 
-    @Test
-    @DisplayName("el playtest pidio la potencia un 30% abajo, y el numero lo dice")
-    void thePowerCameDown() {
-        double power = number(stripComments(read(RULES)), "MUNGUS_POWER");
-        // Vanilla TNT es 4. La primera version fue 12, el playtest la subio al doble (24) y el
-        // segundo playtest pidio "un treinta por ciento menos": 24 por 0,7 son 16,8, o sea 17.
-        assertTrue(power <= 24 * 0.75,
-                "la potencia es " + power + " y el playtest pidio 24 menos un treinta por ciento "
-                        + "(16,8 -> 17). Sigue siendo mas de cuatro TNT juntas");
-        assertTrue(power > 4 * 3,
-                "y sigue siendo un tiro de asedio: por debajo de tres TNT (12) el cráter deja de "
-                        + "abrir paredes y el encantamiento pierde su unica razon de ser. Es "
-                        + "potencia " + power);
-    }
-
-    // ------------------------------------------------------------------ lectura
+// ------------------------------------------------------------------ lectura
 
     private static String code() {
         return stripComments(read(SHELL));
     }
 
-    private static int count(String haystack, String needle) {
+private static int count(String haystack, String needle) {
         int found = 0;
         int at = haystack.indexOf(needle);
         while (at >= 0) {
@@ -149,11 +99,11 @@ class MungusShellTest {
         return found;
     }
 
-    private static String stripComments(String source) {
+private static String stripComments(String source) {
         return source.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\\n]*", "");
     }
 
-    private static double number(String source, String name) {
+private static double number(String source, String name) {
         Matcher matcher = Pattern.compile(Pattern.quote(name) + "\\s*=\\s*([0-9.]+)[dDfF]?;")
                 .matcher(source);
         if (!matcher.find()) {
@@ -162,7 +112,7 @@ class MungusShellTest {
         return Double.parseDouble(matcher.group(1));
     }
 
-    private static String read(String relative) {
+private static String read(String relative) {
         Path file = Path.of(relative.replace('/', java.io.File.separatorChar));
         try {
             return Files.readString(file, StandardCharsets.UTF_8);

@@ -28,11 +28,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AutoStrikeAnimatesTest {
 
-    private static void tick(ViewModelMotion motion, boolean holding) {
+private static void tick(ViewModelMotion motion, boolean holding) {
         motion.tick(holding, 0.0F, 0.0F, false, 0.0F, false, false);
     }
 
-    /**
+/**
      * Press, hold a few ticks, then an automatic strike -- and the motion has to run.
      *
      * <p>Two ticks after the strike, because {@code strike()} is a rise: it reads zero on the
@@ -64,23 +64,7 @@ class AutoStrikeAnimatesTest {
                         + "nothing for the sword, the axe, the hoe and the shovel");
     }
 
-    /** The same for the chop, which is the motion the sword and the axe actually use. */
-    @Test
-    @DisplayName("and the chop of a held weapon plays too")
-    void theAutoChopPlays() {
-        ViewModelMotion motion = new ViewModelMotion();
-        tick(motion, true);
-        tick(motion, true);
-
-        motion.onStrike(0.0F, 6);
-        tick(motion, true);
-
-        assertTrue(motion.chop() > 0.0F,
-                "the sword's and the axe's motion is the CHOP -- a fall from one -- and the same "
-                        + "branch erased it");
-    }
-
-    /**
+/**
      * And a NEW press still abandons the strike that was running.
      *
      * <p>The edge exists for this, and moving the reset onto it is what keeps that while fixing

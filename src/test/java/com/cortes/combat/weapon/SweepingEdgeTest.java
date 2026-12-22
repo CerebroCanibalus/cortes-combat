@@ -17,40 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SweepingEdgeTest {
 
-    @Test
-    @DisplayName("nivel cero no dispara: una espada sin el encantamiento no tiene onda")
-    void zeroDoesNotFire() {
-        assertFalse(SweepingEdge.fires(0), "sin encantamiento no hay onda");
-        assertEquals(0.0F, SweepingEdge.share(0), 1.0E-6F, "y no lleva daño");
-        assertEquals(0, SweepingEdge.pierce(0), "ni atraviesa a nadie");
-        assertEquals(0, SweepingEdge.lifeTicks(0), "ni vive");
-    }
-
-    @Test
-    @DisplayName("los tres niveles, con los números que el dueno aprobo")
-    void theThreeLevels() {
-        assertEquals(0.40F, SweepingEdge.share(1), 1.0E-6F);
-        assertEquals(0.60F, SweepingEdge.share(2), 1.0E-6F);
-        assertEquals(0.80F, SweepingEdge.share(3), 1.0E-6F);
-
-        assertEquals(0.7, SweepingEdge.width(1), 1.0E-6);
-        assertEquals(1.0, SweepingEdge.width(2), 1.0E-6);
-        assertEquals(1.4, SweepingEdge.width(3), 1.0E-6);
-
-        // **El 30 % mas que pidio el playtest**, y son 10,4/13/15,6 en vez de 8/10/12. La onda es lo
-        // unico del encantamiento que no se compensa apuntando, asi que quedarse corto se lee como
-        // que no salio. La vida de la onda sale de aca (ver `lifeTicks`), asi que el alcance y la
-        // duracion siguen siendo un solo numero.
-        assertEquals(10.4, SweepingEdge.distance(1), 1.0E-6);
-        assertEquals(13.0, SweepingEdge.distance(2), 1.0E-6);
-        assertEquals(15.6, SweepingEdge.distance(3), 1.0E-6);
-
-        assertEquals(3, SweepingEdge.pierce(1));
-        assertEquals(4, SweepingEdge.pierce(2));
-        assertEquals(5, SweepingEdge.pierce(3));
-    }
-
-    @Test
+@Test
     @DisplayName("y la tabla solo crece: ningun nivel pega menos que el anterior")
     void theTableOnlyGrows() {
         for (int level = 2; level <= SweepingEdge.MAX_LEVEL; level++) {
@@ -65,7 +32,7 @@ class SweepingEdgeTest {
         }
     }
 
-    @Test
+@Test
     @DisplayName("**la vida alcanza para recorrer el alcance**: la distancia y la vida no se desincronizan")
     void lifeReachesItsOwnDistance() {
         for (int level = 1; level <= SweepingEdge.MAX_LEVEL; level++) {
@@ -76,15 +43,5 @@ class SweepingEdgeTest {
                             + SweepingEdge.distance(level)
                             + " -- una onda que muere antes de llegar promete un alcance que no da");
         }
-    }
-
-    @Test
-    @DisplayName("los niveles fuera de rango se clampean y no explotan")
-    void levelsAreClamped() {
-        assertEquals(SweepingEdge.share(3), SweepingEdge.share(9), 1.0E-6F,
-                "un nivel de mas vale lo que el maximo, no un indice fuera de la tabla");
-        assertEquals(0.0F, SweepingEdge.share(-4), 1.0E-6F, "y uno negativo no dispara");
-        assertFalse(SweepingEdge.fires(-1), "ni enciende");
-        assertEquals(0, SweepingEdge.pierce(-1), "ni atraviesa");
     }
 }

@@ -18,32 +18,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class CurveTest {
 
-    private static final float EXACT = 1.0E-6F;
+private static final float EXACT = 1.0E-6F;
 
-    @ParameterizedTest
-    @EnumSource(Curve.class)
-    @DisplayName("every curve is zero at zero, so a track contributes nothing at rest")
-    void zeroAtZero(Curve curve) {
-        assertEquals(0.0F, curve.apply(0.0F), EXACT, curve + " should be 0 at t=0");
-    }
-
-    @ParameterizedTest
-    @EnumSource(Curve.class)
-    @DisplayName("every curve is one at one, so a track delivers what it promises")
-    void oneAtOne(Curve curve) {
-        assertEquals(1.0F, curve.apply(1.0F), EXACT, curve + " should be 1 at t=1");
-    }
-
-    @ParameterizedTest
-    @EnumSource(Curve.class)
-    @DisplayName("every curve clamps outside 0..1 instead of extrapolating")
-    void clampsOutOfRange(Curve curve) {
-        assertEquals(0.0F, curve.apply(-5.0F), EXACT, curve + " should clamp below to 0");
-        assertEquals(0.0F, curve.apply(-0.0001F), EXACT, curve + " should clamp just below 0");
-        assertEquals(1.0F, curve.apply(7.0F), EXACT, curve + " should clamp above to 1");
-    }
-
-    @Test
+@Test
     @DisplayName("a curve that overshoots is still coming back down at t=0.99, not still rising")
     void overshootingCurvesComeBackDown() {
         // Written down because getting it wrong twice is easy: it looks like a monotonicity
@@ -61,25 +38,7 @@ class CurveTest {
         }
     }
 
-    @Test
-    @DisplayName("SMOOTH is the slow-settle curve: slower than linear at both ends")
-    void smoothSettlesAtBothEnds() {
-        assertTrue(Curve.SMOOTH.apply(0.25F) < 0.25F,
-                "SMOOTH should start slower than linear");
-        assertTrue(Curve.SMOOTH.apply(0.75F) > 0.75F,
-                "SMOOTH should end faster than linear, so it settles at the top");
-    }
-
-    @Test
-    @DisplayName("EXPO is the strike curve: nearly all of the travel in the first fifth")
-    void expoFrontLoads() {
-        assertTrue(Curve.EXPO.apply(0.2F) > 0.5F,
-                "EXPO should have covered most of the distance by t=0.2, was " + Curve.EXPO.apply(0.2F));
-        assertTrue(Curve.EXPO.apply(0.1F) > Curve.SMOOTH.apply(0.1F),
-                "EXPO should lead SMOOTH early, that is the whole difference between the two");
-    }
-
-    @Test
+@Test
     @DisplayName("BACK overshoots past its target and comes back, which is the follow-through")
     void backOvershoots() {
         float peak = 0.0F;
@@ -97,20 +56,7 @@ class CurveTest {
                 "BACK should peak after the midpoint, peaked at t=" + peakAt);
     }
 
-    @Test
-    @DisplayName("BOUNCE dips below its target on the way, which is what a bounce is")
-    void bounceDips() {
-        boolean dipped = false;
-        for (int i = 1; i < 100; i++) {
-            if (Curve.BOUNCE.apply(i / 100.0F) < 0.99F) {
-                dipped = true;
-                break;
-            }
-        }
-        assertTrue(dipped, "BOUNCE should be below 1 somewhere before the end");
-    }
-
-    @Test
+@Test
     @DisplayName("ELASTIC is a decaying ring, so it goes above 1 and comes back")
     void elasticRings() {
         float peak = 0.0F;

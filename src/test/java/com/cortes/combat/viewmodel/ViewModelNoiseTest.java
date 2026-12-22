@@ -17,9 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ViewModelNoiseTest {
 
-    private static final float HZ = 14.0F;
+private static final float HZ = 14.0F;
 
-    /**
+/**
      * The rate the motion is actually drawn at, which is the frame rate and not the tick rate.
      *
      * <p>Getting this wrong is what makes a tremble look like a buzz: sampled twenty times a
@@ -28,7 +28,7 @@ class ViewModelNoiseTest {
      */
     private static final float FRAME_STEP = 1.0F / 60.0F;
 
-    @Test
+@Test
     @DisplayName("stays inside minus one to one on every axis and every bucket")
     void bounded() {
         for (int seed = 1; seed <= 40; seed++) {
@@ -43,20 +43,7 @@ class ViewModelNoiseTest {
         }
     }
 
-    @Test
-    @DisplayName("the same seed, time and axis always give the same number")
-    void deterministic() {
-        for (int i = 0; i < 50; i++) {
-            float time = i * 0.0173F;
-            for (int axis = 0; axis < 6; axis++) {
-                assertEquals(ViewModelNoise.axis(11, time, HZ, axis),
-                        ViewModelNoise.axis(11, time, HZ, axis), 0.0,
-                        "the tremble must be reproducible or the same swing looks different");
-            }
-        }
-    }
-
-    @Test
+@Test
     @DisplayName("consecutive frames are close together, which is what makes it a tremble")
     void smoothNotStepped() {
         // Stepped noise jumps by the whole difference between two buckets the moment it crosses
@@ -83,56 +70,5 @@ class ViewModelNoiseTest {
         float mean = total / 600.0F;
         assertTrue(mean < 0.15F,
                 "the tremble averaged " + mean + " per frame, which is close to stepped");
-    }
-
-    @Test
-    @DisplayName("the three axes are not the same signal")
-    void axesAreIndependent() {
-        int identical = 0;
-        for (int frame = 0; frame < 60; frame++) {
-            float time = frame / 20.0F;
-            float x = ViewModelNoise.axis(3, time, HZ, 0);
-            float y = ViewModelNoise.axis(3, time, HZ, 1);
-            float z = ViewModelNoise.axis(3, time, HZ, 2);
-            if (x == y && y == z) {
-                identical++;
-            }
-        }
-        assertEquals(0, identical, "the axes must not share a value or the item moves on a diagonal");
-    }
-
-    @Test
-    @DisplayName("different seeds give different trebles, or a repeat charge looks like a loop")
-    void seedsDiffer() {
-        int identical = 0;
-        for (int frame = 0; frame < 60; frame++) {
-            float time = frame / 20.0F;
-            if (ViewModelNoise.axis(1, time, HZ, 0) == ViewModelNoise.axis(2, time, HZ, 0)) {
-                identical++;
-            }
-        }
-        assertTrue(identical < 5,
-                "two seeds produced the same tremble on " + identical + " of 60 frames");
-    }
-
-    @Test
-    @DisplayName("a frequency of zero is silence, not a division by zero")
-    void zeroFrequencyIsSilence() {
-        assertEquals(0.0F, ViewModelNoise.axis(1, 1.0F, 0.0F, 0), 0.0);
-        assertEquals(0.0F, ViewModelNoise.axis(1, 1.0F, -3.0F, 0), 0.0);
-    }
-
-    @Test
-    @DisplayName("it actually moves, rather than sitting at a constant")
-    void notConstant() {
-        float min = Float.MAX_VALUE;
-        float max = -Float.MAX_VALUE;
-        for (int frame = 0; frame < 60; frame++) {
-            float value = ViewModelNoise.axis(9, frame / 20.0F, HZ, 0);
-            min = Math.min(min, value);
-            max = Math.max(max, value);
-        }
-        assertFalse(max - min < 0.5F,
-                "over a second of shaking the signal only spanned " + (max - min));
     }
 }

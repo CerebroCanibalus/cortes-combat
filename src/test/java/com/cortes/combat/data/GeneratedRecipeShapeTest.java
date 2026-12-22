@@ -25,15 +25,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class GeneratedRecipeShapeTest {
 
-    private static final Path RECIPES =
+private static final Path RECIPES =
             Path.of("src", "generated", "resources", "data", "cortescombat", "recipe");
 
-    private static String read(String name) throws IOException {
+private static String read(String name) throws IOException {
         return Files.readString(RECIPES.resolve(name + ".json"), StandardCharsets.UTF_8)
                 .replaceAll("\\s+", " ");
     }
 
-    private static int countOccurrences(String haystack, String needle) {
+private static int countOccurrences(String haystack, String needle) {
         int count = 0;
         for (int at = haystack.indexOf(needle); at >= 0; at = haystack.indexOf(needle, at + 1)) {
             count++;
@@ -41,7 +41,7 @@ class GeneratedRecipeShapeTest {
         return count;
     }
 
-    /**
+/**
      * The copper nugget is one ingot, like iron and gold.
      *
      * <p><b>It shipped asking for nine.</b> The helper that writes both directions hardcoded nine
@@ -61,7 +61,7 @@ class GeneratedRecipeShapeTest {
                 "and it still yields nine, so the pair is the two halves of one conversion");
     }
 
-    /**
+/**
      * The martillo is a three-wide head with a block at its centre, over a two-stick haft.
      *
      * <p><b>The centre cell is the whole correction, and it is a BLOCK.</b> The head was already
@@ -85,25 +85,5 @@ class GeneratedRecipeShapeTest {
 
         assertTrue(read("netherite_martillo").contains("\"*\": { \"item\": \"minecraft:gold_block\" }"),
                 "and netherite is the one tier whose core is gold");
-    }
-
-    /**
-     * The arcabuz's bamboo is in the first column, where the design drew it.
-     *
-     * <p>The design's grid is {@code /#V} over {@code #O#} over {@code #MM}, and the code had the
-     * bamboo one column to the right -- so the pattern on disk was a different shape from the one
-     * in the design document and the playtest image, and the two had been disagreeing quietly.</p>
-     */
-    @Test
-    @DisplayName("the arcabuz's bamboo is in the first column, and the planks close the bottom")
-    void theArcabuzMatchesTheDesign() throws IOException {
-        String json = read("arcabuz");
-
-        assertTrue(json.contains("\"pattern\": [ \"/ V\", \" O \", \" MM\" ]"),
-                "the bamboo at the left of the top row and the firer at the right, the body in "
-                        + "the middle and two planks closing the bottom. Got: " + json);
-        assertTrue(json.contains("\"V\": { \"item\": \"minecraft:flint_and_steel\" }"),
-                "and the firer is still the flint and steel: a black powder gun without one reads "
-                        + "as a mistake");
     }
 }

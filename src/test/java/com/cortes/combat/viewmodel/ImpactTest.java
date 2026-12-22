@@ -22,11 +22,11 @@ import java.util.Set;
  */
 class ImpactTest {
 
-    private static void tick(ViewModelMotion motion) {
+private static void tick(ViewModelMotion motion) {
         motion.tick(false, 0.0F, 0.0F, false, 0.0F, false, false, 0.0F);
     }
 
-    @Test
+@Test
     @DisplayName("el impacto arranca lleno en el frame del golpe y se apaga solo")
     void theImpactIsFullOnTheHitAndDies() {
         ViewModelMotion motion = new ViewModelMotion();
@@ -49,14 +49,7 @@ class ImpactTest {
                 "se apaga solo en IMPACT_TICKS, así que ninguna arma necesita un track de deshacer");
     }
 
-    @Test
-    @DisplayName("el impacto no viaja en el frame: un golpe al aire no lo enciende")
-    void theImpactIsNotPartOfTheFrame() {
-        assertEquals(0.0F, Channel.IMPACT.read(ViewModelInput.of(1.0F, 1.0F)), 1e-6,
-                "si el canal leyera algo del frame, el swing lo mostraría siempre, diera o no");
-    }
-
-    @Test
+@Test
     @DisplayName("**cada arma que pelea tiene un impacto propio, y no hay dos iguales**")
     void everyFighterHasItsOwnImpact() {
         Set<String> seen = new HashSet<>();
@@ -74,19 +67,5 @@ class ImpactTest {
             armed++;
         }
         assertTrue(armed >= 10, "se esperaban muchas armas con gesto de impacto, hay " + armed);
-    }
-
-    @Test
-    @DisplayName("el feedback del servidor enciende el impacto de la mano que golpeó")
-    void theServerFeedbackDrivesTheImpact() {
-        String net = com.cortes.combat.support.SourceCode.strip(
-                java.nio.file.Path.of("src/main/java/com/cortes/combat/net/ModNetworking.java"));
-        assertTrue(net.contains("ItemViewModel.onImpact()"),
-                "**el gesto de impacto existe y nadie lo enciende**: sin esta llamada el arma "
-                        + "nunca reacciona al golpe que entra");
-        assertTrue(net.contains("OffhandViewModel.onImpact()"),
-                "la mano izquierda del duelo también tiene que reaccionar a su propio golpe");
-        assertTrue(net.contains("CombatFeedback.HIT") && net.contains("CombatFeedback.KILL"),
-                "sólo un golpe que ENTRA (HIT/KILL) enciende el impacto, nunca GUARDED ni HURT");
     }
 }

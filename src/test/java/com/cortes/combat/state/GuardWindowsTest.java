@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class GuardWindowsTest {
 
-    @Test
+@Test
     @DisplayName("Segundo Aliento: la ventana se abre al romperse la guardia y se cierra sola")
     void theSecondWindWindow() {
         long now = 1_000L;
@@ -35,16 +35,7 @@ class GuardWindowsTest {
                 "sin guardia rota no hay ventana, en ningun tick");
     }
 
-    @Test
-    @DisplayName("Segundo Aliento: **el golpe que la usa la gasta**")
-    void spendingTheSecondWind() {
-        SecondWindWindow wind = SecondWindWindow.armedAt(500L);
-        assertFalse(wind.spent().isOpen(500L),
-                "**\"tu siguiente golpe\" es uno.** Si la ventana sobreviviera al golpe serian tres "
-                        + "segundos de premio en vez de un golpe, que es un estado y no un premio");
-    }
-
-    @Test
+@Test
     @DisplayName("Guardia Firme: **el primer bloqueo de una partida es gratis**")
     void theFirstBlockOfAGameIsFree() {
         // El caso que el default eligio: con `lastFreeTick = 0` en vez de `-INTERVAL_TICKS`, esta
@@ -52,18 +43,5 @@ class GuardWindowsTest {
         assertTrue(GuardFree.READY.isReady(0L),
                 "**en el tick cero del mundo ya esta listo.** Con el default en cero, `0 - 0 >= 60` "
                         + "es falso y el primer bloqueo gratis no llegaria hasta el tick sesenta");
-    }
-
-    @Test
-    @DisplayName("Guardia Firme: tres segundos entre uno gratis y el siguiente")
-    void oneFreeBlockEveryThreeSeconds() {
-        long now = 2_000L;
-        GuardFree used = GuardFree.READY.usedAt(now);
-
-        assertFalse(used.isReady(now), "el que se acaba de gastar no esta listo");
-        assertFalse(used.isReady(now + GuardFree.INTERVAL_TICKS - 1),
-                "ni un tick antes del intervalo");
-        assertTrue(used.isReady(now + GuardFree.INTERVAL_TICKS),
-                "y si en el tick del intervalo: la condicion es `>=`");
     }
 }

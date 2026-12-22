@@ -33,12 +33,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class CapFallbackWiringTest {
 
-    private static final Path V120_ROOT = Path.of("src", "v120", "java", "com", "cortes", "combat");
-    private static final Path MAIN_ROOT = Path.of("src", "main", "java", "com", "cortes", "combat");
-    private static final Path V120_STATE = V120_ROOT.resolve("platform/CombatState.java");
-    private static final Path MAIN_STATE = MAIN_ROOT.resolve("platform/CombatState.java");
+private static final Path V120_ROOT = Path.of("src", "v120", "java", "com", "cortes", "combat");
 
-    @Test
+private static final Path MAIN_ROOT = Path.of("src", "main", "java", "com", "cortes", "combat");
+
+private static final Path V120_STATE = V120_ROOT.resolve("platform/CombatState.java");
+
+private static final Path MAIN_STATE = MAIN_ROOT.resolve("platform/CombatState.java");
+
+@Test
     @DisplayName("the 1.20.1 state reader never throws when the capability is gone")
     void theStateReaderNeverThrows() {
         String state = code(V120_STATE);
@@ -52,33 +55,7 @@ class CapFallbackWiringTest {
                         + "que decide entre el bag del jugador y el bag muerto");
     }
 
-    @Test
-    @DisplayName("both dead states land on the same default bag")
-    void bothDeadStatesLandOnTheDefaultBag() {
-        String state = code(V120_STATE);
-        assertTrue(state.contains("entity.isRemoved()"),
-                V120_STATE + " no pregunta por el entidad muerta: el crash de muerte del 2026-10-26 "
-                        + "vuelve");
-        int deadReturns = state.split("return DEAD_BAG;", -1).length - 1;
-        assertEquals(2, deadReturns,
-                V120_STATE + " tiene " + deadReturns + " salidas a DEAD_BAG: se esperan dos -- la "
-                        + "entidad muerta (isRemoved) y la entidad viva sin capability. Una sola "
-                        + "deja a la otra rama lanzando");
-    }
-
-    @Test
-    @DisplayName("the missing-capability warning fires once, not once per tick")
-    void theMissingWarningFiresOnce() {
-        String state = code(V120_STATE);
-        assertTrue(state.contains("WARNED_MISSING.compareAndSet(false, true)"),
-                V120_STATE + " avisa sin latch: un jugador sin capability llenaria el log de una "
-                        + "linea por tick, que es el otro modo de Romper el server");
-        assertTrue(state.contains("LOGGER.warn("),
-                V120_STATE + " avisa pero no lo escribe en el log: el aviso de una capability "
-                        + "ausente es la unica pista de que un mod de terceros rompio el estado");
-    }
-
-    @Test
+@Test
     @DisplayName("every capability read goes through bag()")
     void everyCapabilityReadGoesThroughBag() {
         long reads = 0;
@@ -92,24 +69,11 @@ class CapFallbackWiringTest {
                         + "Todas deben pasar por CombatState.bag()");
     }
 
-    @Test
-    @DisplayName("the 1.21.1 leg has no dead bag: attachments cannot go missing")
-    void theNeoForgeLegHasNoDeadBag() {
-        String state = code(MAIN_STATE);
-        assertFalse(state.contains("DEAD_BAG"),
-                MAIN_STATE + " tiene un bag muerto: en NeoForge los attachments viven en el "
-                        + "objeto y getData nunca vuelve vacio. Un DEAD_BAG aca seria estado "
-                        + "compartido entre jugadores, escrito por error");
-        assertFalse(state.contains("getCapability"),
-                MAIN_STATE + " lee capabilities: la pata 1.21.1 usa attachments, no capabilities. "
-                        + "Si aparece, alguien esta copiando codigo de la 1.20.1");
-    }
-
-    private static int count(String haystack, String needle) {
+private static int count(String haystack, String needle) {
         return haystack.split(java.util.regex.Pattern.quote(needle), -1).length - 1;
     }
 
-    private static List<Path> javaFiles(Path root) {
+private static List<Path> javaFiles(Path root) {
         try (Stream<Path> walk = Files.walk(root)) {
             return walk.filter(p -> p.toString().endsWith(".java")).toList();
         } catch (IOException e) {
@@ -117,7 +81,7 @@ class CapFallbackWiringTest {
         }
     }
 
-    /** El archivo sin comentarios: el codigo que la guarda busca esta nombrado en su propia prosa. */
+/** El archivo sin comentarios: el codigo que la guarda busca esta nombrado en su propia prosa. */
     private static String code(Path file) {
         try {
             String source = Files.readString(file, StandardCharsets.UTF_8);

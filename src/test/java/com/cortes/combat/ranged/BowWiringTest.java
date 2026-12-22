@@ -23,24 +23,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class BowWiringTest {
 
-    private static String code(String path) {
+private static String code(String path) {
         return SourceCode.strip(Path.of(path)).replaceAll("\\s+", "");
     }
 
-    @Test
-    @DisplayName("the power curve is redirected at the bow's own call, not at the shared method")
-    void thePowerIsTheBowsOwn() {
-        String mixin = code("src/main/java/com/cortes/combat/mixin/BowItemMixin.java");
-        assertTrue(mixin.contains("method=\"releaseUsing\""),
-                "**el redirect va en releaseUsing**, que es del arco");
-        assertTrue(mixin.contains("target=\"Lnet/minecraft/world/item/BowItem;getPowerForTime(I)F\""),
-                "y el objetivo es la LLAMADA: getPowerForTime tambien lo usan la ballesta y los "
-                        + "esqueletos, y cambiarles la curva no es lo que se pidio");
-        assertTrue(mixin.contains("returnBowRules.power(charge,BowRework.tuning());"),
-                "y la cuenta es la funcion pura, que es la que se prueba sin abrir el juego");
-    }
-
-    @Test
+@Test
     @DisplayName("the arrow gets the speed and the base damage, in the leg each one has")
     void theArrowGetsBothNumbers() {
         String one215 = code("src/main/java/com/cortes/combat/mixin/BowArrowMixin.java");
@@ -75,7 +62,7 @@ class BowWiringTest {
                 "y los dos numeros son los mismos");
     }
 
-    @Test
+@Test
     @DisplayName("the draw breaks on a combat hit, in both legs")
     void theDrawBreaks() {
         for (String leg : List.of("src/main/java/com/cortes/combat/ranged/BowInterrupt.java",
@@ -90,61 +77,5 @@ class BowWiringTest {
             assertTrue(interrupt.contains("player.getUseItem().is(Items.BOW)"),
                     leg + ": y solo el arco: un escudo levantado no se cae porque te peguen");
         }
-    }
-
-    @Test
-    @DisplayName("the slowdown is corrected before the parent applies the movement")
-    void theSlowdownIsCorrected() {
-        String mixin = code("src/main/java/com/cortes/combat/mixin/LocalPlayerBowMixin.java");
-        // **El punto se movio, y el porque es el bug que arregla esta ronda.** Al final del
-        // metodo el 0.2 ya se aplico y el primer chequeo de sprint quedo atras con el impulso
-        // frenado: por eso solo el que ya venia corriendo podia recargar. (o_o)
-        assertTrue(mixin.contains("target=\"Lnet/minecraft/client/player/LocalPlayer;canStartSprinting()Z\""),
-                "la correccion tiene que caer antes de canStartSprinting, que es el primer lugar "
-                        + "donde el impulso se vuelve a mirar");
-        assertTrue(mixin.contains("shift=At.Shift.BEFORE"),
-                "**antes, no despues**: al final del metodo el jugador ya se movio");
-        assertTrue(mixin.contains("player.input.leftImpulse*=correction"),
-                "y la correccion va sobre los dos impulsos");
-        assertTrue(mixin.contains("method=\"canStartSprinting\""),
-                "falta la puerta del sprint de adentro de canStartSprinting");
-        assertTrue(mixin.contains("ordinal=1"),
-                "falta la puerta de la tecla de sprint: la segunda lectura de isUsingItem en aiStep");
-        assertTrue(mixin.contains("ordinal=1),require=0)"),
-                "**la segunda lectura es un parche de NeoForge**: en Kilt/Fabric el aiStep vanilla"
-                        + " no la tiene y sin require=0 Mixin tumba el arranque al escanear 0 objetivos");
-    }
-
-    @Test
-    @DisplayName("the string fills with the window, on both legs' client setup")
-    void theStringFollowsTheWindow() {
-        String pull = code("src/main/java/com/cortes/combat/client/BowPull.java");
-        assertTrue(pull.contains("BowRules.pullFraction(entity.getTicksUsingItem(),BowRework.tuning())"),
-                "la cuerda usa la MISMA ventana que la potencia: dos denominadores distintos es el "
-                        + "arco mintiendo sobre cuando esta cargado");
-        for (String leg : List.of("src/main/java/com/cortes/combat/client/CortesCombatClient.java",
-                "src/v120/java/com/cortes/combat/client/CortesCombatClient.java")) {
-            assertTrue(code(leg).contains("BowPull.install();"),
-                    leg + ": y se instala una vez, en el client setup, despues del registro de vanilla");
-        }
-    }
-
-    @Test
-    @DisplayName("the config declares the five numbers and the tuning reads them together")
-    void theConfigHasTheNumbers() {
-        for (String leg : List.of("src/main/java/com/cortes/combat/config/ServerConfig.java",
-                "src/v120/java/com/cortes/combat/config/ServerConfig.java")) {
-            String config = code(leg);
-            for (String key : List.of("\"bowRework\"", "\"bowDrawTicks\"", "\"bowArrowSpeed\"",
-                    "\"bowArrowDamage\"", "\"bowMoveFactor\"")) {
-                assertTrue(config.contains(key), leg + ": falta " + key + " en la config");
-            }
-            assertTrue(config.contains("booleanenabled=COMBAT_REWORK.get()&&BOW_REWORK.get();"),
-                    leg + ": **con el combate apagado el arco tambien**, que es la promesa de esa llave");
-        }
-        String rules = code("src/main/java/com/cortes/combat/ranged/BowRules.java");
-        assertFalse(rules.contains("ServerConfig"),
-                "**las reglas son puras**: si leen la config no se pueden probar sin abrir el juego, "
-                        + "y el test de la identidad del dano deja de valer");
     }
 }

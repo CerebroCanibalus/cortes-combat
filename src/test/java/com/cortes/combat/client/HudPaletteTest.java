@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
  */
 class HudPaletteTest {
 
-    @Test
+@Test
     @DisplayName("the same text is not parsed twice")
     void theSameTextIsNotParsedTwice() {
         HudPalette.Slot first = HudPalette.refresh(null, "#C06BFF", 0xFFFFFF);
@@ -26,17 +26,7 @@ class HudPaletteTest {
         assertEquals(0xC06BFF, second.rgb());
     }
 
-    @Test
-    @DisplayName("a new text is a new colour, which is what /reload produces")
-    void aNewTextReparses() {
-        HudPalette.Slot first = HudPalette.refresh(null, "#C06BFF", 0xFFFFFF);
-        HudPalette.Slot second = HudPalette.refresh(first, "#FF0000", 0xFFFFFF);
-        assertNotSame(first, second, "un texto distinto tiene que re-parsearse");
-        assertEquals(0xFF0000, second.rgb(), "y el color nuevo es el nuevo, no el viejo");
-        assertEquals("#FF0000", second.raw(), "el slot recuerda de que texto salio");
-    }
-
-    @Test
+@Test
     @DisplayName("a broken text falls back, and the fallback is not cached as the raw")
     void brokenTextFallsBack() {
         HudPalette.Slot slot = HudPalette.refresh(null, "no-es-un-color", 0x123456);

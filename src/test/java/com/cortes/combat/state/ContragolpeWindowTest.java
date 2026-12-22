@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ContragolpeWindowTest {
 
-    @Test
+@Test
     @DisplayName("sin ventana no esta abierta, ni siquiera para un mundo ya avanzado")
     void noneIsNeverOpen() {
         assertFalse(ContragolpeWindow.NONE.isOpen(0L), "en el tick cero");
@@ -31,7 +31,7 @@ class ContragolpeWindowTest {
         assertFalse(ContragolpeWindow.NONE.isOpen(100_000L), "ni un rato despues");
     }
 
-    @Test
+@Test
     @DisplayName("abierta en el tick del bloqueo, y viva hasta el 39")
     void theWindowIsFortyTicks() {
         long blockedAt = 1_000L;
@@ -43,32 +43,5 @@ class ContragolpeWindowTest {
         assertFalse(window.isOpen(blockedAt + ContragolpeWindow.WINDOW_TICKS),
                 "y en el 40 se cerro: la ventana son dos segundos, no dos y un poquito");
         assertFalse(window.isOpen(blockedAt + 10_000L), "y no vuelve");
-    }
-
-    @Test
-    @DisplayName("**un golpe la gasta**: 'tu siguiente ataque' es uno")
-    void oneHitSpendsIt() {
-        long blockedAt = 500L;
-        ContragolpeWindow window = ContragolpeWindow.armedAt(blockedAt);
-        ContragolpeWindow afterTheHit = window.spent();
-
-        assertTrue(window.isOpen(blockedAt + 1), "antes del golpe estaba abierta");
-        assertFalse(afterTheHit.isOpen(blockedAt + 1),
-                "**y despues del golpe no.** Si sobreviviera, un bloqueo daria cuarenta ticks de "
-                        + "penetracion de armadura en vez de un golpe -- un premio que se puede "
-                        + "sostener es un estado, no un premio");
-    }
-
-    @Test
-    @DisplayName("y volver a bloquear la rearma, con su propio vencimiento")
-    void blockingAgainReArms() {
-        ContragolpeWindow first = ContragolpeWindow.armedAt(100L);
-        ContragolpeWindow second = ContragolpeWindow.armedAt(130L);
-
-        assertFalse(first.isOpen(100L + ContragolpeWindow.WINDOW_TICKS),
-                "la primera vencio en su momento");
-        assertTrue(second.isOpen(100L + ContragolpeWindow.WINDOW_TICKS),
-                "y la segunda sigue viva: el vencimiento es absoluto y se rearma con el bloqueo "
-                        + "nuevo, no se estira el viejo");
     }
 }

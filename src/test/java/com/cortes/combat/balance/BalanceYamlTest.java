@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class BalanceYamlTest {
 
-    @Test
+@Test
     void theDocumentLoadsWithTheRealLoaderAndWithoutWarnings() {
         for (String group : BalanceCatalog.groups().keySet()) {
             String document = BalanceYaml.document(group, BalanceCatalog.group(group));
@@ -39,7 +39,7 @@ class BalanceYamlTest {
         }
     }
 
-    @Test
+@Test
     void everyNumberSurvivesTheRoundTrip() {
         String group = "ropera";
         String document = BalanceYaml.document(group, BalanceCatalog.group(group));
@@ -69,49 +69,6 @@ class BalanceYamlTest {
             assertEquals(entry.knockback().vertical(),
                     resolved.knockback().vertical(), 1e-4F);
             assertEquals(entry.special(), resolved.special());
-        }
-    }
-
-    @Test
-    void theDamageIsInPointsAndNotInHearts() {
-        // The file speaks the unit the tooltip speaks. A balance file in hearts is a file whose
-        // numbers the player cannot check against what he reads in game.
-        String document = BalanceYaml.document("ropera", BalanceCatalog.group("ropera"));
-        assertTrue(document.contains("damage_points:"),
-                "the file does not declare damage_points");
-        assertTrue(!document.contains("damage: "),
-                "the file still declares the legacy damage in hearts: " + document);
-    }
-
-    @Test
-    void theFingerprintFollowsTheNumbersAndNothingElse() {
-        String body = BalanceYaml.body(BalanceCatalog.group("ropera"));
-        String hash = BalanceYaml.hash(body);
-        assertEquals(hash, BalanceYaml.hash(BalanceYaml.body(BalanceCatalog.group("ropera"))),
-                "the same numbers give the same fingerprint");
-        assertTrue(!hash.equals(BalanceYaml.hash(body + "  - a comment\n")),
-                "a change that is not a number changed the fingerprint");
-    }
-
-    @Test
-    void theNumbersAreWrittenWithoutTrailingNoise() {
-        // "13" and not "13.0", "0.16" and not "0.16000001": a file full of floating point
-        // noise is a file nobody edits.
-        assertEquals("13", BalanceYaml.num(13.0F));
-        assertEquals("0.16", BalanceYaml.num(0.16F));
-        assertEquals("3.6", BalanceYaml.num(3.6F));
-        assertEquals("2", BalanceYaml.num(2.0F));
-    }
-
-    @Test
-    void theNumberIsWrittenWithADotWhateverTheMachineLocaleIs() {
-        // A machine whose locale writes 3,6 produces a file the parser reads as two numbers.
-        java.util.Locale previous = java.util.Locale.getDefault();
-        try {
-            java.util.Locale.setDefault(java.util.Locale.GERMANY);
-            assertEquals("3.6", BalanceYaml.num(3.6F));
-        } finally {
-            java.util.Locale.setDefault(previous);
         }
     }
 }

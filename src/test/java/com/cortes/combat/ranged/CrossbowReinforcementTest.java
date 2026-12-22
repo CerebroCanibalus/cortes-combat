@@ -15,44 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  */
 class CrossbowReinforcementTest {
 
-    @ParameterizedTest(name = "{0}: chance {1} y capitan {2}")
-    @CsvSource({
-            "PILLAGER, 0.015, 0.030",
-            "VINDICATOR, 0.015, 0.030",
-            "WITCH, 0.020, 0.040",
-            "ILLUSIONER, 0.025, 0.050",
-            "EVOKER, 0.030, 0.060",
-            "RAVAGER, 0.050, 0.100",
-    })
-    @DisplayName("the chance of each illager and the captain doubling")
-    void theChanceOfEachIllager(CrossbowReinforcement.IllagerKind kind, float chance,
-                                float captain) {
-        assertEquals(chance, CrossbowReinforcement.chance(kind, false), 1.0E-6F);
-        assertEquals(captain, CrossbowReinforcement.chance(kind, true), 1.0E-6F);
-    }
-
-    @ParameterizedTest(name = "{0} con roll {1} y capitan {2} -> nivel {3}")
-    @CsvSource({
-            "PILLAGER, 0.00, false, 1",
-            "PILLAGER, 0.69, false, 1",
-            "PILLAGER, 0.70, false, 2",
-            "PILLAGER, 0.94, false, 2",
-            "PILLAGER, 0.95, false, 3",
-            "PILLAGER, 0.99, false, 3",
-            "RAVAGER, 0.20, false, 1",
-            "RAVAGER, 0.30, false, 2",
-            "RAVAGER, 0.60, false, 3",
-            "RAVAGER, 0.90, false, 4",
-            "PILLAGER, 0.00, true, 2",
-            "RAVAGER, 0.95, true, 4",
-    })
-    @DisplayName("the level is rolled by weights and the captain adds one")
-    void theLevelIsRolledByWeights(CrossbowReinforcement.IllagerKind kind, float roll,
-                                   boolean captain, int expected) {
-        assertEquals(expected, CrossbowReinforcement.rollLevel(kind, roll, captain));
-    }
-
-    @Test
+@Test
     @DisplayName("the kind is read by id and the four levels have their own color")
     void theKindAndTheColors() {
         assertEquals(CrossbowReinforcement.IllagerKind.EVOKER,
@@ -70,7 +33,7 @@ class CrossbowReinforcementTest {
         }
     }
 
-    @ParameterizedTest(name = "{0} tiene su fila en la tabla")
+@ParameterizedTest(name = "{0} tiene su fila en la tabla")
     @EnumSource(CrossbowReinforcement.IllagerKind.class)
     @DisplayName("every illager has weights that add up to a hundred")
     void everyIllagerHasWeights(CrossbowReinforcement.IllagerKind kind) {

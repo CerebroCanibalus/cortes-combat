@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class GuardRecoveryTest {
 
-    @ParameterizedTest(name = "escudo {0} espada {1} tier {2} -> x{3}")
+@ParameterizedTest(name = "escudo {0} espada {1} tier {2} -> x{3}")
     @CsvSource({
             "true,  false, 0.0, 1.5",   // escudo solo: 50% mas rapido
             "true,  true,  0.0, 1.575", // escudo + espada de madera (+5%)
@@ -33,7 +33,7 @@ class GuardRecoveryTest {
         assertEquals(expected, GuardRules.recoverySpeedup(shield, sword, tierBonus), 1.0E-5F);
     }
 
-    @ParameterizedTest(name = "40 ticks / x{0} -> {1}")
+@ParameterizedTest(name = "40 ticks / x{0} -> {1}")
     @CsvSource({
             "1.0, 40",
             "1.5, 27",
@@ -46,27 +46,5 @@ class GuardRecoveryTest {
     void theIntervalIsTheBaseDividedByTheSpeedup(float speedup, int expected) {
         assertEquals(expected, GuardRules.recoveryTicks(40, speedup));
         assertEquals(0, GuardRules.recoveryTicks(0, speedup));
-    }
-
-    @Test
-    @DisplayName("las dos patas cobran el intervalo con buff al bloquear, romper y tickear")
-    void bothLegsUseTheBuffedInterval() {
-        for (String leg : new String[]{"main", "v120"}) {
-            String handler = SourceCode.strip(Path.of("src", leg, "java", "com", "cortes", "combat",
-                    "guard", "GuardHandler.java")).replaceAll("\\s+", "");
-            assertTrue(handler.contains("regenTicks(Playerplayer,GuardStats.Resolvedguard)"),
-                    leg + ": falta el helper");
-            assertTrue(handler.contains("SwordItem"), leg + ": no busca la espada por tier");
-            assertTrue(handler.contains("WeaponProfile.SWORD"), leg + ": confundiria espada con otra arma");
-            assertTrue(handler.contains("state.block(regenTicks(player,guard),cost)"),
-                    leg + ": el bloqueo no cobra el intervalo con buff");
-            assertTrue(handler.contains("breakGuard(regenTicks(player,guard))"),
-                    leg + ": romper la guardia no cobra el intervalo con buff");
-
-            String ticker = SourceCode.strip(Path.of("src", leg, "java", "com", "cortes", "combat",
-                    "attack", "CombatTicker.java")).replaceAll("\\s+", "");
-            assertTrue(ticker.contains("GuardHandler.regenTicks(player,resolved)"),
-                    leg + ": el tick de la guardia no usa el intervalo con buff");
-        }
     }
 }

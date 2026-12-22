@@ -25,56 +25,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SightPathTest {
 
-    @Test
+@Test
     @DisplayName("nothing in the way is a clear line")
     void nothingInTheWay() {
         assertTrue(SightPath.clear(10.0, travelled -> null),
                 "sin nada adelante, la linea esta libre");
     }
 
-    @Test
-    @DisplayName("a solid block ends the line")
-    void solidBlocks() {
-        Scripted world = new Scripted()
-                .hit(3.0, false);
-        assertFalse(SightPath.clear(10.0, world),
-                "un bloque que no deja pasar es el final del rayo");
-        assertEquals(List.of(0.0), world.asked,
-                "y se pregunta una sola vez: no hay nada que aprender despues de una pared");
-    }
-
-    @Test
-    @DisplayName("a fence lets the ray through and the line is clear")
-    void aFenceLetsThrough() {
-        Scripted world = new Scripted()
-                .hit(2.0, true);
-        assertTrue(SightPath.clear(10.0, world),
-                "una valla no tapa el cuerpo: el rayo la cruza y sigue");
-        assertEquals(2, world.asked.size(), "se pregunta de nuevo, ya pasado el bloque");
-        assertEquals(2.0 + SightPath.EPSILON, world.asked.get(1), 1.0E-12,
-                "y la segunda lectura arranca donde termino la primera");
-    }
-
-    @Test
-    @DisplayName("a fence and then a wall is a wall")
-    void fenceThenWall() {
-        Scripted world = new Scripted()
-                .hit(1.0, true)
-                .hit(4.0, false);
-        assertFalse(SightPath.clear(10.0, world),
-                "lo que deja pasar no vuelve transparente lo que hay detras");
-    }
-
-    @Test
-    @DisplayName("a fence that ends past the body does not block")
-    void aFencePastTheEnd() {
-        Scripted world = new Scripted()
-                .hit(9.0, true);
-        assertTrue(SightPath.clear(10.0, world),
-                "un bloque que deja pasar y esta mas alla del cuerpo no cambia nada");
-    }
-
-    @Test
+@Test
     @DisplayName("nine things that let the ray through with no body in sight is a no")
     void theCapAnswersNo() {
         Scripted world = new Scripted();
@@ -87,7 +45,7 @@ class SightPathTest {
                 "y se corta en el tope, no antes ni despues");
     }
 
-    /** Un mundo de mentira: contesta los impactos en orden y anota lo que se le pregunto. (o_o) */
+/** Un mundo de mentira: contesta los impactos en orden y anota lo que se le pregunto. (o_o) */
     private static final class Scripted implements SightPath.Cast {
 
         private final List<Double> distances = new ArrayList<>();

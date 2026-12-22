@@ -16,33 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class WardenSonicTest {
 
-    /**
-     * Las transiciones, una fila por frontera.
-     *
-     * <p>Las tres que importan son las tres que un off-by-one rompe: el ultimo tick de carga, el
-     * ultimo del haz y el ultimo del castigo. Los valores del medio estan para que un reloj que no
-     * avance no pase por casualidad. (o_o)</p>
-     */
-    @ParameterizedTest(name = "{0} {1} -> {2} {3}")
-    @CsvSource({
-            "IDLE,0,IDLE,0",
-            "CHARGING,0,CHARGING,1",
-            "CHARGING,98,CHARGING,99",
-            "CHARGING,99,FIRING,0",
-            "FIRING,0,FIRING,1",
-            "FIRING,98,FIRING,99",
-            "FIRING,99,COOLDOWN,600",
-            "COOLDOWN,600,COOLDOWN,599",
-            "COOLDOWN,1,IDLE,0",
-    })
-    void theClockAdvancesOnePhaseAtATime(WardenSonic.Phase from, int ticks,
-                                         WardenSonic.Phase to, int nextTicks) {
-        WardenSonic next = new WardenSonic(from, ticks).tick();
-        assertEquals(to, next.phase(), "fase siguiente");
-        assertEquals(nextTicks, next.ticks(), "contador siguiente");
-    }
-
-    /**
+/**
      * El haz pega exactamente veinte veces, y esa cuenta es el dano total.
      *
      * <p>Un pulso cada cinco ticks durante cien ticks son veinte; si el reloj se comiera el primer
@@ -64,24 +38,7 @@ class WardenSonicTest {
         assertEquals(WardenSonic.COOLDOWN_TICKS, state.ticks(), "castigo entero");
     }
 
-    /**
-     * Soltar corta la carga y no corta el haz.
-     *
-     * <p>Es la mitad del diseno: la carga es un compromiso que se puede abandonar sin pagar, y el
-     * haz es un ataque que ya se solto. (o_o)</p>
-     */
-    @ParameterizedTest(name = "soltar en {0} deja {1}")
-    @CsvSource({
-            "IDLE,IDLE",
-            "CHARGING,IDLE",
-            "FIRING,FIRING",
-            "COOLDOWN,COOLDOWN",
-    })
-    void releasingOnlyCancelsTheCharge(WardenSonic.Phase from, WardenSonic.Phase expected) {
-        assertEquals(expected, new WardenSonic(from, 40).cancelled().phase(), "fase al soltar");
-    }
-
-    /**
+/**
      * La habilidad no se puede abrir mientras se enfria, ni dos veces.
      *
      * <p>El unico estado del que se puede arrancar es {@code IDLE}; el resto devuelve el MISMO

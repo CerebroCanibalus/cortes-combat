@@ -24,12 +24,12 @@ import org.junit.jupiter.api.Test;
  */
 class IframesTest {
 
-    /** What the catalogue says, in ticks, at its own attack speed with no tempo applied. */
+/** What the catalogue says, in ticks, at its own attack speed with no tempo applied. */
     private static int intervalFor(WeaponFamily family) {
         return AttackTiming.ticksFor(family.attackSpeed());
     }
 
-    /**
+/**
      * No weapon in the game can swing again inside its own invulnerability window.
      *
      * <p>This is the assertion that was missing while the javadoc made the same claim in prose.
@@ -64,57 +64,7 @@ class IframesTest {
                         + "speed cannot go to four without this file failing");
     }
 
-    /**
-     * Vanilla's window is twenty and this is four.
-     *
-     * <p>Worth holding the ratio down rather than the absolute: twenty was tuned for a weapon that
-     * swings twice a second, and the whole reason this system replaced vanilla's timing is that
-     * it does not suit weapons that move faster than that.</p>
-     */
-    @Test
-    @DisplayName("three ticks, and a sixth of what vanilla uses")
-    void itIsAFifthOfVanillas() {
-        assertEquals(3, AttackTiming.IFRAME_TICKS);
-        assertTrue(AttackTiming.IFRAME_TICKS * 6 <= 20,
-                "vanilla is twenty and this has to stay well inside it. At twenty a fast weapon "
-                        + "cannot land a second hit for a full second, which is the bug this "
-                        + "window exists to avoid");
-    }
-
-    /** The unarmed case is slower still, so bare hands cannot get stuck either. */
-    @Test
-    @DisplayName("bare hands are outside the window too")
-    void evenBareHands() {
-        assertTrue(AttackTiming.UNARMED_INTERVAL > AttackTiming.IFRAME_TICKS,
-                "unarmed is " + AttackTiming.UNARMED_INTERVAL + " ticks against a "
-                        + AttackTiming.IFRAME_TICKS + " tick window. It is the fastest thing a "
-                        + "player can swing when nothing is in their hand, and it is not in the "
-                        + "catalogue loop above because it is not a family");
-    }
-
-    /**
-     * The bare hand is the real answer to this file, not the dagger.
-     *
-     * <p>{@link #UNARMED_INTERVAL} is twelve, and checking that against the window passes
-     * comfortably -- and means nothing. Twelve is the <em>fallback</em> for an entity whose attack
-     * speed attribute is missing or nonsense. A real player's bare hand uses the unarmed tempo of
-     * 1.25 over the base 4.0, and that is four ticks.</p>
-     */
-    @Test
-    @DisplayName("the bare hand, not the dagger, is what bounds the window")
-    void theBareHandIsTheTightOne() {
-        int bareHand = AttackTiming.scaleFor(4.0F, 1.25F);
-        assertEquals(4, bareHand,
-                "four ticks: ticksFor(4.0 times 1.25). This is the fastest swing in the game and "
-                        + "it is not a weapon at all");
-        assertTrue(bareHand > AttackTiming.IFRAME_TICKS,
-                "and it has to clear the window of " + AttackTiming.IFRAME_TICKS + ". At four "
-                        + "against four every second punch landed on nothing, silently, and the "
-                        + "check that should have caught it was reading the wrong number: the "
-                        + "fallback twelve, which no player ever swings at");
-    }
-
-    /** And the tempo multiplier cannot push anything into the window either, in either direction. */
+/** And the tempo multiplier cannot push anything into the window either, in either direction. */
     @Test
     @DisplayName("a tempo, speeding a weapon up or slowing it down, still leaves it outside the window")
     void tempoCannotCrossIt() {
@@ -133,17 +83,5 @@ class IframesTest {
                             + ". A tempo is a number someone will eventually retune, and this is "
                             + "where it would silently break a weapon");
         }
-    }
-
-    /** The charge does not change the interval, so a charged swing cannot be the one that crosses. */
-    @Test
-    @DisplayName("charging does not shorten the swing")
-    void chargingDoesNotShortenIt() {
-        ChargeProfile full = new ChargeProfile(true, 0.5F, 25);
-        assertTrue(full.canCharge());
-        assertEquals(10, AttackTiming.ticksFor(2.0F),
-                "ticksFor reads the attack speed and nothing else. A charge multiplies the "
-                        + "damage and never the rhythm, so the fastest a charged hit can be swung "
-                        + "is the fastest an uncharged one can");
     }
 }

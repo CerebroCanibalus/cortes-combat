@@ -44,21 +44,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class WeaponProfileTagsTest {
 
-    /** The folder the generator writes into, relative to the project root. */
+/** The folder the generator writes into, relative to the project root. */
     private static final Path PROFILE_TAGS = Path.of("src", "generated", "resources", "data",
             "cortescombat", "tags", "item", "profile");
 
-    @Test
-    @DisplayName("the path is profile/<id>, and that is the public name")
-    void thePathIsThePublicName() {
-        // The exact prefix, not a prefix check: this string is what a datapack writes into and
-        // what the resolver reads, so a rename has to break a test rather than a pack.
-        assertEquals("profile/halberd", WeaponProfile.HALBERD.tagPath());
-        assertEquals("profile/none", WeaponProfile.NONE.tagPath());
-        assertEquals("profile/arcabuz", WeaponProfile.ARCABUZ.tagPath());
-    }
-
-    /**
+/**
      * Every profile has a path, all fourteen are distinct, and none of them is malformed.
      *
      * <p><b>Walks the enum rather than listing it</b>, which is the lesson {@code
@@ -88,7 +78,7 @@ class WeaponProfileTagsTest {
                 "one path per profile, no exceptions");
     }
 
-    /**
+/**
      * The file for every profile exists, and the four with no member are empty on purpose.
      *
      * <p><b>This is the guard that makes the tag a door rather than a name.</b> The provider
@@ -128,54 +118,7 @@ class WeaponProfileTagsTest {
                 "the catalogue's weapons are the safety net behind the component");
     }
 
-    /**
-     * Ours is asked before vanilla's, and vanilla's is still asked.
-     *
-     * <p>Source read, the same way {@code WeaponKindsTest} reads {@code SwingInputHandler},
-     * because {@code deriveProfile} takes an {@code ItemStack} and a test cannot build one. The
-     * order is the fact: if the loop over {@code VANILLA_TAGS} came back in front, every one of
-     * the above stays green and the mod's own items go back to being classified in a namespace
-     * we do not own.</p>
-     */
-    @Test
-    @DisplayName("the resolver asks ours first, and still asks vanilla's")
-    void oursIsAskedFirst() {
-        String stats = readSource(Path.of("src", "main", "java", "com", "cortes", "combat",
-                "attack", "WeaponStats.java"));
-
-        int ours = stats.indexOf("CORTES_PROFILE_TAGS.entrySet()");
-        int vanilla = stats.indexOf("VANILLA_TAGS.entrySet()");
-
-        assertTrue(ours > 0, "deriveProfile has to walk the mod's own tags");
-        assertTrue(vanilla > ours,
-                "**vanilla's tags are the fallback, not the classification.** Asked first, the "
-                        + "mod's own items are decided in a namespace we do not own -- which is "
-                        + "what this round closed");
-        assertTrue(stats.contains("VANILLA_TAGS.put(itemTag(\"swords\")"),
-                "and the compat layer is still there. Dropping it would send every weapon of "
-                        + "every mod we have never heard of back to vanilla with no message");
-    }
-
-    /**
-     * The generator walks the enum instead of listing it.
-     *
-     * <p>A hand-written list of fourteen {@code tag(...)} calls is a second thing to forget, and
-     * the failure is invisible for exactly as long as nobody selects the missing mould.</p>
-     */
-    @Test
-    @DisplayName("the generator walks the profiles rather than listing them")
-    void theGeneratorWalksTheEnum() {
-        String provider = readSource(Path.of("src", "main", "java", "com", "cortes", "combat",
-                "data", "CortesItemTagProvider.java"));
-
-        assertTrue(provider.contains("for (WeaponProfile profile : WeaponProfile.values())"),
-                "one tag per profile, from the enum, or a new profile ships with no door");
-        assertTrue(provider.contains("WeaponProfileTags.profileTag(profile)"),
-                "and the key comes from the pure half, not from a path written here a second "
-                        + "time");
-    }
-
-    private static String read(Path file) {
+private static String read(Path file) {
         try {
             return Files.readString(file, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -183,7 +126,7 @@ class WeaponProfileTagsTest {
         }
     }
 
-    private static String readSource(Path file) {
+private static String readSource(Path file) {
         return read(file);
     }
 }

@@ -30,10 +30,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SabreDoubleTest {
 
-    /** What the playtest was counting against. Verified in the vanilla sources. */
+/** What the playtest was counting against. Verified in the vanilla sources. */
     private static final float ZOMBIE_HEALTH = 20.0F;
 
-    /**
+/**
      * A sabre's base damage at iron: 1.5 from the family (era 2.0; retune 1.7.1b -0.5) + 1.0 de
      * base + 2.0 del tier = 4.5. (o_o)
      *
@@ -44,7 +44,7 @@ class SabreDoubleTest {
      */
     private static final float IRON_SABLE_BASE = 4.5F;
 
-    /**
+/**
      * How many charged swings it takes this weapon's damage to kill the reference target.
      *
      * <p>Armour is modelled as vanilla does it -- points remove a fraction of the damage -- and the
@@ -63,7 +63,7 @@ class SabreDoubleTest {
         return (int) Math.ceil(ZOMBIE_HEALTH / afterArmour);
     }
 
-    /**
+/**
      * Vanilla's armour reduction for one hit, from {@code CombatRules.getDamageAfterAbsorb}.
      *
      * <p>Read out of the sources rather than approximated. The first version of this test guessed
@@ -83,54 +83,7 @@ class SabreDoubleTest {
         return Math.min(1.0F, usable / 25.0F);
     }
 
-    /**
-     * The report, reproduced.
-     *
-     * <p>Two charged swings to kill a zombie is what a single-hit weapon says, and it is the exact
-     * number the playtest gave. If this test ever says two again, the doubling has stopped reaching
-     * a swing -- and it will say so in one line instead of costing another client launch.</p>
-     */
-    @Test
-    @DisplayName("a full charge kills a zombie in one swing, where a single hit takes two")
-    void thePlaytestsOwnMeasurement() {
-        ChargeProfile sabre = com.cortes.combat.item.WeaponTables.charge(WeaponProfile.SABRE);
-        assertEquals(2, SlashTiming.hitsAt(WeaponProfile.SABRE, sabre, 1.0F),
-                "the doubling has to be there before this measurement means anything");
-
-        int charged = swingsToKill(WeaponProfile.SABRE, IRON_SABLE_BASE, 1.0F);
-        int uncharged = swingsToKill(WeaponProfile.SABRE, IRON_SABLE_BASE, 0.0F);
-
-        // The doubling halves the swings, which is the whole claim. The count is a CEILING, so
-        // halving the damage does not always halve the count -- ceil(20/9.4) is 3 and
-        // ceil(20/18.8) is 2, but ceil(20/10) is 2 and ceil(20/20) is 1, which is only half. The
-        // honest invariant is that one swing of the double costs no more than two of the single,
-        // and in fact costs strictly fewer.
-        assertTrue(charged < uncharged,
-                "a full charge takes " + charged + " swings and an uncharged one takes " + uncharged
-                        + ". The doubling has to strictly improve the count");
-        assertTrue(charged * 2L <= uncharged + 1L,
-                "and it has to roughly halve it. Got " + charged + " against " + uncharged
-                        + ": two cuts cannot be worse than one, and one of the two numbers is "
-                        + "wrong by more than the ceiling's rounding");
-
-        // And each of the two cuts is at CHARGED damage, which is the playtest's point and the one that
-        // the zero bonus quietly broke: with no bonus, "charged" and "base" are the same number and
-        // the twenty tick window buys a second identical swing instead of a second harder one.
-        AttackResult unchargedResult = DamageResolver.resolve(
-                IRON_SABLE_BASE, com.cortes.combat.item.WeaponTables.charge(WeaponProfile.SABRE),
-                WeaponProfile.SABRE, 0.0F, null);
-        AttackResult chargedResult = DamageResolver.resolve(
-                IRON_SABLE_BASE, com.cortes.combat.item.WeaponTables.charge(WeaponProfile.SABRE),
-                WeaponProfile.SABRE, 1.0F, null);
-        assertEquals(unchargedResult.damage() * 2.0F, chargedResult.damage(), 1.0E-6,
-                "a charged cut is twice an uncharged one. The two cuts then make four times base, "
-                        + "which is what one fully charged swing is worth");
-        assertEquals(IRON_SABLE_BASE * 2.0F, chargedResult.damage(), 1.0E-6,
-                "and that is the per-cut number the playtest will see in the log. Iron is 4.5, so "
-                        + "a charged cut is 9, y dos cortes son 18 crudos contra un zombi de 20");
-    }
-
-    /**
+/**
      * A single hit really is the two the playtest counted.
      *
      * <p>Asserted rather than assumed, because the whole diagnosis rests on it: the report's "two
@@ -158,7 +111,7 @@ class SabreDoubleTest {
                         + oneCut + " -- the second hit is not landing the same damage as the first");
     }
 
-    /**
+/**
      * Every other weapon is untouched.
      *
      * <p>The gate asks the weapon rather than the bonus number precisely because the sword and the

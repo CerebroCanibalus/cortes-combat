@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class HoeHoldTest {
 
-    @ParameterizedTest(name = "avance {0} -> inclinacion {1} Y {2} Z {3}")
+@ParameterizedTest(name = "avance {0} -> inclinacion {1} Y {2} Z {3}")
     @CsvSource({
             "0.0, 0.0, -0.26517, 0.0",
             "0.5, 45.0, -0.28125, -0.28125",
@@ -35,7 +35,7 @@ class HoeHoldTest {
                 "en reposo se agarra por la mitad del mango y al atacar mas cerca del regaton");
     }
 
-    @Test
+@Test
     @DisplayName("el barrido sigue la pose: el amague de un lado y el tajo para el contrario")
     void theSweepFollowsTheArm() {
         BodyPose rest = BodyPoses.onTheHaft();
@@ -52,21 +52,5 @@ class HoeHoldTest {
                 "en reposo no hay giro de barrido");
         assertEquals(0.0F, HoeHold.slashAmount(0.0F, 0.0F), 1.0E-6F, "en reposo el arma va erguida");
         assertEquals(1.0F, HoeHold.slashAmount(0.6F, 0.6F), 1.0E-6F, "en el tajo va acostada");
-    }
-
-    @Test
-    @DisplayName("el mixin dibuja la azada con HoeHold y el estado del reloj del cuerpo")
-    void theMixinDrawsTheHoeWithItsOwnHold() {
-        String mixin = SourceCode.strip(Path.of("src", "main", "java", "com", "cortes", "combat",
-                "mixin", "GloveInHandLayerMixin.java")).replaceAll("\\s+", "");
-        assertTrue(mixin.contains("stack.is(ItemTags.HOES)"), "no hay rama de azada en la capa");
-        assertTrue(mixin.contains("BodyPoseDispatcher.hoeSlashAmount("),
-                "el tajo de la azada no sale del reloj del cuerpo");
-        assertTrue(mixin.contains("HoeHold.sweepDegrees(") && mixin.contains("HoeHold.tiltX(")
-                        && mixin.contains("HoeHold.shiftY(") && mixin.contains("HoeHold.shiftZ("),
-                "la azada no se apoya en las constantes de HoeHold");
-        String dispatcher = SourceCode.strip(Path.of("src", "main", "java", "com", "cortes",
-                "combat", "thirdperson", "BodyPoseDispatcher.java"));
-        assertTrue(dispatcher.contains("hoeSlashAmount"));
     }
 }

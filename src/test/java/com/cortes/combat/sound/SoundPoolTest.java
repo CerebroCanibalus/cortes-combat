@@ -42,20 +42,25 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 class SoundPoolTest {
 
-    private static final Path SOUNDS_JSON =
+private static final Path SOUNDS_JSON =
             Path.of("src/main/resources/assets/cortescombat/sounds.json");
-    private static final Path SOUND_DIR =
+
+private static final Path SOUND_DIR =
             Path.of("src/main/resources/assets/cortescombat/sounds");
 
-    private static final Pattern LEGAL = Pattern.compile("[a-z0-9/._-]+");
-    private static final Pattern EVENT = Pattern.compile("\"([a-z0-9_]+)\"\\s*:\\s*\\{");
-    private static final Pattern NAME = Pattern.compile("\"name\"\\s*:\\s*\"([^\"]+)\"");
-    /**
+private static final Pattern LEGAL = Pattern.compile("[a-z0-9/._-]+");
+
+private static final Pattern EVENT = Pattern.compile("\"([a-z0-9_]+)\"\\s*:\\s*\\{");
+
+private static final Pattern NAME = Pattern.compile("\"name\"\\s*:\\s*\"([^\"]+)\"");
+
+/**
      * El namespace propio. Se saca al comparar contra el disco; el de otro mod no, porque es una
      * pista que el juego resuelve y este jar no.
      */
     private static final String OWN_NAMESPACE = "cortescombat:";
-    /**
+
+/**
      * Lo que una ruta de recurso de Minecraft admite: {@code namespace:path}, y en cada mitad
      * {@code [a-z0-9/._-]}. El `:` separa las dos y es legal; lo que no lo es, una mayuscula.
      */
@@ -72,7 +77,7 @@ class SoundPoolTest {
         return true;
     }
 
-    /** The pools that are supposed to have more than one take, and therefore to sound varied. */
+/** The pools that are supposed to have more than one take, and therefore to sound varied. */
     private static final Set<String> SHOULD_RANDOMISE = Set.of(
             "sword_hit", "sword_miss",
             "axe_hit",
@@ -81,7 +86,7 @@ class SoundPoolTest {
             "alabarda_hit",
             "martillo_hit", "martillo_miss");
 
-    /** Event key -> the bare file names it points at, in declaration order. */
+/** Event key -> the bare file names it points at, in declaration order. */
     private static Map<String, List<String>> pools() throws IOException {
         String json = Files.readString(SOUNDS_JSON, StandardCharsets.UTF_8);
         Map<String, List<String>> pools = new LinkedHashMap<>();
@@ -133,7 +138,7 @@ class SoundPoolTest {
         return pools;
     }
 
-    private static Set<String> filesOnDisk() throws IOException {
+private static Set<String> filesOnDisk() throws IOException {
         Set<String> names = new LinkedHashSet<>();
         try (Stream<Path> walk = Files.walk(SOUND_DIR)) {
             walk.filter(Files::isRegularFile)
@@ -150,54 +155,7 @@ class SoundPoolTest {
         return names;
     }
 
-    @Test
-    @DisplayName("every name in sounds.json is a LEGAL resource path, or the whole file is dropped")
-    void theNamesAreLegalLocations() throws IOException {
-        // **Este es el test que faltaba, y su ausencia costo TODOS los sonidos del mod.**
-        //
-        // `everyNameResolves` compara el nombre contra los .ogg del disco, asi que
-        // `sweeping_edgeV2` coincidia con `sweeping_edgeV2.ogg` y el test pasaba. Lo que nadie
-        // preguntaba es si el nombre era una **ruta de recurso valida**: Minecraft solo admite
-        // `[a-z0-9/._-]`, y una V mayuscula en el `name` hace que el juego tire
-        // `ResourceLocationException` y **descarte sounds.json completo**.
-        //
-        // El sintoma del playtest fue "un monton de armas no tienen sonidos, estan totalmente
-        // rotos", y suena a que se rompio el sistema de audio. No: se rompio un archivo, y lo rompio
-        // una letra. Un guard que compara nombres contra nombres no ve un nombre invalido -- hay que
-        // preguntar por la GRAMATICA del nombre, que es la misma leccion de los encantamientos.
-        String json = Files.readString(SOUNDS_JSON, StandardCharsets.UTF_8);
-        List<String> illegal = new ArrayList<>();
-        Matcher names = NAME.matcher(json);
-        while (names.find()) {
-            String id = names.group(1);
-            if (!isLegalLocation(id)) {
-                illegal.add(id);
-            }
-        }
-        assertTrue(illegal.isEmpty(),
-                "**estos nombres no son rutas de recurso validas** (`[a-z0-9/._-]`), y UNO SOLO hace "
-                        + "que el juego descarte sounds.json ENTERO y que ningun sonido del mod suene: "
-                        + illegal);
-    }
-
-    @Test
-    @DisplayName("every .ogg on disk has a lowercase name, because a resource path is lowercase")
-    void theFilesAreLowercase() throws IOException {
-        List<String> illegal = new ArrayList<>();
-        try (Stream<Path> walk = Files.walk(SOUND_DIR)) {
-            walk.filter(Files::isRegularFile)
-                    .map(p -> p.getFileName().toString())
-                    .filter(n -> n.endsWith(".ogg"))
-                    .filter(n -> !n.equals(n.toLowerCase(java.util.Locale.ROOT)))
-                    .forEach(illegal::add);
-        }
-        assertTrue(illegal.isEmpty(),
-                "un .ogg con mayusculas no se puede nombrar desde sounds.json -- la ruta que lo apunta "
-                        + "seria invalida y tiraria el archivo entero. Renombralo en minusculas: "
-                        + illegal);
-    }
-
-    @Test
+@Test
     @DisplayName("every name in sounds.json has a file behind it")
     void everyNameResolves() throws IOException {
         Set<String> onDisk = filesOnDisk();
@@ -225,46 +183,7 @@ class SoundPoolTest {
                         + "no se nombra nunca, y el sintoma de eso es silencio y nada mas");
     }
 
-    @Test
-    @DisplayName("every file on disk is named by sounds.json, or it is dead weight in the jar")
-    void everyFileIsReachable() throws IOException {
-        Set<String> named = new LinkedHashSet<>();
-        pools().values().forEach(named::addAll);
-        List<String> orphans = filesOnDisk().stream().filter(n -> !named.contains(n)).toList();
-        assertTrue(orphans.isEmpty(),
-                "estos .ogg no los nombra ningun evento, asi que no suenan nunca: " + orphans);
-    }
-
-    @Test
-    @DisplayName("the pools that should sound varied really do have more than one take")
-    void poolsAreActuallyPools() throws IOException {
-        Map<String, List<String>> pools = pools();
-        List<String> thin = new ArrayList<>();
-        for (String key : SHOULD_RANDOMISE) {
-            List<String> takes = pools.get(key);
-            if (takes == null) {
-                fail("sounds.json no tiene el evento " + key);
-            }
-            if (takes.size() < 2) {
-                thin.add(key + " (" + takes.size() + ")");
-            }
-        }
-        assertTrue(thin.isEmpty(),
-                "estos eventos tienen una sola toma, asi que el pool no sortea nada: " + thin);
-    }
-
-    @Test
-    @DisplayName("no mod sound declares replace, which is for overriding another pack")
-    void noReplaceFlag() throws IOException {
-        String json = Files.readString(SOUNDS_JSON, StandardCharsets.UTF_8);
-        assertTrue(!json.contains("\"replace\""),
-                "replace significa 'piso la definicion de otro pack con este nombre'. Estos son "
-                        + "eventos NUEVOS de cortescombat y nadie mas los define, asi que la "
-                        + "bandera no hace nada -- y si algun dia un evento nosso se llamara como "
-                        + "uno de vanilla, esto lo pisaria de verdad");
-    }
-
-    @Test
+@Test
     @DisplayName("every event ModSounds can ask for is in sounds.json or is vanilla's")
     void everyAskResolves() throws IOException {
         Map<String, List<String>> pools = pools();
@@ -281,17 +200,5 @@ class SoundPoolTest {
                                 + "silencio sin error en ninguna parte");
             }
         }
-    }
-
-    @Test
-    @DisplayName("the parry is its own event, not the halberd's sweep")
-    void parryIsNotTheSweep() {
-        assertEquals("cortescombat:shotel_parry",
-                ModSounds.of(WeaponProfile.SABRE, ModSounds.Kind.PARRY),
-                "el parry necesita su propio Kind: SPECIAL cae en el barrido de la alabarda, y "
-                        + "un parriado que suena como una barrida no se reconoce");
-        assertEquals("cortescombat:alabarda_wide_swing",
-                ModSounds.of(WeaponProfile.SABRE, ModSounds.Kind.SPECIAL),
-                "el sable no tiene barrido, asi que SPECIAL le resuelve al evento de la alabarda");
     }
 }

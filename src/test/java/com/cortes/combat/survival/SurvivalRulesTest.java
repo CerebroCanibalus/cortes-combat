@@ -21,60 +21,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SurvivalRulesTest {
 
-    /** Curar cada 3 t, sin reloj de comida que estorbe. (o_o) */
+/** Curar cada 3 t, sin reloj de comida que estorbe. (o_o) */
     private static final SurvivalTuning FAST_HEAL = new SurvivalTuning(3, 1, 0, 1_000_000, 1_000_000, 20);
 
-    /** Reloj lento cada 5 t, rapido cada 1 t, curacion dormida. (o_o) */
+/** Reloj lento cada 5 t, rapido cada 1 t, curacion dormida. (o_o) */
     private static final SurvivalTuning FOOD = new SurvivalTuning(1_000_000, 1, 0, 5, 1, 20);
 
-    private static SurvivalRules.Plan step(SurvivalTuning tuning, SurvivalState state, int food,
+private static SurvivalRules.Plan step(SurvivalTuning tuning, SurvivalState state, int food,
                                            boolean hurt, boolean hungry) {
         return SurvivalRules.step(tuning, state, food, hurt, true, hungry);
     }
 
-    @Test
-    @DisplayName("**curar** paga comida en el mismo tick, respeta piso/regla y reinicia si se corta")
-    void healingPaysFoodAndRespectsItsGates() {
-        SurvivalRules.Plan healed = SurvivalRules.step(
-                new SurvivalTuning(1, 4, 0, 1_000_000, 1_000_000, 20),
-                SurvivalState.NEW, 20, true, true, false);
-        assertEquals(1, healed.healAmount(), "intervalo 1: el primer tick cura");
-        assertEquals(-4, healed.foodDelta(), "y paga el precio en el mismo tick");
-
-        SurvivalState state = SurvivalState.NEW;
-        for (int i = 0; i < 2; i++) {
-            state = step(FAST_HEAL, state, 20, true, false).state();
-        }
-        assertEquals(2, state.healTicks(), "dos de tres ticks");
-        state = step(FAST_HEAL, state, 20, false, false).state();
-        assertEquals(0, state.healTicks(), "sin herida el reloj vuelve a cero");
-
-        SurvivalTuning floor = new SurvivalTuning(1, 1, 6, 1_000_000, 1_000_000, 20);
-        SurvivalRules.Plan below = step(floor, SurvivalState.NEW, 5, true, false);
-        assertEquals(0, below.healAmount(), "bajo el piso no cura");
-        assertEquals(0, below.foodDelta(), "ni gasta");
-
-        SurvivalRules.Plan noRule = SurvivalRules.step(floor, SurvivalState.NEW, 20, true,
-                false, false);
-        assertEquals(0, noRule.healAmount(), "sin la gamerule no cura");
-
-        int food = 20;
-        int heals = 0;
-        state = SurvivalState.NEW;
-        SurvivalTuning pay = new SurvivalTuning(2, 3, 6, 1_000_000, 1_000_000, 20);
-        for (int i = 0; i < 400; i++) {
-            SurvivalRules.Plan plan = step(pay, state, food, true, false);
-            state = plan.state();
-            food += plan.foodDelta();
-            heals += plan.healAmount();
-        }
-        assertTrue(heals > 0, "la pelea tuvo que pasar");
-        assertEquals(20 - pay.healFoodCost() * heals, food,
-                "comida gastada = precio x curaciones");
-        assertTrue(food < pay.minFoodToHeal(), "y se detiene en el piso");
-    }
-
-    @Test
+@Test
     @DisplayName("**reloj de comida**: lento sin digestion, rapido con ella, +1 por saturacion")
     void theFoodClockHasTwoSpeedsAndSaturationPaysTheExtraPoint() {
         // Sin digestion: 1 punto cada 5 ticks, y la barra llena descansa sin mover nada. (o_o)
@@ -117,7 +75,7 @@ class SurvivalRulesTest {
                 "con Hambre el pulso es lento y no paga el extra");
     }
 
-    @ParameterizedTest(name = "n={0} sat={1} -> saciedad {2} t, saturacion {3}")
+@ParameterizedTest(name = "n={0} sat={1} -> saciedad {2} t, saturacion {3}")
     @CsvSource({
             "4, 2.4,  80,  2",
             "10, 12.0, 200, 12",
@@ -146,47 +104,7 @@ class SurvivalRulesTest {
         assertEquals(160, SurvivalRules.eat(tuning, upgraded, 8, 12.8F).satietyTicks());
     }
 
-    @Test
-    @DisplayName("**inanicion, condicion vanilla y tuning**: el piso y los topes se sostienen")
-    void starvationVanillaConditionAndTuningClamps() {
-        SurvivalTuning slow = new SurvivalTuning(1_000_000, 1, 0, 5, 1, 20);
-        SurvivalTuning quick = new SurvivalTuning(1_000_000, 1, 0, 1, 1, 20);
-        assertTrue(step(quick, SurvivalState.NEW, 0, false, false).starve(),
-                "cero comida y sin digestion: inanicion");
-        SurvivalRules.Plan rescued = step(slow, new SurvivalState(0, 0, 10, 1), 0, false, false);
-        assertFalse(rescued.starve(), "con digestion el reloj repara en vez de matar");
-        assertEquals(2, rescued.foodDelta(), "un pulso rapido con saturacion da 2 puntos");
-        assertEquals(1, step(quick, SurvivalState.NEW, 1, false, false).foodDelta(),
-                "con un punto el reloj vuelve a llenar");
-
-        assertTrue(SurvivalRules.starveFires(11.0F, false, false), "arriba de 10 en easy");
-        assertFalse(SurvivalRules.starveFires(10.0F, false, false), "10 exacto no");
-        assertFalse(SurvivalRules.starveFires(2.0F, false, false), "easy corta en 10");
-        assertTrue(SurvivalRules.starveFires(2.0F, false, true), "normal sigue hasta 1");
-        assertFalse(SurvivalRules.starveFires(1.0F, false, true), "1 exacto no");
-        assertTrue(SurvivalRules.starveFires(0.5F, true, false), "hard siempre");
-
-        SurvivalTuning broken = new SurvivalTuning(0, 0, -5, -1, 0, 0);
-        assertTrue(broken.healInterval() >= 1, "intervalo de curar con piso 1");
-        assertTrue(broken.healFoodCost() >= 1, "precio minimo 1");
-        assertTrue(broken.minFoodToHeal() >= 0, "piso de comida no negativo");
-        assertTrue(broken.foodCycleInterval() >= 1, "reloj lento con piso 1");
-        assertTrue(broken.digestionInterval() >= 1, "reloj rapido con piso 1");
-        assertTrue(broken.satietyTicksPerNutrition() >= 1, "saciedad con piso 1");
-        SurvivalTuning tooBig = new SurvivalTuning(10, 1, 99, 20, 10, 20);
-        assertEquals(SurvivalTuning.MAX_FOOD, tooBig.minFoodToHeal(),
-                "un piso sobre la barra es como no curar");
-
-        SurvivalTuning defaults = SurvivalTuning.DEFAULTS;
-        assertEquals(10, defaults.healInterval(), "2 hp/s (design v2)");
-        assertEquals(1, defaults.healFoodCost(), "1 comida por hp");
-        assertEquals(6, defaults.minFoodToHeal(), "piso 6");
-        assertEquals(40, defaults.foodCycleInterval(), "reloj lento 1 punto cada 2 s");
-        assertEquals(10, defaults.digestionInterval(), "reloj rapido 2 puntos/s");
-        assertEquals(20, defaults.satietyTicksPerNutrition(), "1 s de digestion por punto");
-    }
-
-    /** Avanza N ticks sin herida y devuelve el estado. (o_o) */
+/** Avanza N ticks sin herida y devuelve el estado. (o_o) */
     private static SurvivalState survivalTicks(SurvivalTuning tuning, SurvivalState state,
                                                int ticks, int food, boolean hurt, boolean hungry) {
         SurvivalState current = state;

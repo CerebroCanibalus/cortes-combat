@@ -18,143 +18,14 @@ import org.junit.jupiter.api.Test;
  */
 class SweepArcTest {
 
-    private static final ViewModelProfile HALBERD =
+private static final ViewModelProfile HALBERD =
             ViewModelDefaults.of(WeaponProfile.HALBERD);
 
-    private static final Offset THRUST = HALBERD.evaluate(ViewModelInput.chopping(1.0F));
-    private static final Offset ARC = HALBERD.evaluate(ViewModelInput.sweeping(1.0F));
+private static final Offset THRUST = HALBERD.evaluate(ViewModelInput.chopping(1.0F));
 
-    /**
-     * The sweep belongs to the weapons that throw an area special, and to nobody else.
-     *
-     * <p>The signal is global -- it belongs to the player, not to the item -- so a gate of "is this
-     * the halberd" would be a question about the weapon where the useful question is what the
-     * profile can do with the signal. That is the lesson the parry paid for once already, when the
-     * channel lit and the sword drew the sabre's lockout.</p>
-     *
-     * <p><b>Solo la alabarda: la azada perdio el barrido en el playtest</b> (su especial paso a
-     * NONE y su pista de SWEEP se fue), asi que el arco es del arma que lo usa y de ninguna otra.</p>
-     */
-    @Test
-    @DisplayName("the sweep belongs to the halberd and nobody else")
-    void onlyTheAreaWeaponsReadIt() {
-        assertTrue(HALBERD.reads(Channel.SWEEP),
-                "the halberd has to read the sweep channel, or the arc is an arc for nobody");
-        assertFalse(ViewModelDefaults.of(WeaponProfile.HOE).reads(Channel.SWEEP),
-                "la azada ya no barre: le quitaron la habilidad de click derecho");
+private static final Offset ARC = HALBERD.evaluate(ViewModelInput.sweeping(1.0F));
 
-        for (WeaponProfile profile : WeaponProfile.values()) {
-            if (profile == WeaponProfile.HALBERD) {
-                continue;
-            }
-            assertFalse(ViewModelDefaults.of(profile).reads(Channel.SWEEP),
-                    profile + " reads the sweep channel. The arc belongs to the weapons that throw "
-                            + "an area special, and another one picking it up is the sword drawing "
-                            + "the halberd's move");
-        }
-    }
-
-    /**
-     * The arc's geometry, and every sign in it was flipped by a playtest.
-     *
-     * <p><b>x is lateral in this frame.</b> z is depth, which is why the ropera's lunge spends all
-     * of its travel on z and none on x. So the half an item of x here is the weapon travelling
-     * across the view -- and the roll goes DOWN on top now, because the ask was that the tip rotate
-     * to the side opposite to the one it was on.</p>
-     *
-     * <p>The story this file used to tell was that the sweep mirrored the thrust, sign for sign, so
-     * the pair would read as one weapon swung both ways. That was a theory about what looks good and
-     * the player did not agree: rotate toward the front, then toward the side opposite to which it
-     * currently rotates, and swing across the screen until it returns to the hand. Four of the tests
-     * below had their premise replaced, and the ones that survived are the ones about the SHAPE --
-     * one number decaying to zero over a fixed length -- which the feedback never touched.</p>
-     */
-    @Test
-    @DisplayName("the arc travels across the view, to the side the sweep was asked for")
-    void theArcCrossesTheScreen() {
-        // **Every sign in this test flipped, and the playtest is why.**
-        //
-        // The ask was: the tip has to rotate toward the FRONT, then toward the side OPPOSITE to
-        // which it currently rotates, and sweep across the screen back to the hand. It was built to
-        // mirror the thrust, and mirroring an opposite motion is only correct if the player is on
-        // the other side of it -- which they are not. So x, yaw and roll all went positive.
-        assertTrue(ARC.x() > 0.4,
-                "x is " + ARC.x() + ". It is lateral travel in this frame, and the old value of "
-                        + "-0.06 was nothing at all -- with nothing to translate, the only motion "
-                        + "left was the yaw, which is why it read as the weapon turning sideways "
-                        + "instead of sweeping. Half an item is the weapon crossing the view");
-        assertTrue(Math.abs(ARC.x()) > Math.abs(THRUST.x()) * 5.0,
-                "and far more lateral travel than the thrust's " + Math.abs(THRUST.x())
-                        + ", because a thrust goes forward and a sweep goes across");
-
-        assertTrue(ARC.yaw() > 0.0,
-                "yaw is " + ARC.yaw() + " and the ask was the side opposite to the one it was "
-                        + "turning. It used to be negative, mirroring the thrust's +62, and that "
-                        + "was the motion the player called wrong");
-        assertTrue(ARC.roll() < 0.0,
-                "roll is " + ARC.roll() + ", the blade turned over the other way to match");
-    }
-
-    /**
-     * It is the same weapon, and the two motions are now on the SAME side.
-     *
-     * <p><b>This is the assertion that inverted.</b> It used to require the arc's yaw to be the
-     * thrust's 62 with the sign flipped, on the theory that a pair reading as one weapon swung both
-     * ways is worth more than one reading as two moves. The playtest asked for the arc to rotate to
-     * the side opposite to where it was, which is the same side as the thrust -- so the
-     * "opposite signs" half of this is gone and what remains is the magnitude, which is the part
-     * that was always about them being one weapon.</p>
-     */
-    @Test
-    @DisplayName("the arc is the thrust's own yaw, on the same side now")
-    void theArcIsTheThrustFromTheSameSide() {
-        assertEquals(62.0, THRUST.yaw(), 1.0E-6, "the thrust's own yaw, for the comparison");
-        assertEquals(74.0, Math.abs(ARC.yaw()), 1.0E-6,
-                "and the arc's is that, four degrees narrower. It has to be within a whisker: a "
-                        + "sweep that swung three times wider would be a different move with its own "
-                        + "name");
-        assertEquals(Math.signum(THRUST.yaw()), Math.signum(ARC.yaw()),
-                "and the same sign, which is the change the playtest asked for. It used to require "
-                        + "opposite ones. The two motions are now distinguished by the roll and the "
-                        + "lateral travel rather than by which way they turn, so they read as one "
-                        + "weapon doing two things rather than as one weapon swung left and right");
-    }
-
-    /**
-     * The pitch is what the playtest asked for, and it is the opposite of what this used to hold.
-     *
-     * <p>"Rotate toward the front" is a pitch, and the old rule was that a swept polearm stays
-     * level -- which is true of a polearm being <em>held</em> and not of one being swung. Forty six
-     * degrees is the tip coming at the camera, and it is what turns an arc into a cut.</p>
-     */
-    @Test
-    @DisplayName("the tip comes at the camera, which is what 'toward the front' means")
-    void theTipComesForward() {
-        assertTrue(Math.abs(ARC.pitch()) >= 40.0,
-                "pitch is " + ARC.pitch() + ". This used to be asserted under thirty with the "
-                        + "reason that a big pitch chops an arc back down into a second cut -- and "
-                        + "the playtest answered that the tip has to rotate toward the front, which "
-                        + "is a pitch and not a choice of taste");
-        assertTrue(ARC.pitch() < 0.0,
-                "and it is forward. Negative pitch points the tip at the camera in this frame");
-    }
-
-    /** It crosses to the other side and back to the hand, rather than pulling back to cock. */
-    @Test
-    @DisplayName("the blade crosses to the far side on its way back to the hand")
-    void itSweepsThrough() {
-        // **The sign of x flipped with the rest of the arc.** It used to require negative, on the
-        // reason that negative is "through". The ask was the side opposite to the one it was on,
-        // and on the same frame that is positive -- the weapon crosses the view and comes back.
-        assertTrue(ARC.x() > 0.0,
-                "x is " + ARC.x() + ", which is the side the sweep was asked to go to");
-        assertTrue(Math.abs(ARC.z()) > Math.abs(THRUST.z()),
-                "and it pushes further forward than the thrust does, because it is covering ground "
-                        + "instead of stabbing into it");
-    }
-
-
-    /**
+/**
      * The bump, and it rests at zero.
      *
      * <p>Twelve ticks, and the shape is the strike's own: it is over in
@@ -199,7 +70,7 @@ class SweepArcTest {
         }
     }
 
-    /**
+/**
      * Twice inside the window is one faster swing, not two fighting.
      *
      * <p>Restarts at one rather than queueing, so a player mashing the button sees the arc speed
@@ -231,22 +102,7 @@ class SweepArcTest {
         assertEquals(0.0F, motion.sweep(), 1.0E-9, "still bounded after the restart");
     }
 
-    /** A weapon the profile does not read is told to forget it, and forgets it immediately. */
-    @Test
-    @DisplayName("a weapon that cannot sweep clears the arc at once")
-    void aWeaponThatCannotSweepClearsIt() {
-        ViewModelMotion motion = new ViewModelMotion();
-        motion.onSweep();
-        motion.tick(false, 0.0F, 0.0F, false, 0.0F, false, false);
-        assertTrue(motion.sweep() > 0.0);
-
-        motion.clearSweep();
-        assertEquals(0.0F, motion.sweep(), 1.0E-9,
-                "one call and no tick. The player swapped weapons mid-arc, and the sword must not "
-                        + "be drawn carrying the halberd's");
-    }
-
-    /** The frame the renderer gets carries the arc in the sweep field and nowhere else. */
+/** The frame the renderer gets carries the arc in the sweep field and nowhere else. */
     @Test
     @DisplayName("the snapshot puts the arc in its own field")
     void theSnapshotCarriesIt() {

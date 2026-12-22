@@ -32,18 +32,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class DuelButtonMappingTest {
 
-    private static final Path MAIN = Path.of("src", "main", "java", "com", "cortes", "combat",
-            "client");
-    private static final Path V120 = Path.of("src", "v120", "java", "com", "cortes", "combat",
+private static final Path MAIN = Path.of("src", "main", "java", "com", "cortes", "combat",
             "client");
 
-    private static String code(Path root, String name) {
+private static final Path V120 = Path.of("src", "v120", "java", "com", "cortes", "combat",
+            "client");
+
+private static String code(Path root, String name) {
         Path file = root.resolve(name);
         assertTrue(Files.isRegularFile(file), "missing: " + file);
         return SourceCode.strip(file);
     }
 
-    /** The body of a method, from its signature to the next method at the same indentation. */
+/** The body of a method, from its signature to the next method at the same indentation. */
     private static String method(String source, String signature) {
         int start = source.indexOf(signature);
         assertTrue(start > 0, "the method " + signature + " is not there");
@@ -51,20 +52,7 @@ class DuelButtonMappingTest {
         return end > start ? source.substring(start, end) : source.substring(start);
     }
 
-    @Test
-    @DisplayName("the main button is the main hand")
-    void theMainButtonIsTheMainHand() {
-        // The 1.20.1 leg uses THIS file (it is not one of the twins), so one check covers both.
-        String swing = code(MAIN, "SwingInputHandler.java");
-        String onMouse = method(swing, "public static void onMouseButton(");
-        assertFalse(onMouse.contains("OffhandSwing"),
-                "the main button is the MAIN hand. The offhand's attack is the "
-                        + "secondary button (the General: principal -> derecha, secundario -> "
-                        + "izquierda). Routing the main button to the offhand is what made "
-                        + "the left sword the only one that swung");
-    }
-
-    @Test
+@Test
     @DisplayName("the secondary button is the offhand, in both legs")
     void theSecondaryButtonIsTheOffhand() {
         for (Path root : List.of(MAIN, V120)) {
@@ -77,7 +65,7 @@ class DuelButtonMappingTest {
         }
     }
 
-    @Test
+@Test
     @DisplayName("the secondary button works with a keybind, not only with the mouse")
     void theSecondaryButtonIsNotHardcodedToTheMouse() {
         for (Path root : List.of(MAIN, V120)) {

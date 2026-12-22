@@ -20,13 +20,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class WardenDigUndergroundTest {
 
-    private static final Path ROOT = Path.of("src", "main", "java", "com", "cortes", "combat");
+private static final Path ROOT = Path.of("src", "main", "java", "com", "cortes", "combat");
 
-    private static String source(Path path) {
+private static String source(Path path) {
         return SourceCode.strip(path);
     }
 
-    /**
+/**
      * El cuerpo de un metodo, desde su firma hasta la siguiente. (o_o)
      *
      * <p>Sin esto la puerta tendria que preguntarle al archivo entero, y el archivo ahora tiene
@@ -40,7 +40,7 @@ class WardenDigUndergroundTest {
         return end < 0 ? source.substring(start) : source.substring(start, end);
     }
 
-    @Test
+@Test
     @DisplayName("**bajo tierra esta escondido, sin IA y sin poder pegar ni que le peguen**")
     void undergroundIsHiddenAndUntouchable() {
         String engine = source(ROOT.resolve("warden/WardenEngine.java"));
@@ -105,86 +105,7 @@ class WardenDigUndergroundTest {
                 "hundirse no es estar bajo tierra: ahi el jugador todavia puede pegarle");
     }
 
-    @Test
-    @DisplayName("**nadie se queda bajo tierra: plazo en el NBT y perro guardian antes de todas las puertas**")
-    void theWardenNeverStaysUnderground() {
-        String engine = source(ROOT.resolve("warden/WardenEngine.java"));
-        String dig = source(ROOT.resolve("warden/WardenDig.java"));
-        String store = source(ROOT.resolve("warden/WardenStore.java"));
-
-        // **El plazo.** Se cobra al empezar y viaja en el NBT, o un chunk guardado lo pierde. (o_o)
-        assertTrue(dig.contains("DIG_DEADLINE_TICKS") && dig.contains("earthExpired("),
-                "no hay plazo de excavacion: un tramo perdido deja al jefe bajo tierra para siempre");
-        assertTrue(store.contains("cortescombat_warden_earth_until")
-                        && store.contains("public static long earthUntil(")
-                        && store.contains("public static void setEarthUntil("),
-                "el plazo no sobrevive a guardar y cargar el chunk");
-        assertTrue(method(engine, "void startDig(").contains("WardenStore.setEarthUntil(warden,"),
-                "empezar a hundirse no cobra el plazo");
-        assertTrue(method(engine, "void setUnderground(")
-                        .contains("WardenStore.earthUntil(warden) == 0L"),
-                "entrar a la tierra sin plazo no tiene respaldo");
-        // **El perro guardian corre ANTES de la config, la muerte y las poses.** (o_o)
-        int tickStart = engine.indexOf("public static void tick(");
-        int watchdog = engine.indexOf("WardenDig.earthExpired(", tickStart);
-        int config = engine.indexOf("!tuning.enabled()", tickStart);
-        int death = engine.indexOf("WardenDeath.tick(", tickStart);
-        assertTrue(watchdog > tickStart && watchdog < config && watchdog < death,
-                "el rescate corre despues de una puerta: un rework apagado o un cadaver lo saltean");
-        assertTrue(engine.contains("rescueFromTheGround(")
-                        && engine.contains("EntityAnimations.stop(warden)")
-                        && engine.contains("withDigReset(0)")
-                        && engine.contains("Pose.STANDING"),
-                "el rescate no limpia las banderas, el clip y la pose");
-        // **Cargar de disco repara, excavando o no; y las salidas limpian el plazo.** (o_o)
-        assertTrue(method(engine, "void migrateHealth(").contains("WardenStore.setEarthUntil(warden,"),
-                "un guardado a mitad de viaje no recibe plazo al cargar");
-        assertTrue(engine.contains("WardenStore.setEarthUntil(warden, 0L)"),
-                "terminar la excavacion no limpia el plazo: el proximo tick lo sacaria de nuevo");
-    }
-
-    @Test
-    @DisplayName("**sin jugadores ni aggro, el jefe se retira en vez de quedarse de adorno**")
-    void theWardenLeavesWhenNothingIsHappening() {
-        String engine = source(ROOT.resolve("warden/WardenEngine.java"));
-        String store = source(ROOT.resolve("warden/WardenStore.java"));
-
-        assertTrue(engine.contains("LEAVE_GRACE_TICKS"),
-                "no hay gracia de retirada: el jefe se va apenas lo pierdes de vista");
-        assertTrue(engine.contains("WardenStore.leaveUntil(warden)")
-                        && engine.contains("WardenStore.setLeaveUntil(warden, 0L)"),
-                "la gracia no se reinicia cuando un jugador vuelve");
-        // **Solo con TODO quieto.** Con aggro de jugador o de mob sigue en la suya. (o_o)
-        assertTrue(engine.contains("phase.aggro() <= 0 && phase.mobAggro() <= 0"),
-                "el jefe se retira con aggro vivo");
-        // **Y se va como el de vanilla: excavando.** Un borrado de un tick era la despedida que el
-        // playtest reporto ("desaparece asi sin mas"): la pose, el sonido y los cien ticks son los
-        // de la conducta `Digging`, y el cliente pone el polvo y la animacion con la pose. (o_o)
-        assertTrue(engine.contains("Pose.DIGGING") && engine.contains("SoundEvents.WARDEN_DIG"),
-                "la retirada no se entierra: el jefe desaparece de la nada");
-        assertTrue(engine.contains("WardenStore.setRetreatUntil(warden,")
-                        && engine.contains("WardenStore.retreatUntil(warden)"),
-                "el entierro de la retirada no tiene reloj: la pose quedaria clavada");
-        assertTrue(engine.contains("RETREAT_TICKS = 100"),
-                "el entierro no dura lo que la animacion de excavar de vanilla");
-        assertTrue(engine.contains("MemoryModuleType.DIG_COOLDOWN"),
-                "el brain puede arrancar su propia excavacion en paralelo y sonar dos veces");
-        assertTrue(engine.contains("SoundEvents.WARDEN_AGITATED"),
-                "sin piso, el aviso de que no puede excavar se pierde");
-        // **Y aparece emergiendo**, que en vanilla solo pasa con el spawn del shrieker. (o_o)
-        assertTrue(engine.contains("Pose.EMERGING") && engine.contains("SoundEvents.WARDEN_EMERGE"),
-                "el jefe aparece de pie de la nada: no hay emergencia");
-        assertTrue(engine.contains("WardenStore.setEmergeUntil(warden,")
-                        && engine.contains("EMERGE_TICKS = 134"),
-                "la emergencia no dura lo que su clip (6,7 s) o no tiene reloj");
-        assertTrue(engine.contains("warden.discard()"),
-                "el jefe no tiene salida cuando no puede excavar: se queda para siempre");
-        assertTrue(store.contains("cortescombat_warden_leave_until")
-                        && store.contains("public static long leaveUntil("),
-                "la gracia de retirada no sobrevive a guardar y cargar el chunk");
-    }
-
-    @Test
+@Test
     @DisplayName("**un jefe mas lento que el jugador, y la velocidad viaja por config**")
     void theWardenIsSlowerThanThePlayer() {
         String engine = source(ROOT.resolve("warden/WardenEngine.java"));

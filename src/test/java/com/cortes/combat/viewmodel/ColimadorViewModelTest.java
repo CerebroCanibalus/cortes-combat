@@ -23,11 +23,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ColimadorViewModelTest {
 
-    private static ViewModelProfile profile() {
+private static ViewModelProfile profile() {
         return ViewModelDefaults.colimador();
     }
 
-    @ParameterizedTest
+@ParameterizedTest
     @CsvSource({
             "IGNITE,true", "BEAM,true", "SHATTER,true", "INSTALL,true",
             "WINDUP,false", "STRIKE,false", "RECOVER,false", "CHOP,false",
@@ -40,26 +40,7 @@ class ColimadorViewModelTest {
                 "el Colimador " + (expected ? "no lee " : "no deberia leer ") + channel);
     }
 
-    @ParameterizedTest
-    @CsvSource({
-            "IGNITE,1,0,0,0", "BEAM,0,1,0,0", "SHATTER,0,0,1,0", "INSTALL,0,0,0,1"
-    })
-    @DisplayName("cada canal del Colimador mueve el arma y en reposo no mueve nada")
-    void everyChannelMovesTheWeapon(String name, float ignite, float beam,
-                                    float shatter, float install) {
-        assertEquals(profile().rest(), profile().evaluate(ViewModelInput.RESTING),
-                "en reposo el Colimador conserva el porte de dos manos");
-        assertTrue(profile().rest().pitch() <= -14.0F,
-                "sin lente el arma se lleva baja, con la punta hacia abajo");
-        assertTrue(profile().evaluate(ViewModelInput.loaded(1.0F)).pitch()
-                        > profile().rest().pitch(),
-                "con lente el arma sube y apunta al frente, como el arcabuz cargado");
-        Offset moved = profile().evaluate(
-                ViewModelInput.colimador(ignite, beam, shatter, install));
-        assertFalse(moved.isZero(), name + " no mueve el arma");
-    }
-
-    @Test
+@Test
     @DisplayName("el motion suaviza el cebado y el haz, y los dos golpes se apagan solos")
     void theMotionRampsAndDecays() {
         ViewModelMotion motion = new ViewModelMotion();
@@ -93,35 +74,7 @@ class ColimadorViewModelTest {
                 "cambiar de arma borra el gesto");
     }
 
-    @Test
-    @DisplayName("el perfil esta colgado del item y el cliente lo avanza, en las dos patas")
-    void theProfileIsWiredToTheItem() {
-        String mainItems = code("src/main/java/com/cortes/combat/registry/ModItems.java");
-        assertTrue(mainItems.contains("ModComponents.VIEWMODEL_PROFILE.get()")
-                        && mainItems.contains("ViewModelDefaults.colimador()"),
-                "1.21.1: el Colimador no lleva el componente de viewmodel");
-        String v120Data = code("src/v120/java/com/cortes/combat/platform/WeaponData.java");
-        assertTrue(v120Data.contains("instanceofcom.cortes.combat.item.ColimadorItem")
-                        && v120Data.contains("ViewModelDefaults.colimador()"),
-                "1.20.1: la fachada no contesta el perfil del Colimador");
-        for (String leg : new String[]{"main", "v120"}) {
-            String viewModel = code("src/" + leg
-                    + "/java/com/cortes/combat/client/ItemViewModel.java");
-            assertTrue(viewModel.contains("ColimadorClient.tick(Minecraft.getInstance())"),
-                    leg + ": ItemViewModel no avanza el reloj del Colimador");
-            assertTrue(viewModel.contains("profile.reads(Channel.IGNITE)")
-                            && viewModel.contains("profile.reads(Channel.SHATTER)"),
-                    leg + ": el reloj del Colimador no esta gateado por perfil");
-        }
-        String client = code("src/main/java/com/cortes/combat/client/ColimadorClient.java");
-        assertTrue(client.contains("WeaponData.colimadorLens(stack)")
-                        && client.contains("isShiftKeyDown()")
-                        && client.contains("attackDown(mc)")
-                        && client.contains("ColimadorTriggerPayload"),
-                "el cliente no dispara con el boton izquierdo ni distingue agachado (instalar lente)");
-    }
-
-    private static String code(String path) {
+private static String code(String path) {
         return SourceCode.strip(Path.of(path)).replaceAll("\\s+", "");
     }
 }

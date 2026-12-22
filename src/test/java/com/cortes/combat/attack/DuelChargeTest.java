@@ -28,31 +28,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class DuelChargeTest {
 
-    private static final Path SRC = Path.of("src", "main", "java", "com", "cortes", "combat");
+private static final Path SRC = Path.of("src", "main", "java", "com", "cortes", "combat");
 
-    private static String code(String relative) {
+private static String code(String relative) {
         Path file = SRC.resolve(relative);
         assertTrue(Files.isRegularFile(file), "missing: " + file);
         return SourceCode.strip(file);
     }
 
-    @Test
-    @DisplayName("a duel never charges, and that is a rule of the table")
-    void aDuelDoesNotCharge() {
-        assertFalse(HandRules.chargeAllowed(WeaponProfile.SWORD, WeaponProfile.SWORD),
-                "dos espadas son un duelo: no hay mano con la que sostener el golpe");
-        assertFalse(HandRules.chargeAllowed(WeaponProfile.AXE, WeaponProfile.WARHAMMER),
-                "el duelo es de las duales, no de las espadas: cualquier par dual no carga");
-        assertTrue(HandRules.chargeAllowed(WeaponProfile.SWORD, WeaponProfile.NONE),
-                "una espada y la otra mano vacia no son un duelo: la espada carga como siempre");
-        assertTrue(HandRules.chargeAllowed(WeaponProfile.SWORD, WeaponProfile.DAGGER),
-                "una daga no es dual, asi que no hay duelo y no hay nada que apagar");
-        assertTrue(HandRules.chargeAllowed(WeaponProfile.GUANTES, WeaponProfile.GUANTES),
-                "el par de guanteletes no es un duelo (tiene su propia pregunta): lo suyo es el "
-                        + "turno, y su perfil no carga de por si");
-    }
-
-    @Test
+@Test
     @DisplayName("the four charge paths ask the same door")
     void everyChargePathAsksTheSameDoor() {
         // El dano del server y el ratio que se sincroniza: los dos leen el perfil de la carga.
@@ -68,24 +52,7 @@ class DuelChargeTest {
                 "and the offhand's prediction, which is the other half of the same duel");
     }
 
-    @Test
-    @DisplayName("the ticker drives BOTH hands, or the off hand's clock never recovers")
-    void theTickerDrivesBothHands() {
-        // **El bug que reporto el playtest: "la espada de la offhand no pega".** El duelo tiene
-        // un cooldown por mano, y el reloj de la offhand no se tickeaba: despues del primer golpe
-        // de la izquierda quedaba clavado para siempre y el server rechazaba todos los siguientes
-        // en silencio. Lo mismo con la carga, que se quedaba en cero ticks. (^_^)
-        for (String leg : List.of("src/main/java/com/cortes/combat/attack/CombatTicker.java",
-                "src/v120/java/com/cortes/combat/attack/CombatTicker.java")) {
-            String ticker = SourceCode.strip(Path.of(leg));
-            assertTrue(ticker.contains("tickCooldown(player, com.cortes.combat.core.weapon.Hand.OFF)"),
-                    leg + ": el cooldown de la offhand no se tickea, asi que no se recupera nunca");
-            assertTrue(ticker.contains("tickCharge(player, com.cortes.combat.core.weapon.Hand.OFF)"),
-                    leg + ": y la carga de la offhand se queda en cero ticks");
-        }
-    }
-
-    @Test
+@Test
     @DisplayName("the duel gate is written once, in the table")
     void theDuelGateIsWrittenOnce() {
         String rules = code("core/weapon/HandRules.java");

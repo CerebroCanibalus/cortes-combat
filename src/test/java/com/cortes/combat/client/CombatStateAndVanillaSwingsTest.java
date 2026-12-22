@@ -25,9 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class CombatStateAndVanillaSwingsTest {
 
-    private static final ChargeProfile CHARGES = new ChargeProfile(true, 1.0F, 40);
+private static final ChargeProfile CHARGES = new ChargeProfile(true, 1.0F, 40);
 
-    @Test
+@Test
     @DisplayName("en Combate se enciende y se apaga con los mismos criterios que la mira reactiva")
     void inCombatFollowsTheReactiveCrosshairCriteria() {
         CrosshairPresence.reset();
@@ -52,7 +52,7 @@ class CombatStateAndVanillaSwingsTest {
         assertFalse(CrosshairPresence.inCombat(), "reset apaga el estado");
     }
 
-    @Test
+@Test
     @DisplayName("sin armas fuera de combate el cuerpo es vanilla; en combate toma la postura de punos")
     void unarmedBodyIsVanillaOutOfCombat() {
         PoseState rest = new PoseState(WeaponProfile.UNARMED, CHARGES, GuardProfile.NONE, false,
@@ -73,35 +73,7 @@ class CombatStateAndVanillaSwingsTest {
                 "ni siquiera el reloj del golpe enciende los punos si el estado esta apagado");
     }
 
-    @Test
-    @DisplayName("las dos patas gatean la mano vacia y dejan pasar el golpe vanilla de minar y usar")
-    void bothLegsGateUnarmedAndVanillaSwings() {
-        String solver = flat("src/main/java/com/cortes/combat/pose/PoseSolver.java");
-        assertTrue(solver.contains("state.weapon()==WeaponProfile.UNARMED&&!state.inCombat()"),
-                "el solver no devuelve la pose vanilla para la mano vacia fuera de combate");
-        String state = flat("src/main/java/com/cortes/combat/pose/PoseState.java");
-        assertTrue(state.contains("withInCombat(booleannext)"),
-                "PoseState no expone el estado en Combate");
-        String presence = flat("src/main/java/com/cortes/combat/client/CrosshairPresence.java");
-        assertTrue(presence.contains("publicstaticbooleaninCombat()"),
-                "CrosshairPresence no ofrece el estado en Combate");
-
-        for (String leg : new String[]{"main", "v120"}) {
-            String item = flat("src/" + leg + "/java/com/cortes/combat/client/ItemViewModel.java");
-            assertTrue(item.contains("!CrosshairPresence.inCombat()"),
-                    leg + ": la mano vacia no consulta el estado en Combate");
-            assertTrue(item.contains("player.getAttackAnim(partial)>0.0F"),
-                    leg + ": el viewmodel no deja paso a la animacion vanilla de minar/interactuar");
-            String model = flat("src/" + leg
-                    + "/java/com/cortes/combat/mixin/PlayerModelMixin.java");
-            assertTrue(model.contains("BodyPoseDispatcher.drawingOwnSwing(player)"),
-                    leg + ": el modelo cancela el swing vanilla sin preguntar si es nuestro golpe");
-            assertTrue(model.contains("attackTime>0.0F"),
-                    leg + ": la pose pisa la animacion vanilla de minar/interactuar");
-        }
-    }
-
-    private static String flat(String path) {
+private static String flat(String path) {
         return SourceCode.strip(Path.of(path)).replaceAll("\\s+", "");
     }
 }

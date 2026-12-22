@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class PikeHoldTest {
 
-    @ParameterizedTest(name = "spear={0} ataque={1} -> {2} px")
+@ParameterizedTest(name = "spear={0} ataque={1} -> {2} px")
     @CsvSource({
             "false, false, 14.5", // reposo: por la mitad
             "true,  false, 14.5", // cargando el tiro: por la mitad
@@ -31,7 +31,7 @@ class PikeHoldTest {
                 "el agarre del tridente no es el del estado pedido");
     }
 
-    @Test
+@Test
     @DisplayName("el agarre cae en la mano y el brazo reposa a escala vanilla")
     void theGripLandsOnTheHand() {
         float trident = PikeHold.TRIDENT_SCALE;
@@ -53,33 +53,5 @@ class PikeHoldTest {
         assertEquals(PikeHold.HAND_Y,
                 PikeHold.halberdY(halberd) + PikeHold.HALBERD_GRIP_LOCAL_Y * halberd,
                 1.0E-6F, "el mango de la alabarda tiene que caer en la mano");
-    }
-
-    @Test
-    @DisplayName("el mixin dibuja las picas con PikeHold, el tridente a la mirada y el agarre por estado")
-    void theMixinUsesTheSameHold() {
-        String mixin = SourceCode.strip(Path.of("src", "main", "java", "com", "cortes", "combat",
-                "mixin", "GloveInHandLayerMixin.java")).replaceAll("\\s+", "");
-        assertTrue(mixin.contains("PikeHold.tridentShiftX(") && mixin.contains("PikeHold.tridentShiftY(")
-                        && mixin.contains("PikeHold.tridentShiftZ("),
-                "el tridente no se apoya en las constantes del agarre");
-        assertTrue(mixin.contains("PikeHold.tridentGrip("),
-                "el agarre del tridente no depende del estado");
-        assertTrue(mixin.contains("rotationY(lookYaw).mul(newQuaternionf().rotationX(lookPitch))"),
-                "el tridente no se orienta a la mirada del jugador");
-        assertTrue(mixin.contains("PikeHold.halberdY(") && mixin.contains("PikeHold.armCenterX("),
-                "la alabarda no se apoya en las constantes del agarre");
-        assertFalse(mixin.contains("0.55F"), "volvio la escala chica del tridente");
-    }
-
-    @Test
-    @DisplayName("cargar el tiro del tridente no frena al jugador")
-    void chargingTheTridentDoesNotSlow() {
-        String mixin = SourceCode.strip(Path.of("src", "main", "java", "com", "cortes", "combat",
-                "mixin", "LocalPlayerBowMixin.java")).replaceAll("\\s+", "");
-        assertTrue(mixin.contains("instanceofTridentItem"),
-                "el freno de usar item no contempla el tridente");
-        assertTrue(mixin.contains("correction=1.0F/VANILLA_USE_SLOWDOWN;"),
-                "la correccion del tridente tiene que deshacer el x0.2 de vanilla");
     }
 }

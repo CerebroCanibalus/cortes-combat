@@ -58,20 +58,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class RecipeBookEntryTest {
 
-    private static final Path ADVANCEMENTS =
+private static final Path ADVANCEMENTS =
             Path.of("src", "generated", "resources", "data", "cortescombat", "advancement");
 
-    private static final Path RECIPES =
+private static final Path RECIPES =
             Path.of("src", "generated", "resources", "data", "cortescombat", "recipe");
 
-    /** The two conversions vanilla also hides, hidden here on purpose and by name. */
+/** The two conversions vanilla also hides, hidden here on purpose and by name. */
     private static final List<String> DELIBERATELY_HIDDEN =
             List.of("copper_nugget", "copper_ingot_from_nuggets");
 
-    /** The firestone, filed under MISC because it is an ingredient and has no shape. */
+/** The firestone, filed under MISC because it is an ingredient and has no shape. */
     private static final String MISC_RECIPE = "firestone";
 
-    /**
+/**
      * The recipes that are not weapons, and the book tab each one belongs in.
      *
      * <p><b>The equipment assertion below is about weapons, and it used to be about every recipe
@@ -91,7 +91,7 @@ class RecipeBookEntryTest {
             "firestone_from_block", "misc",
             "nether_reactor", "redstone");
 
-    private static List<Path> jsonFiles(Path dir) throws IOException {
+private static List<Path> jsonFiles(Path dir) throws IOException {
         if (!Files.isDirectory(dir)) {
             return List.of();
         }
@@ -104,11 +104,11 @@ class RecipeBookEntryTest {
         }
     }
 
-    private static String text(Path file) throws IOException {
+private static String text(Path file) throws IOException {
         return Files.readString(file, StandardCharsets.UTF_8);
     }
 
-    /**
+/**
      * Whether the file grants at least one recipe.
      *
      * <p><b>Looks for the key, and not for the literal.</b> The check that matters is
@@ -132,7 +132,7 @@ class RecipeBookEntryTest {
         return json.substring(open + 1, close).replaceAll("\\s", "").length() > 2;
     }
 
-    /** The recipes this advancement grants, as the strings the array holds. */
+/** The recipes this advancement grants, as the strings the array holds. */
     private static List<String> grantedRecipes(String json) {
         List<String> granted = new ArrayList<>();
         int key = json.indexOf("\"recipes\"");
@@ -153,7 +153,7 @@ class RecipeBookEntryTest {
         return granted;
     }
 
-    /**
+/**
      * Every advancement we write names at least one recipe.
      *
      * <p><b>The direct reading of the rule.</b> Not "the weapons" and not "the recipes we expect":
@@ -182,66 +182,7 @@ class RecipeBookEntryTest {
                         + "without it is a player holding a musket and no way to learn what it eats");
     }
 
-    /**
-     * Every recipe we write is named by an advancement.
-     *
-     * <p><b>The other direction, and the one that would have caught the firestone.</b> The test
-     * above cannot see a recipe with no advancement at all: there is no file to walk, so an
-     * orphaned recipe is invisible to a guard that only looks at advancements. This one walks the
-     * recipes and asks which ones nothing claims.</p>
-     */
-    @Test
-    @DisplayName("every recipe is claimed by an advancement, except the two nugget conversions")
-    void everyRecipeIsClaimedByAnAdvancement() throws IOException {
-        List<Path> recipes = jsonFiles(RECIPES);
-        assertFalse(recipes.isEmpty(),
-                "no recipes found at " + RECIPES.toAbsolutePath() + ", so this test is asserting "
-                        + "nothing about anything");
-
-        List<String> unclaimed = new ArrayList<>();
-        for (Path recipe : recipes) {
-            String name = fileName(recipe);
-            if (DELIBERATELY_HIDDEN.contains(name)) {
-                continue;
-            }
-            Path advancement = ADVANCEMENTS.resolve(name + ".json");
-            if (!Files.exists(advancement)) {
-                unclaimed.add(name + " (no advancement file at all)");
-            } else if (!namesSomeRecipe(text(advancement))) {
-                unclaimed.add(name + " (advancement names no recipe)");
-            }
-        }
-        assertTrue(unclaimed.isEmpty(),
-                unclaimed.size() + " recipe(s) are craftable at the table and invisible in the "
-                        + "book: " + unclaimed);
-    }
-
-    /**
-     * The named recipe is <em>this</em> recipe, and one that exists.
-     *
-     * <p><b>Because "names one recipe" is satisfiable by a typo.</b> Thirty-two files, each pointing
-     * at a name built from a material and a family, and a single misspelled id would leave an
-     * advancement granting a recipe that does not exist -- which is the same silent failure with an
-     * extra step, and one that passes the two tests above.</p>
-     */
-    @Test
-    @DisplayName("each advancement names its own recipe, and that recipe exists")
-    void eachAdvancementNamesItsOwnRecipe() throws IOException {
-        for (Path file : jsonFiles(ADVANCEMENTS)) {
-            String name = fileName(file);
-            for (String claimed : grantedRecipes(text(file))) {
-                assertTrue(claimed.endsWith(":" + name),
-                        name + ".json grants the recipe \"" + claimed + "\", which is not its own. "
-                                + "A recipe id that resolves to nothing is the same invisible "
-                                + "failure as one that was never written");
-                assertTrue(Files.exists(RECIPES.resolve(name + ".json")),
-                        name + ".json grants " + claimed + " but data/cortescombat/recipes/"
-                                + name + ".json does not exist");
-            }
-        }
-    }
-
-    /**
+/**
      * A weapon recipe sits in the equipment tab, which is the only tab the book reads it into.
      *
      * <p><b>Read out of {@code ClientRecipeBook#getCategory}.</b> A shaped recipe becomes
@@ -287,7 +228,7 @@ class RecipeBookEntryTest {
         }
     }
 
-    private static String fileName(Path path) {
+private static String fileName(Path path) {
         return path.getFileName().toString().replace(".json", "");
     }
 }

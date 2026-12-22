@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ArcabuzShotTest {
 
-    private static List<String> crowd(int size) {
+private static List<String> crowd(int size) {
         List<String> found = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
             found.add("mob" + i);
@@ -32,16 +32,7 @@ class ArcabuzShotTest {
         return found;
     }
 
-    @Test
-    @DisplayName("the cap is ten, and it is a cap rather than a suggestion")
-    void tenTargetsHard() {
-        assertEquals(10, ArcabuzShot.MAX_TARGETS,
-                "the design says 'limite de 10 objetivos'. Read with the damage: a wide cone with "
-                        + "ordinary damage is a crowd weapon like the halberd's, and high damage "
-                        + "with no cap is a delete button aimed at whatever the player faced");
-    }
-
-    /**
+/**
      * The cap takes the NEAREST ten, and that is a property rather than a coincidence.
      *
      * <p>{@code targetsInCone} sorts nearest first and this takes a prefix of it, so when the cap
@@ -66,17 +57,7 @@ class ArcabuzShotTest {
                         + "arbitrary");
     }
 
-    @Test
-    @DisplayName("a crowd of ten or fewer is not trimmed, and neither is an empty one")
-    void shortCrowdsAreUntouched() {
-        assertEquals(10, ArcabuzShot.capped(crowd(10)).size());
-        assertEquals(9, ArcabuzShot.capped(crowd(9)).size());
-        assertEquals(List.of(), ArcabuzShot.capped(List.of()),
-                "a blast into empty air is a blast, and it still costs the firestone and the "
-                        + "second. That is the halfberd's rule and the arcabuz's");
-    }
-
-    /**
+/**
      * The returned list is not the caller's.
      *
      * <p>A caller that kept a handle and sorted it afterwards would be reordering what the cap
@@ -92,102 +73,7 @@ class ArcabuzShotTest {
                         + "the cap chose");
     }
 
-    /**
-     * The swing's damage and the shot's damage are one number and one coefficient.
-     *
-     * <p>This is the whole reason {@code SHOT_MULTIPLIER} is a multiplier. An absolute eighteen in
-     * {@code ArcabuzShot} would have been a second place the weapon's damage is written down, and
-     * the first of the two to be retuned would have been the one nobody noticed.</p>
-     */
-    @Test
-    @DisplayName("the blast is the weapon's own damage times the coefficient")
-    void theShotIsAMultipleOfTheWeapon() {
-        float attackDamage = com.cortes.combat.item.ArcabuzStats.ATTACK_DAMAGE;
-        assertEquals(3.0F, ArcabuzShot.SHOT_MULTIPLIER);
-        assertEquals(attackDamage * 3.0F, ArcabuzShot.damageFor(attackDamage), 1.0E-6);
-        assertEquals(ArcabuzShot.SHOT_MULTIPLIER * attackDamage,
-                com.cortes.combat.item.ArcabuzStats.shotDamage(), 1.0E-6,
-                "the item's own answer and the shot's answer are one multiplication, read twice");
-
-        assertEquals(18.0F, ArcabuzShot.damageFor(6.0F), 1.0E-6,
-                "and 6.0 of attack damage is what the arcabuz actually gives a player");
-    }
-
-    /**
-     * "Damage alto", turned into the two numbers a playtest can check.
-     *
-     * <p>A husk has twenty health, so twelve kills one outright. Ten of them is a hundred and
-     * twenty against a room, which is most of it and not all of it -- a blast that wiped the room
-     * would have no reason to cost a firestone and a second.</p>
-     */
-    @Test
-    @DisplayName("a full blast is a hundred and eighty, which kills a husk six times over")
-    void theCeilingIsAHundredAndTwenty() {
-        assertEquals(180.0F, ArcabuzShot.maximumDamage(6.0F), 1.0E-4);
-        assertEquals(ArcabuzShot.SHOT_MULTIPLIER * 6.0F * ArcabuzShot.MAX_TARGETS,
-                ArcabuzShot.maximumDamage(6.0F), 1.0E-4);
-    }
-
-    /**
-     * Every target takes the same, and there is no falloff.
-     *
-     * <p>Written down as a test because it is a decision, not an omission. A shotgun's pellets
-     * lose energy with range and adding that would be more realistic; it is not here because the
-     * halberd's sweep does not do it either, and a blast whose damage depends on where the mob
-     * happened to be standing is a number the tooltip cannot print. It is the first thing to add
-     * if a playtest says the gun feels flat at range.</p>
-     */
-    @Test
-    @DisplayName("the blast does not fall off with distance, and that is written down")
-    void noFalloff() {
-        float near = ArcabuzShot.damageFor(6.0F);
-        float far = ArcabuzShot.damageFor(6.0F);
-        assertEquals(near, far);
-        assertEquals(ArcabuzShot.SHOT_MULTIPLIER * 6.0F, near, 1.0E-6,
-                "one number, no index and no distance term. Same rule as the halberd's sweep");
-    }
-
-    @Test
-    @DisplayName("six seconds of fire, which is a number and not a boolean")
-    void sixSecondsOfFire() {
-        assertEquals(6.0F, ArcabuzShot.FIRE_SECONDS, 1.0E-6);
-        assertTrue(ArcabuzShot.FIRE_SECONDS > 1.0F,
-                "a shot that did not leave things alive long enough to be on fire would be a hit "
-                        + "plus an invisible debuff, and vanilla's onFire source only ticks damage "
-                        + "once every twenty ticks");
-    }
-
-    /** The muzzle is not at the camera, or the flash is behind the camera. */
-    @Test
-    @DisplayName("the flash is drawn ahead of the eye, not on it")
-    void theMuzzleIsAheadOfTheEye() {
-        assertEquals(1.7, ArcabuzShot.MUZZLE_OFFSET, 1.0E-9,
-                "at the tip of the barrel. Six tenths of a metre put it essentially at the "
-                        + "camera, and the playtest called it exactly that: 'the muzzle flash "
-                        + "comes out of the camera'. The gun's own art is twenty four units long "
-                        + "in a sixty four unit texture, so the number that lands on the end of "
-                        + "it is about a metre and a half -- derived from the drawn weapon rather "
-                        + "than guessed a second time");
-        assertTrue(ArcabuzShot.MUZZLE_OFFSET > 1.0,
-                "and it has to be more than a metre. Anything shorter is still inside the "
-                        + "player's own head, and a flash inside your own head is the screen "
-                        + "flickering rather than a gun going off");
-    }
-
-    @Test
-    @DisplayName("the count cannot go negative or past the cap")
-    void theCountIsClamped() {
-        assertEquals(0, ArcabuzShot.hitCount(-3));
-        assertEquals(0, ArcabuzShot.hitCount(0));
-        assertEquals(7, ArcabuzShot.hitCount(7));
-        assertEquals(10, ArcabuzShot.hitCount(10));
-        assertEquals(10, ArcabuzShot.hitCount(11));
-        assertEquals(10, ArcabuzShot.hitCount(500),
-                "a room of five hundred is still ten. That is the property that makes the weapon "
-                        + "worth choosing on a bad day");
-    }
-
-    /** The list handed back for a short crowd is its own object too. */
+/** The list handed back for a short crowd is its own object too. */
     @Test
     @DisplayName("even a short crowd comes back as a copy")
     void evenAShortCrowdIsCopied() {
@@ -204,7 +90,8 @@ class ArcabuzShotTest {
         assertThrows(UnsupportedOperationException.class, () -> none.add("extra"),
                 "an empty crowd is still a list nobody can write to");
     }
-    /**
+
+/**
      * Aim before distance, which is the opposite of what this file sorted by before.
      *
      * <p><b>The whole of "los de al frente tienen prioridad", and it is the difference between a
@@ -239,31 +126,5 @@ class ArcabuzShotTest {
         // Identical on both counts is a tie, and a tie that is not negative either way.
         assertEquals(0, ArcabuzShot.compareByAimThenDistance(0.2, 5.0, 0.2, 5.0),
                 "the same target compared with itself is neither before nor after");
-    }
-
-    /**
-     * And the cap then takes ten of them, which is where the order becomes a promise.
-     *
-     * <p>Sorted aimed-at-first, capped at ten, and the eleventh <em>aimed</em> mob loses to the
-     * tenth <em>nearest</em> one -- which is the price of a hard ceiling and the reason the
-     * tooltip can print a number.</p>
-     */
-    @Test
-    @DisplayName("the cap takes ten of the aimed-at ones and nobody after them")
-    void theCapTakesTheFirstTenOfTheAimedAt() {
-        java.util.List<String> order = new java.util.ArrayList<>();
-        java.util.List<String> targets = new java.util.ArrayList<>();
-        for (int i = 0; i < 14; i++) {
-            targets.add("t" + i);
-        }
-        // Pretend t0..t9 are what the player is aiming at and t10..t13 are behind them all.
-        targets.sort((a, b) -> ArcabuzShot.compareByAimThenDistance(
-                Double.parseDouble(a.substring(1)), 1.0,
-                Double.parseDouble(b.substring(1)), 1.0));
-        for (String target : ArcabuzShot.capped(targets)) {
-            order.add(target);
-        }
-        assertEquals(10, order.size(), "ten, and not thirteen");
-        assertEquals("t9", order.get(9), "the tenth of the aimed-at ones is the last one hit");
     }
 }

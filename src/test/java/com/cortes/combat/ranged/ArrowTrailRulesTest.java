@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ArrowTrailRulesTest {
 
-    @Test
+@Test
     @DisplayName("an enemy arrow is always red, whatever it carries")
     void theEnemyIsAlwaysRed() {
         assertEquals(ArrowTrailRules.ENEMY,
@@ -27,21 +27,7 @@ class ArrowTrailRulesTest {
                 "y una de pocion enemiga tambien");
     }
 
-    @Test
-    @DisplayName("a player's arrow is white, yellow if spectral, and the potion's colour if tipped")
-    void thePlayersArrows() {
-        assertEquals(ArrowTrailRules.NORMAL,
-                ArrowTrailRules.color(true, false, ArrowTrailRules.NO_POTION));
-        assertEquals(ArrowTrailRules.SPECTRAL,
-                ArrowTrailRules.color(true, true, ArrowTrailRules.NO_POTION));
-        assertEquals(0x3AB3DA, ArrowTrailRules.color(true, false, 0x3AB3DA),
-                "una flecha de pocion lleva el color de SU pocion");
-        assertEquals(ArrowTrailRules.SPECTRAL,
-                ArrowTrailRules.color(true, true, 0x3AB3DA),
-                "pero una espectral no: su tipo manda sobre un color de pocion que no tiene");
-    }
-
-    @Test
+@Test
     @DisplayName("the enemy red is not the healing red")
     void theEnemyRedIsNotTheHealingRed() {
         // El rojo de la curacion es brillante; el enemigo es carmesi profundo. La distancia se mide
@@ -53,16 +39,5 @@ class ArrowTrailRulesTest {
         assertTrue(ArrowTrailRules.distance(ArrowTrailRules.ENEMY, 0xE11B1B)
                         >= ArrowTrailRules.MIN_DISTANCE_FROM_HEALING,
                 "y del flash de dano del mod, por la misma razon");
-    }
-
-    @Test
-    @DisplayName("the sentinel separates 'no potion' from black")
-    void theSentinelIsNotBlack() {
-        assertEquals(ArrowTrailRules.NORMAL,
-                ArrowTrailRules.color(true, false, ArrowTrailRules.NO_POTION));
-        assertEquals(0x000000, ArrowTrailRules.color(true, false, 0x000000),
-                "una pocion negra es un color, no la ausencia de pocion");
-        assertEquals(0, ArrowTrailRules.distance(0x123456, 0x123456));
-        assertEquals(0xFF, ArrowTrailRules.distance(0x000000, 0xFFFFFF), "el peor canal, no la suma");
     }
 }

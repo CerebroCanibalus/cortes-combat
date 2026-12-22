@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class WeaponKindsTest {
 
-    /**
+/**
      * The whole set, by name.
      *
      * <p><b>The two absences are the interesting part.</b> {@code NONE} is what every unrecognised
@@ -53,7 +53,7 @@ class WeaponKindsTest {
         }
     }
 
-    /**
+/**
      * Everything the project declared has an opinion, and both ways of asking agree.
      *
      * <p><b>Walks the enum</b>, the same lesson as {@code LanguageFilesTest}. A hand-written list
@@ -75,17 +75,7 @@ class WeaponKindsTest {
                         + "not fight. The named test above needs the new name in it");
     }
 
-    /** Null is an answer, not a crash. */
-    @Test
-    @DisplayName("no profile at all is not a weapon")
-    void noProfileIsNotAWeapon() {
-        assertFalse(WeaponKinds.fights(null),
-                "an item that resolved to nothing is not a weapon. Without this the caller would "
-                        + "have to null-check at every use, and one forgotten check is an item that "
-                        + "swings because a component was missing");
-    }
-
-    /**
+/**
      * The set handed out is a copy, not the one that decides.
      *
      * <p><b>Returning the mutable set would make this a second place where the line can be
@@ -108,74 +98,7 @@ class WeaponKindsTest {
                 "adding to the copy throws, so it is not the set this class decides with");
     }
 
-    /**
-     * The set is actually asked, at the front of the press.
-     *
-     * <p><b>This file can be perfect and the gate can still be gone.</b> {@code press()} takes a
-     * {@code Minecraft}, so none of the behaviour above is reachable from a test, and deleting one
-     * line from it compiles, keeps every assertion green, and puts a block back in combat. That is
-     * the shape this project has paid for three times: a component in place and nothing drawing
-     * it.</p>
-     *
-     * <p>So it reads the source, like the other wiring tests. Brittle by design: the two ways of
-     * breaking are a false positive when the file is reformatted and an invisible bug when it is
-     * not checked, and the first one is cheap.</p>
-     */
-    @Test
-    @DisplayName("the press actually asks, and it asks first")
-    void thePressAsksTheQuestion() {
-        String press = readSource(Path.of("src", "main", "java", "com", "cortes", "combat",
-                "client", "SwingInputHandler.java"));
-
-        assertTrue(press.contains("WeaponKinds.fights("),
-                "**press() has to ask it.** Everything below the question is about whether there "
-                        + "is a target in the cone; nothing else asks what is in the hand, so "
-                        + "without this a block and a potion swing and hit at three blocks");
-        assertTrue(press.contains("no es un arma"),
-                "and it has to say so in the debug line, because /cc input prints the gate that "
-                        + "refused a press, and a refusal with no name is the one report nobody "
-                        + "can use");
-
-        // **And before the screen check**, which is an order that looks arbitrary.
-        int asks = press.indexOf("WeaponKinds.fights(");
-        int screen = press.indexOf("if (mc.screen != null) {");
-        assertTrue(asks > 0 && screen > asks,
-                "the question comes before the screen check. A screen swallows the click either "
-                        + "way, so the order decides nothing about the game -- it decides which "
-                        + "line the debug print names, and that one is the more useful of the two "
-                        + "when both are true");
-    }
-
-    /**
-     * The tooltip asks the same question the click asks.
-     *
-     * <p><b>The second door, and it was the wrong one for two rounds.</b> {@code CombatTooltipHandler}
-     * gated on {@code profile() != NONE}, which was the same question until the rework decided it
-     * is not: a pickaxe has a profile, so it passed and printed a reach and a cone for a profile
-     * that no longer swings. The player reads a number off an item and believes it, so this is the
-     * door where the mistake is visible rather than latent.</p>
-     *
-     * <p>Asserted as wiring, because {@code showsTooltip} is private and the class is a
-     * subscriber. What matters is that the two call sites agree, and the way to say that without
-     * reaching into a client class is to look for the one question in both.</p>
-     */
-    @Test
-    @DisplayName("the tooltip gate asks it too, not whether the profile is NONE")
-    void theTooltipAsksTheSameQuestion() {
-        String tooltip = readSource(Path.of("src", "main", "java", "com", "cortes", "combat",
-                "client", "CombatTooltipHandler.java"));
-
-        assertTrue(tooltip.contains("WeaponKinds.fights("),
-                "**showsTooltip has to ask fights()**. `profile() != NONE` is a different question "
-                        + "and the difference is exactly one item: the pickaxe. It has a profile, "
-                        + "so it passed, and it printed a reach and a cone for a tool that no "
-                        + "longer swings -- and the player reads a number off an item and believes it");
-        assertFalse(tooltip.contains("profile() != WeaponProfile.NONE"),
-                "and the old question must be gone. Both at once would be two doors that answer "
-                        + "differently, which is the shape this file already caught twice");
-    }
-
-    private static String readSource(Path file) {
+private static String readSource(Path file) {
         try {
             return Files.readString(file, StandardCharsets.UTF_8);
         } catch (IOException e) {

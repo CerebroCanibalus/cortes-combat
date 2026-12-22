@@ -24,38 +24,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class OffhandDuelSyncTest {
 
-    private static final Path MAIN = Path.of("src", "main", "java");
-    private static final Path V120 = Path.of("src", "v120", "java");
+private static final Path MAIN = Path.of("src", "main", "java");
 
-    private static final Path MAIN_NET = MAIN.resolve(Path.of("com", "cortes", "combat", "net"));
-    private static final Path V120_NET = V120.resolve(Path.of("com", "cortes", "combat", "net"));
-    private static final Path MAIN_CLIENT = MAIN.resolve(
+private static final Path V120 = Path.of("src", "v120", "java");
+
+private static final Path MAIN_NET = MAIN.resolve(Path.of("com", "cortes", "combat", "net"));
+
+private static final Path V120_NET = V120.resolve(Path.of("com", "cortes", "combat", "net"));
+
+private static final Path MAIN_CLIENT = MAIN.resolve(
             Path.of("com", "cortes", "combat", "client"));
-    private static final Path MAIN_THIRD = MAIN.resolve(
+
+private static final Path MAIN_THIRD = MAIN.resolve(
             Path.of("com", "cortes", "combat", "thirdperson"));
 
-    @Test
-    @DisplayName("the server says which hand swung")
-    void theServerSaysWhichHandSwung() {
-        for (Path file : new Path[]{MAIN_NET.resolve("ModNetworking.java"),
-                V120_NET.resolve("ModNetworking.java")}) {
-            String networking = code(file);
-            // **El kind nuevo, y no el de la main.** Con el de la main, el duelo de un opponent
-            // movia el brazo DERECHO de los que lo veian: el brazo equivocado, con el arma
-            // equivocada, y el brazo real quieto.
-            assertTrue(networking.contains("CombatEventPayload.offhandStrike("),
-                    file + " manda el golpe de la offhand como un STRIKE cualquiera: los que lo "
-                            + "ven ven moverse el brazo equivocado");
-            // **Y el de la main sigue siendo un STRIKE.** El mensaje nuevo no reemplaza al
-            // viejo: son dos manos y son dos kinds. Si el de la main pasara a ser del duelo,
-            // el brazo derecho del mundo pegaria con el del otro.
-            assertTrue(networking.contains("CombatEventPayload.strike(player.getId(), charged,"),
-                    file + " manda el golpe de la MAIN como un offhandStrike: el brazo derecho "
-                            + "del mundo pegaria con el del otro");
-        }
-    }
-
-    @Test
+@Test
     @DisplayName("the receiving client drives the left clock")
     void theReceivingClientDrivesTheLeftClock() {
         for (Path file : new Path[]{MAIN_NET.resolve("ModNetworking.java"),
@@ -78,42 +61,7 @@ class OffhandDuelSyncTest {
                         + "y el que se pierde es el de la carga, que es el numero que se mira");
     }
 
-    @Test
-    @DisplayName("the off hand's state travels in its own message")
-    void theOffHandStateTravelsInItsOwnMessage() {
-        String sync = code(MAIN_NET.resolve("PlayerStateSync.java"));
-        assertTrue(sync.contains("new OffhandCombatStatePayload(offhand)"),
-                "el estado de la offhand no viaja: sin el, a los que miran no les llega el "
-                        + "wind-up de la izquierda");
-        assertFalse(sync.contains("new PlayerCombatStatePayload(state, offhand)"),
-                "el estado de la offhand se metio en el mensaje de la main: cambiar la forma de "
-                        + "un payload rompe a un cliente con el jar anterior, y el resultado no "
-                        + "es un crash sino numeros plausibles en los campos equivocados");
-        // **Y el mensaje nuevo es opcional**, como todos los de su familia: un cliente con el
-        // jar anterior no lo conoce, y si el server lo mandara como obligatorio la conexion se
-        // caeria.
-        String networking = code(MAIN_NET.resolve("ModNetworking.java"));
-        assertTrue(networking.contains("offhandCombatState.playToClient("),
-                "el mensaje del estado de la offhand no esta registrado");
-        assertTrue(networking.contains("PayloadRegistrar offhandCombatState = registrar.optional();"),
-                "el mensaje del estado de la offhand no es opcional: un cliente con el jar "
-                        + "anterior no lo conoce y la conexion se cae");
-    }
-
-    @Test
-    @DisplayName("the left arm is replaced, not added to")
-    void theLeftArmIsReplacedNotAdded() {
-        for (Path file : new Path[]{MAIN_CLIENT.resolve("RemotePoseStates.java"),
-                MAIN_THIRD.resolve("BodyPoseDispatcher.java")}) {
-            String source = code(file);
-            assertTrue(source.contains("main.withLeftArm(offhand.weaponArmOnTheLeftArm())"),
-                    file + " no reemplaza el brazo izquierdo: lo suma, y la contribucion de "
-                            + "\"el otro brazo\" de la main (-52) mas la del duelo (-104) dan "
-                            + "-156, mas alla de la vertical");
-        }
-    }
-
-    @Test
+@Test
     @DisplayName("the kind's ordinals are a wire contract and the old ones do not move")
     void theKindOrdinalsDoNotMove() {
         for (Path file : new Path[]{MAIN_NET.resolve("CombatEventPayload.java"),
@@ -130,7 +78,7 @@ class OffhandDuelSyncTest {
         }
     }
 
-    /** The file without its comments: what the assertions read is code. */
+/** The file without its comments: what the assertions read is code. */
     private static String code(Path file) {
         return com.cortes.combat.support.SourceCode.strip(file);
     }

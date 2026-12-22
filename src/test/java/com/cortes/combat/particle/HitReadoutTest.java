@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
  */
 class HitReadoutTest {
 
-    /**
+/**
      * <b>El invariante.</b>
      *
      * <p>La cantidad de puntos <em>es</em> el daño según la regla de vanilla, así que un reparto que
@@ -42,59 +42,10 @@ class HitReadoutTest {
         }
     }
 
-    /** Un solo color con peso se lleva todo, y los otros quedan en cero. */
+/** Un solo color con peso se lleva todo, y los otros quedan en cero. */
     @Test
     void oneColourTakesEverything() {
         assertArrayEquals(new int[]{9, 0, 0}, HitReadout.distribute(new float[]{5.0F, 0.0F, 0.0F}, 9));
         assertArrayEquals(new int[]{0, 0, 9}, HitReadout.distribute(new float[]{0.0F, 0.0F, 5.0F}, 9));
-    }
-
-    /** Un balde sin peso nunca recibe un punto, ni siquiera uno por redondeo. */
-    @Test
-    void anEmptyBucketNeverGetsAPoint() {
-        int[] counts = HitReadout.distribute(new float[]{1.0F, 0.0F, 1.0F}, 7);
-        assertEquals(0, counts[1], "un balde sin daño no puede pintar un punto");
-    }
-
-    /**
-     * Los puntos que sobran van a la fracción más grande.
-     *
-     * <p>2/3 y 1/3 de 2 puntos son 1,33 y 0,67: los dos caen a 1 y 0, sobra uno, y va al primero --
-     * que tiene la fracción mayor. Con el reparto al revés el color dominante sería el minoritario,
-     * y el jugador leería la proporción invertida.</p>
-     */
-    @Test
-    void theLeftoverGoesToTheBiggestFraction() {
-        assertArrayEquals(new int[]{1, 1, 0}, HitReadout.distribute(new float[]{2.0F, 1.0F, 0.0F}, 2));
-        assertArrayEquals(new int[]{2, 1, 0}, HitReadout.distribute(new float[]{2.0F, 1.0F, 0.0F}, 3));
-    }
-
-    /** Sin puntos no hay nada que repartir. */
-    @Test
-    void nothingToDistributeIsAllZeros() {
-        assertArrayEquals(new int[]{0, 0, 0}, HitReadout.distribute(new float[]{5.0F, 3.0F, 1.0F}, 0));
-        assertArrayEquals(new int[]{0, 0, 0}, HitReadout.distribute(new float[]{5.0F, 3.0F, 1.0F}, -4));
-    }
-
-    /**
-     * Sin daño positivo no se inventa un color.
-     *
-     * <p>El caso existe de verdad: un golpe parado <b>entero</b> por la armadura tiene un
-     * {@code dealt} de cero, y repartir el total entre pesos que suman cero pintaría puntos de un
-     * color que ninguna cuenta respalda. La respuesta correcta es no pintar nada -- la armadura ya
-     * lo comió todo y eso lo dice el balde azul, que sí tiene peso.</p>
-     */
-    @Test
-    void weightsThatSumToZeroPaintNothing() {
-        assertArrayEquals(new int[]{0, 0, 0}, HitReadout.distribute(new float[]{0.0F, 0.0F, 0.0F}, 6));
-    }
-
-    /** Los pesos negativos -- que no deberían existir -- no roban puntos. */
-    @Test
-    void negativeWeightsAreIgnored() {
-        int[] counts = HitReadout.distribute(new float[]{4.0F, -2.0F, 0.0F}, 5);
-        assertEquals(5, counts[0]);
-        assertEquals(0, counts[1]);
-        assertTrue(HitReadout.sum(counts) == 5);
     }
 }

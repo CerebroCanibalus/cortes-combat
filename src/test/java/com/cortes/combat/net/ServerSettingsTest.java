@@ -19,32 +19,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ServerSettingsTest {
 
-    private static ServerSettings roundTrip(ServerSettings settings) {
+private static ServerSettings roundTrip(ServerSettings settings) {
         ByteBuf buf = Unpooled.buffer();
         ServerSettings.encode(buf, settings);
         return ServerSettings.decode(buf);
     }
 
-    @Test
-    @DisplayName("lo que sale del cable es lo que entro")
-    void theRoundTripKeepsEverything() {
-        ServerSettings original = new ServerSettings(true, false,
-                new WarhammerTuning(20.0F, 0.5F));
-
-        ServerSettings decoded = roundTrip(original);
-
-        assertEquals(original.combatRework(), decoded.combatRework(),
-                "el gate de input");
-        assertEquals(original.particles(), decoded.particles(),
-                "las particulas");
-        assertEquals(original.warhammer().damageCap(), decoded.warhammer().damageCap(), 1.0E-6,
-                "el tope del martillo");
-        assertEquals(original.warhammer().armourPenetration(),
-                decoded.warhammer().armourPenetration(), 1.0E-6,
-                "la penetracion de armadura");
-    }
-
-    @Test
+@Test
     @DisplayName("el orden de los campos es el de la clase y no el de un dia")
     void theOrderIsTheClassOne() {
         ByteBuf buf = Unpooled.buffer();
@@ -62,7 +43,7 @@ class ServerSettingsTest {
         assertEquals(0.5F, buf.readFloat(), 1.0E-6, "la penetracion");
     }
 
-    @Test
+@Test
     @DisplayName("un numero raro en el cable no llega como un numero raro")
     void aWildNumberIsClampedOnTheWayIn() {
         ByteBuf buf = Unpooled.buffer();

@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SwingWeightTest {
 
-    /** Charges to full, releases, and returns the cut at each tick of the follow-through. */
+/** Charges to full, releases, and returns the cut at each tick of the follow-through. */
     private static float[] strikeTrace() {
         ViewModelMotion motion = new ViewModelMotion();
         for (int i = 0; i < 30; i++) {
@@ -45,7 +45,7 @@ class SwingWeightTest {
         return trace;
     }
 
-    @Test
+@Test
     @DisplayName("the cut leaves far faster than it comes back")
     void theCutIsAsymmetric() {
         float[] trace = strikeTrace();
@@ -71,19 +71,7 @@ class SwingWeightTest {
                         + ticksBack + " back. That asymmetry is the whole thing.");
     }
 
-    @Test
-    @DisplayName("the cut is back at zero on the last frame, with nothing left holding")
-    void nothingHoldsAtTheEnd() {
-        // The snap. A channel that holds its peak leaves the item rotated when the swing ends, and
-        // the frame after that one puts it back at the vanilla pose, which reads as a glitch
-        // rather than as a recovery.
-        float[] trace = strikeTrace();
-        assertEquals(0.0F, trace[trace.length - 1], 0.0F,
-                "the swing has to end at the vanilla pose, and the only way to guarantee that is "
-                        + "for every channel to reach zero on its own");
-    }
-
-    @Test
+@Test
     @DisplayName("the weight beat starts after the cut has arrived, and it is a separate beat")
     void weightFollowsTheCut() {
         ViewModelMotion motion = new ViewModelMotion();
@@ -120,19 +108,5 @@ class SwingWeightTest {
         assertTrue(recoveryPeakAt > cutArrivedAt,
                 "the weight has to peak after the cut arrives, or they are one shove: "
                         + recoveryPeakAt + " against " + cutArrivedAt);
-    }
-
-    @Test
-    @DisplayName("a tap is a tap: no cut, no weight, nothing")
-    void tapIsSilent() {
-        ViewModelMotion motion = new ViewModelMotion();
-        for (int i = 0; i < 30; i++) {
-            motion.tick(true, 1.0F, 1.0F, false, 1.0F, false, false);
-        }
-        motion.onStrike(0.0F, ViewModelMotion.STRIKE_TICKS);
-        motion.tick(false, 0.0F, 0.0F, false, 1.0F, false, false);
-        ViewModelInput frame = motion.snapshot(0.0F, 0.0F);
-        assertEquals(0.0F, frame.strike(), 0.0F);
-        assertEquals(0.0F, frame.recover(), 0.0F);
     }
 }

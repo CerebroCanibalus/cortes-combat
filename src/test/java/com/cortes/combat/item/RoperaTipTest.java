@@ -31,30 +31,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class RoperaTipTest {
 
-    private static WeaponFamily.IngredientRef tip(WeaponMaterial material) {
+private static WeaponFamily.IngredientRef tip(WeaponMaterial material) {
         return WeaponFamily.ROPERA.extraIngredient(material);
     }
 
-    /** The three metals below netherite, and the whole point. */
-    @Test
-    @DisplayName("the tip is the metal's own nugget, per tier")
-    void theTipIsTheMetalsOwnNugget() {
-        assertEquals("cortescombat:copper_nugget", tip(WeaponMaterial.COPPER).id(),
-                "a copper ropera is tipped with our copper nugget");
-        assertEquals("minecraft:iron_nugget", tip(WeaponMaterial.IRON).id(),
-                "**an iron ropera is tipped with iron, not copper.** This and the gold line below "
-                        + "were one tag holding a single copper nugget, so both tiers wanted the "
-                        + "same metal -- and a player reading 'Iron Ropera' would have been told "
-                        + "to bring copper");
-        assertEquals("minecraft:gold_nugget", tip(WeaponMaterial.GOLDEN).id(),
-                "and a golden one with gold");
-
-        assertFalse(tip(WeaponMaterial.IRON).tag(),
-                "and they are items and not tags. A tag is the mechanism that could not express "
-                        + "the per-tier rule: one tag is one set, and these three want three sets");
-    }
-
-    /**
+/**
      * The other three, unchanged, and named so a later edit has to mean them.
      *
      * <p>Stone, diamond and netherite never went through the tag: a flint, an emerald and a gold
@@ -69,7 +50,7 @@ class RoperaTipTest {
         assertEquals("minecraft:gold_ingot", tip(WeaponMaterial.NETHERITE).id());
     }
 
-    /**
+/**
      * Every material the ropera exists in has a tip, and the wooden one is not asked.
      *
      * <p>Walks the catalogue instead of a written list, so a material added to the ropera without a

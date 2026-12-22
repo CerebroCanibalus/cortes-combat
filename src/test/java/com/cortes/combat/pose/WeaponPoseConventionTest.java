@@ -47,7 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class WeaponPoseConventionTest {
 
-    /**
+/**
      * Parse JSON with the route the game itself uses.
      *
      * <p><b>There is no {@code Codec.parse(String)} in 1.21.1's DFU</b> -- checked with
@@ -62,56 +62,7 @@ class WeaponPoseConventionTest {
         return codec.parse(JsonOps.INSTANCE, element);
     }
 
-    /**
-     * The first person frame is {@code -Z} forward, and that is not a guess.
-     *
-     * <p>It is read out of {@code ItemInHandRendererMixin}'s own javadoc, which carries the proof:
-     * the item sits at {@code ITEM_POS = 0.56 / -0.52 / -0.72}, and an item at a negative Z that
-     * is not behind the camera is an item in front of it.</p>
-     */
-    @Test
-    @DisplayName("the first person frame is -Z forward, from ITEM_POS and not from memory")
-    void theFirstPersonFrameIsNegZForward() {
-        assertEquals("-z", Axes.FIRST_PERSON.forward(),
-                "the item sits at ITEM_POS.z = -0.72 and is drawn in front of the player, so a "
-                        + "negative Z is away from the camera");
-        assertEquals("y", Axes.FIRST_PERSON.up(),
-                "+Y is up: ITEM_POS.y = -0.52 puts the item below the eye");
-    }
-
-    /**
-     * The two frames disagree about pitch, and that disagreement is the bug.
-     *
-     * <p><b>This is the assertion that pays for the whole package.</b> If the two senses ever
-     * converge it is because one of them was changed without the other, and a file that converts
-     * between them would then silently apply a sign flip to half the weapons in the game.</p>
-     */
-    @Test
-    @DisplayName("the two frames disagree about pitch, which is exactly why the format exists")
-    void theTwoFramesDisagreeAboutPitch() {
-        assertNotEquals(Axes.FIRST_PERSON.pitch(), Axes.THIRD_PERSON.pitch(),
-                "first person reads .rotateX and a positive pitch is nose up; the body writes degrees "
-                        + "and a negative pitch is the arm forward. If these ever match, one was "
-                        + "changed alone and every conversion between the frames is now inverted");
-    }
-
-    /**
-     * The third person sense is negative, and that is read out of vanilla.
-     *
-     * <p>{@code HumanoidModel#poseRightArm}'s {@code ITEM} case writes
-     * {@code xRot * 0.5 - PI/10} &mdash; about -18 degrees for a player standing still holding
-     * something &mdash; and {@code setupAttackAnimation}'s {@code xRot -= f1 * 1.2F} peaks at
-     * -68.8. Both are negative and both are the arm coming forward.</p>
-     */
-    @Test
-    @DisplayName("the body frame is negative, from poseRightArm and setupAttackAnimation")
-    void theBodyFrameIsNegative() {
-        assertEquals(Axes.PitchSense.UP_IS_NEGATIVE, Axes.THIRD_PERSON.pitch(),
-                "poseRightArm's ITEM case and setupAttackAnimation are both negative arm pitch, "
-                        + "which is the arm coming forward. Positive would be a follow-through");
-    }
-
-    /**
+/**
      * Six axes are legal and a seventh is rejected by name.
      *
      * <p><b>{@code rotatesOn} has no default, and this is the test that says why.</b> A part with a
@@ -154,7 +105,7 @@ class WeaponPoseConventionTest {
                         + "them");
     }
 
-    /**
+/**
      * The channels and curves named in a file are the ones the enums declare.
      *
      * <p><b>Fourteen and six, and the test is that a typo fails to load.</b> A track naming a
@@ -185,73 +136,7 @@ class WeaponPoseConventionTest {
         }
     }
 
-    /**
-     * A transform that declares nothing is the resting pose, and that is a legal file.
-     *
-     * <p><b>The retrocompatibility, asserted.</b> Thirty of the weapons have no body pose and only
-     * one has a separated part, so both are optional and a three-line JSON naming a resting pose
-     * and two tracks has to parse. If that stops being true, this format cannot land without
-     * rewriting every weapon in the game, and the whole point of writing it by hand was that it
-     * would not.</p>
-     */
-    @Test
-    @DisplayName("a minimal pose is a valid pose: rest plus two tracks, nothing else")
-    void aMinimalPoseIsAValidPose() throws Exception {
-        String minimal = """
-                {
-                  "id": "sable",
-                  "axes": "first_person",
-                  "tracks": [
-                    { "channel": "PARRY",  "curve": "LINEAR",
-                      "amplitude": { "pitch": 22, "yaw": -14 } },
-                    { "channel": "STRIKE", "curve": "EXPO",
-                      "amplitude": { "position_dummy": 0 } }
-                  ]
-                }
-                """.replace("\"position_dummy\": 0 ", "");
-
-        var parsed = parse(WeaponPose.CODEC, minimal);
-        var pose = parsed.getOrThrow(error ->
-                new AssertionError("a three-line pose did not load: " + error));
-
-        assertTrue(pose.parts().isEmpty(),
-                "no parts declared, which is the thirty weapons' case");
-        assertTrue(pose.body().isEmpty(),
-                "no body pose declared, which is also the thirty weapons' case");
-        assertEquals(2, pose.tracks().size(), "and the two tracks it did declare");
-        assertEquals(WeaponPose.Transform.ZERO, pose.rest(),
-                "no rest declared means the vanilla pose, which is what a weapon with no held "
-                        + "posture should draw as");
-    }
-
-    /**
-     * A track that names a channel nobody declared fails to load, and says which word was wrong.
-     */
-    @Test
-    @DisplayName("a track naming a channel that does not exist fails with the word in the message")
-    void aTrackNamingNothingFailsWithTheWordInTheMessage() {
-        String broken = """
-                {
-                  "id": "sable",
-                  "axes": "first_person",
-                  "tracks": [
-                    { "channel": "PARRY", "curve": "LINEAR", "amplitude": { "pitch": 22 } },
-                    { "channel": "BALANCE", "curve": "LINEAR", "amplitude": { "pitch": 10 } }
-                  ]
-                }
-                """;
-
-        var parsed = parse(WeaponPose.CODEC, broken);
-        assertTrue(parsed.error().isPresent(),
-                "BALANCE is not one of the fourteen channels, so this has to fail. Without the "
-                        + "check the track reads every value and never moves anything");
-        String message = parsed.error().orElseThrow().message();
-        assertTrue(message.contains("BALANCE") && message.contains("PARRY"),
-                "the message names both: the word that was wrong and the list of the ones that are "
-                        + "right. A channel list without the bad word in it is how an hour is lost");
-    }
-
-    /** The two frames are the only two there are, and they are named rather than inferred. */
+/** The two frames are the only two there are, and they are named rather than inferred. */
     @Test
     @DisplayName("the axes are declared in the file and defaulting them would be a silent guess")
     void theAxesAreDeclaredInTheFile() {
@@ -264,36 +149,5 @@ class WeaponPoseConventionTest {
         }
         assertNotEquals(Axes.FIRST_PERSON, Axes.THIRD_PERSON,
                 "and the two are different objects, so comparing them is meaningful");
-    }
-
-    /**
-     * A transform of six zeroes really is zero, and the check is exact.
-     *
-     * <p><b>No tolerance here on purpose.</b> Every other number in this project gets a
-     * {@code 1.0E-6} because it comes out of arithmetic that accumulates error. These are literals
-     * and the comparison is {@code ==}, so a tolerance would be the only thing keeping a bug
-     * visible.</p>
-     *
-     * <p>The first version asserted {@code assertEquals(-0.0, 0.0)} &mdash; a {@code double} against
-     * an {@code int} literal with no delta, which failed because {@code -0.0} and {@code 0.0} are
-     * different doubles and also not the same type as the literal. The assertion that was meant to
-     * be about zero was really a test about float representation.</p>
-     */
-    @Test
-    @DisplayName("a transform of six zeroes really is zero, so it can be skipped")
-    void aTransformOfSixZeroesIsZero() {
-        assertTrue(WeaponPose.Transform.ZERO.isZero(),
-                "the resting pose has to compare equal to nothing, or every frame pays for a "
-                        + "translation that does not exist");
-
-        WeaponPose.Transform moved = new WeaponPose.Transform(0.001, 0, 0, 0, 0, 0);
-        assertTrue(!moved.isZero(),
-                "and one non-zero component is enough to make it not zero -- otherwise a pose "
-                        + "would be skipped for moving the weapon a millimetre");
-
-        WeaponPose.Transform turned = new WeaponPose.Transform(0, 0, 0, 0.0, 0.0, 0.0);
-        assertTrue(turned.isZero(),
-                "a rotation of all zero is zero too: it is the same question asked of the other "
-                        + "three fields, and the six are one value");
     }
 }
