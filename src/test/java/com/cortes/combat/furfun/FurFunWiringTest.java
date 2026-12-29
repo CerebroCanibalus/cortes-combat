@@ -33,7 +33,8 @@ class FurFunWiringTest {
     @DisplayName("entidades, atributos, items, red y renderers registrados")
     void everythingIsRegistered() {
         String entities = code("registry/ModEntities.java");
-        for (String id : new String[]{"\"furro\"", "\"helluva_bunny\"", "\"antonieta\"", "\"vendor_ia\""}) {
+        for (String id : new String[]{"\"furro\"", "\"helluva_bunny\"", "\"antonieta\"", "\"napoleoco\"",
+                "\"vendor_ia\""}) {
             assertTrue(entities.contains(id), "falta " + id + " en ModEntities");
         }
         assertTrue(!entities.contains("bungith") && !entities.contains("Bungith"),
@@ -58,7 +59,7 @@ class FurFunWiringTest {
         assertTrue(client.contains("replaceLayer(VanillaGuiLayers.FOOD_LEVEL"),
                 "la barra de hambre desaparece");
         for (String renderer : new String[]{"FurroRenderer", "HelluvaBunnyRenderer", "AntonietaRenderer",
-                "VendorRenderer"}) {
+                "NapoleocoRenderer", "VendorRenderer"}) {
             assertTrue(client.contains(renderer), "renderer sin registrar: " + renderer);
         }
         assertTrue(client.contains("WitchHatModel.LAYER"),
@@ -110,6 +111,34 @@ class FurFunWiringTest {
                         && server.contains("setVisualOnly") && server.contains("OpenCreditsPayload"),
                 "falta la muerte epica con rayos y creditos");
         assertTrue(server.contains("spawnAntonieta") && server.contains("onAntonietaKilled"));
+        assertTrue(server.contains("spawnNapoleoco") && server.contains("onNapoleocoKilled"));
+        assertTrue(server.contains("inCredits") && server.contains("markCredits")
+                        && server.contains("clearModMobs") && server.contains("clearModMobs(level.getServer())"),
+                "al salir los creditos se limpian los mobs del mod y el jugador queda protegido");
+        assertTrue(server.contains("drainLove") && server.contains("onKill")
+                        && events.contains("LOVE_DRAIN_INTERVAL_TICKS")
+                        && events.contains("LivingDeathEvent"),
+                "matar baja un corazon y el amor se vacia cada 10 s");
+        assertTrue(events.contains("inCredits(player)"),
+                "el jugador con creditos no puede recibir dano");
+        String antonietaSounds = code("furfun/Antonieta.java");
+        assertTrue(antonietaSounds.contains("ModSounds.ANTONIETA_IDLE")
+                        && antonietaSounds.contains("ModSounds.ANTONIETA_EXPLOSION"),
+                "Antonieta tiene que usar sus sonidos propios");
+        String napoleoco = code("furfun/Napoleoco.java");
+        assertTrue(napoleoco.contains("MOVE_TICKS = 100") && napoleoco.contains("SHOOT_TICKS = 30")
+                        && napoleoco.contains("ARROWS_PER_TICK = 2")
+                        && napoleoco.contains("getNavigation().stop()")
+                        && napoleoco.contains(".shoot(")
+                        && napoleoco.contains("ModSounds.NAPOLEOCO_SOUND")
+                        && napoleoco.contains("AIM_YAW_SPEED") && napoleoco.contains("playHurtSound")
+                        && napoleoco.contains("getVoicePitch"),
+                "Napoleoco tiene que orbitar, plantar 1,5 s, llover flechas con mira lenta y sonar como el furro");
+        String bunnySource = code("furfun/HelluvaBunny.java");
+        String bunnyDie = bunnySource.substring(bunnySource.indexOf("public void die("));
+        assertTrue(bunnyDie.contains("onHelluvaBunnyKilled")
+                        && !bunnyDie.contains("instanceof ServerPlayer killer)"),
+                "el jefe tiene que soltar creditos aunque lo mate el entorno");
         String antonieta = code("furfun/Antonieta.java");
         assertTrue(antonieta.contains("FUSE_TICKS") && antonieta.contains("EXPLOSION_COOLDOWN_TICKS")
                         && antonieta.contains("setInvulnerable") && antonieta.contains("setDeltaMovement")
@@ -190,7 +219,8 @@ class FurFunWiringTest {
         assertTrue(code("registry/ModDamageTypes.java").contains("love_explosion"));
 
         for (String png : new String[]{"textures/entity/furro.png", "textures/entity/witch_hat.png",
-                "textures/entity/antonieta.png", "textures/entity/vendor_ia.png",
+                "textures/entity/antonieta.png", "textures/entity/napoleoco.png",
+                "textures/entity/vendor_ia.png",
                 "textures/item/ram.png", "textures/item/balsamo_antiamor.png"}) {
             Path file = Path.of("src/main/resources/assets/cortescombat", png);
             assertTrue(Files.isRegularFile(file) && file.toFile().length() > 0, "falta " + file);
@@ -219,11 +249,19 @@ class FurFunWiringTest {
         assertTrue(Files.isRegularFile(Path.of(
                         "src/main/resources/assets/cortescombat/sounds/inocentes/furry_sound.ogg")),
                 "falta el ogg del furro");
+        for (String sound : new String[]{"napoleoco", "antonieta_idle", "antonieta_explosion"}) {
+            assertTrue(sounds.contains("\"" + sound + "\"")
+                            && sounds.contains("cortescombat:inocentes/" + sound),
+                    "falta el sonido en sounds.json: " + sound);
+            assertTrue(Files.isRegularFile(Path.of(
+                            "src/main/resources/assets/cortescombat/sounds/inocentes/" + sound + ".ogg")),
+                    "falta el ogg de " + sound);
+        }
         for (String locale : new String[]{"en_us", "es_es"}) {
             String lang = text("src/generated/resources/assets/cortescombat/lang/" + locale + ".json");
             for (String key : new String[]{"item.cortescombat.ram", "item.cortescombat.balsamo_antiamor",
                     "entity.cortescombat.furro", "entity.cortescombat.helluva_bunny",
-                    "entity.cortescombat.antonieta",
+                    "entity.cortescombat.antonieta", "entity.cortescombat.napoleoco",
                     "entity.cortescombat.vendor_ia", "death.attack.cortescombat.love_explosion",
                     "msg.cortescombat.helluva_bunny.warn_20", "msg.cortescombat.helluva_bunny.warn_10",
                     "msg.cortescombat.helluva_bunny.spawn", "msg.cortescombat.helluva_bunny.final",

@@ -44,6 +44,18 @@ public final class FurFunRules {
     /** Tope de Antonietas cerca de un jugador. (o_o) */
     public static final int ANTONIETA_MAX_NEARBY = 2;
 
+    /** Probabilidad de que un spawn ambiental sea Napoleoco. (o_o) */
+    public static final float NAPOLEOCO_SPAWN_CHANCE = 0.20F;
+
+    /** Tope de Napoleocos cerca de un jugador. (o_o) */
+    public static final int NAPOLEOCO_MAX_NEARBY = 2;
+
+    /** Cada cuantos ticks el amor se vacia un corazon (10 s). (o_o) */
+    public static final int LOVE_DRAIN_INTERVAL_TICKS = 200;
+
+    /** Cuantos corazones baja cada muerte del jugador. (o_o) */
+    public static final int KILL_LOVE_LOSS = 1;
+
     public static final int FURRO_MIN_DISTANCE = 10;
     public static final int FURRO_MAX_DISTANCE = 22;
 

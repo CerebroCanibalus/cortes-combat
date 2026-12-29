@@ -94,6 +94,7 @@ public class CortesLanguageProvider extends LanguageProvider {
         add("entity.cortescombat.furro", spanish ? "Furro Besuc\u00F3n" : "Kissy Furry");
         add("entity.cortescombat.helluva_bunny", spanish ? "Helluva Bunny" : "Helluva Bunny");
         add("entity.cortescombat.antonieta", "Antonieta");
+        add("entity.cortescombat.napoleoco", "Napoleoco");
         add("entity.cortescombat.vendor_ia", spanish ? "Vendedor IA" : "AI Vendor");
         add("death.attack.cortescombat.love_explosion",
                 spanish ? "%1$s explot\u00F3 de amor" : "%1$s exploded from too much love");

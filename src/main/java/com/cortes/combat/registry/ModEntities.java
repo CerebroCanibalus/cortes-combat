@@ -151,6 +151,15 @@ public final class ModEntities {
                     .updateInterval(1)
                     .build("antonieta"));
 
+    /** Napoleoco: orbita al jugador como esqueleto y se planta a llover flechas. (o_o) */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cortes.combat.furfun.Napoleoco>> NAPOLEOCO =
+            ENTITY_TYPES.register("napoleoco", () -> EntityType.Builder
+                    .<com.cortes.combat.furfun.Napoleoco>of(com.cortes.combat.furfun.Napoleoco::new, MobCategory.MONSTER)
+                    .sized(0.9F, 1.8F)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .build("napoleoco"));
+
     /** El vendedor IA: aparece cada tanto y vende armas, armaduras y balsamo. (o_o) */
     public static final DeferredHolder<EntityType<?>, EntityType<com.cortes.combat.furfun.VendorNpc>> VENDOR_IA =
             ENTITY_TYPES.register("vendor_ia", () -> EntityType.Builder

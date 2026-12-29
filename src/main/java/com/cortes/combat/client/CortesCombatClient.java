@@ -388,6 +388,8 @@ public class CortesCombatClient {
                 HelluvaBunnyRenderer::new);
         event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.ANTONIETA.get(),
                 AntonietaRenderer::new);
+        event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.NAPOLEOCO.get(),
+                NapoleocoRenderer::new);
         event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.VENDOR_IA.get(),
                 VendorRenderer::new);
     }

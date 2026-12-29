@@ -293,8 +293,9 @@ public class HelluvaBunny extends Rabbit {
 
     @Override
     public void die(DamageSource source) {
-        if (!level().isClientSide && level() instanceof ServerLevel server
-                && source.getEntity() instanceof ServerPlayer killer) {
+        if (!level().isClientSide && level() instanceof ServerLevel server) {
+            // **Siempre** arranca la muerte epica y los creditos, aunque lo mate el entorno. (o_o)
+            ServerPlayer killer = source.getEntity() instanceof ServerPlayer player ? player : null;
             FurFunServer.onHelluvaBunnyKilled(killer, server, this);
         }
         super.die(source);

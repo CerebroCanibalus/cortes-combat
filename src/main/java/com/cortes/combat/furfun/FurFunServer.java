@@ -18,6 +18,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -28,6 +29,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -41,6 +44,8 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -52,6 +57,9 @@ public final class FurFunServer {
 
     /** Cuando toca el proximo vendedor, por dimension. Se limpia al cerrar el server. (o_o) */
     private static final Map<ResourceKey<Level>, Long> NEXT_VENDOR = new ConcurrentHashMap<>();
+
+    /** Jugadores que ya vieron los creditos: no reciben dano ni vuelven a explotar. (o_o) */
+    private static final Set<UUID> CREDITS_PLAYERS = ConcurrentHashMap.newKeySet();
 
     private static final ResourceLocation HERO_ATTACK = ResourceIds.rl("hero_attack");
     private static final ResourceLocation HERO_SPEED = ResourceIds.rl("hero_speed");
@@ -74,7 +82,7 @@ public final class FurFunServer {
     }
 
     public static void addLove(ServerPlayer player, int hearts) {
-        if (hearts <= 0) {
+        if (hearts <= 0 || inCredits(player)) {
             return;
         }
         int max = maxLove(player);
@@ -92,22 +100,44 @@ public final class FurFunServer {
     }
 
     public static void lowerLove(ServerPlayer player, int hearts) {
+        if (changeLove(player, hearts)) {
+            ServerLevel level = player.serverLevel();
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0D,
+                    player.getZ(), 10, 0.5D, 0.5D, 0.5D, 0.05D);
+            level.playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP,
+                    SoundSource.PLAYERS, 0.6F, 0.8F);
+        }
+    }
+
+    /** Baja el amor sin feedback (matar y el vaciado pasivo de cada 10 s). (o_o) */
+    public static void drainLove(ServerPlayer player, int hearts) {
+        if (!inCredits(player)) {
+            changeLove(player, hearts);
+        }
+    }
+
+    private static boolean changeLove(ServerPlayer player, int hearts) {
         int before = CombatState.love(player).love();
         int after = LoveRules.lower(before, hearts);
         if (after == before) {
-            return;
+            return false;
         }
         CombatState.setLove(player, CombatState.love(player).with(after));
         sync(player);
-        ServerLevel level = player.serverLevel();
-        level.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0D,
-                player.getZ(), 10, 0.5D, 0.5D, 0.5D, 0.05D);
-        level.playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP,
-                SoundSource.PLAYERS, 0.6F, 0.8F);
+        return true;
+    }
+
+    /** Una muerte del jugador baja el amor. (o_o) */
+    public static void onKill(ServerPlayer killer) {
+        drainLove(killer, FurFunRules.KILL_LOVE_LOSS);
     }
 
     /** El amor se lleno: explota, suelta corazones y cubetas de leche, y muere. (￣ε￣＠) */
     public static void explode(ServerPlayer player) {
+        // Con los creditos en pantalla el jugador no puede morir. (o_o)
+        if (inCredits(player)) {
+            return;
+        }
         ServerLevel level = player.serverLevel();
         double x = player.getX();
         double y = player.getY() + 1.0D;
@@ -270,7 +300,7 @@ public final class FurFunServer {
         if (!FurFunRules.vendorDue(now, scheduled)) {
             return;
         }
-        var players = level.players();
+        var players = level.players().stream().filter(player -> !inCredits(player)).toList();
         if (players.isEmpty()) {
             return;
         }
@@ -334,6 +364,10 @@ public final class FurFunServer {
         CombatState.setHero(player, state.withBossClock(clock));
     }
 
+    /**
+     * El jefe cae: suelta RAM y zanahorias y arranca la muerte epica con creditos. El killer
+     * puede ser null (explosion, caida, otro mob): la secuencia sale igual. (o_o)
+     */
     public static void onHelluvaBunnyKilled(ServerPlayer killer, ServerLevel level, HelluvaBunny bunny) {
         int ram = FurFunRules.HELLUVA_RAM_MIN
                 + level.random.nextInt(FurFunRules.HELLUVA_RAM_MAX - FurFunRules.HELLUVA_RAM_MIN + 1);
@@ -342,6 +376,43 @@ public final class FurFunServer {
         dropAt(level, bunny.getX(), bunny.getY() + 0.6D, bunny.getZ(),
                 new ItemStack(Items.GOLDEN_CARROT, 16));
         startEpicDeath(level, bunny);
+    }
+
+    /** Napoleoco muere a manos de un jugador: suelta RAM como los demas. (o_o) */
+    public static void onNapoleocoKilled(ServerPlayer killer, ServerLevel level, Napoleoco napoleoco) {
+        int ram = FurFunRules.RAM_PER_FURRO_MIN
+                + level.random.nextInt(FurFunRules.RAM_PER_FURRO_MAX - FurFunRules.RAM_PER_FURRO_MIN + 1);
+        dropAt(level, napoleoco.getX(), napoleoco.getY() + 0.5D, napoleoco.getZ(),
+                new ItemStack(ModItems.RAM.get(), ram));
+    }
+
+    /** Los mobs de la broma son los que desaparecen cuando salen los creditos. (o_o) */
+    public static boolean isModMob(Entity entity) {
+        return entity instanceof Furro || entity instanceof HelluvaBunny || entity instanceof Antonieta
+                || entity instanceof Napoleoco || entity instanceof VendorNpc;
+    }
+
+    public static boolean inCredits(net.minecraft.world.entity.player.Player player) {
+        return CREDITS_PLAYERS.contains(player.getUUID());
+    }
+
+    public static void markCredits(ServerPlayer player) {
+        CREDITS_PLAYERS.add(player.getUUID());
+    }
+
+    /** Borra todos los mobs del mod del servidor (todos los niveles). (o_o) */
+    public static void clearModMobs(MinecraftServer server) {
+        for (ServerLevel level : server.getAllLevels()) {
+            List<Mob> doomed = new ArrayList<>();
+            for (Entity entity : level.getAllEntities()) {
+                if (entity instanceof Mob mob && isModMob(mob)) {
+                    doomed.add(mob);
+                }
+            }
+            for (Mob mob : doomed) {
+                mob.discard();
+            }
+        }
     }
 
     // ------------------------------------------------------------------ muerte epica
@@ -415,7 +486,12 @@ public final class FurFunServer {
             }
             if (t >= EPIC_CREDITS_TICK) {
                 for (ServerPlayer player : level.players()) {
+                    // Con los creditos abiertos el jugador queda intocable y el mundo se limpia. (o_o)
+                    markCredits(player);
                     CombatPackets.sendToPlayer(player, new OpenCreditsPayload());
+                }
+                if (level.getServer() != null) {
+                    clearModMobs(level.getServer());
                 }
                 it.remove();
             }
@@ -472,6 +548,18 @@ public final class FurFunServer {
         antonieta.setYHeadRot(yRot);
         level.addFreshEntity(antonieta);
         return antonieta;
+    }
+
+    /** Suelta un Napoleoco en el piso que le toca. (o_o) */
+    public static Napoleoco spawnNapoleoco(ServerLevel level, double x, double y, double z, float yRot) {
+        Napoleoco napoleoco = ModEntities.NAPOLEOCO.get().create(level);
+        if (napoleoco == null) {
+            return null;
+        }
+        napoleoco.moveTo(x, y, z, yRot, 0.0F);
+        napoleoco.setYHeadRot(yRot);
+        level.addFreshEntity(napoleoco);
+        return napoleoco;
     }
 
     /** Antonieta muere (de verdad, no por su propia explosion): suelta RAM. (o_o) */
@@ -555,11 +643,13 @@ public final class FurFunServer {
     public static void clearServerState() {
         NEXT_VENDOR.clear();
         EPIC_DEATHS.clear();
+        CREDITS_PLAYERS.clear();
     }
 
     // ------------------------------------------------------------------ login / respawn
 
     public static void onJoin(ServerPlayer player) {
+        CREDITS_PLAYERS.remove(player.getUUID());
         applyClassModifiers(player);
         sync(player);
         if (CombatState.hero(player).heroClass() == null) {

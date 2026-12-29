@@ -1,5 +1,8 @@
 package com.cortes.combat.furfun;
 
+import com.cortes.combat.sound.CombatSounds;
+import com.cortes.combat.sound.ModSounds;
+
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -54,6 +57,14 @@ public class Antonieta extends Monster {
     /** Cuantos ticks de mecha lleva (sincronizado para que el cliente la infle). (o_o) */
     private static final EntityDataAccessor<Integer> DATA_FUSE =
             SynchedEntityData.defineId(Antonieta.class, EntityDataSerializers.INT);
+
+    /** La voz y la explosion creadas por el usuario. (o_o) */
+    private static final SoundEvent IDLE_SOUND = CombatSounds.event(ModSounds.ANTONIETA_IDLE);
+    private static final SoundEvent EXPLOSION_SOUND = CombatSounds.event(ModSounds.ANTONIETA_EXPLOSION);
+
+    private static final float IDLE_PITCH = 1.0F;
+    private static final float HURT_PITCH = 0.75F;
+    private static final float DEATH_PITCH = 0.6F;
 
     private int cooldown = 0;
 
@@ -167,7 +178,7 @@ public class Antonieta extends Monster {
             dz = Math.sin(angle);
         }
         double length = Math.sqrt(dx * dx + dz * dz);
-        this.playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.2F, 0.9F);
+        this.playSound(EXPLOSION_SOUND, 1.2F, 0.9F);
         // **Su propia explosion no la mata**: un tick invulnerable mientras revienta. (o_o)
         this.setInvulnerable(true);
         server.explode(this, x, y, z, EXPLOSION_RADIUS, Level.ExplosionInteraction.MOB);
@@ -186,19 +197,39 @@ public class Antonieta extends Monster {
 
     // ------------------------------------------------------------------ sonido y muerte
 
+    /** El pitch base del momento con +-15% de variacion aleatoria, como el furro. (o_o) */
+    private float varied(float base) {
+        return base * (0.85F + this.random.nextFloat() * 0.30F);
+    }
+
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.WOLF_AMBIENT;
+        return IDLE_SOUND;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.WOLF_HURT;
+        return IDLE_SOUND;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.WOLF_DEATH;
+        return IDLE_SOUND;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        this.playSound(IDLE_SOUND, this.getSoundVolume(), this.varied(IDLE_PITCH));
+    }
+
+    @Override
+    protected void playHurtSound(DamageSource source) {
+        this.playSound(IDLE_SOUND, this.getSoundVolume(), this.varied(HURT_PITCH));
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return this.varied(DEATH_PITCH);
     }
 
     @Override

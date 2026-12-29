@@ -45,6 +45,14 @@ Versión secreta de broma, **solo 1.21.1**, en su propia rama local (no se pushe
   una broma del Dia de los Inocentes (en ingles "Day of the Innocents", no April Fools) y que
   todos los mobs del mundo se vuelven furros; confirmar entra y cancelar vuelve atras sin cargar
   nada (`screen.cortescombat.furfun.warning.{title,body,confirm,cancel}`).
+- **Ronda de Napoleoco, el vaciado del amor y el arreglo de créditos**: cuando algo que no es el
+  jugador mata al Helluva Bunny igual salen la muerte épica y los créditos (y al salir los créditos
+  desaparecen todos los mobs del mod y el jugador no puede morir). Matar un mob baja 1 corazón de
+  amor y el amor se vacía 1 cada 10 s. Nuevo mob **Napoleoco**: orbita al jugador como un esqueleto
+  durante 5 s, se planta 1,5 s y dispara 2 flechas por tick con la mira girando muy despacio hacia
+  el jugador, y repite; suena con 
+apoleoco.ogg igual que el furro. Antonieta usa sus sonidos
+  propios (ntonieta_idle.ogg y ntonieta_explosion.ogg).
 - **Ronda de la empatía básica y Antonieta**: los textos del jefe ahora satirizan la falsa empatía
   sin nombrarla (el "don de la empatía básica, la solidaridad y el amor" repetido como eslogan, con "o algo"/"or something" suelto),
   el jefe es grande de verdad (escala 3.0) con el nombre arriba del sombrero;

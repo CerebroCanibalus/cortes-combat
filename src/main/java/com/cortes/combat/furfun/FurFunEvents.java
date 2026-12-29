@@ -7,6 +7,7 @@ import com.cortes.combat.registry.ModEntities;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -15,6 +16,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -36,6 +38,7 @@ public final class FurFunEvents {
         event.put(ModEntities.FURRO.get(), Furro.createAttributes().build());
         event.put(ModEntities.HELLUVA_BUNNY.get(), HelluvaBunny.createAttributes().build());
         event.put(ModEntities.ANTONIETA.get(), Antonieta.createAttributes().build());
+        event.put(ModEntities.NAPOLEOCO.get(), Napoleoco.createAttributes().build());
         event.put(ModEntities.VENDOR_IA.get(), VendorNpc.createAttributes().build());
     }
 
@@ -60,8 +63,7 @@ public final class FurFunEvents {
     }
 
     private static boolean isOurs(Mob mob) {
-        return mob instanceof Furro || mob instanceof HelluvaBunny || mob instanceof Antonieta
-                || mob instanceof VendorNpc;
+        return FurFunServer.isModMob(mob);
     }
 
     /**
@@ -79,6 +81,11 @@ public final class FurFunEvents {
         if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) {
             return;
         }
+        // Con los creditos en pantalla el jugador no puede morir: se cancela todo dano. (o_o)
+        if (FurFunServer.inCredits(player)) {
+            event.setNewDamage(0.0F);
+            return;
+        }
         if (event.getSource().is(ModDamageTypes.LOVE_EXPLOSION)) {
             return;
         }
@@ -92,6 +99,18 @@ public final class FurFunEvents {
         event.setNewDamage(0.0F);
         if (player instanceof ServerPlayer serverPlayer) {
             FurFunServer.addLove(serverPlayer, LoveRules.loveFromDamage(amount));
+        }
+    }
+
+    /** Matar un mob baja un corazon de amor. (o_o) */
+    @SubscribeEvent
+    public static void onLivingDeath(LivingDeathEvent event) {
+        if (event.getEntity().level().isClientSide || event.getEntity() instanceof Player) {
+            return;
+        }
+        Entity killer = event.getSource().getEntity();
+        if (event.getEntity() instanceof Mob && killer instanceof ServerPlayer player) {
+            FurFunServer.onKill(player);
         }
     }
 
@@ -124,6 +143,14 @@ public final class FurFunEvents {
             for (ServerPlayer player : players) {
                 FurFunServer.tickBossClock(player, level);
                 keepFed(player);
+                // **El amor se vacia un corazon cada 10 s**. (o_o)
+                if (player.tickCount > 0
+                        && player.tickCount % FurFunRules.LOVE_DRAIN_INTERVAL_TICKS == 0) {
+                    FurFunServer.drainLove(player, 1);
+                }
+                if (FurFunServer.inCredits(player)) {
+                    continue;
+                }
                 if (player.tickCount > 0 && player.tickCount % 20 == 0) {
                     convertOldMobs(level, player);
                 }
@@ -173,6 +200,14 @@ public final class FurFunEvents {
                     FurFunRules.FURRO_MIN_DISTANCE, FurFunRules.FURRO_MAX_DISTANCE);
         }
         if (spot == null) {
+            return;
+        }
+        int napoleocos = level.getEntitiesOfClass(Napoleoco.class,
+                player.getBoundingBox().inflate(32.0D)).size();
+        if (napoleocos < FurFunRules.NAPOLEOCO_MAX_NEARBY
+                && level.random.nextFloat() < FurFunRules.NAPOLEOCO_SPAWN_CHANCE) {
+            FurFunServer.spawnNapoleoco(level, spot.x, spot.y, spot.z,
+                    level.random.nextFloat() * 360.0F);
             return;
         }
         int antonietas = level.getEntitiesOfClass(Antonieta.class,

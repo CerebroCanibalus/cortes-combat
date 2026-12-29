@@ -394,6 +394,15 @@ public final class ModSounds {
      */
     public static final String FURRY_SOUND = "cortescombat:furry_sound";
 
+    /** La voz de Napoleoco: el mismo esquema que el furro (idle, hurt, muerte y disparo). (o_o) */
+    public static final String NAPOLEOCO_SOUND = "cortescombat:napoleoco";
+
+    /** El jadeo de Antonieta (idle, hurt y muerte). (o_o) */
+    public static final String ANTONIETA_IDLE = "cortescombat:antonieta_idle";
+
+    /** La explosion propia de Antonieta. (o_o) */
+    public static final String ANTONIETA_EXPLOSION = "cortescombat:antonieta_explosion";
+
     private ModSounds() {
     }
 
