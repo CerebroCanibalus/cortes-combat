@@ -72,7 +72,7 @@ public record ArcabuzState(boolean loaded, long fuseEndsAt, int fuseTotal, long 
      * El disparo espera eso y la mecha que el jugador mira dura eso, que es la unica razon por la que
      * los dos numeros se pueden confiar. {@code ModelDeclarationTest} lee el mcmeta y los compara.</p>
      */
-    public static final int FUSE_TICKS = 20;
+    public static final int FUSE_TICKS = 10;
 
     /**
      * Cincuenta ticks: dos segundos y medio sosteniendo el boton derecho.
@@ -83,7 +83,7 @@ public record ArcabuzState(boolean loaded, long fuseEndsAt, int fuseTotal, long 
      * <em>paga</em> en tempo y este en quedarse quieto, y si duraran lo mismo el arcabuz se leeria
      * como el boton barato.</p>
      */
-    public static final int RELOAD_TICKS = 50;
+    public static final int RELOAD_TICKS = 25;
 
     /** Lo minimo que una recarga puede costar, en ticks: un segundo. */
     public static final int MIN_RELOAD_TICKS = 20;

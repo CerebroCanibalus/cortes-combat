@@ -89,6 +89,11 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.RAM.get());
                         output.accept(ModItems.BALSAMO_ANTIAMOR.get());
                         output.accept(ModItems.INVOCADOR_HELLUVA.get());
+                        output.accept(ModItems.SOMBRERO_ALIBABA.get());
+                        output.accept(ModItems.MICROFONO_NAPOLEOCO.get());
+                        output.accept(ModItems.MECHA_ANTONIETA.get());
+                        output.accept(ModItems.MANDO_VENDEDOR.get());
+                        output.accept(ModItems.PAQUETE_SORPRESA.get());
                     })
                     .build());
 

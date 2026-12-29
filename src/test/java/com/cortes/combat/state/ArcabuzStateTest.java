@@ -77,4 +77,16 @@ class ArcabuzStateTest {
         assertSame(state, ArcabuzState.EMPTY, "y dos veces el mismo valor son el mismo objeto, porque "
                 + "es una constante");
     }
+
+    @Test
+    @DisplayName("la recarga y la mecha son el doble de rapidas")
+    void theFastTuning() {
+        assertEquals(25, ArcabuzState.RELOAD_TICKS, "la recarga base es la mitad de 50");
+        assertEquals(10, ArcabuzState.FUSE_TICKS, "la mecha base es la mitad de 20");
+        assertEquals(8, com.cortes.combat.enchant.CombatEnchantRules.fuseTicks(1, 10),
+                "Mecha Corta I acorta proporcionalmente");
+        assertEquals(5, com.cortes.combat.enchant.CombatEnchantRules.fuseTicks(2, 10),
+                "Mecha Corta II a la mitad");
+        assertEquals(10, com.cortes.combat.enchant.CombatEnchantRules.fuseTicks(0, 10));
+    }
 }

@@ -253,6 +253,11 @@ private boolean handDrawn(ResourceLocation id) {
         futures.add(write(cached, null, ModItems.RAM.get(), false));
         futures.add(write(cached, null, ModItems.BALSAMO_ANTIAMOR.get(), false));
         futures.add(write(cached, null, ModItems.INVOCADOR_HELLUVA.get(), false));
+        futures.add(write(cached, null, ModItems.SOMBRERO_ALIBABA.get(), false));
+        futures.add(write(cached, null, ModItems.MICROFONO_NAPOLEOCO.get(), false));
+        futures.add(write(cached, null, ModItems.MECHA_ANTONIETA.get(), false));
+        futures.add(write(cached, null, ModItems.MANDO_VENDEDOR.get(), false));
+        futures.add(write(cached, null, ModItems.PAQUETE_SORPRESA.get(), false));
         // **Y el Residuo Astral: modelo de cubo, veinte variantes de pulso y su item.** (o_o)
         futures.add(writeResidueModel(cached));
         futures.add(writeResidueBlockState(cached));
@@ -653,6 +658,11 @@ private boolean handDrawn(ResourceLocation id) {
         names.add("lente_amatista");
         // **Y el Invocador de Helluva Bunny que vende el robot.** (o_o)
         names.add("helluva_invocador");
+        names.add("sombrero_alibaba");
+        names.add("microfono_napoleoco");
+        names.add("mecha_antonieta");
+        names.add("mando_vendedor");
+        names.add("paquete_sorpresa");
         return names;
     }
 }

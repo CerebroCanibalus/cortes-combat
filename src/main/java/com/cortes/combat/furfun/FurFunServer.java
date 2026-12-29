@@ -253,22 +253,35 @@ public final class FurFunServer {
         if (offer == null) {
             return;
         }
-        if (countRam(player) < offer.price()) {
+        int price = VendorOffers.priceFor(offer, hasAlibabaHat(player));
+        if (countRam(player) < price) {
             player.displayClientMessage(
                     Component.translatable("msg.cortescombat.vendor.not_enough"), true);
             player.serverLevel().playSound(null, player.blockPosition(), VendorNpc.BEEP,
                     SoundSource.PLAYERS, 0.8F, 0.7F);
             return;
         }
-        consumeRam(player, offer.price());
-        giveItem(player, offer.itemId(), offer.count());
-        ResourceLocation id = ResourceLocation.tryParse(offer.itemId());
-        Component name = id == null ? Component.literal(offer.itemId())
-                : new ItemStack(BuiltInRegistries.ITEM.get(id), Math.max(1, offer.count())).getHoverName();
+        consumeRam(player, price);
+        ItemStack stack = VendorStacks.stackFor(offer, player.level().registryAccess());
+        if (!stack.isEmpty()) {
+            if (!player.getInventory().add(stack)) {
+                player.drop(stack, false);
+            }
+        }
         player.displayClientMessage(
-                Component.translatable("msg.cortescombat.vendor.bought", name), true);
+                Component.translatable("msg.cortescombat.vendor.bought", stack.getHoverName()), true);
         player.serverLevel().playSound(null, player.blockPosition(), VendorNpc.BUY,
                 SoundSource.PLAYERS, 0.9F, 1.0F);
+    }
+
+    /** El Sombrero de Ali BaBa en el inventario abarata todo un 25%. (o_o) */
+    public static boolean hasAlibabaHat(ServerPlayer player) {
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (player.getInventory().getItem(i).is(ModItems.SOMBRERO_ALIBABA.get())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static int countRam(ServerPlayer player) {

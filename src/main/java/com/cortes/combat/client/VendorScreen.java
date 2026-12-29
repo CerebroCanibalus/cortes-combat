@@ -3,24 +3,22 @@ package com.cortes.combat.client;
 import com.cortes.combat.furfun.VendorLines;
 import com.cortes.combat.furfun.VendorNpc;
 import com.cortes.combat.furfun.VendorOffers;
+import com.cortes.combat.furfun.VendorStacks;
 import com.cortes.combat.net.VendorBuyPayload;
 import com.cortes.combat.platform.CombatPackets;
 import com.cortes.combat.registry.ModEntities;
 import com.cortes.combat.registry.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.Util;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -31,9 +29,13 @@ import java.util.List;
 /**
  * La tienda del vendedor robot: a la izquierda el close up de su cara (la camara de vidrio con el
  * logo de Qwen flotando, girando y mirando al mouse) con su frase; a la derecha las ofertas por
- * RAM en dos columnas. (o_o)
+ * RAM en dos columnas y con paginas. (o_o)
  */
 public class VendorScreen extends Screen {
+
+    private static final int PER_PAGE = 16;
+    private static final int COLUMNS = 2;
+    private static final int ROWS = 8;
 
     private static final int COLORS_PANEL = 0xF0151B2A;
     private static final int COLORS_FRAME = 0xFF4B6BFF;
@@ -45,7 +47,8 @@ public class VendorScreen extends Screen {
     private static final int COLORS_PRICE_BAD = 0xFFFF6B6B;
 
     /** Las ofertas visibles como filas dibujadas a mano. (o_o) */
-    private record Slot(int x, int y, int w, int h, int index, VendorOffers.Offer offer) {
+    private record Slot(int x, int y, int w, int h, int index, VendorOffers.Offer offer,
+                        ItemStack stack) {
     }
 
     private final List<Slot> slots = new ArrayList<>();
@@ -59,6 +62,12 @@ public class VendorScreen extends Screen {
     private int portraitY;
     private int portraitW;
     private int portraitH;
+    private int page = 0;
+    private int pageCount = 1;
+    private int offersX;
+    private int offersW;
+    private int controlsY;
+    private int controlsH;
 
     public VendorScreen() {
         super(Component.translatable("screen.cortescombat.vendor.title"));
@@ -72,29 +81,45 @@ public class VendorScreen extends Screen {
             this.portrait = new VendorNpc(ModEntities.VENDOR_IA.get(), minecraft.level);
             this.lineKey = VendorLines.key(VendorLines.pick(RandomSource.create()));
         }
-        this.panelW = Math.min(470, this.width - 16);
-        this.panelH = Math.min(250, this.height - 16);
+        this.panelW = Math.min(480, this.width - 16);
+        this.panelH = Math.min(260, this.height - 16);
         this.panelX = (this.width - this.panelW) / 2;
         this.panelY = (this.height - this.panelH) / 2;
         this.portraitW = Math.max(84, Math.min(122, this.panelW / 4));
         this.portraitX = this.panelX + 10;
         this.portraitY = this.panelY + 26;
         this.portraitH = Math.min(118, this.panelH - 106);
+        this.offersX = this.portraitX + this.portraitW + 12;
+        this.offersW = this.panelX + this.panelW - 10 - this.offersX;
+        this.controlsH = 16;
+        this.pageCount = VendorOffers.pageCount();
+        this.page = Math.min(this.page, this.pageCount - 1);
+        this.buildSlots();
+    }
 
-        // **Ofertas en dos columnas a la derecha del retrato**, cada fila con icono, nombre y precio. (o_o)
-        int offersX = this.portraitX + this.portraitW + 12;
-        int offersW = this.panelX + this.panelW - 10 - offersX;
-        int columns = 2;
+    /** Arma las filas de la pagina actual: dos columnas de hasta ocho. (o_o) */
+    private void buildSlots() {
+        this.slots.clear();
         int gap = 4;
-        int rowH = 24;
-        int colW = (offersW - gap) / columns;
-        var offers = VendorOffers.ALL;
+        int colW = (this.offersW - gap) / COLUMNS;
         int startY = this.panelY + 28;
-        for (int i = 0; i < offers.size(); i++) {
-            int col = i % columns;
-            int row = i / columns;
-            this.slots.add(new Slot(offersX + col * (colW + gap), startY + row * (rowH + 2),
-                    colW, rowH, i, offers.get(i)));
+        int bottom = this.panelY + this.panelH - 10;
+        this.controlsY = bottom - this.controlsH;
+        int availH = Math.max(80, this.controlsY - 4 - startY);
+        int rowStep = Math.max(18, availH / ROWS);
+        int rowH = rowStep - 2;
+        int startIndex = this.page * PER_PAGE;
+        var offers = VendorOffers.ALL;
+        var registries = this.minecraft == null ? null : this.minecraft.level.registryAccess();
+        for (int i = startIndex; i < Math.min(offers.size(), startIndex + PER_PAGE); i++) {
+            int local = i - startIndex;
+            int col = local % COLUMNS;
+            int row = local / COLUMNS;
+            VendorOffers.Offer offer = offers.get(i);
+            ItemStack stack = registries == null ? ItemStack.EMPTY
+                    : VendorStacks.stackFor(offer, registries);
+            this.slots.add(new Slot(this.offersX + col * (colW + gap), startY + row * rowStep,
+                    colW, rowH, i, offer, stack));
         }
     }
 
@@ -113,6 +138,19 @@ public class VendorScreen extends Screen {
         return total;
     }
 
+    private boolean hasAlibabaHat() {
+        if (this.minecraft == null || this.minecraft.player == null) {
+            return false;
+        }
+        var inventory = this.minecraft.player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (inventory.getItem(i).is(ModItems.SOMBRERO_ALIBABA.get())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         // Fondo oscuro y panel con doble borde. (o_o)
@@ -128,9 +166,17 @@ public class VendorScreen extends Screen {
 
         int titleX = this.panelX + (this.portraitW + 12) / 2 + 4;
         graphics.drawCenteredString(this.font, this.title, titleX, this.panelY + 8, COLORS_TITLE);
-        String ram = Component.translatable("screen.cortescombat.vendor.ram", ramCount()).getString();
+        int ramOwned = ramCount();
+        String ram = Component.translatable("screen.cortescombat.vendor.ram", ramOwned).getString();
         graphics.drawString(this.font, ram, this.panelX + this.panelW - 8 - this.font.width(ram),
                 this.panelY + 8, 0xFFB8F0FF, false);
+        boolean hasHat = hasAlibabaHat();
+        if (hasHat) {
+            String discount = Component.translatable("screen.cortescombat.vendor.discount").getString();
+            graphics.drawString(this.font, discount,
+                    this.panelX + this.panelW - 8 - this.font.width(discount),
+                    this.panelY + 18, COLORS_PRICE, false);
+        }
 
         // **El close up de la cara**: camara de vidrio y logo, mirando al mouse. (o_o)
         int px1 = this.portraitX;
@@ -163,11 +209,11 @@ public class VendorScreen extends Screen {
         }
 
         // **Las ofertas**: filas con icono, nombre recortado y precio en RAM. (o_o)
-        int ramOwned = ramCount();
         for (Slot slot : this.slots) {
             boolean hover = mouseX >= slot.x() && mouseX < slot.x() + slot.w()
                     && mouseY >= slot.y() && mouseY < slot.y() + slot.h();
-            boolean affordable = ramOwned >= slot.offer().price();
+            int price = VendorOffers.priceFor(slot.offer(), hasHat);
+            boolean affordable = ramOwned >= price;
             int bg = hover ? (affordable ? 0xFF25365C : 0xFF2A1A1F) : 0xFF111828;
             graphics.fill(slot.x(), slot.y(), slot.x() + slot.w(), slot.y() + slot.h(), bg);
             int border = hover ? COLORS_FRAME : COLORS_FRAME_SOFT;
@@ -175,28 +221,54 @@ public class VendorScreen extends Screen {
             graphics.fill(slot.x(), slot.y() + slot.h() - 1, slot.x() + slot.w(), slot.y() + slot.h(), border);
             graphics.fill(slot.x(), slot.y(), slot.x() + 1, slot.y() + slot.h(), border);
             graphics.fill(slot.x() + slot.w() - 1, slot.y(), slot.x() + slot.w(), slot.y() + slot.h(), border);
-            ItemStack stack = stackFor(slot.offer());
-            graphics.renderItem(stack, slot.x() + 3, slot.y() + 4);
+            ItemStack stack = slot.stack();
+            graphics.renderItem(stack, slot.x() + 3, slot.y() + 1);
             String name = stack.getHoverName().getString();
+            if (!slot.offer().enchantments().isEmpty()) {
+                name = name + " *";
+            }
             String shortName = this.font.plainSubstrByWidth(name, slot.w() - 26);
             if (shortName.length() < name.length()) {
                 shortName = this.font.plainSubstrByWidth(name, slot.w() - 32) + "...";
             }
             int textColor = affordable ? COLORS_TEXT : 0xFF8A8FA3;
-            graphics.drawString(this.font, shortName, slot.x() + 22, slot.y() + 3, textColor, false);
-            String price = (slot.offer().count() > 1 ? "x" + slot.offer().count() + " - " : "")
-                    + slot.offer().price() + " RAM";
-            graphics.drawString(this.font, price, slot.x() + 22, slot.y() + 13,
+            graphics.drawString(this.font, shortName, slot.x() + 22, slot.y() + 2, textColor, false);
+            String priceText = (slot.offer().count() > 1 ? "x" + slot.offer().count() + " - " : "")
+                    + price + " RAM";
+            graphics.drawString(this.font, priceText, slot.x() + 22, slot.y() + 11,
                     affordable ? COLORS_PRICE : COLORS_PRICE_BAD, false);
+        }
+
+        // **Paginas**: flechas a los costados y "1 / N" al medio. (o_o)
+        if (this.pageCount > 1) {
+            int btn = 16;
+            int prevX = this.offersX;
+            int nextX = this.offersX + this.offersW - btn;
+            boolean prevHover = mouseX >= prevX && mouseX < prevX + btn
+                    && mouseY >= this.controlsY && mouseY < this.controlsY + this.controlsH;
+            boolean nextHover = mouseX >= nextX && mouseX < nextX + btn
+                    && mouseY >= this.controlsY && mouseY < this.controlsY + this.controlsH;
+            drawPageButton(graphics, prevX, this.controlsY, btn, this.controlsH, "<",
+                    prevHover, this.page > 0);
+            drawPageButton(graphics, nextX, this.controlsY, btn, this.controlsH, ">",
+                    nextHover, this.page < this.pageCount - 1);
+            String pageText = (this.page + 1) + " / " + this.pageCount;
+            graphics.drawCenteredString(this.font, pageText,
+                    this.offersX + this.offersW / 2, this.controlsY + 4, COLORS_TEXT);
         }
     }
 
-    /**
-     * Sin el fondo de vanilla: {@code Screen#renderBackground} aplica el desenfoque del menu sobre
-     * todo el buffer, y como el panel se dibuja antes borroneaba la tienda entera. (o_o)
-     */
-    @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    private void drawPageButton(GuiGraphics graphics, int x, int y, int w, int h, String label,
+                                boolean hover, boolean enabled) {
+        int bg = hover && enabled ? 0xFF25365C : 0xFF111828;
+        graphics.fill(x, y, x + w, y + h, bg);
+        int border = enabled ? COLORS_FRAME : COLORS_FRAME_SOFT;
+        graphics.fill(x, y, x + w, y + 1, border);
+        graphics.fill(x, y + h - 1, x + w, y + h, border);
+        graphics.fill(x, y, x + 1, y + h, border);
+        graphics.fill(x + w - 1, y, x + w, y + h, border);
+        graphics.drawCenteredString(this.font, label, x + w / 2, y + 4,
+                enabled ? COLORS_TEXT : 0xFF8A8FA3);
     }
 
     private void renderPortrait(GuiGraphics graphics, int x1, int y1, int x2, int y2,
@@ -230,26 +302,38 @@ public class VendorScreen extends Screen {
         pose.popPose();
     }
 
-    private static ItemStack stackFor(VendorOffers.Offer offer) {
-        ResourceLocation id = ResourceLocation.tryParse(offer.itemId());
-        if (id == null) {
-            return ItemStack.EMPTY;
-        }
-        Item item = BuiltInRegistries.ITEM.get(id);
-        return new ItemStack(item, Math.max(1, offer.count()));
-    }
-
     private void buy(int index) {
         CombatPackets.sendToServer(new VendorBuyPayload(index));
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        boolean hasHat = hasAlibabaHat();
         for (Slot slot : this.slots) {
             if (mouseX >= slot.x() && mouseX < slot.x() + slot.w()
                     && mouseY >= slot.y() && mouseY < slot.y() + slot.h()) {
-                if (ramCount() >= slot.offer().price()) {
+                if (ramCount() >= VendorOffers.priceFor(slot.offer(), hasHat)) {
                     buy(slot.index());
+                }
+                return true;
+            }
+        }
+        if (this.pageCount > 1 && mouseY >= this.controlsY
+                && mouseY < this.controlsY + this.controlsH) {
+            int btn = 16;
+            int prevX = this.offersX;
+            int nextX = this.offersX + this.offersW - btn;
+            if (mouseX >= prevX && mouseX < prevX + btn) {
+                if (this.page > 0) {
+                    this.page--;
+                    this.buildSlots();
+                }
+                return true;
+            }
+            if (mouseX >= nextX && mouseX < nextX + btn) {
+                if (this.page < this.pageCount - 1) {
+                    this.page++;
+                    this.buildSlots();
                 }
                 return true;
             }
@@ -261,5 +345,26 @@ public class VendorScreen extends Screen {
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (this.pageCount > 1 && scrollY != 0.0D) {
+            int next = Mth.clamp(this.page + (scrollY < 0.0D ? 1 : -1), 0, this.pageCount - 1);
+            if (next != this.page) {
+                this.page = next;
+                this.buildSlots();
+            }
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    /**
+     * Sin el fondo de vanilla: {@code Screen#renderBackground} aplica el desenfoque del menu sobre
+     * todo el buffer, y como el panel se dibuja antes borroneaba la tienda entera. (o_o)
+     */
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     }
 }

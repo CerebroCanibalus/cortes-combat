@@ -773,9 +773,10 @@ public final class CombatEnchantRules {
     public static final int MECHA_CORTA_MAX_LEVEL = 2;
 
     public static int fuseTicks(int level, int baseTicks) {
+        // **Relativo a la mecha base**: con 10 ticks de fabrica, 15/10 fijos la alargaban. (o_o)
         return switch (clamp(level, MECHA_CORTA_MAX_LEVEL)) {
-            case 1 -> 15;
-            case 2 -> 10;
+            case 1 -> Math.max(1, (int) Math.ceil(baseTicks * 0.75D));
+            case 2 -> Math.max(1, (int) Math.ceil(baseTicks * 0.5D));
             default -> baseTicks;
         };
     }

@@ -43,8 +43,11 @@ class FurFunWiringTest {
                 "los atributos de las criaturas no se registran en el bus de mods");
         assertTrue(code("registry/ModItems.java").contains("\"ram\""));
         assertTrue(code("registry/ModItems.java").contains("\"balsamo_antiamor\""));
-        assertTrue(code("registry/ModItems.java").contains("\"helluva_invocador\""),
-                "falta el Invocador de Helluva Bunny");
+        for (String funItem : new String[]{"helluva_invocador", "sombrero_alibaba",
+                "microfono_napoleoco", "mecha_antonieta", "mando_vendedor", "paquete_sorpresa"}) {
+            assertTrue(code("registry/ModItems.java").contains("\"" + funItem + "\""),
+                    "falta el item " + funItem);
+        }
         assertTrue(code("client/CortesCombatClient.java").contains("VendorModel.LAYER"),
                 "falta hornear el modelo 3D del robot vendedor");
         assertTrue(code("registry/ModAttachments.java").contains("furfun.LoveState"));
@@ -216,6 +219,25 @@ class FurFunWiringTest {
         assertTrue(code("furfun/VendorOffers.java").contains("\"cortescombat:helluva_invocador\"")
                         && code("furfun/VendorOffers.java").contains("1, 300"),
                 "el Invocador de Helluva Bunny se compra con una buena cantidad de RAM");
+        String offers = code("furfun/VendorOffers.java");
+        assertTrue(offers.contains("EnchantSpec") && offers.contains("potionId")
+                        && offers.contains("strong_healing") && offers.contains("efficiency")
+                        && offers.contains("pageCount()"),
+                "faltan ofertas encantadas, pociones o paginas");
+        String vendorStacks = code("furfun/VendorStacks.java");
+        assertTrue(vendorStacks.contains("stack.enchant") && vendorStacks.contains("PotionContents"),
+                "las ofertas tienen que horneear encantamientos y pociones en el stack");
+        String sombrero = code("furfun/SombreroAlibabaItem.java");
+        assertTrue(sombrero.contains("appendHoverText") && offers.contains("priceFor")
+                        && offers.contains("HAT_DISCOUNT")
+                        && code("furfun/FurFunServer.java").contains("hasAlibabaHat"),
+                "el Sombrero de Ali Baba tiene que dar el descuento");
+        assertTrue(code("furfun/MicrofonoNapoleocoItem.java").contains("ARROWS = 16")
+                        && code("furfun/MicrofonoNapoleocoItem.java").contains(".shoot(")
+                        && code("furfun/MechaAntonietaItem.java").contains("explosion(player, player)")
+                        && code("furfun/MandoVendedorItem.java").contains("openVendor")
+                        && code("furfun/PaqueteSorpresaItem.java").contains("nextInt(8)"),
+                "los cinco juguetes tienen que hacer algo de verdad");
         assertTrue(code("furfun/FurFunServer.java").contains("summonHelluvaBunny"));
         assertTrue(code("furfun/HelluvaInvocadorItem.java").contains("summonHelluvaBunny")
                         && code("furfun/HelluvaInvocadorItem.java").contains("appendHoverText"),
@@ -229,6 +251,10 @@ class FurFunWiringTest {
         assertTrue(shop.contains("renderEntityInInventory") && shop.contains("enableScissor")
                         && shop.contains("VendorLines") && shop.contains("ramCount"),
                 "la tienda tiene que tener el close up de la cara, la frase y la RAM del jugador");
+        assertTrue(shop.contains("PER_PAGE") && shop.contains("buildSlots")
+                        && shop.contains("mouseScrolled") && shop.contains("VendorStacks")
+                        && shop.contains("priceFor"),
+                "la tienda tiene que paginar y usar las variantes encantadas/pociones");
         String credits = code("client/CreditsScreen.java");
         assertTrue(code("client/FurFunScreens.java").contains("openCredits")
                         && credits.contains("credits.lines")
@@ -252,7 +278,9 @@ class FurFunWiringTest {
                 "textures/entity/vendor_ia.png", "textures/entity/vendor_robot.png",
                 "textures/entity/vendor_logo.png",
                 "textures/item/ram.png", "textures/item/balsamo_antiamor.png",
-                "textures/item/helluva_invocador.png"}) {
+                "textures/item/helluva_invocador.png", "textures/item/sombrero_alibaba.png",
+                "textures/item/microfono_napoleoco.png", "textures/item/mecha_antonieta.png",
+                "textures/item/mando_vendedor.png", "textures/item/paquete_sorpresa.png"}) {
             Path file = Path.of("src/main/resources/assets/cortescombat", png);
             assertTrue(Files.isRegularFile(file) && file.toFile().length() > 0, "falta " + file);
         }
@@ -296,6 +324,16 @@ class FurFunWiringTest {
                     "item.cortescombat.helluva_invocador",
                     "tooltip.cortescombat.helluva_invocador",
                     "screen.cortescombat.vendor.ram", "screen.cortescombat.vendor.says",
+                    "screen.cortescombat.vendor.discount",
+                    "item.cortescombat.sombrero_alibaba", "item.cortescombat.microfono_napoleoco",
+                    "item.cortescombat.mecha_antonieta", "item.cortescombat.mando_vendedor",
+                    "item.cortescombat.paquete_sorpresa",
+                    "tooltip.cortescombat.sombrero_alibaba",
+                    "tooltip.cortescombat.microfono_napoleoco",
+                    "tooltip.cortescombat.mecha_antonieta",
+                    "tooltip.cortescombat.mando_vendedor",
+                    "tooltip.cortescombat.paquete_sorpresa",
+                    "msg.cortescombat.paquete.0", "msg.cortescombat.paquete.7",
                     "msg.cortescombat.vendor.line.1", "msg.cortescombat.vendor.line.14",
                     "entity.cortescombat.furro", "entity.cortescombat.helluva_bunny",
                     "entity.cortescombat.antonieta", "entity.cortescombat.napoleoco",

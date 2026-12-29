@@ -23,7 +23,8 @@ class VendorOffersTest {
     private static Set<String> modItems() {
         Set<String> names = new HashSet<>(WeaponFamily.allItemNames());
         names.addAll(Set.of("arcabuz", "colimador", "firestone", "balsamo_antiamor", "ram",
-                "helluva_invocador"));
+                "helluva_invocador", "sombrero_alibaba", "microfono_napoleoco", "mecha_antonieta",
+                "mando_vendedor", "paquete_sorpresa"));
         return names;
     }
 
@@ -35,8 +36,13 @@ class VendorOffersTest {
         for (VendorOffers.Offer offer : VendorOffers.ALL) {
             assertTrue(offer.count() > 0, "cantidad no positiva: " + offer);
             assertTrue(offer.price() > 0, "precio no positivo: " + offer);
-            assertTrue(items.add(offer.itemId()), "oferta repetida: " + offer.itemId());
+            String variant = offer.itemId() + "|" + offer.enchantments() + "|" + offer.potionId();
+            assertTrue(items.add(variant), "oferta repetida: " + variant);
         }
+        assertTrue(VendorOffers.ALL.size() > 16, "la tienda tiene que llenar mas de una pagina");
+        assertTrue(VendorOffers.pageCount() > 1
+                        && VendorOffers.ALL.size() <= VendorOffers.pageCount() * 16,
+                "las paginas cubren toda la tabla");
     }
 
     @Test
@@ -60,6 +66,12 @@ class VendorOffersTest {
                 || o.itemId().endsWith("_ropera") || o.itemId().endsWith("_daga")));
         assertTrue(VendorOffers.ALL.stream().anyMatch(o -> o.itemId().contains("chestplate")));
         assertTrue(VendorOffers.ALL.stream().anyMatch(o -> o.itemId().equals("cortescombat:balsamo_antiamor")));
+        assertTrue(VendorOffers.ALL.stream().anyMatch(o -> !o.enchantments().isEmpty()),
+                "falta alguna oferta encantada");
+        assertTrue(VendorOffers.ALL.stream().anyMatch(o -> o.potionId() != null),
+                "falta alguna pocion");
+        assertTrue(VendorOffers.ALL.stream().anyMatch(o -> o.itemId().equals("cortescombat:sombrero_alibaba")),
+                "falta el Sombrero de Ali Baba");
     }
 
     @Test

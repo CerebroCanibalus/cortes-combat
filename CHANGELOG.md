@@ -45,6 +45,17 @@ Versión secreta de broma, **solo 1.21.1**, en su propia rama local (no se pushe
   una broma del Dia de los Inocentes (en ingles "Day of the Innocents", no April Fools) y que
   todos los mobs del mundo se vuelven furros; confirmar entra y cancelar vuelve atras sin cargar
   nada (`screen.cortescombat.furfun.warning.{title,body,confirm,cancel}`).
+- **Ronda de la tienda por páginas y los juguetes de Ali BaBá**: la tienda del robot ahora se
+  pagina (16 ofertas por página, flechas < > y rueda del mouse) y vende mucho más: 7
+  herramientas/armas encantadas (pico, hacha, pala, espada, arco y dos roperas), 7 pociones
+  (curación, rapidez, fuerza, regeneración, visión nocturna, resistencia al fuego y daño arrojadizo)
+  y 5 objetos divertidos únicos: **Sombrero de Ali BaBá** (25 % de descuento mientras esté en el
+  inventario), **Micrófono de Napoleoco** (16 flechas por click), **Mecha de Antonieta** (explosión
+  que sacude mobs y te lanza por el aire), **Mando del Vendedor** (abre la tienda desde cualquier
+  lado) y **Paquete Sorpresa** (8 resultados al azar). Las ofertas pueden llevar encantamientos o
+  pociones y se hornean en pilas reales (VendorStacks). El **Arcabuz** recarga la mitad (25 t) y
+  la mecha dura la mitad (10 t; Mecha Corta escala proporcional). Se quitó el mod Punchy del
+  cliente de desarrollo.
 - **Ronda del vendedor robot y el Invocador**: el vendedor IA ahora es un robot mecánico de 4
   patas modelado en 3D (cuerpo = cámara de vidrio con el logo de QwenAI flotando y girando
   adentro), animado (patas, balanceo, antena, cabeza que sigue al jugador), con sonidos mecánicos

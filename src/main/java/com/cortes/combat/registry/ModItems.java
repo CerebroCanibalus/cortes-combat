@@ -179,6 +179,28 @@ public final class ModItems {
             ITEMS.registerItem("helluva_invocador",
                     com.cortes.combat.furfun.HelluvaInvocadorItem::new);
 
+    /** Los cinco juguetes unicos que vende el robot. (o_o) */
+    public static final DeferredItem<com.cortes.combat.furfun.SombreroAlibabaItem> SOMBRERO_ALIBABA =
+            ITEMS.registerItem("sombrero_alibaba",
+                    com.cortes.combat.furfun.SombreroAlibabaItem::new,
+                    new Item.Properties().stacksTo(1));
+    public static final DeferredItem<com.cortes.combat.furfun.MicrofonoNapoleocoItem> MICROFONO_NAPOLEOCO =
+            ITEMS.registerItem("microfono_napoleoco",
+                    com.cortes.combat.furfun.MicrofonoNapoleocoItem::new,
+                    new Item.Properties().stacksTo(1));
+    public static final DeferredItem<com.cortes.combat.furfun.MechaAntonietaItem> MECHA_ANTONIETA =
+            ITEMS.registerItem("mecha_antonieta",
+                    com.cortes.combat.furfun.MechaAntonietaItem::new,
+                    new Item.Properties().stacksTo(1));
+    public static final DeferredItem<com.cortes.combat.furfun.MandoVendedorItem> MANDO_VENDEDOR =
+            ITEMS.registerItem("mando_vendedor",
+                    com.cortes.combat.furfun.MandoVendedorItem::new,
+                    new Item.Properties().stacksTo(1));
+    public static final DeferredItem<com.cortes.combat.furfun.PaqueteSorpresaItem> PAQUETE_SORPRESA =
+            ITEMS.registerItem("paquete_sorpresa",
+                    com.cortes.combat.furfun.PaqueteSorpresaItem::new,
+                    new Item.Properties().stacksTo(1));
+
     private static final Map<String, DeferredItem<? extends Item>> WEAPONS = new LinkedHashMap<>();
 
     static {

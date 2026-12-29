@@ -96,6 +96,54 @@ public class CortesLanguageProvider extends LanguageProvider {
         add("tooltip.cortescombat.helluva_invocador",
                 spanish ? "Click derecho: invoca al Helluva Bunny. Un buen mont\u00F3n de RAM bien gastada."
                         : "Right-click: summons Helluva Bunny. A good pile of RAM well spent.");
+        addItem(ModItems.SOMBRERO_ALIBABA,
+                spanish ? "Sombrero de Ali BaB\u00E1" : "Ali BaB\u00E1's Hat");
+        addItem(ModItems.MICROFONO_NAPOLEOCO,
+                spanish ? "Micr\u00F3fono de Napoleoco" : "Napoleoco's Microphone");
+        addItem(ModItems.MECHA_ANTONIETA,
+                spanish ? "Mecha de Antonieta" : "Antonieta's Fuse");
+        addItem(ModItems.MANDO_VENDEDOR,
+                spanish ? "Mando del Vendedor" : "Vendor Remote");
+        addItem(ModItems.PAQUETE_SORPRESA,
+                spanish ? "Paquete Sorpresa" : "Mystery Parcel");
+        add("tooltip.cortescombat.sombrero_alibaba",
+                spanish ? "Mientras lo lleves en el inventario, todo lo que vende el robot cuesta 25% menos. No preguntes por qu\u00E9."
+                        : "While it sits in your inventory, everything the robot sells costs 25% less. Don't ask why.");
+        add("tooltip.cortescombat.microfono_napoleoco",
+                spanish ? "Click derecho: 16 flechas con la punter\u00EDa m\u00E1s lenta del vecindario."
+                        : "Right-click: 16 arrows with the slowest aim in the neighbourhood.");
+        add("tooltip.cortescombat.mecha_antonieta",
+                spanish ? "Click derecho: explosi\u00F3n de peluche que sacude a los mobs cerca y te lanza por el aire. Tu pelo queda intacto."
+                        : "Right-click: plush explosion that rattles nearby mobs and launches you up. Your hair stays intact.");
+        add("tooltip.cortescombat.mando_vendedor",
+                spanish ? "Click derecho: abre la tienda del robot sin tenerlo delante."
+                        : "Right-click: opens the robot's shop without it being there.");
+        add("tooltip.cortescombat.paquete_sorpresa",
+                spanish ? "Click derecho: Ali BaB\u00E1 te manda lo que le toc\u00F3. Devoluci\u00F3n no incluida."
+                        : "Right-click: Ali BaB\u00E1 sends whatever was in the bin. Returns not included.");
+        String[] parcelEs = {
+                "El paquete tra\u00EDa diamantes. Ali BaB\u00E1 est\u00E1 de buen humor.",
+                "RAM de sobra: alguien no ley\u00F3 el manifiesto.",
+                "Una manzana dorada y una nota que dice 'no reembolsable'.",
+                "Sorpresa: gravedad opcional durante unos segundos.",
+                "Caf\u00E9 chino: pies m\u00E1s r\u00E1pidos por un rato.",
+                "El paquete tra\u00EDa un furro. No preguntes c\u00F3mo entr\u00F3.",
+                "Fuegos artificiales, porque el packaging era muy grande.",
+                "Sali\u00F3 aire. Pero el aire oficial de Ali BaB\u00E1."
+        };
+        String[] parcelEn = {
+                "The parcel had diamonds. Ali BaB\u00E1 is in a good mood.",
+                "Extra RAM: somebody didn't read the manifest.",
+                "A golden apple and a note that says 'non-refundable'.",
+                "Surprise: gravity is optional for a few seconds.",
+                "Chinese coffee: faster feet for a while.",
+                "The parcel had a furry inside. Don't ask how it fit.",
+                "Fireworks, because the packaging was way too big.",
+                "It's full of air. But official Ali BaB\u00E1 air."
+        };
+        for (int i = 0; i < parcelEs.length; i++) {
+            add("msg.cortescombat.paquete." + i, spanish ? parcelEs[i] : parcelEn[i]);
+        }
         add("entity.cortescombat.furro", spanish ? "Furro Besuc\u00F3n" : "Kissy Furry");
         add("entity.cortescombat.helluva_bunny", spanish ? "Helluva Bunny" : "Helluva Bunny");
         add("entity.cortescombat.antonieta", "Antonieta");
@@ -188,6 +236,7 @@ public class CortesLanguageProvider extends LanguageProvider {
         add("screen.cortescombat.vendor.title", spanish ? "Vendedor IA" : "AI Vendor");
         add("screen.cortescombat.vendor.ram", spanish ? "RAM: %s" : "RAM: %s");
         add("screen.cortescombat.vendor.says", spanish ? "QwenAI dice:" : "QwenAI says:");
+        add("screen.cortescombat.vendor.discount", spanish ? "Ali BaB\u00E1: -25%" : "Ali BaB\u00E1: -25%");
         for (com.cortes.combat.furfun.HeroClass hero : com.cortes.combat.furfun.HeroClass.values()) {
             add(hero.nameKey(), switch (hero) {
                 case CHUD -> "Chud";
