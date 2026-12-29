@@ -295,6 +295,48 @@ public final class ModNetworking {
                         com.cortes.combat.warden.WardenMoveInput.setMoving(sp, payload.moving());
                     }
                 });
+
+        // **Dia de los Inocentes**: amor, clases y vendedor. Opcionales y al final, como todos
+        // los mensajes nuevos. (o_o)
+        PayloadRegistrar furfunLove = registrar.optional();
+        furfunLove.playToClient(LoveStatePayload.TYPE, LoveStatePayload.STREAM_CODEC,
+                ModNetworking::handleLoveState);
+        PayloadRegistrar furfunOpenClass = registrar.optional();
+        furfunOpenClass.playToClient(OpenClassPayload.TYPE, OpenClassPayload.STREAM_CODEC,
+                ModNetworking::handleOpenClass);
+        PayloadRegistrar furfunChooseClass = registrar.optional();
+        furfunChooseClass.playToServer(ChooseClassPayload.TYPE, ChooseClassPayload.STREAM_CODEC,
+                (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer sp) {
+                        com.cortes.combat.furfun.FurFunServer.chooseClass(sp, payload.heroId());
+                    }
+                });
+        PayloadRegistrar furfunOpenVendor = registrar.optional();
+        furfunOpenVendor.playToClient(OpenVendorPayload.TYPE, OpenVendorPayload.STREAM_CODEC,
+                ModNetworking::handleOpenVendor);
+        PayloadRegistrar furfunBuy = registrar.optional();
+        furfunBuy.playToServer(VendorBuyPayload.TYPE, VendorBuyPayload.STREAM_CODEC,
+                (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer sp) {
+                        com.cortes.combat.furfun.FurFunServer.buy(sp, payload.index());
+                    }
+                });
+    }
+
+    /** El estado de amor del jugador para el HUD de corazones y la clase. (o_o) */
+    private static void handleLoveState(LoveStatePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.cortes.combat.client.ClientFurFunState.accept(
+                payload.love(), payload.max(), payload.heroId()));
+    }
+
+    /** El servidor pide elegir clase: el cliente abre la pantalla. (o_o) */
+    private static void handleOpenClass(OpenClassPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.cortes.combat.client.FurFunScreens.openClassSelect());
+    }
+
+    /** El vendedor abre la tienda en el cliente. (o_o) */
+    private static void handleOpenVendor(OpenVendorPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.cortes.combat.client.FurFunScreens.openVendor());
     }
 
     /** La config de comida: la puerta del cliente la guarda para tooltip y HUD. (o_o) */

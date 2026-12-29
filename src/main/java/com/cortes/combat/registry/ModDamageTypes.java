@@ -81,6 +81,11 @@ public final class ModDamageTypes {
             Registries.DAMAGE_TYPE,
             ResourceIds.rl("warden_maul"));
 
+    /** La explosion de amor del Dia de los Inocentes: mata y suelta corazones y cubetas de leche. (o_o) */
+    public static final ResourceKey<DamageType> LOVE_EXPLOSION = ResourceKey.create(
+            Registries.DAMAGE_TYPE,
+            ResourceIds.rl("love_explosion"));
+
     /**
      * El Manyfold: el Residuo Astral que reclama al cuerpo totalmente hundido. (o_o)
      *

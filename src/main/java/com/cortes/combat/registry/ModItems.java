@@ -166,6 +166,14 @@ public final class ModItems {
             ITEMS.registerItem("crossbow_template",
                     com.cortes.combat.item.CrossbowTemplateItem::new);
 
+    /** La RAM: la moneda del vendedor IA, cae de los furros. (o_o) */
+    public static final DeferredItem<Item> RAM =
+            ITEMS.registerSimpleItem("ram", new Item.Properties());
+
+    /** El Balsamo Antiamor: baja tres corazones de amor de un sorbo. (^o^) */
+    public static final DeferredItem<com.cortes.combat.furfun.BalsamoAntiamorItem> BALSAMO_ANTIAMOR =
+            ITEMS.registerItem("balsamo_antiamor", com.cortes.combat.furfun.BalsamoAntiamorItem::new);
+
     private static final Map<String, DeferredItem<? extends Item>> WEAPONS = new LinkedHashMap<>();
 
     static {

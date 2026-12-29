@@ -368,4 +368,24 @@ public final class CombatState {
     public static void setLastSynced(Entity entity, SyncState state) {
         entity.setData(ModAttachments.LAST_SYNCED.get(), state);
     }
+
+    // --- Día de los Inocentes: amor y clase ------------------------------------------------
+
+    /** El nivel de amor del jugador (esta version de broma usa esto como "vida"). (o_o) */
+    public static com.cortes.combat.furfun.LoveState love(Entity entity) {
+        return entity.getData(ModAttachments.LOVE.get());
+    }
+
+    public static void setLove(Entity entity, com.cortes.combat.furfun.LoveState state) {
+        entity.setData(ModAttachments.LOVE.get(), state);
+    }
+
+    /** Clase elegida, furros matados y si Bunlith ya salio. (o_o) */
+    public static com.cortes.combat.furfun.HeroState hero(Entity entity) {
+        return entity.getData(ModAttachments.HERO.get());
+    }
+
+    public static void setHero(Entity entity, com.cortes.combat.furfun.HeroState state) {
+        entity.setData(ModAttachments.HERO.get(), state);
+    }
 }

@@ -371,6 +371,21 @@ public final class ModAttachments {
                     .<Long>builder(() -> PressBuffer.EMPTY)
                     .build());
 
+    /** El nivel de amor (Día de los Inocentes): sin copyOnDeath, morir lo deja en cero. (o_o) */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<com.cortes.combat.furfun.LoveState>>
+            LOVE = ATTACHMENT_TYPES.register("love", () -> AttachmentType
+                    .<com.cortes.combat.furfun.LoveState>builder(() -> com.cortes.combat.furfun.LoveState.EMPTY)
+                    .serialize(com.cortes.combat.furfun.LoveState.CODEC)
+                    .build());
+
+    /** Clase, contador de furros y Bunlith: sobrevive a la muerte. (^o^) */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<com.cortes.combat.furfun.HeroState>>
+            HERO = ATTACHMENT_TYPES.register("hero", () -> AttachmentType
+                    .<com.cortes.combat.furfun.HeroState>builder(() -> com.cortes.combat.furfun.HeroState.EMPTY)
+                    .serialize(com.cortes.combat.furfun.HeroState.CODEC)
+                    .copyOnDeath()
+                    .build());
+
     private ModAttachments() {
     }
 }

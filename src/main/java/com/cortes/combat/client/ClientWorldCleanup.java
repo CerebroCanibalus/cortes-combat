@@ -98,5 +98,7 @@ public final class ClientWorldCleanup {
         WardenDebugClient.clear();
         // **Y la digestion del jugador**: el subrayado plateado del mundo anterior no es de este. (o_o)
         ClientMealState.clear();
+        // **Y el amor/clase del Dia de los Inocentes**: el estado del mundo viejo no es de este. (o_o)
+        com.cortes.combat.client.ClientFurFunState.clear();
     }
 }

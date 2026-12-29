@@ -85,6 +85,9 @@ public final class ModCreativeTabs {
                         // have been digging up all along.
                         ModTools.tools().forEach(item -> output.accept(item.get()));
                         ModArmor.pieces().forEach(item -> output.accept(item.get()));
+                        // **La broma del Dia de los Inocentes**: la moneda y el balsamo. (o_o)
+                        output.accept(ModItems.RAM.get());
+                        output.accept(ModItems.BALSAMO_ANTIAMOR.get());
                     })
                     .build());
 

@@ -87,6 +87,59 @@ public class CortesLanguageProvider extends LanguageProvider {
         // proposito: el nombre es el enigma. (o_o)
         addItem(ModItems.COLIMADOR, spanish ? "Colimador" : "Dreadlens");
         addItem(ModItems.LARVIKITA, "Larvikita");
+        // **Dia de los Inocentes**: la RAM, el balsamo, las tres criaturas y las clases. (o_o)
+        addItem(ModItems.RAM, "RAM");
+        addItem(ModItems.BALSAMO_ANTIAMOR,
+                spanish ? "B\u00E1lsamo Antiamor" : "Anti-Love Balm");
+        add("entity.cortescombat.furro", spanish ? "Furro Besuc\u00F3n" : "Kissy Furry");
+        add("entity.cortescombat.bunlith", "Bunlith");
+        add("entity.cortescombat.vendor_ia", spanish ? "Vendedor IA" : "AI Vendor");
+        add("death.attack.cortescombat.love_explosion",
+                spanish ? "%1$s explot\u00F3 de amor" : "%1$s exploded from too much love");
+        add("death.attack.cortescombat.love_explosion.player",
+                spanish ? "%1$s explot\u00F3 de amor" : "%1$s exploded from too much love");
+        add("msg.cortescombat.hero.chosen",
+                spanish ? "\u00A1Ahora eres %s!" : "You are now %s!");
+        add("msg.cortescombat.vendor.arrived",
+                spanish ? "\u00A1Un Vendedor IA apareci\u00F3 cerca!" : "An AI Vendor appeared nearby!");
+        add("msg.cortescombat.vendor.not_enough",
+                spanish ? "No tienes RAM suficiente" : "Not enough RAM");
+        add("msg.cortescombat.vendor.bought",
+                spanish ? "Compraste %s" : "Bought %s");
+        add("msg.cortescombat.bunlith.spawn",
+                spanish ? "\u00A1Bunlith ha aparecido! Vende estr\u00F3geno ilegal a ni\u00F1os."
+                        : "Bunlith has appeared! It sells illegal estrogen to children.");
+        add("msg.cortescombat.bunlith.defeated",
+                spanish ? "\u00A1Bunlith ha sido derrotado! El mundo vuelve a ser un lugar seguro."
+                        : "Bunlith has been defeated! The world is safe again.");
+        add("screen.cortescombat.hero.title",
+                spanish ? "Elige tu clase" : "Choose your class");
+        add("screen.cortescombat.hero.hint",
+                spanish ? "Tu clase define tus stats y tu arma \u00FAnica."
+                        : "Your class sets your stats and your unique weapon.");
+        add("screen.cortescombat.vendor.title", spanish ? "Vendedor IA" : "AI Vendor");
+        for (com.cortes.combat.furfun.HeroClass hero : com.cortes.combat.furfun.HeroClass.values()) {
+            add(hero.nameKey(), switch (hero) {
+                case CHUD -> "Chud";
+                case BOGUS -> "Bogus";
+                case PINGUS -> "Pingus";
+                case TRIPALOPUS -> "Tripalopus";
+            });
+            add(hero.descKey(), switch (hero) {
+                case CHUD -> spanish
+                        ? "+2 corazones de amor, +1 de da\u00F1o, -10% velocidad. Arma: Martillo de Guerra de Hierro."
+                        : "+2 love hearts, +1 damage, -10% speed. Weapon: Iron War Hammer.";
+                case BOGUS -> spanish
+                        ? "-2 corazones de amor, +15% velocidad. Arma: Daga de Diamante."
+                        : "-2 love hearts, +15% speed. Weapon: Diamond Dagger.";
+                case PINGUS -> spanish
+                        ? "-0,5 de da\u00F1o. Arma: Arcabuz y 8 Firestones."
+                        : "-0.5 damage. Weapon: Arcabuz and 8 Firestones.";
+                case TRIPALOPUS -> spanish
+                        ? "+4 corazones de amor, +2 de da\u00F1o, +2 de armadura, -20% velocidad. Arma: Alabarda de Hierro."
+                        : "+4 love hearts, +2 damage, +2 armor, -20% speed. Weapon: Iron Halberd.";
+            });
+        }
         addItem(ModItems.LENTE_AMATISTA, spanish ? "Lente de Amatista" : "Amethyst Lens");
         addItem(ModItems.FIRESTONE, "Firestone");
         // **El kit, la plantilla y los diez modulos.** El item es uno y el modulo se lee

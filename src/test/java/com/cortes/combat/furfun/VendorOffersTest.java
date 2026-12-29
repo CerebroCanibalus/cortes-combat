@@ -1,0 +1,72 @@
+package com.cortes.combat.furfun;
+
+import com.cortes.combat.item.WeaponFamily;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * La tabla de ofertas del vendedor IA: unica, con precios positivos y con items que existen. (o_o)
+ */
+class VendorOffersTest {
+
+    private static final Set<String> MOD_ITEMS = modItems();
+
+    private static Set<String> modItems() {
+        Set<String> names = new HashSet<>(WeaponFamily.allItemNames());
+        names.addAll(Set.of("arcabuz", "colimador", "firestone", "balsamo_antiamor", "ram"));
+        return names;
+    }
+
+    @Test
+    @DisplayName("cada oferta pide un item distinto, con cantidad y precio positivos")
+    void offersAreDistinctAndPriced() {
+        assertFalse(VendorOffers.ALL.isEmpty());
+        Set<String> items = new HashSet<>();
+        for (VendorOffers.Offer offer : VendorOffers.ALL) {
+            assertTrue(offer.count() > 0, "cantidad no positiva: " + offer);
+            assertTrue(offer.price() > 0, "precio no positivo: " + offer);
+            assertTrue(items.add(offer.itemId()), "oferta repetida: " + offer.itemId());
+        }
+    }
+
+    @Test
+    @DisplayName("los ids del mod existen y el resto es minecraft:")
+    void theItemIdsExist() {
+        for (VendorOffers.Offer offer : VendorOffers.ALL) {
+            if (offer.itemId().startsWith("minecraft:")) {
+                assertTrue(offer.itemId().length() > "minecraft:".length());
+            } else {
+                assertTrue(offer.itemId().startsWith("cortescombat:"), "namespace raro: " + offer);
+                String path = offer.itemId().substring("cortescombat:".length());
+                assertTrue(MOD_ITEMS.contains(path), "item del mod desconocido: " + offer.itemId());
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("el vendedor vende al menos un arma, una armadura y el objeto para bajar el amor")
+    void theShopCoversTheThreeCategories() {
+        assertTrue(VendorOffers.ALL.stream().anyMatch(o -> o.itemId().endsWith("_alabarda")
+                || o.itemId().endsWith("_ropera") || o.itemId().endsWith("_daga")));
+        assertTrue(VendorOffers.ALL.stream().anyMatch(o -> o.itemId().contains("chestplate")));
+        assertTrue(VendorOffers.ALL.stream().anyMatch(o -> o.itemId().equals("cortescombat:balsamo_antiamor")));
+    }
+
+    @Test
+    @DisplayName("la tabla responde por indice y fuera de rango no existe")
+    void indexBounds() {
+        assertNotNull(VendorOffers.offer(0));
+        assertEquals(VendorOffers.ALL.get(0), VendorOffers.offer(0));
+        assertNull(VendorOffers.offer(-1));
+        assertNull(VendorOffers.offer(VendorOffers.ALL.size()));
+    }
+}

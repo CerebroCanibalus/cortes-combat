@@ -299,6 +299,11 @@ public class CortesCombatClient {
         event.registerAbove(VanillaGuiLayers.FOOD_LEVEL,
                 ResourceIds.rl("meal_underline"),
                 new MealUnderlineLayer());
+        // **Dia de los Inocentes**: la vida vanilla se reemplaza por corazones de amor y la barra
+        // de hambre desaparece del todo. El subrayado de digestion tambien se apaga. (o_o)
+        event.replaceLayer(VanillaGuiLayers.PLAYER_HEALTH, new LoveHeartsLayer());
+        event.replaceLayer(VanillaGuiLayers.FOOD_LEVEL, (graphics, delta) -> { });
+        event.wrapLayer(ResourceIds.rl("meal_underline"), old -> (graphics, delta) -> { });
     }
 
     /**
@@ -375,6 +380,13 @@ public class CortesCombatClient {
         // **Y el gob del vomito**, con su amalgama de cubos girando. Tercera entidad con modelo.
         event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.SCULK_GOB.get(),
                 SculkGobRenderer::new);
+        // **Los tres PNG billboard del Dia de los Inocentes**: furros, Bunlith y el vendedor. (o_o)
+        event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.FURRO.get(),
+                FurroRenderer::new);
+        event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.BUNLITH.get(),
+                BunlithRenderer::new);
+        event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.VENDOR_IA.get(),
+                VendorRenderer::new);
     }
 
     /**

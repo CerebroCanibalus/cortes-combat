@@ -125,6 +125,31 @@ public final class ModEntities {
                     .updateInterval(1)
                     .build("sculk_gob"));
 
+    /** El furro besucon: un PNG con patas que persigue al jugador. (o_o) */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cortes.combat.furfun.Furro>> FURRO =
+            ENTITY_TYPES.register("furro", () -> EntityType.Builder
+                    .<com.cortes.combat.furfun.Furro>of(com.cortes.combat.furfun.Furro::new, MobCategory.CREATURE)
+                    .sized(0.8F, 1.4F)
+                    .clientTrackingRange(8)
+                    .build("furro"));
+
+    /** Bunlith, el conejo malvado: el jefe final. (o_o) */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cortes.combat.furfun.Bunlith>> BUNLITH =
+            ENTITY_TYPES.register("bunlith", () -> EntityType.Builder
+                    .<com.cortes.combat.furfun.Bunlith>of(com.cortes.combat.furfun.Bunlith::new, MobCategory.MONSTER)
+                    .sized(1.4F, 2.4F)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .build("bunlith"));
+
+    /** El vendedor IA: aparece cada tanto y vende armas, armaduras y balsamo. (o_o) */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cortes.combat.furfun.VendorNpc>> VENDOR_IA =
+            ENTITY_TYPES.register("vendor_ia", () -> EntityType.Builder
+                    .<com.cortes.combat.furfun.VendorNpc>of(com.cortes.combat.furfun.VendorNpc::new, MobCategory.CREATURE)
+                    .sized(0.8F, 1.6F)
+                    .clientTrackingRange(8)
+                    .build("vendor_ia"));
+
     private ModEntities() {
     }
 }

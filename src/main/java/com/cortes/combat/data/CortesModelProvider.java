@@ -249,6 +249,9 @@ private boolean handDrawn(ResourceLocation id) {
         // **La Larvikita y la lente de amatista, dos planos.** (o_o)
         futures.add(write(cached, null, ModItems.LARVIKITA.get(), false));
         futures.add(write(cached, null, ModItems.LENTE_AMATISTA.get(), false));
+        // **Los dos items planos del Dia de los Inocentes**: la moneda RAM y el balsamo. (o_o)
+        futures.add(write(cached, null, ModItems.RAM.get(), false));
+        futures.add(write(cached, null, ModItems.BALSAMO_ANTIAMOR.get(), false));
         // **Y el Residuo Astral: modelo de cubo, veinte variantes de pulso y su item.** (o_o)
         futures.add(writeResidueModel(cached));
         futures.add(writeResidueBlockState(cached));
