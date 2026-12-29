@@ -57,8 +57,8 @@ public class HelluvaBunny extends Rabbit {
     /** Enfriamiento tras el pulso (5 s). (o_o) */
     public static final int SERMON_COOLDOWN_TICKS = 100;
 
-    /** Daño del pulso antes de armadura/escudo: 4 corazones de amor. (o_o) */
-    public static final float SERMON_DAMAGE = 8.0F;
+    /** Daño del pulso antes de armadura/escudo: 3 corazones de amor. (o_o) */
+    public static final float SERMON_DAMAGE = 6.0F;
 
     /** Furros que llama en cada camada. (o_o) */
     public static final int SUMMON_COUNT = 2;
@@ -81,7 +81,7 @@ public class HelluvaBunny extends Rabbit {
         return Rabbit.createAttributes()
                 .add(Attributes.MAX_HEALTH, MAX_HEALTH)
                 .add(Attributes.MOVEMENT_SPEED, 0.30D)
-                .add(Attributes.ATTACK_DAMAGE, 6.0D)
+                .add(Attributes.ATTACK_DAMAGE, 4.0D)
                 .add(Attributes.FOLLOW_RANGE, 48.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.6D)
                 .add(Attributes.ARMOR, 6.0D);

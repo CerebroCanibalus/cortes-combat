@@ -110,21 +110,21 @@ public class CortesLanguageProvider extends LanguageProvider {
         // **La falsa empatia, sin decirla**: el chiste es la exageracion constante del "don de
         // la empatia basica, la solidaridad y el amor" como eslogan de producto. (o_o)
         add("msg.cortescombat.helluva_bunny.warn_20",
-                spanish ? "El Fin se acerca. Faltan 20 minutos para recibir el don de la empat\u00EDa b\u00E1sica, la solidaridad y el amor."
-                        : "The End is approaching. 20 minutes left to receive the gift of basic empathy, solidarity and love.");
+                spanish ? "El Fin se acerca. Faltan 20 minutos para recibir el don de la empat\u00EDa b\u00E1sica, la solidaridad y el amor. O algo."
+                        : "The End is approaching. 20 minutes left to receive the gift of basic empathy, solidarity and love. Or something.");
         add("msg.cortescombat.helluva_bunny.warn_10",
                 spanish ? "El Fin se acerca. Faltan 10 minutos. Abre tu coraz\u00F3n: la empat\u00EDa b\u00E1sica est\u00E1 a punto de llegar."
                         : "The End is approaching. 10 minutes left. Open your heart: basic empathy is about to arrive.");
         add("msg.cortescombat.helluva_bunny.spawn",
-                spanish ? "\u00A1El Fin ha llegado! Helluva Bunny vino a darnos el don de la empat\u00EDa b\u00E1sica, la solidaridad y el amor. \u00A1Gracias, Helluva Bunny!"
-                        : "The End has arrived! Helluva Bunny came to give us the gift of basic empathy, solidarity and love. Thank you, Helluva Bunny!");
+                spanish ? "\u00A1El Fin ha llegado! Helluva Bunny vino a darnos el don de la empat\u00EDa b\u00E1sica, la solidaridad y el amor. \u00A1Gracias, Helluva Bunny! O algo."
+                        : "The End has arrived! Helluva Bunny came to give us the gift of basic empathy, solidarity and love. Thank you, Helluva Bunny! Or something.");
         add("msg.cortescombat.helluva_bunny.final",
-                spanish ? "Helluva Bunny ha muerto. Con su \u00FAltimo aliento nos deja la lecci\u00F3n m\u00E1s profunda jam\u00E1s dicha por un conejo con sombrero: la empat\u00EDa b\u00E1sica es solidaridad, la solidaridad es amor, y el amor... es esto. Ahora todos somos un poquito mejores. O algo as\u00ED. \u00A1Gracias, Helluva Bunny!"
-                        : "Helluva Bunny is dead. With its last breath it leaves us the deepest lesson ever spoken by a rabbit in a hat: basic empathy is solidarity, solidarity is love, and love... is this. Now we are all a little bit better. Or something like that. Thank you, Helluva Bunny!");
+                spanish ? "Helluva Bunny ha muerto. Con su \u00FAltimo aliento nos deja la lecci\u00F3n m\u00E1s profunda jam\u00E1s dicha por un conejo con sombrero: la empat\u00EDa b\u00E1sica es solidaridad, la solidaridad es amor, y el amor... es esto. Ahora todos somos un poquito mejores. O algo. \u00A1Gracias, Helluva Bunny!"
+                        : "Helluva Bunny is dead. With its last breath it leaves us the deepest lesson ever spoken by a rabbit in a hat: basic empathy is solidarity, solidarity is love, and love... is this. Now we are all a little bit better. Or something. Thank you, Helluva Bunny!");
         add("screen.cortescombat.furfun.credits.title",
                 spanish ? "Cr\u00E9ditos" : "Credits");
         add("screen.cortescombat.furfun.credits.close",
-                spanish ? "Cerrar" : "Close");
+                spanish ? "Salir del mundo" : "Leave the world");
         add("screen.cortescombat.furfun.credits.lines",
                 spanish ? "Direcci\u00F3n: Mateo O Algo\nGui\u00F3n: Mateo O Algo\nEmpat\u00EDa b\u00E1sica: Mateo O Algo\nSolidaridad: Mateo O Algo\nAmor: Mateo O Algo\nMensajes profundos: Mateo O Algo\nDise\u00F1o del sombrero: Mateo O Algo\nAnimaci\u00F3n del conejo: Mateo O Algo\nCanciones para adultos: Mateo O Algo\nCatering: Mateo O Algo\nAgradecimientos especiales: Mateo O Algo"
                         : "Directed by: Mateo O Algo\nWritten by: Mateo O Algo\nBasic empathy: Mateo O Algo\nSolidarity: Mateo O Algo\nLove: Mateo O Algo\nDeep messages: Mateo O Algo\nHat design: Mateo O Algo\nRabbit animation: Mateo O Algo\nSongs for adults: Mateo O Algo\nCatering: Mateo O Algo\nSpecial thanks: Mateo O Algo");

@@ -46,10 +46,10 @@ Versión secreta de broma, **solo 1.21.1**, en su propia rama local (no se pushe
   todos los mobs del mundo se vuelven furros; confirmar entra y cancelar vuelve atras sin cargar
   nada (`screen.cortescombat.furfun.warning.{title,body,confirm,cancel}`).
 - **Ronda de la empatía básica y Antonieta**: los textos del jefe ahora satirizan la falsa empatía
-  sin nombrarla (el "don de la empatía básica, la solidaridad y el amor" repetido como eslogan),
+  sin nombrarla (el "don de la empatía básica, la solidaridad y el amor" repetido como eslogan, con "o algo"/"or something" suelto),
   el jefe es grande de verdad (escala 3.0) con el nombre arriba del sombrero;
-  muerte épica + mensaje final + créditos todos de "Mateo O Algo" (`OpenCreditsPayload` y
-  `CreditsScreen`); Antonieta nueva (explota, sale volando, no muere y repite); el jefe nace en
+  muerte épica + mensaje final centrado en `CreditsScreen` con los créditos todos de "Mateo O Algo" (`OpenCreditsPayload` y
+  `CreditsScreen`, que al cerrarse saca al jugador del mundo); Antonieta nueva (explota, sale volando, no muere y repite); el jefe nace en
   piso firme cercano también bajo tierra y los furros de su camada ya no nacen dentro de la piedra.: el furro tiene voz propia (`inocentes/furry_sound.ogg`, mono: idle, daño y
 
 - **Ajustes de playtest**: el furro tiene voz propia (`inocentes/furry_sound.ogg`, mono: idle, daño y

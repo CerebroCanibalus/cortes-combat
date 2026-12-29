@@ -107,9 +107,8 @@ class FurFunWiringTest {
         assertTrue(!server.contains("helluvaUnlocks"),
                 "el jefe ya no aparece por matar furros: ahora es por tiempo");
         assertTrue(server.contains("startEpicDeath") && server.contains("tickEpicDeaths")
-                        && server.contains("setVisualOnly") && server.contains("OpenCreditsPayload")
-                        && server.contains("helluva_bunny.final"),
-                "falta la muerte epica con rayos, mensaje final y creditos");
+                        && server.contains("setVisualOnly") && server.contains("OpenCreditsPayload"),
+                "falta la muerte epica con rayos y creditos");
         assertTrue(server.contains("spawnAntonieta") && server.contains("onAntonietaKilled"));
         String antonieta = code("furfun/Antonieta.java");
         assertTrue(antonieta.contains("FUSE_TICKS") && antonieta.contains("EXPLOSION_COOLDOWN_TICKS")
@@ -172,9 +171,15 @@ class FurFunWiringTest {
         assertTrue(screen.contains("ChooseClassPayload") && screen.contains("HeroClass.values()"));
         String shop = code("client/VendorScreen.java");
         assertTrue(shop.contains("VendorBuyPayload") && shop.contains("VendorOffers.ALL"));
+        String credits = code("client/CreditsScreen.java");
         assertTrue(code("client/FurFunScreens.java").contains("openCredits")
-                        && code("client/CreditsScreen.java").contains("credits.lines"),
-                "falta la pantalla de creditos");
+                        && credits.contains("credits.lines")
+                        && credits.contains("helluva_bunny.final")
+                        && credits.contains("font.split("),
+                "falta la pantalla de creditos con el mensaje final centrado");
+        assertTrue(credits.contains("onClose") && credits.contains("disconnect(")
+                        && credits.contains("TitleScreen"),
+                "al cerrar los creditos el jugador tiene que salir del mundo");
     }
 
     @Test
@@ -197,6 +202,13 @@ class FurFunWiringTest {
                 "los textos tienen que repetir el don de la empatia basica, la solidaridad y el amor");
         assertTrue(provider.contains("Mateo O Algo"),
                 "los creditos tienen que ser todos de Mateo O Algo");
+        assertTrue(provider.contains("O algo") && provider.contains("Or something"),
+                "los mensajes tienen que llevar el 'o algo' / 'or something'");
+        assertTrue(!provider.contains("something like that") && !provider.contains("algo as") ,
+                "el 'o algo asi' / 'something like that' se reemplazo por 'o algo' / 'or something'");
+        assertTrue(code("furfun/HelluvaBunny.java").contains("ATTACK_DAMAGE, 4.0D")
+                        && code("furfun/HelluvaBunny.java").contains("SERMON_DAMAGE = 6.0F"),
+                "el daño del jefe tiene que estar bajado (golpe 4 y sermon 6)");
         assertTrue(!provider.contains("estr\\u00F3geno") && !provider.contains("estrogen")
                         && !provider.contains("ilegal"),
                 "los chistes tienen que ser sutiles, sin la broma politica vieja");

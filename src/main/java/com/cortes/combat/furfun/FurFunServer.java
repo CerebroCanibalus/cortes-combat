@@ -367,7 +367,6 @@ public final class FurFunServer {
 
     private static final int EPIC_LAST_LIGHTNING_TICK = 80;
     private static final int EPIC_FINALE_TICK = 90;
-    private static final int EPIC_FINAL_MESSAGE_TICK = 100;
     private static final int EPIC_CREDITS_TICK = 160;
 
     /** Arranca la secuencia: rayos, totems, corazones, dragon, mensaje final y creditos. (o_o) */
@@ -413,10 +412,6 @@ public final class FurFunServer {
                 level.playSound(null, pos, SoundEvents.ENDER_DRAGON_DEATH, SoundSource.HOSTILE, 1.0F, 0.7F);
                 level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.2F, 0.8F);
                 level.playSound(null, pos, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.HOSTILE, 1.0F, 0.8F);
-            }
-            if (t == EPIC_FINAL_MESSAGE_TICK && level.getServer() != null) {
-                level.getServer().getPlayerList().broadcastSystemMessage(
-                        Component.translatable("msg.cortescombat.helluva_bunny.final"), false);
             }
             if (t >= EPIC_CREDITS_TICK) {
                 for (ServerPlayer player : level.players()) {
