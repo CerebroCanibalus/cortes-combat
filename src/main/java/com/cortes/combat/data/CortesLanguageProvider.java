@@ -112,15 +112,16 @@ public class CortesLanguageProvider extends LanguageProvider {
         add("msg.cortescombat.bungith.defeated",
                 spanish ? "\u00A1Bungith ha sido derrotado! El mundo vuelve a ser un lugar seguro."
                         : "Bungith has been defeated! The world is safe again.");
-        add("msg.cortescombat.furfun.warning.title",
-                spanish ? "\u00A1Esto es una versi\u00F3n de broma del D\u00EDa de los Inocentes!"
-                        : "This is an April Fools' joke build!");
-        add("msg.cortescombat.furfun.warning.replace",
-                spanish ? "Todos los mobs de tu mundo (incluso los que ya tienes) ser\u00E1n reemplazados por furros besucones."
-                        : "Every mob in your world (including the ones you already have) will be replaced by kissy furries.");
-        add("msg.cortescombat.furfun.warning.safe",
-                spanish ? "Ten cuidado: usa preferentemente una partida nueva para no arruinar tus mundos."
-                        : "Be careful: prefer a brand-new world so you don't wreck your existing ones.");
+        add("screen.cortescombat.furfun.warning.title",
+                spanish ? "\u00A1Atenci\u00F3n: esto es una broma del D\u00EDa de los Inocentes!"
+                        : "Warning: this is a Day of the Innocents' joke build!");
+        add("screen.cortescombat.furfun.warning.body",
+                spanish ? "Todos los mobs de tu mundo (incluso los que ya tienes: tus cerdos, tus creepers, tus aldeanos tan trabajadores) se convertir\u00E1n en furros besucones. No hay vuelta atr\u00E1s. Se recomienda una partida nueva... o asumir las consecuencias. \u00BFSeguro que quieres entrar?"
+                        : "Every mob in your world (including the ones you already have: your pigs, your creepers, your hard-working villagers) will turn into kissy furries. There is no going back. A brand-new world is recommended... or just accept the consequences. Are you sure you want to enter?");
+        add("screen.cortescombat.furfun.warning.confirm",
+                spanish ? "\u00A1Que me besen!" : "Smother me in kisses!");
+        add("screen.cortescombat.furfun.warning.cancel",
+                spanish ? "Mejor no, tengo miedo" : "Nope, I'm scared");
         add("screen.cortescombat.hero.title",
                 spanish ? "Elige tu clase" : "Choose your class");
         add("screen.cortescombat.hero.hint",

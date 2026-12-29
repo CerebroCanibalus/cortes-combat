@@ -62,7 +62,8 @@
     "WardenHeartbeatMixin",
     "EntityAnimationRendererMixin",
     "WardenEmissiveLayerMixin",
-    "WardenDeathClientMixin"
+    "WardenDeathClientMixin",
+    "WorldOpenFlowsFurFunMixin"
   ],
   "injectors": {
     "defaultRequire": 1

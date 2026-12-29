@@ -10,7 +10,6 @@ import com.cortes.combat.registry.ModDamageTypes;
 import com.cortes.combat.registry.ModEntities;
 import com.cortes.combat.registry.ModItems;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -388,18 +387,7 @@ public final class FurFunServer {
 
     // ------------------------------------------------------------------ login / respawn
 
-    /** Aviso al entrar a un mundo: esto es una broma y reemplaza todos los mobs. (o_o) */
-    public static void warnJoke(ServerPlayer player) {
-        player.displayClientMessage(Component.translatable("msg.cortescombat.furfun.warning.title")
-                .withStyle(ChatFormatting.RED, ChatFormatting.BOLD), false);
-        player.displayClientMessage(Component.translatable("msg.cortescombat.furfun.warning.replace")
-                .withStyle(ChatFormatting.YELLOW), false);
-        player.displayClientMessage(Component.translatable("msg.cortescombat.furfun.warning.safe")
-                .withStyle(ChatFormatting.YELLOW), false);
-    }
-
     public static void onJoin(ServerPlayer player) {
-        warnJoke(player);
         applyClassModifiers(player);
         sync(player);
         if (CombatState.hero(player).heroClass() == null) {

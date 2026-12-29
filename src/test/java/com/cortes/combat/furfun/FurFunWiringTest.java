@@ -60,6 +60,14 @@ class FurFunWiringTest {
         }
         assertTrue(code("platform/CombatState.java").contains("furfun.LoveState"));
         assertTrue(code("platform/CombatState.java").contains("furfun.HeroState"));
+
+        assertTrue(text("src/main/resources/cortescombat.mixins.json")
+                        .contains("\"WorldOpenFlowsFurFunMixin\""),
+                "la advertencia de broma no esta en los mixins de cliente");
+        String warning = code("mixin/WorldOpenFlowsFurFunMixin.java");
+        assertTrue(warning.contains("openWorld") && warning.contains("require = 1")
+                        && warning.contains("ConfirmScreen"),
+                "falta la confirmacion antes de cargar un mundo existente");
     }
 
     @Test
@@ -82,8 +90,6 @@ class FurFunWiringTest {
         assertTrue(server.contains("onFurroKilled") && server.contains("spawnBungith"));
         assertTrue(server.contains("countRam") && server.contains("consumeRam"));
         assertTrue(server.contains("chooseClass") && server.contains("applyClassModifiers"));
-        assertTrue(server.contains("warnJoke") && server.contains("msg.cortescombat.furfun.warning.safe"),
-                "falta el aviso de broma que avisa del reemplazo de mobs al entrar al mundo");
 
         String furro = code("furfun/Furro.java");
         assertTrue(furro.contains("MeleeAttackGoal"), "el furro tiene que perseguir y atacar");
@@ -119,8 +125,8 @@ class FurFunWiringTest {
                     "hero.cortescombat.chud", "hero.cortescombat.bogus",
                     "hero.cortescombat.pingus", "hero.cortescombat.tripalopus",
                     "screen.cortescombat.hero.title", "screen.cortescombat.vendor.title",
-                    "msg.cortescombat.furfun.warning.title", "msg.cortescombat.furfun.warning.replace",
-                    "msg.cortescombat.furfun.warning.safe"}) {
+                    "screen.cortescombat.furfun.warning.title", "screen.cortescombat.furfun.warning.body",
+                    "screen.cortescombat.furfun.warning.confirm", "screen.cortescombat.furfun.warning.cancel"}) {
                 assertTrue(lang.contains("\"" + key + "\""), locale + " sin la clave " + key);
             }
         }

@@ -40,9 +40,11 @@ Versión secreta de broma, **solo 1.21.1**, en su propia rama local (no se pushe
   `mod_version` = `2026.12.28-furfun`.
 - **Red**: 5 payloads nuevos opcionales (`love_state`, `open_class`, `choose_class`,
   `open_vendor`, `vendor_buy`), todos por clones de `registrar.optional()`.
-- **Advertencia al entrar**: al iniciar un mundo el chat avisa que es una versión de broma, que
-  todos los mobs (incluso los ya existentes) se reemplazan por furros besucones y que conviene
-  usar una partida nueva (`msg.cortescombat.furfun.warning.*`).
+- **Advertencia antes de entrar**: antes de cargar un mundo existente (lista de mundos o Quick
+  Play) sale una confirmacion (`WorldOpenFlowsFurFunMixin` sobre `openWorld`) que avisa que es
+  una broma del Dia de los Inocentes (en ingles "Day of the Innocents", no April Fools) y que
+  todos los mobs del mundo se vuelven furros; confirmar entra y cancelar vuelve atras sin cargar
+  nada (`screen.cortescombat.furfun.warning.{title,body,confirm,cancel}`).
 - **Verificación**: 1055 tests verdes (27 nuevos en 4 clases), build limpio del jar 1.21.1,
   server dev con RCON (28 furros convertidos al cargar el mundo, `summon minecraft:zombie` →
   furro, atributos 8/200/20), cliente dev con Quick Play sin errores.
