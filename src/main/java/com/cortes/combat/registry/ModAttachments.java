@@ -378,7 +378,7 @@ public final class ModAttachments {
                     .serialize(com.cortes.combat.furfun.LoveState.CODEC)
                     .build());
 
-    /** Clase, contador de furros y Bungith: sobrevive a la muerte. (^o^) */
+    /** Clase, contador de furros y Helluva Bunny: sobrevive a la muerte. (^o^) */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<com.cortes.combat.furfun.HeroState>>
             HERO = ATTACHMENT_TYPES.register("hero", () -> AttachmentType
                     .<com.cortes.combat.furfun.HeroState>builder(() -> com.cortes.combat.furfun.HeroState.EMPTY)

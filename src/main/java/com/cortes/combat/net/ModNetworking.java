@@ -321,6 +321,10 @@ public final class ModNetworking {
                         com.cortes.combat.furfun.FurFunServer.buy(sp, payload.index());
                     }
                 });
+        // Los creditos finales de la broma: opcional y al final del canal. (o_o)
+        PayloadRegistrar furfunOpenCredits = registrar.optional();
+        furfunOpenCredits.playToClient(OpenCreditsPayload.TYPE, OpenCreditsPayload.STREAM_CODEC,
+                ModNetworking::handleOpenCredits);
     }
 
     /** El estado de amor del jugador para el HUD de corazones y la clase. (o_o) */
@@ -337,6 +341,11 @@ public final class ModNetworking {
     /** El vendedor abre la tienda en el cliente. (o_o) */
     private static void handleOpenVendor(OpenVendorPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> com.cortes.combat.client.FurFunScreens.openVendor());
+    }
+
+    /** El jefe cayo: el cliente abre la pantalla de creditos. (o_o) */
+    private static void handleOpenCredits(OpenCreditsPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.cortes.combat.client.FurFunScreens.openCredits());
     }
 
     /** La config de comida: la puerta del cliente la guarda para tooltip y HUD. (o_o) */

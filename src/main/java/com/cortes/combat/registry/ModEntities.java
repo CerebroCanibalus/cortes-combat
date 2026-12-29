@@ -133,14 +133,23 @@ public final class ModEntities {
                     .clientTrackingRange(8)
                     .build("furro"));
 
-    /** Bungith, el conejo malvado: el jefe final. (o_o) */
-    public static final DeferredHolder<EntityType<?>, EntityType<com.cortes.combat.furfun.Bungith>> BUNGITH =
-            ENTITY_TYPES.register("bungith", () -> EntityType.Builder
-                    .<com.cortes.combat.furfun.Bungith>of(com.cortes.combat.furfun.Bungith::new, MobCategory.MONSTER)
-                    .sized(1.4F, 2.4F)
+    /** Helluva Bunny, el conejo de Minecraft con sombrero de bruja: el jefe final. (o_o) */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cortes.combat.furfun.HelluvaBunny>> HELLUVA_BUNNY =
+            ENTITY_TYPES.register("helluva_bunny", () -> EntityType.Builder
+                    .<com.cortes.combat.furfun.HelluvaBunny>of(com.cortes.combat.furfun.HelluvaBunny::new, MobCategory.MONSTER)
+                    .sized(0.8F, 1.6F)
                     .clientTrackingRange(10)
                     .updateInterval(1)
-                    .build("bungith"));
+                    .build("helluva_bunny"));
+
+    /** Antonieta: el perro trajeado que explota, sale volando y vuelve a explotar. (o_o) */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cortes.combat.furfun.Antonieta>> ANTONIETA =
+            ENTITY_TYPES.register("antonieta", () -> EntityType.Builder
+                    .<com.cortes.combat.furfun.Antonieta>of(com.cortes.combat.furfun.Antonieta::new, MobCategory.MONSTER)
+                    .sized(0.9F, 1.6F)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .build("antonieta"));
 
     /** El vendedor IA: aparece cada tanto y vende armas, armaduras y balsamo. (o_o) */
     public static final DeferredHolder<EntityType<?>, EntityType<com.cortes.combat.furfun.VendorNpc>> VENDOR_IA =

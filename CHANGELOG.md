@@ -24,8 +24,8 @@ Versión secreta de broma, **solo 1.21.1**, en su propia rama local (no se pushe
   reemplaza por un `cortescombat:furro` (también los que ya estaban en el mundo, cada segundo a
   48 bloques). Los furros son `Monster` con melee vanilla; su daño se convierte en amor. Un
   spawner ambiental suelta furros alrededor del jugador cada 10 s (tope 8 cerca).
-- **PNGs billboard**: furro, Bungith y vendedor se dibujan con un quad billboard que mira a la
-  cámara. Texturas placeholder en `textures/entity/{furro,bungith,vendor_ia}.png` (reemplazables).
+- **PNGs billboard**: furro, Antonieta y vendedor se dibujan con un quad billboard que mira a la
+  cámara. El jefe (Helluva Bunny) es un conejo de Minecraft de verdad con sombrero de bruja modelado (`WitchHatModel`/`WitchHatLayer`), escala x3.
 - **Clases**: pantalla al entrar a un mundo sin clase (Chud, Bogus, Pingus y Tripalopus) que
   fija stats por modificadores de atributo (daño, velocidad, armadura, amor máximo) y entrega un
   arma única del mod (martillo de hierro, daga de diamante, arcabuz + 8 firestones, alabarda de
@@ -34,8 +34,8 @@ Versión secreta de broma, **solo 1.21.1**, en su propia rama local (no se pushe
   2 min, dura 3 min). Al click derecho abre una pantalla con ofertas: armas de más tier del mod,
   armaduras de diamante/netherite, firestones y el Bálsamo Antiamor (baja 3 corazones de amor).
   Se paga con **RAM**, item que cae de los furros al morir (1-3).
-- **Bungith**: conejo malvado (200 de vida) que aparece cuando un jugador mata 20 furros; suelta
-  16-32 RAM y anuncia su derrota. Avisa "vende estrógeno ilegal a niños".
+- **Helluva Bunny**: jefe final (200 de vida) que aparece a los 30 minutos de juego; un contador avisa a los 10 y 20 minutos de que "se acerca el Fin". Suelta 16-32 RAM, tiene sermón de amor (pulso de 8 bloques con aviso) y camada de furros, y muere de forma ridículamente épica (rayos, totems, dragón, explosión) con mensaje final ridículo y créditos todos de "Mateo O Algo".
+- **Antonieta**: perro trajeado que persigue, se planta totalmente y se infla con la mecha; al explotar sale volando sin morir y puede volver a explotar.
 - **Nombres/versión**: `mod_name` = "Cortés Combat UltraHotMaximusFurFun2026";
   `mod_version` = `2026.12.28-furfun`.
 - **Red**: 5 payloads nuevos opcionales (`love_state`, `open_class`, `choose_class`,
@@ -45,6 +45,13 @@ Versión secreta de broma, **solo 1.21.1**, en su propia rama local (no se pushe
   una broma del Dia de los Inocentes (en ingles "Day of the Innocents", no April Fools) y que
   todos los mobs del mundo se vuelven furros; confirmar entra y cancelar vuelve atras sin cargar
   nada (`screen.cortescombat.furfun.warning.{title,body,confirm,cancel}`).
+- **Ronda de la empatía básica y Antonieta**: los textos del jefe ahora satirizan la falsa empatía
+  sin nombrarla (el "don de la empatía básica, la solidaridad y el amor" repetido como eslogan),
+  el jefe es grande de verdad (escala 3.0) con el nombre arriba del sombrero;
+  muerte épica + mensaje final + créditos todos de "Mateo O Algo" (`OpenCreditsPayload` y
+  `CreditsScreen`); Antonieta nueva (explota, sale volando, no muere y repite); el jefe nace en
+  piso firme cercano también bajo tierra y los furros de su camada ya no nacen dentro de la piedra.: el furro tiene voz propia (`inocentes/furry_sound.ogg`, mono: idle, daño y
+
 - **Ajustes de playtest**: el furro tiene voz propia (`inocentes/furry_sound.ogg`, mono: idle, daño y
   ataque con pitch propio y variacion), corre mas y pega menos lejos, y cada uno sale de un tono
   distinto (hue por UUID) con el sprite real. El amor se convierte despues del bloqueo y la armadura:

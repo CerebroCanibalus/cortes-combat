@@ -15,4 +15,8 @@ public final class FurFunScreens {
     public static void openVendor() {
         Minecraft.getInstance().setScreen(new VendorScreen());
     }
+
+    public static void openCredits() {
+        Minecraft.getInstance().setScreen(new CreditsScreen());
+    }
 }

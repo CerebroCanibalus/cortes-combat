@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * El puente de eventos de la version de broma: reemplazo de mobs, amor por daño, hambre apagada,
- * vendedor y furros ambientales. (o_o)
+ * vendedor, furros ambientales y el contador del Fin. (o_o)
  */
 @EventBusSubscriber(modid = CortesCombat.MODID, bus = EventBusSubscriber.Bus.GAME)
 public final class FurFunEvents {
@@ -34,7 +34,8 @@ public final class FurFunEvents {
     /** Atributos de las tres criaturas; se llama desde el bus de mods. (o_o) */
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.FURRO.get(), Furro.createAttributes().build());
-        event.put(ModEntities.BUNGITH.get(), Bungith.createAttributes().build());
+        event.put(ModEntities.HELLUVA_BUNNY.get(), HelluvaBunny.createAttributes().build());
+        event.put(ModEntities.ANTONIETA.get(), Antonieta.createAttributes().build());
         event.put(ModEntities.VENDOR_IA.get(), VendorNpc.createAttributes().build());
     }
 
@@ -59,7 +60,8 @@ public final class FurFunEvents {
     }
 
     private static boolean isOurs(Mob mob) {
-        return mob instanceof Furro || mob instanceof Bungith || mob instanceof VendorNpc;
+        return mob instanceof Furro || mob instanceof HelluvaBunny || mob instanceof Antonieta
+                || mob instanceof VendorNpc;
     }
 
     /**
@@ -117,8 +119,10 @@ public final class FurFunEvents {
         MinecraftServer server = event.getServer();
         for (ServerLevel level : server.getAllLevels()) {
             FurFunServer.tickVendor(level);
+            FurFunServer.tickEpicDeaths(level);
             List<ServerPlayer> players = level.players();
             for (ServerPlayer player : players) {
+                FurFunServer.tickBossClock(player, level);
                 keepFed(player);
                 if (player.tickCount > 0 && player.tickCount % 20 == 0) {
                     convertOldMobs(level, player);
@@ -162,9 +166,21 @@ public final class FurFunEvents {
         if (nearby >= FurFunRules.FURRO_MAX_NEARBY) {
             return;
         }
-        Vec3 spot = FurFunServer.findSpawnSpot(level, player,
+        Vec3 spot = FurFunServer.findFloorNear(level, player.getX(), player.getY(), player.getZ(),
                 FurFunRules.FURRO_MIN_DISTANCE, FurFunRules.FURRO_MAX_DISTANCE);
         if (spot == null) {
+            spot = FurFunServer.findSpawnSpot(level, player,
+                    FurFunRules.FURRO_MIN_DISTANCE, FurFunRules.FURRO_MAX_DISTANCE);
+        }
+        if (spot == null) {
+            return;
+        }
+        int antonietas = level.getEntitiesOfClass(Antonieta.class,
+                player.getBoundingBox().inflate(32.0D)).size();
+        if (antonietas < FurFunRules.ANTONIETA_MAX_NEARBY
+                && level.random.nextFloat() < FurFunRules.ANTONIETA_SPAWN_CHANCE) {
+            FurFunServer.spawnAntonieta(level, spot.x, spot.y, spot.z,
+                    level.random.nextFloat() * 360.0F);
             return;
         }
         FurFunServer.spawnFurro(level, spot.x, spot.y, spot.z,

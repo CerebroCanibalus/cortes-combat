@@ -380,11 +380,14 @@ public class CortesCombatClient {
         // **Y el gob del vomito**, con su amalgama de cubos girando. Tercera entidad con modelo.
         event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.SCULK_GOB.get(),
                 SculkGobRenderer::new);
-        // **Los tres PNG billboard del Dia de los Inocentes**: furros, Bungith y el vendedor. (o_o)
+        // **Los PNG billboard del Dia de los Inocentes** (furro y vendedor) y el jefe conejo
+        // con su sombrero de bruja. (o_o)
         event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.FURRO.get(),
                 FurroRenderer::new);
-        event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.BUNGITH.get(),
-                BungithRenderer::new);
+        event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.HELLUVA_BUNNY.get(),
+                HelluvaBunnyRenderer::new);
+        event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.ANTONIETA.get(),
+                AntonietaRenderer::new);
         event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.VENDOR_IA.get(),
                 VendorRenderer::new);
     }
@@ -400,6 +403,7 @@ public class CortesCombatClient {
             net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(SculkTendrilModel.LAYER, SculkTendrilModel::createBodyLayer);
         event.registerLayerDefinition(SculkGobModel.LAYER, SculkGobModel::createBodyLayer);
+        event.registerLayerDefinition(WitchHatModel.LAYER, WitchHatModel::createBodyLayer);
     }
 
     /**

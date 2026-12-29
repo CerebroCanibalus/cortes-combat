@@ -1,18 +1,24 @@
 package com.cortes.combat.furfun;
 
 /**
- * Constantes puras de la versión de broma: furros, Bungith, vendedor y RAM. (o_o)
+ * Constantes puras de la versión de broma: furros, Helluva Bunny, vendedor y RAM. (o_o)
  */
 public final class FurFunRules {
 
-    /** Furros que hay que matar para que aparezca Bungith. (o_o) */
-    public static final int BUNGITH_KILLS = 20;
+    /** Cada cuánto avisa el contador que se acerca el Fin (10 minutos). (o_o) */
+    public static final long BOSS_WARNING_INTERVAL_TICKS = 10L * 60L * 20L;
+
+    /** Ultimo aviso antes de la aparicion: a los 20 minutos. (o_o) */
+    public static final long BOSS_LAST_WARNING_TICKS = 2L * BOSS_WARNING_INTERVAL_TICKS;
+
+    /** A los 30 minutos aparece el Helluva Bunny. (o_o) */
+    public static final long BOSS_SPAWN_TICKS = 3L * BOSS_WARNING_INTERVAL_TICKS;
 
     public static final int RAM_PER_FURRO_MIN = 1;
     public static final int RAM_PER_FURRO_MAX = 3;
 
-    public static final int BUNGITH_RAM_MIN = 16;
-    public static final int BUNGITH_RAM_MAX = 32;
+    public static final int HELLUVA_RAM_MIN = 16;
+    public static final int HELLUVA_RAM_MAX = 32;
 
     /** Ticks hasta el primer vendedor (20 s). (o_o) */
     public static final int VENDOR_FIRST_TICKS = 400;
@@ -32,6 +38,12 @@ public final class FurFunRules {
     /** Tope de furros vivos cerca de un jugador. (o_o) */
     public static final int FURRO_MAX_NEARBY = 8;
 
+    /** Probabilidad de que un spawn ambiental sea Antonieta en vez de un furro. (o_o) */
+    public static final float ANTONIETA_SPAWN_CHANCE = 0.25F;
+
+    /** Tope de Antonietas cerca de un jugador. (o_o) */
+    public static final int ANTONIETA_MAX_NEARBY = 2;
+
     public static final int FURRO_MIN_DISTANCE = 10;
     public static final int FURRO_MAX_DISTANCE = 22;
 
@@ -41,10 +53,6 @@ public final class FurFunRules {
     public static final double CONVERT_RADIUS = 48.0D;
 
     private FurFunRules() {
-    }
-
-    public static boolean bungithUnlocks(int furroKills) {
-        return furroKills >= BUNGITH_KILLS;
     }
 
     public static boolean vendorDue(long gameTime, long nextAt) {

@@ -83,7 +83,7 @@ public final class ModPlatform {
         // entro, y una receta de vanilla escribe un resultado fijo. (o_o)
         com.cortes.combat.core.crafting.CrossbowKitRecipe.Serializer.register(modEventBus);
         modEventBus.addListener(ModNetworking::register);
-        // Los atributos de las tres criaturas de la broma (furro, Bungith y vendedor). (o_o)
+        // Los atributos de las tres criaturas de la broma (furro, Helluva Bunny y vendedor). (o_o)
         modEventBus.addListener(com.cortes.combat.furfun.FurFunEvents::registerAttributes);
     }
 

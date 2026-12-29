@@ -53,8 +53,8 @@ class LoveRulesTest {
     }
 
     @Test
-    @DisplayName("los estados de amor y clase se copian y el contador desbloquea a Bungith")
-    void statesAreImmutableAndUnlockBungith() {
+    @DisplayName("los estados se copian y el contador del Fin lleva 10, 20 y 30 minutos")
+    void statesAreImmutableAndCarryTheEndClock() {
         LoveState love = LoveState.EMPTY.with(4);
         assertEquals(4, love.love());
         assertEquals(0, LoveState.EMPTY.love());
@@ -62,9 +62,14 @@ class LoveRulesTest {
         assertEquals(HeroClass.PINGUS, hero.heroClass());
         HeroState afterKill = hero.withFurroKill();
         assertEquals(1, afterKill.furroKills());
-        assertFalse(hero.bungithSummoned());
-        assertTrue(afterKill.withBungithSummoned().bungithSummoned());
-        assertFalse(FurFunRules.bungithUnlocks(FurFunRules.BUNGITH_KILLS - 1));
-        assertTrue(FurFunRules.bungithUnlocks(FurFunRules.BUNGITH_KILLS));
+        assertFalse(hero.helluvaSummoned());
+        assertTrue(afterKill.withHelluvaSummoned().helluvaSummoned());
+        HeroState clocked = afterKill.withBossClock(1234L);
+        assertEquals(1234L, clocked.bossClock());
+        assertEquals(0L, HeroState.EMPTY.bossClock());
+        assertEquals(12000L, FurFunRules.BOSS_WARNING_INTERVAL_TICKS, "primer aviso a los 10 min");
+        assertEquals(24000L, FurFunRules.BOSS_LAST_WARNING_TICKS, "ultimo aviso a los 20 min");
+        assertEquals(36000L, FurFunRules.BOSS_SPAWN_TICKS, "el jefe sale a los 30 min");
+        assertTrue(FurFunRules.BOSS_WARNING_INTERVAL_TICKS * 3L == FurFunRules.BOSS_SPAWN_TICKS);
     }
 }

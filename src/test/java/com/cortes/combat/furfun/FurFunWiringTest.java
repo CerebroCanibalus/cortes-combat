@@ -33,9 +33,11 @@ class FurFunWiringTest {
     @DisplayName("entidades, atributos, items, red y renderers registrados")
     void everythingIsRegistered() {
         String entities = code("registry/ModEntities.java");
-        for (String id : new String[]{"\"furro\"", "\"bungith\"", "\"vendor_ia\""}) {
+        for (String id : new String[]{"\"furro\"", "\"helluva_bunny\"", "\"antonieta\"", "\"vendor_ia\""}) {
             assertTrue(entities.contains(id), "falta " + id + " en ModEntities");
         }
+        assertTrue(!entities.contains("bungith") && !entities.contains("Bungith"),
+                "el nombre viejo no puede quedar en el registro");
         assertTrue(code("platform/ModPlatform.java").contains("FurFunEvents::registerAttributes"),
                 "los atributos de las criaturas no se registran en el bus de mods");
         assertTrue(code("registry/ModItems.java").contains("\"ram\""));
@@ -45,7 +47,7 @@ class FurFunWiringTest {
 
         String net = code("net/ModNetworking.java");
         for (String payload : new String[]{"LoveStatePayload", "OpenClassPayload", "ChooseClassPayload",
-                "OpenVendorPayload", "VendorBuyPayload"}) {
+                "OpenVendorPayload", "VendorBuyPayload", "OpenCreditsPayload"}) {
             assertTrue(net.contains(payload + ".TYPE"), "payload sin registrar: " + payload);
         }
         assertTrue(net.contains("registrar.optional()"));
@@ -55,9 +57,12 @@ class FurFunWiringTest {
                 "la vida vanilla tiene que reemplazarse por los corazones de amor");
         assertTrue(client.contains("replaceLayer(VanillaGuiLayers.FOOD_LEVEL"),
                 "la barra de hambre desaparece");
-        for (String renderer : new String[]{"FurroRenderer", "BungithRenderer", "VendorRenderer"}) {
+        for (String renderer : new String[]{"FurroRenderer", "HelluvaBunnyRenderer", "AntonietaRenderer",
+                "VendorRenderer"}) {
             assertTrue(client.contains(renderer), "renderer sin registrar: " + renderer);
         }
+        assertTrue(client.contains("WitchHatModel.LAYER"),
+                "falta hornear la capa del sombrero de bruja");
         assertTrue(code("platform/CombatState.java").contains("furfun.LoveState"));
         assertTrue(code("platform/CombatState.java").contains("furfun.HeroState"));
 
@@ -82,6 +87,8 @@ class FurFunWiringTest {
         assertTrue(events.contains("ModDamageTypes.LOVE_EXPLOSION"), "la explosion de amor debe pasar");
         assertTrue(events.contains("PlayerLoggedInEvent") && events.contains("PlayerRespawnEvent"));
         assertTrue(events.contains("tickVendor"), "el vendedor no aparece por tick");
+        assertTrue(events.contains("tickBossClock"), "el contador del Fin no corre por tick");
+        assertTrue(events.contains("tickEpicDeaths"), "la muerte epica del jefe no corre por tick");
         assertTrue(events.contains("FURRO_SPAWN_INTERVAL_TICKS"), "no hay furros ambientales");
         assertTrue(events.contains("setFoodLevel(20)"), "el hambre no se mantiene llena");
 
@@ -90,7 +97,31 @@ class FurFunWiringTest {
         assertTrue(server.contains("explode("));
         assertTrue(server.contains("HEART_OF_THE_SEA") && server.contains("MILK_BUCKET"),
                 "la explosion tiene que soltar corazones y cubetas de leche");
-        assertTrue(server.contains("onFurroKilled") && server.contains("spawnBungith"));
+        assertTrue(server.contains("onFurroKilled") && server.contains("spawnHelluvaBunny"));
+        assertTrue(server.contains("tickBossClock")
+                        && server.contains("BOSS_WARNING_INTERVAL_TICKS")
+                        && server.contains("BOSS_LAST_WARNING_TICKS")
+                        && server.contains("BOSS_SPAWN_TICKS")
+                        && server.contains("warn_20") && server.contains("warn_10"),
+                "faltan los avisos de 10/20/30 minutos del Fin");
+        assertTrue(!server.contains("helluvaUnlocks"),
+                "el jefe ya no aparece por matar furros: ahora es por tiempo");
+        assertTrue(server.contains("startEpicDeath") && server.contains("tickEpicDeaths")
+                        && server.contains("setVisualOnly") && server.contains("OpenCreditsPayload")
+                        && server.contains("helluva_bunny.final"),
+                "falta la muerte epica con rayos, mensaje final y creditos");
+        assertTrue(server.contains("spawnAntonieta") && server.contains("onAntonietaKilled"));
+        String antonieta = code("furfun/Antonieta.java");
+        assertTrue(antonieta.contains("FUSE_TICKS") && antonieta.contains("EXPLOSION_COOLDOWN_TICKS")
+                        && antonieta.contains("setInvulnerable") && antonieta.contains("setDeltaMovement")
+                        && antonieta.contains("getFuseProgress"),
+                "Antonieta tiene que inflarse, plantarse, explotar sin morir y salir volando");
+        assertTrue(antonieta.contains("getNavigation().stop()")
+                        && antonieta.contains("server.explode("),
+                "la explosion va por el flujo normal y se planta durante la mecha");
+        assertTrue(code("client/BillboardRenderer.java").contains("inflate(")
+                        && code("client/AntonietaRenderer.java").contains("getFuseProgress"),
+                "el billboard tiene que inflarse con la mecha");
         assertTrue(server.contains("countRam") && server.contains("consumeRam"));
         assertTrue(server.contains("chooseClass") && server.contains("applyClassModifiers"));
 
@@ -107,14 +138,43 @@ class FurFunWiringTest {
                 "los corazones de amor van en una sola fila (la segunda quedaba bajo la armadura)");
         assertTrue(code("client/LoveHeartsLayer.java").contains("leftHeight += 10"),
                 "la capa tiene que declarar su fila para que la armadura se dibuje encima");
-        String bungith = code("furfun/Bungith.java");
-        assertTrue(bungith.contains("onBungithKilled"));
+        String bunny = code("furfun/HelluvaBunny.java");
+        assertTrue(bunny.contains("onHelluvaBunnyKilled"));
+        assertTrue(bunny.contains("extends Rabbit"), "el jefe tiene que ser un conejo de verdad");
+        assertTrue(bunny.contains("SERMON_RADIUS") && bunny.contains("SERMON_WARN_TICKS")
+                        && bunny.contains("EVOKER_PREPARE_ATTACK") && bunny.contains("mobAttack"),
+                "falta el sermon de amor con aviso y dano por el flujo normal (escudo/armadura)");
+        assertTrue(bunny.contains("SUMMON_COUNT") && bunny.contains("spawnFurro"),
+                "falta la camada de furros");
+        String bunnyRenderer = code("client/HelluvaBunnyRenderer.java");
+        assertTrue(bunnyRenderer.contains("RabbitModel") && bunnyRenderer.contains("WitchHatLayer")
+                        && bunnyRenderer.contains("caerbannog"),
+                "el jefe se dibuja con el conejo de vanilla y su sombrero");
+        assertTrue(bunnyRenderer.contains("SCALE = 3.0F")
+                        && code("registry/ModEntities.java").contains("sized(0.8F, 1.6F)"),
+                "el conejo tiene que ser grande (escala 3.0, caja chica para pasar por huecos)");
+        assertTrue(bunny.contains("findFloorNear"),
+                "la camada de furros tiene que nacer en piso firme, no dentro de la tierra");
+        assertTrue(bunny.contains("NAME_TAG") && bunny.contains("withAttachments"),
+                "el nombre tiene que ir arriba del sombrero, no a media altura del cono");
+        assertTrue(bunny.contains("WaterAvoidingRandomStrollGoal"),
+                "sin objetivo el jefe tiene que pasear, no quedarse clavado");
+        String hat = code("client/WitchHatModel.java");
+        assertTrue(hat.contains("PartPose.offset(0.0F, HEAD_Y, HEAD_Z)")
+                        && hat.contains("createBodyLayer") && hat.contains("cone"),
+                "falta el modelo del sombrero de bruja");
+        assertTrue(code("client/WitchHatLayer.java").contains("RabbitModel")
+                        && code("client/WitchHatLayer.java").contains("RABBIT_SCALE"),
+                "la capa tiene que copiar el encuadre del conejo adulto");
         String vendor = code("furfun/VendorNpc.java");
         assertTrue(vendor.contains("mobInteract") && vendor.contains("openVendor"));
         String screen = code("client/HeroClassScreen.java");
         assertTrue(screen.contains("ChooseClassPayload") && screen.contains("HeroClass.values()"));
         String shop = code("client/VendorScreen.java");
         assertTrue(shop.contains("VendorBuyPayload") && shop.contains("VendorOffers.ALL"));
+        assertTrue(code("client/FurFunScreens.java").contains("openCredits")
+                        && code("client/CreditsScreen.java").contains("credits.lines"),
+                "falta la pantalla de creditos");
     }
 
     @Test
@@ -124,12 +184,22 @@ class FurFunWiringTest {
         assertTrue(damageType.contains("\"message_id\": \"cortescombat.love_explosion\""));
         assertTrue(code("registry/ModDamageTypes.java").contains("love_explosion"));
 
-        for (String png : new String[]{"textures/entity/furro.png", "textures/entity/bungith.png",
-                "textures/entity/vendor_ia.png", "textures/item/ram.png",
-                "textures/item/balsamo_antiamor.png"}) {
+        for (String png : new String[]{"textures/entity/furro.png", "textures/entity/witch_hat.png",
+                "textures/entity/antonieta.png", "textures/entity/vendor_ia.png",
+                "textures/item/ram.png", "textures/item/balsamo_antiamor.png"}) {
             Path file = Path.of("src/main/resources/assets/cortescombat", png);
             assertTrue(Files.isRegularFile(file) && file.toFile().length() > 0, "falta " + file);
         }
+        String provider = code("data/CortesLanguageProvider.java");
+        assertTrue(provider.contains("El Fin se acerca"), "los avisos del Fin tienen que existir");
+        assertTrue(provider.contains("empat\\u00EDa b\\u00E1sica")
+                        && provider.contains("solidaridad") && provider.contains("amor"),
+                "los textos tienen que repetir el don de la empatia basica, la solidaridad y el amor");
+        assertTrue(provider.contains("Mateo O Algo"),
+                "los creditos tienen que ser todos de Mateo O Algo");
+        assertTrue(!provider.contains("estr\\u00F3geno") && !provider.contains("estrogen")
+                        && !provider.contains("ilegal"),
+                "los chistes tienen que ser sutiles, sin la broma politica vieja");
         String sounds = text("src/main/resources/assets/cortescombat/sounds.json");
         assertTrue(sounds.contains("\"furry_sound\"")
                         && sounds.contains("cortescombat:inocentes/furry_sound"),
@@ -140,15 +210,21 @@ class FurFunWiringTest {
         for (String locale : new String[]{"en_us", "es_es"}) {
             String lang = text("src/generated/resources/assets/cortescombat/lang/" + locale + ".json");
             for (String key : new String[]{"item.cortescombat.ram", "item.cortescombat.balsamo_antiamor",
-                    "entity.cortescombat.furro", "entity.cortescombat.bungith",
+                    "entity.cortescombat.furro", "entity.cortescombat.helluva_bunny",
+                    "entity.cortescombat.antonieta",
                     "entity.cortescombat.vendor_ia", "death.attack.cortescombat.love_explosion",
+                    "msg.cortescombat.helluva_bunny.warn_20", "msg.cortescombat.helluva_bunny.warn_10",
+                    "msg.cortescombat.helluva_bunny.spawn", "msg.cortescombat.helluva_bunny.final",
                     "hero.cortescombat.chud", "hero.cortescombat.bogus",
                     "hero.cortescombat.pingus", "hero.cortescombat.tripalopus",
                     "screen.cortescombat.hero.title", "screen.cortescombat.vendor.title",
+                    "screen.cortescombat.furfun.credits.title", "screen.cortescombat.furfun.credits.close",
+                    "screen.cortescombat.furfun.credits.lines",
                     "screen.cortescombat.furfun.warning.title", "screen.cortescombat.furfun.warning.body",
                     "screen.cortescombat.furfun.warning.confirm", "screen.cortescombat.furfun.warning.cancel"}) {
                 assertTrue(lang.contains("\"" + key + "\""), locale + " sin la clave " + key);
             }
+            assertTrue(lang.contains("Mateo O Algo"), locale + " sin los creditos de Mateo O Algo");
         }
         for (String item : new String[]{"ram", "balsamo_antiamor"}) {
             Path model = Path.of("src/generated/resources/assets/cortescombat/models/item", item + ".json");

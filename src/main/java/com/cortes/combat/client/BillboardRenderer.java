@@ -14,7 +14,7 @@ import net.minecraft.world.entity.Entity;
 /**
  * Un renderer de billboard: el sprite PNG mira a la camara siempre, con un vaiven suave. (o_o)
  *
- * <p>Es la pieza compartida por furros, Bungith y el vendedor IA: los tres son "simplemente PNGs". (^o^)</p>
+ * <p>Es la pieza compartida por los furros y el vendedor IA: los tres son "simplemente PNGs". (^o^)</p>
  */
 public abstract class BillboardRenderer<T extends Entity> extends EntityRenderer<T> {
 
@@ -42,6 +42,11 @@ public abstract class BillboardRenderer<T extends Entity> extends EntityRenderer
         return 0xFFFFFF;
     }
 
+    /** Escala de hinchazon: 1 = normal. Antonieta la agranda mientras se enciende. (o_o) */
+    protected float inflate(T entity, float partialTick) {
+        return 1.0F;
+    }
+
     @Override
     public void render(T entity, float entityYaw, float partialTick, PoseStack pose,
                        MultiBufferSource buffers, int packedLight) {
@@ -49,10 +54,11 @@ public abstract class BillboardRenderer<T extends Entity> extends EntityRenderer
         float t = entity.tickCount + partialTick;
         // Un saltito de besucon para que el PNG no se sienta muerto. (o_o)
         float hop = Math.abs((float) Math.sin(t * 0.2F)) * bob;
+        float swell = this.inflate(entity, partialTick);
         pose.translate(0.0F, 0.05F + hop, 0.0F);
         pose.mulPose(this.entityRenderDispatcher.cameraOrientation());
         // Y negativa: el quad se dibuja de y = -1 a 0 y queda parado sobre el piso. (o_o)
-        pose.scale(width, -height, 1.0F);
+        pose.scale(width * swell, -height * swell, 1.0F);
         int tint = this.tintOf(entity);
         int red = (tint >> 16) & 0xFF;
         int green = (tint >> 8) & 0xFF;

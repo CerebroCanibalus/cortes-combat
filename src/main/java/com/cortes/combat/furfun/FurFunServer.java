@@ -2,6 +2,7 @@ package com.cortes.combat.furfun;
 
 import com.cortes.combat.net.LoveStatePayload;
 import com.cortes.combat.net.OpenClassPayload;
+import com.cortes.combat.net.OpenCreditsPayload;
 import com.cortes.combat.net.OpenVendorPayload;
 import com.cortes.combat.platform.CombatPackets;
 import com.cortes.combat.platform.CombatState;
@@ -24,6 +25,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -34,11 +37,14 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.particles.ParticleTypes;
 
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Todo el lado servidor de la version de broma: amor, clases, vendedor, Bungith y RAM. (o_o)
+ * Todo el lado servidor de la version de broma: amor, clases, vendedor, Helluva Bunny y RAM. (o_o)
  *
  * <p>La regla de siempre: el cliente solo predice/dibuja y el servidor resuelve. (^o^)</p>
  */
@@ -291,52 +297,194 @@ public final class FurFunServer {
         NEXT_VENDOR.put(level.dimension(), now + FurFunRules.VENDOR_INTERVAL_TICKS);
     }
 
-    // ------------------------------------------------------------------ furros y Bungith
+    // ------------------------------------------------------------------ furros y Helluva Bunny
 
-    /** Un furro muere a manos de un jugador: suelta RAM y quizas despierta a Bungith. (o_o) */
+    /** Un furro muere a manos de un jugador: suelta RAM y suma al contador de bajas. (o_o) */
     public static void onFurroKilled(ServerPlayer killer, ServerLevel level, Furro furro) {
         int ram = FurFunRules.RAM_PER_FURRO_MIN
                 + level.random.nextInt(FurFunRules.RAM_PER_FURRO_MAX - FurFunRules.RAM_PER_FURRO_MIN + 1);
-        dropAt(level, furro.getX(), furro.getY() + 0.4D, furro.getZ(),
+        dropAt(level, furro.getX(), furro.getY() + 0.55D, furro.getZ(),
                 new ItemStack(ModItems.RAM.get(), ram));
-        HeroState state = CombatState.hero(killer).withFurroKill();
-        CombatState.setHero(killer, state);
-        if (!state.bungithSummoned() && FurFunRules.bungithUnlocks(state.furroKills())) {
-            CombatState.setHero(killer, state.withBungithSummoned());
-            spawnBungith(level, killer);
-        }
+        CombatState.setHero(killer, CombatState.hero(killer).withFurroKill());
     }
 
-    public static void onBungithKilled(ServerPlayer killer, ServerLevel level, Bungith bungith) {
-        int ram = FurFunRules.BUNGITH_RAM_MIN
-                + level.random.nextInt(FurFunRules.BUNGITH_RAM_MAX - FurFunRules.BUNGITH_RAM_MIN + 1);
-        dropAt(level, bungith.getX(), bungith.getY() + 0.6D, bungith.getZ(),
+    /**
+     * El contador del Fin: un tick por jugador. A los 10 y 20 minutos avisa; a los 30 aparece
+     * el Helluva Bunny. Vive en {@link HeroState} (sobrevive a la muerte y al reinicio) y se
+     * congela cuando el jefe ya salio. (o_o)
+     */
+    public static void tickBossClock(ServerPlayer player, ServerLevel level) {
+        HeroState state = CombatState.hero(player);
+        if (state.helluvaSummoned()) {
+            return;
+        }
+        long clock = state.bossClock() + 1L;
+        if (clock >= FurFunRules.BOSS_SPAWN_TICKS) {
+            CombatState.setHero(player, state.withBossClock(clock).withHelluvaSummoned());
+            spawnHelluvaBunny(level, player);
+            return;
+        }
+        if (clock == FurFunRules.BOSS_WARNING_INTERVAL_TICKS) {
+            player.displayClientMessage(
+                    Component.translatable("msg.cortescombat.helluva_bunny.warn_20"), false);
+        } else if (clock == FurFunRules.BOSS_LAST_WARNING_TICKS) {
+            player.displayClientMessage(
+                    Component.translatable("msg.cortescombat.helluva_bunny.warn_10"), false);
+        }
+        CombatState.setHero(player, state.withBossClock(clock));
+    }
+
+    public static void onHelluvaBunnyKilled(ServerPlayer killer, ServerLevel level, HelluvaBunny bunny) {
+        int ram = FurFunRules.HELLUVA_RAM_MIN
+                + level.random.nextInt(FurFunRules.HELLUVA_RAM_MAX - FurFunRules.HELLUVA_RAM_MIN + 1);
+        dropAt(level, bunny.getX(), bunny.getY() + 0.6D, bunny.getZ(),
                 new ItemStack(ModItems.RAM.get(), ram));
-        dropAt(level, bungith.getX(), bungith.getY() + 0.6D, bungith.getZ(),
+        dropAt(level, bunny.getX(), bunny.getY() + 0.6D, bunny.getZ(),
                 new ItemStack(Items.GOLDEN_CARROT, 16));
-        if (level.getServer() != null) {
-            level.getServer().getPlayerList().broadcastSystemMessage(
-                    Component.translatable("msg.cortescombat.bungith.defeated"), false);
+        startEpicDeath(level, bunny);
+    }
+
+    // ------------------------------------------------------------------ muerte epica
+
+    /** Una muerte epica en curso: el reloj y la posicion donde cayo el jefe. (o_o) */
+    private static final class EpicDeath {
+        final ServerLevel level;
+        final double x;
+        final double y;
+        final double z;
+        int ticks;
+
+        EpicDeath(ServerLevel level, double x, double y, double z) {
+            this.level = level;
+            this.x = x;
+            this.y = y;
+            this.z = z;
         }
     }
 
-    private static void spawnBungith(ServerLevel level, ServerPlayer near) {
-        Vec3 spot = findSpawnSpot(level, near, 10, 16);
+    /** Las muertes epicas en curso; se vacia al cerrar el server. (o_o) */
+    private static final List<EpicDeath> EPIC_DEATHS = new ArrayList<>();
+
+    private static final int EPIC_LAST_LIGHTNING_TICK = 80;
+    private static final int EPIC_FINALE_TICK = 90;
+    private static final int EPIC_FINAL_MESSAGE_TICK = 100;
+    private static final int EPIC_CREDITS_TICK = 160;
+
+    /** Arranca la secuencia: rayos, totems, corazones, dragon, mensaje final y creditos. (o_o) */
+    private static void startEpicDeath(ServerLevel level, HelluvaBunny bunny) {
+        EPIC_DEATHS.add(new EpicDeath(level, bunny.getX(), bunny.getY() + 0.8D, bunny.getZ()));
+        BlockPos pos = bunny.blockPosition();
+        level.playSound(null, pos, SoundEvents.EVOKER_CAST_SPELL, SoundSource.HOSTILE, 1.6F, 0.5F);
+        level.playSound(null, pos, SoundEvents.TOTEM_USE, SoundSource.HOSTILE, 1.0F, 0.8F);
+    }
+
+    /** Avanza la muerte epica del nivel: se llama desde el tick del servidor. (o_o) */
+    public static void tickEpicDeaths(ServerLevel level) {
+        Iterator<EpicDeath> it = EPIC_DEATHS.iterator();
+        while (it.hasNext()) {
+            EpicDeath death = it.next();
+            if (death.level != level) {
+                continue;
+            }
+            death.ticks++;
+            int t = death.ticks;
+            BlockPos pos = BlockPos.containing(death.x, death.y, death.z);
+            if (t <= EPIC_LAST_LIGHTNING_TICK && t % 8 == 0) {
+                spawnVisualLightning(death);
+                level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, death.x, death.y + 1.0D, death.z,
+                        24, 1.6D, 1.6D, 1.6D, 0.4D);
+                level.sendParticles(ParticleTypes.HEART, death.x, death.y + 1.0D, death.z,
+                        8, 1.2D, 1.0D, 1.2D, 0.1D);
+            }
+            if (t % 16 == 0 && t <= EPIC_LAST_LIGHTNING_TICK) {
+                level.playSound(null, pos, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE,
+                        0.6F, 0.8F + level.random.nextFloat() * 0.4F);
+            }
+            if (t == EPIC_FINALE_TICK) {
+                for (int i = 0; i < 4; i++) {
+                    spawnVisualLightning(death);
+                }
+                level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, death.x, death.y, death.z,
+                        3, 1.5D, 1.0D, 1.5D, 0.0D);
+                level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, death.x, death.y + 1.0D, death.z,
+                        120, 2.5D, 2.5D, 2.5D, 0.8D);
+                level.sendParticles(ParticleTypes.HEART, death.x, death.y + 1.0D, death.z,
+                        80, 3.0D, 2.5D, 3.0D, 0.4D);
+                level.playSound(null, pos, SoundEvents.ENDER_DRAGON_DEATH, SoundSource.HOSTILE, 1.0F, 0.7F);
+                level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.2F, 0.8F);
+                level.playSound(null, pos, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.HOSTILE, 1.0F, 0.8F);
+            }
+            if (t == EPIC_FINAL_MESSAGE_TICK && level.getServer() != null) {
+                level.getServer().getPlayerList().broadcastSystemMessage(
+                        Component.translatable("msg.cortescombat.helluva_bunny.final"), false);
+            }
+            if (t >= EPIC_CREDITS_TICK) {
+                for (ServerPlayer player : level.players()) {
+                    CombatPackets.sendToPlayer(player, new OpenCreditsPayload());
+                }
+                it.remove();
+            }
+        }
+    }
+
+    /** Un rayo solo visual (no rompe ni lastima): puro espectaculo. (o_o) */
+    private static void spawnVisualLightning(EpicDeath death) {
+        ServerLevel level = death.level;
+        double angle = level.random.nextDouble() * Math.PI * 2.0D;
+        double radius = 1.5D + level.random.nextDouble() * 5.0D;
+        double x = death.x + Math.cos(angle) * radius;
+        double z = death.z + Math.sin(angle) * radius;
+        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
+        if (bolt != null) {
+            bolt.moveTo(x, death.y, z);
+            bolt.setVisualOnly(true);
+            level.addFreshEntity(bolt);
+        }
+    }
+
+    private static void spawnHelluvaBunny(ServerLevel level, ServerPlayer near) {
+        // **Piso real cerca del jugador**, no el heightmap (en una cueva o ciudad subterranea
+        // el heightmap da la superficie y el jefe aparecia a cien bloques arriba). (o_o)
+        Vec3 spot = findFloorNear(level, near.getX(), near.getY(), near.getZ(), 10.0D, 16.0D);
+        if (spot == null) {
+            spot = findSpawnSpot(level, near, 10, 16);
+        }
         if (spot == null) {
             spot = near.position().add(0.0D, 0.0D, 8.0D);
         }
-        Bungith bungith = ModEntities.BUNGITH.get().create(level);
-        if (bungith == null) {
+        HelluvaBunny bunny = ModEntities.HELLUVA_BUNNY.get().create(level);
+        if (bunny == null) {
             return;
         }
-        bungith.moveTo(spot.x, spot.y, spot.z, near.getYRot() + 180.0F, 0.0F);
-        bungith.setPersistenceRequired();
-        level.addFreshEntity(bungith);
-        level.playSound(null, bungith.blockPosition(), SoundEvents.WITHER_SPAWN,
+        bunny.moveTo(spot.x, spot.y, spot.z, near.getYRot() + 180.0F, 0.0F);
+        bunny.setVariant(net.minecraft.world.entity.animal.Rabbit.Variant.WHITE);
+        bunny.setPersistenceRequired();
+        level.addFreshEntity(bunny);
+        level.playSound(null, bunny.blockPosition(), SoundEvents.WITHER_SPAWN,
                 SoundSource.HOSTILE, 1.0F, 1.0F);
         for (ServerPlayer player : level.players()) {
-            player.displayClientMessage(Component.translatable("msg.cortescombat.bungith.spawn"), false);
+            player.displayClientMessage(Component.translatable("msg.cortescombat.helluva_bunny.spawn"), false);
         }
+    }
+
+    /** Suelta una Antonieta en el piso que le toca. (o_o) */
+    public static Antonieta spawnAntonieta(ServerLevel level, double x, double y, double z, float yRot) {
+        Antonieta antonieta = ModEntities.ANTONIETA.get().create(level);
+        if (antonieta == null) {
+            return null;
+        }
+        antonieta.moveTo(x, y, z, yRot, 0.0F);
+        antonieta.setYHeadRot(yRot);
+        level.addFreshEntity(antonieta);
+        return antonieta;
+    }
+
+    /** Antonieta muere (de verdad, no por su propia explosion): suelta RAM. (o_o) */
+    public static void onAntonietaKilled(ServerPlayer killer, ServerLevel level, Antonieta antonieta) {
+        int ram = FurFunRules.RAM_PER_FURRO_MIN
+                + level.random.nextInt(FurFunRules.RAM_PER_FURRO_MAX - FurFunRules.RAM_PER_FURRO_MIN + 1);
+        dropAt(level, antonieta.getX(), antonieta.getY() + 0.5D, antonieta.getZ(),
+                new ItemStack(ModItems.RAM.get(), ram));
     }
 
     public static Furro spawnFurro(ServerLevel level, double x, double y, double z, float yRot) {
@@ -348,6 +496,34 @@ public final class FurFunServer {
         furro.setYHeadRot(yRot);
         level.addFreshEntity(furro);
         return furro;
+    }
+
+    /**
+     * Un punto con piso firme y dos bloques de aire CERCA de {@code (cx, cy, cz)}, a la altura
+     * del que llama (busca piso en {@code cy - 2 .. cy + 1}). Sirve para subterraneos y cuevas,
+     * donde el heightmap daria la superficie y los mobs quedarian enterrados. (o_o)
+     */
+    public static Vec3 findFloorNear(ServerLevel level, double cx, double cy, double cz,
+                                     double minRadius, double maxRadius) {
+        for (int attempt = 0; attempt < 16; attempt++) {
+            double angle = level.random.nextDouble() * Math.PI * 2.0D;
+            double distance = minRadius + level.random.nextDouble()
+                    * Math.max(0.0D, maxRadius - minRadius);
+            double x = cx + Math.cos(angle) * distance;
+            double z = cz + Math.sin(angle) * distance;
+            for (int dy = 1; dy >= -2; dy--) {
+                BlockPos feet = BlockPos.containing(x, cy + dy, z);
+                BlockPos below = feet.below();
+                if (!level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) {
+                    continue;
+                }
+                if (!level.isEmptyBlock(feet) || !level.isEmptyBlock(feet.above())) {
+                    continue;
+                }
+                return new Vec3(x, feet.getY(), z);
+            }
+        }
+        return null;
     }
 
     /** Un punto con piso firme y dos bloques de aire a {@code min..max} bloques del jugador. (o_o) */
@@ -383,6 +559,7 @@ public final class FurFunServer {
 
     public static void clearServerState() {
         NEXT_VENDOR.clear();
+        EPIC_DEATHS.clear();
     }
 
     // ------------------------------------------------------------------ login / respawn
