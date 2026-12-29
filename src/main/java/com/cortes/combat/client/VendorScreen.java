@@ -189,7 +189,14 @@ public class VendorScreen extends Screen {
             graphics.drawString(this.font, price, slot.x() + 22, slot.y() + 13,
                     affordable ? COLORS_PRICE : COLORS_PRICE_BAD, false);
         }
-        super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    /**
+     * Sin el fondo de vanilla: {@code Screen#renderBackground} aplica el desenfoque del menu sobre
+     * todo el buffer, y como el panel se dibuja antes borroneaba la tienda entera. (o_o)
+     */
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     }
 
     private void renderPortrait(GuiGraphics graphics, int x1, int y1, int x2, int y2,

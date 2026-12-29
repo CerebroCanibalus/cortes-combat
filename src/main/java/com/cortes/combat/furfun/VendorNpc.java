@@ -102,7 +102,7 @@ public class VendorNpc extends PathfinderMob {
                     Component line = Component.translatable(
                             VendorLines.key(VendorLines.pick(server.random)));
                     for (ServerPlayer listener : listeners) {
-                        listener.displayClientMessage(line, true);
+                        listener.displayClientMessage(line, false);
                     }
                     this.playSound(BEEP, 0.5F, this.varied(1.0F));
                 }

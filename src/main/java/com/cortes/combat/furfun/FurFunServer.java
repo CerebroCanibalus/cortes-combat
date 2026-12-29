@@ -239,7 +239,7 @@ public final class FurFunServer {
     /** Una linea de charla del vendedor robot, al azar, en la barra de accion. (o_o) */
     public static void sayVendorLine(ServerLevel level, ServerPlayer player) {
         Component line = Component.translatable(VendorLines.key(VendorLines.pick(level.random)));
-        player.displayClientMessage(line, true);
+        player.displayClientMessage(line, false);
     }
 
     // ------------------------------------------------------------------ vendedor
