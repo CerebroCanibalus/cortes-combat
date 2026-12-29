@@ -32,16 +32,24 @@ public class LoveHeartsLayer implements LayeredDraw.Layer {
         if (player == null || mc.options.hideGui || player.isSpectator()) {
             return;
         }
+        // **La capa ocupa una fila**: sin esto la barra de armadura (que dibuja encima segun
+        // `leftHeight`) caia justo sobre los corazones de amor. (o_o)
+        if (mc.gameMode != null && mc.gameMode.canHurtPlayer()) {
+            mc.gui.leftHeight += 10;
+        }
         int max = Math.max(1, ClientFurFunState.max());
         int love = Math.min(max, Math.max(0, ClientFurFunState.love()));
-        int rows = (max + 9) / 10;
-        int spacing = Math.max(10 - (rows - 2), 3);
+        // **Una sola fila**: con mas de 10 corazones (Chud 12, Tripalopus 14) la fila de arriba
+        // quedaba debajo de la barra de armadura y no se veia subir. La fila crece hacia la
+        // izquierda, simetrica con la comida de la derecha. (o_o)
         int x0 = graphics.guiWidth() / 2 - 91;
         int y0 = graphics.guiHeight() - 39;
+        int extra = Math.max(0, max - 10);
+        int startX = x0 - extra * HEART_STEP;
         boolean jitter = love >= max - 2;
-        for (int i = max - 1; i >= 0; i--) {
-            int hx = x0 + (i % 10) * HEART_STEP;
-            int hy = y0 - (i / 10) * spacing + (jitter ? this.random.nextInt(2) : 0);
+        int hy = y0 + (jitter ? this.random.nextInt(2) : 0);
+        for (int i = 0; i < max; i++) {
+            int hx = startX + i * HEART_STEP;
             graphics.blitSprite(HEART_EMPTY, hx, hy, HEART_SIZE, HEART_SIZE);
             if (i < love) {
                 graphics.blitSprite(HEART_FULL, hx, hy, HEART_SIZE, HEART_SIZE);

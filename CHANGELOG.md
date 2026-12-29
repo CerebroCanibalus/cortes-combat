@@ -45,7 +45,11 @@ Versión secreta de broma, **solo 1.21.1**, en su propia rama local (no se pushe
   una broma del Dia de los Inocentes (en ingles "Day of the Innocents", no April Fools) y que
   todos los mobs del mundo se vuelven furros; confirmar entra y cancelar vuelve atras sin cargar
   nada (`screen.cortescombat.furfun.warning.{title,body,confirm,cancel}`).
-- **Verificación**: 1055 tests verdes (27 nuevos en 4 clases), build limpio del jar 1.21.1,
+- **Ajustes de playtest**: el furro tiene voz propia (`inocentes/furry_sound.ogg`, mono: idle, daño y
+  ataque con pitch propio y variacion), corre mas y pega menos lejos, y cada uno sale de un tono
+  distinto (hue por UUID) con el sprite real. El amor se convierte despues del bloqueo y la armadura:
+  escudo y guardia cubren los besos y la armadura reduce el amor recibido. El HUD de corazones va en
+  una fila y la barra de armadura queda encima. Fix: crash al golpear con drops (RAM) en el cono.- **Verificación**: 1055 tests verdes (27 nuevos en 4 clases), build limpio del jar 1.21.1,
   server dev con RCON (28 furros convertidos al cargar el mundo, `summon minecraft:zombie` →
   furro, atributos 8/200/20), cliente dev con Quick Play sin errores.
 

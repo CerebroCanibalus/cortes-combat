@@ -10,12 +10,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -64,25 +63,31 @@ public final class FurFunEvents {
     }
 
     /**
-     * Todo daño al jugador se convierte en amor: se cancela el daño vanilla y suben los corazones.
-     * La propia explosion de amor si pasa, para poder morir. (o_o)
+     * Todo golpe que sobrevive a la guardia/escudo y a la armadura se convierte en amor. (o_o)
+     *
+     * <p><b>Aca y no en {@code LivingIncomingDamageEvent}.</b> Ese evento se dispara al principio
+     * de {@code hurt()}, antes del bloqueo (que responde a {@code LivingShieldBlockEvent}) y antes
+     * de la armadura: cancelarlo ahi hacia que el escudo y la guardia no pudieran cubrir nada y
+     * que la armadura no redujera el amor. {@code LivingDamageEvent.Pre} llega despues de las
+     * dos reducciones, asi que lo que se convierte en corazones ya es lo que de verdad doleria.
+     * La propia explosion de amor si pasa, para poder morir. (o_o)</p>
      */
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+    @SubscribeEvent
+    public static void onDamagePre(LivingDamageEvent.Pre event) {
         if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) {
             return;
         }
         if (event.getSource().is(ModDamageTypes.LOVE_EXPLOSION)) {
             return;
         }
-        if (player.isCreative() || player.isSpectator() || event.isCanceled()) {
+        if (player.isCreative() || player.isSpectator()) {
             return;
         }
-        float amount = event.getAmount();
+        float amount = event.getNewDamage();
         if (amount <= 0.0F) {
             return;
         }
-        event.setCanceled(true);
+        event.setNewDamage(0.0F);
         if (player instanceof ServerPlayer serverPlayer) {
             FurFunServer.addLove(serverPlayer, LoveRules.loveFromDamage(amount));
         }

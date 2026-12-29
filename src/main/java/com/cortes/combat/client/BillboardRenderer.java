@@ -37,6 +37,11 @@ public abstract class BillboardRenderer<T extends Entity> extends EntityRenderer
         return texture;
     }
 
+    /** El color multiplicado del quad; blanco por defecto. (o_o) */
+    protected int tintOf(T entity) {
+        return 0xFFFFFF;
+    }
+
     @Override
     public void render(T entity, float entityYaw, float partialTick, PoseStack pose,
                        MultiBufferSource buffers, int packedLight) {
@@ -48,20 +53,25 @@ public abstract class BillboardRenderer<T extends Entity> extends EntityRenderer
         pose.mulPose(this.entityRenderDispatcher.cameraOrientation());
         // Y negativa: el quad se dibuja de y = -1 a 0 y queda parado sobre el piso. (o_o)
         pose.scale(width, -height, 1.0F);
+        int tint = this.tintOf(entity);
+        int red = (tint >> 16) & 0xFF;
+        int green = (tint >> 8) & 0xFF;
+        int blue = tint & 0xFF;
         VertexConsumer vertices = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
         PoseStack.Pose last = pose.last();
-        vertex(vertices, last, -0.5F, -1.0F, 0.0F, 0.0F, packedLight);
-        vertex(vertices, last, 0.5F, -1.0F, 1.0F, 0.0F, packedLight);
-        vertex(vertices, last, 0.5F, 0.0F, 1.0F, 1.0F, packedLight);
-        vertex(vertices, last, -0.5F, 0.0F, 0.0F, 1.0F, packedLight);
+        vertex(vertices, last, -0.5F, -1.0F, 0.0F, 0.0F, red, green, blue, packedLight);
+        vertex(vertices, last, 0.5F, -1.0F, 1.0F, 0.0F, red, green, blue, packedLight);
+        vertex(vertices, last, 0.5F, 0.0F, 1.0F, 1.0F, red, green, blue, packedLight);
+        vertex(vertices, last, -0.5F, 0.0F, 0.0F, 1.0F, red, green, blue, packedLight);
         pose.popPose();
         super.render(entity, entityYaw, partialTick, pose, buffers, packedLight);
     }
 
     private static void vertex(VertexConsumer vertices, PoseStack.Pose pose,
-                               float x, float y, float u, float v, int light) {
+                               float x, float y, float u, float v,
+                               int red, int green, int blue, int light) {
         vertices.addVertex(pose, x, y, 0.0F)
-                .setColor(255, 255, 255, 255)
+                .setColor(red, green, blue, 255)
                 .setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light)

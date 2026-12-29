@@ -148,5 +148,8 @@
   },
   "warden_music_boss": {
     "sounds": [ { "name": "cortescombat:music/warden_theme_angry", "stream": true } ]
+  },
+  "furry_sound": {
+    "sounds": [ { "name": "cortescombat:inocentes/furry_sound", "attenuation_distance": 24 } ]
   }
 }

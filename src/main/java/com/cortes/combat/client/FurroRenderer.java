@@ -12,6 +12,13 @@ public class FurroRenderer extends BillboardRenderer<Furro> {
     private static final ResourceLocation TEXTURE = ResourceIds.rl("textures/entity/furro.png");
 
     public FurroRenderer(EntityRendererProvider.Context context) {
-        super(context, TEXTURE, 1.0F, 1.4F, 0.08F);
+        // El sprite es cuadrado (1254x1254): 1.4 x 1.4 para no deformarlo. (o_o)
+        super(context, TEXTURE, 1.4F, 1.4F, 0.08F);
+    }
+
+    /** Cada furro con su tono: hue aleatorio derivado del UUID. (o_o) */
+    @Override
+    protected int tintOf(Furro entity) {
+        return Furro.tint(entity.getUUID());
     }
 }

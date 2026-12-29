@@ -386,6 +386,14 @@ public final class ModSounds {
      */
     public static final String SCULK_GOB_IMPACT = "cortescombat:sculk_gob_impact";
 
+    /**
+     * El beso del furro (Dia de los Inocentes): vida, daño y ataque. (o_o)
+     *
+     * <p>Es el archivo {@code inocentes/furry_sound.ogg} del usuario: el mismo sonido con pitch
+     * distinto por momento (el furro lo varia al reproducirlo).</p>
+     */
+    public static final String FURRY_SOUND = "cortescombat:furry_sound";
+
     private ModSounds() {
     }
 

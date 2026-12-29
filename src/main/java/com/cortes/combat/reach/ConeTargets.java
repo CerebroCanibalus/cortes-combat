@@ -69,14 +69,12 @@ public final class ConeTargets {
         ConeMath.Prepared limits = Reach.prepared(reach);
         for (Entity candidate : level.getEntitiesOfClass(Entity.class, box)) {
             if (candidate == source || candidate.isRemoved()) {
-
                 continue;
             }
-            if (candidate instanceof LivingEntity le) {
-                if (!le.isAlive() || le.isSpectator()) {
-                    continue;
-                }
-            } else if (!candidate.isAlive()) {
+            // **Solo cosas vivas**: el barrido pide `Entity.class` para no perder tipos, pero la
+            // linea de vista y el golpe son de `LivingEntity`; un drop (la RAM de los furros)
+            // adentro del cono tiraba ClassCastException. (o_o)
+            if (!(candidate instanceof LivingEntity le) || !le.isAlive() || le.isSpectator()) {
                 continue;
             }
             // **Lo que un muro tapa no esta en el arco.** El barrido y el area se miden con el
@@ -85,7 +83,7 @@ public final class ConeTargets {
             // el golpe dirigido (ver `LineOfSight`), para que la espada y la alabarda no
             // contesten distinto sobre el mismo cuerpo. (o_o)
             if (Reach.inCone(eye, look, candidate.getBoundingBox(), limits)
-                    && com.cortes.combat.reach.LineOfSight.reaches(level, source, (LivingEntity) candidate)) {
+                    && com.cortes.combat.reach.LineOfSight.reaches(level, source, le)) {
                 found.add(candidate);
             }
         }
