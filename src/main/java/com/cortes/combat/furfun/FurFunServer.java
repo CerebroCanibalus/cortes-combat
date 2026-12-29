@@ -10,6 +10,7 @@ import com.cortes.combat.registry.ModDamageTypes;
 import com.cortes.combat.registry.ModEntities;
 import com.cortes.combat.registry.ModItems;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -38,7 +39,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Todo el lado servidor de la version de broma: amor, clases, vendedor, Bunlith y RAM. (o_o)
+ * Todo el lado servidor de la version de broma: amor, clases, vendedor, Bungith y RAM. (o_o)
  *
  * <p>La regla de siempre: el cliente solo predice/dibuja y el servidor resuelve. (^o^)</p>
  */
@@ -291,9 +292,9 @@ public final class FurFunServer {
         NEXT_VENDOR.put(level.dimension(), now + FurFunRules.VENDOR_INTERVAL_TICKS);
     }
 
-    // ------------------------------------------------------------------ furros y Bunlith
+    // ------------------------------------------------------------------ furros y Bungith
 
-    /** Un furro muere a manos de un jugador: suelta RAM y quizas despierta a Bunlith. (o_o) */
+    /** Un furro muere a manos de un jugador: suelta RAM y quizas despierta a Bungith. (o_o) */
     public static void onFurroKilled(ServerPlayer killer, ServerLevel level, Furro furro) {
         int ram = FurFunRules.RAM_PER_FURRO_MIN
                 + level.random.nextInt(FurFunRules.RAM_PER_FURRO_MAX - FurFunRules.RAM_PER_FURRO_MIN + 1);
@@ -301,41 +302,41 @@ public final class FurFunServer {
                 new ItemStack(ModItems.RAM.get(), ram));
         HeroState state = CombatState.hero(killer).withFurroKill();
         CombatState.setHero(killer, state);
-        if (!state.bunlithSummoned() && FurFunRules.bunlithUnlocks(state.furroKills())) {
-            CombatState.setHero(killer, state.withBunlithSummoned());
-            spawnBunlith(level, killer);
+        if (!state.bungithSummoned() && FurFunRules.bungithUnlocks(state.furroKills())) {
+            CombatState.setHero(killer, state.withBungithSummoned());
+            spawnBungith(level, killer);
         }
     }
 
-    public static void onBunlithKilled(ServerPlayer killer, ServerLevel level, Bunlith bunlith) {
-        int ram = FurFunRules.BUNLITH_RAM_MIN
-                + level.random.nextInt(FurFunRules.BUNLITH_RAM_MAX - FurFunRules.BUNLITH_RAM_MIN + 1);
-        dropAt(level, bunlith.getX(), bunlith.getY() + 0.6D, bunlith.getZ(),
+    public static void onBungithKilled(ServerPlayer killer, ServerLevel level, Bungith bungith) {
+        int ram = FurFunRules.BUNGITH_RAM_MIN
+                + level.random.nextInt(FurFunRules.BUNGITH_RAM_MAX - FurFunRules.BUNGITH_RAM_MIN + 1);
+        dropAt(level, bungith.getX(), bungith.getY() + 0.6D, bungith.getZ(),
                 new ItemStack(ModItems.RAM.get(), ram));
-        dropAt(level, bunlith.getX(), bunlith.getY() + 0.6D, bunlith.getZ(),
+        dropAt(level, bungith.getX(), bungith.getY() + 0.6D, bungith.getZ(),
                 new ItemStack(Items.GOLDEN_CARROT, 16));
         if (level.getServer() != null) {
             level.getServer().getPlayerList().broadcastSystemMessage(
-                    Component.translatable("msg.cortescombat.bunlith.defeated"), false);
+                    Component.translatable("msg.cortescombat.bungith.defeated"), false);
         }
     }
 
-    private static void spawnBunlith(ServerLevel level, ServerPlayer near) {
+    private static void spawnBungith(ServerLevel level, ServerPlayer near) {
         Vec3 spot = findSpawnSpot(level, near, 10, 16);
         if (spot == null) {
             spot = near.position().add(0.0D, 0.0D, 8.0D);
         }
-        Bunlith bunlith = ModEntities.BUNLITH.get().create(level);
-        if (bunlith == null) {
+        Bungith bungith = ModEntities.BUNGITH.get().create(level);
+        if (bungith == null) {
             return;
         }
-        bunlith.moveTo(spot.x, spot.y, spot.z, near.getYRot() + 180.0F, 0.0F);
-        bunlith.setPersistenceRequired();
-        level.addFreshEntity(bunlith);
-        level.playSound(null, bunlith.blockPosition(), SoundEvents.WITHER_SPAWN,
+        bungith.moveTo(spot.x, spot.y, spot.z, near.getYRot() + 180.0F, 0.0F);
+        bungith.setPersistenceRequired();
+        level.addFreshEntity(bungith);
+        level.playSound(null, bungith.blockPosition(), SoundEvents.WITHER_SPAWN,
                 SoundSource.HOSTILE, 1.0F, 1.0F);
         for (ServerPlayer player : level.players()) {
-            player.displayClientMessage(Component.translatable("msg.cortescombat.bunlith.spawn"), false);
+            player.displayClientMessage(Component.translatable("msg.cortescombat.bungith.spawn"), false);
         }
     }
 
@@ -387,7 +388,18 @@ public final class FurFunServer {
 
     // ------------------------------------------------------------------ login / respawn
 
+    /** Aviso al entrar a un mundo: esto es una broma y reemplaza todos los mobs. (o_o) */
+    public static void warnJoke(ServerPlayer player) {
+        player.displayClientMessage(Component.translatable("msg.cortescombat.furfun.warning.title")
+                .withStyle(ChatFormatting.RED, ChatFormatting.BOLD), false);
+        player.displayClientMessage(Component.translatable("msg.cortescombat.furfun.warning.replace")
+                .withStyle(ChatFormatting.YELLOW), false);
+        player.displayClientMessage(Component.translatable("msg.cortescombat.furfun.warning.safe")
+                .withStyle(ChatFormatting.YELLOW), false);
+    }
+
     public static void onJoin(ServerPlayer player) {
+        warnJoke(player);
         applyClassModifiers(player);
         sync(player);
         if (CombatState.hero(player).heroClass() == null) {

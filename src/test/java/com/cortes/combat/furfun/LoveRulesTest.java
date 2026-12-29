@@ -53,8 +53,8 @@ class LoveRulesTest {
     }
 
     @Test
-    @DisplayName("los estados de amor y clase se copian y el contador desbloquea a Bunlith")
-    void statesAreImmutableAndUnlockBunlith() {
+    @DisplayName("los estados de amor y clase se copian y el contador desbloquea a Bungith")
+    void statesAreImmutableAndUnlockBungith() {
         LoveState love = LoveState.EMPTY.with(4);
         assertEquals(4, love.love());
         assertEquals(0, LoveState.EMPTY.love());
@@ -62,9 +62,9 @@ class LoveRulesTest {
         assertEquals(HeroClass.PINGUS, hero.heroClass());
         HeroState afterKill = hero.withFurroKill();
         assertEquals(1, afterKill.furroKills());
-        assertFalse(hero.bunlithSummoned());
-        assertTrue(afterKill.withBunlithSummoned().bunlithSummoned());
-        assertFalse(FurFunRules.bunlithUnlocks(FurFunRules.BUNLITH_KILLS - 1));
-        assertTrue(FurFunRules.bunlithUnlocks(FurFunRules.BUNLITH_KILLS));
+        assertFalse(hero.bungithSummoned());
+        assertTrue(afterKill.withBungithSummoned().bungithSummoned());
+        assertFalse(FurFunRules.bungithUnlocks(FurFunRules.BUNGITH_KILLS - 1));
+        assertTrue(FurFunRules.bungithUnlocks(FurFunRules.BUNGITH_KILLS));
     }
 }

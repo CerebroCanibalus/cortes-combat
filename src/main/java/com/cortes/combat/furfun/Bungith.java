@@ -16,14 +16,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /**
- * Bunlith: el conejo malvado, jefe final de la broma. (o_o)
+ * Bungith: el conejo malvado, jefe final de la broma. (o_o)
  *
- * <p>Aparece cuando un jugador mata {@link FurFunRules#BUNLITH_KILLS} furros. Su beso sube dos
+ * <p>Aparece cuando un jugador mata {@link FurFunRules#BUNGITH_KILLS} furros. Su beso sube dos
  * corazones de amor y pega mas fuerte que los furros normales. (￣ε￣＠)</p>
  */
-public class Bunlith extends Monster {
+public class Bungith extends Monster {
 
-    public Bunlith(EntityType<? extends Bunlith> type, Level level) {
+    public Bungith(EntityType<? extends Bungith> type, Level level) {
         super(type, level);
     }
 
@@ -55,7 +55,7 @@ public class Bunlith extends Monster {
     public void die(DamageSource source) {
         if (!level().isClientSide && level() instanceof ServerLevel server
                 && source.getEntity() instanceof ServerPlayer killer) {
-            FurFunServer.onBunlithKilled(killer, server, this);
+            FurFunServer.onBungithKilled(killer, server, this);
         }
         super.die(source);
     }

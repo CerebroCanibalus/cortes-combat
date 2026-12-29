@@ -20,8 +20,8 @@ public final class LoveRules {
     /** Corazones que sube cada beso de un furro. (o_o) */
     public static final int FURRO_KISS_HEARTS = 1;
 
-    /** Corazones que sube cada beso de Bunlith. (o_o) */
-    public static final int BUNLITH_KISS_HEARTS = 2;
+    /** Corazones que sube cada beso de Bungith. (o_o) */
+    public static final int BUNGITH_KISS_HEARTS = 2;
 
     private LoveRules() {
     }

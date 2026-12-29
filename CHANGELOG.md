@@ -24,8 +24,8 @@ Versión secreta de broma, **solo 1.21.1**, en su propia rama local (no se pushe
   reemplaza por un `cortescombat:furro` (también los que ya estaban en el mundo, cada segundo a
   48 bloques). Los furros son `Monster` con melee vanilla; su daño se convierte en amor. Un
   spawner ambiental suelta furros alrededor del jugador cada 10 s (tope 8 cerca).
-- **PNGs billboard**: furro, Bunlith y vendedor se dibujan con un quad billboard que mira a la
-  cámara. Texturas placeholder en `textures/entity/{furro,bunlith,vendor_ia}.png` (reemplazables).
+- **PNGs billboard**: furro, Bungith y vendedor se dibujan con un quad billboard que mira a la
+  cámara. Texturas placeholder en `textures/entity/{furro,bungith,vendor_ia}.png` (reemplazables).
 - **Clases**: pantalla al entrar a un mundo sin clase (Chud, Bogus, Pingus y Tripalopus) que
   fija stats por modificadores de atributo (daño, velocidad, armadura, amor máximo) y entrega un
   arma única del mod (martillo de hierro, daga de diamante, arcabuz + 8 firestones, alabarda de
@@ -34,12 +34,15 @@ Versión secreta de broma, **solo 1.21.1**, en su propia rama local (no se pushe
   2 min, dura 3 min). Al click derecho abre una pantalla con ofertas: armas de más tier del mod,
   armaduras de diamante/netherite, firestones y el Bálsamo Antiamor (baja 3 corazones de amor).
   Se paga con **RAM**, item que cae de los furros al morir (1-3).
-- **Bunlith**: conejo malvado (200 de vida) que aparece cuando un jugador mata 20 furros; suelta
+- **Bungith**: conejo malvado (200 de vida) que aparece cuando un jugador mata 20 furros; suelta
   16-32 RAM y anuncia su derrota. Avisa "vende estrógeno ilegal a niños".
 - **Nombres/versión**: `mod_name` = "Cortés Combat UltraHotMaximusFurFun2026";
   `mod_version` = `2026.12.28-furfun`.
 - **Red**: 5 payloads nuevos opcionales (`love_state`, `open_class`, `choose_class`,
   `open_vendor`, `vendor_buy`), todos por clones de `registrar.optional()`.
+- **Advertencia al entrar**: al iniciar un mundo el chat avisa que es una versión de broma, que
+  todos los mobs (incluso los ya existentes) se reemplazan por furros besucones y que conviene
+  usar una partida nueva (`msg.cortescombat.furfun.warning.*`).
 - **Verificación**: 1055 tests verdes (27 nuevos en 4 clases), build limpio del jar 1.21.1,
   server dev con RCON (28 furros convertidos al cargar el mundo, `summon minecraft:zombie` →
   furro, atributos 8/200/20), cliente dev con Quick Play sin errores.

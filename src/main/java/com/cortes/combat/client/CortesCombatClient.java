@@ -380,11 +380,11 @@ public class CortesCombatClient {
         // **Y el gob del vomito**, con su amalgama de cubos girando. Tercera entidad con modelo.
         event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.SCULK_GOB.get(),
                 SculkGobRenderer::new);
-        // **Los tres PNG billboard del Dia de los Inocentes**: furros, Bunlith y el vendedor. (o_o)
+        // **Los tres PNG billboard del Dia de los Inocentes**: furros, Bungith y el vendedor. (o_o)
         event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.FURRO.get(),
                 FurroRenderer::new);
-        event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.BUNLITH.get(),
-                BunlithRenderer::new);
+        event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.BUNGITH.get(),
+                BungithRenderer::new);
         event.registerEntityRenderer(com.cortes.combat.registry.ModEntities.VENDOR_IA.get(),
                 VendorRenderer::new);
     }

@@ -33,7 +33,7 @@ class FurFunWiringTest {
     @DisplayName("entidades, atributos, items, red y renderers registrados")
     void everythingIsRegistered() {
         String entities = code("registry/ModEntities.java");
-        for (String id : new String[]{"\"furro\"", "\"bunlith\"", "\"vendor_ia\""}) {
+        for (String id : new String[]{"\"furro\"", "\"bungith\"", "\"vendor_ia\""}) {
             assertTrue(entities.contains(id), "falta " + id + " en ModEntities");
         }
         assertTrue(code("platform/ModPlatform.java").contains("FurFunEvents::registerAttributes"),
@@ -55,7 +55,7 @@ class FurFunWiringTest {
                 "la vida vanilla tiene que reemplazarse por los corazones de amor");
         assertTrue(client.contains("replaceLayer(VanillaGuiLayers.FOOD_LEVEL"),
                 "la barra de hambre desaparece");
-        for (String renderer : new String[]{"FurroRenderer", "BunlithRenderer", "VendorRenderer"}) {
+        for (String renderer : new String[]{"FurroRenderer", "BungithRenderer", "VendorRenderer"}) {
             assertTrue(client.contains(renderer), "renderer sin registrar: " + renderer);
         }
         assertTrue(code("platform/CombatState.java").contains("furfun.LoveState"));
@@ -79,15 +79,17 @@ class FurFunWiringTest {
         assertTrue(server.contains("explode("));
         assertTrue(server.contains("HEART_OF_THE_SEA") && server.contains("MILK_BUCKET"),
                 "la explosion tiene que soltar corazones y cubetas de leche");
-        assertTrue(server.contains("onFurroKilled") && server.contains("spawnBunlith"));
+        assertTrue(server.contains("onFurroKilled") && server.contains("spawnBungith"));
         assertTrue(server.contains("countRam") && server.contains("consumeRam"));
         assertTrue(server.contains("chooseClass") && server.contains("applyClassModifiers"));
+        assertTrue(server.contains("warnJoke") && server.contains("msg.cortescombat.furfun.warning.safe"),
+                "falta el aviso de broma que avisa del reemplazo de mobs al entrar al mundo");
 
         String furro = code("furfun/Furro.java");
         assertTrue(furro.contains("MeleeAttackGoal"), "el furro tiene que perseguir y atacar");
         assertTrue(furro.contains("onFurroKilled"));
-        String bunlith = code("furfun/Bunlith.java");
-        assertTrue(bunlith.contains("onBunlithKilled"));
+        String bungith = code("furfun/Bungith.java");
+        assertTrue(bungith.contains("onBungithKilled"));
         String vendor = code("furfun/VendorNpc.java");
         assertTrue(vendor.contains("mobInteract") && vendor.contains("openVendor"));
         String screen = code("client/HeroClassScreen.java");
@@ -103,7 +105,7 @@ class FurFunWiringTest {
         assertTrue(damageType.contains("\"message_id\": \"cortescombat.love_explosion\""));
         assertTrue(code("registry/ModDamageTypes.java").contains("love_explosion"));
 
-        for (String png : new String[]{"textures/entity/furro.png", "textures/entity/bunlith.png",
+        for (String png : new String[]{"textures/entity/furro.png", "textures/entity/bungith.png",
                 "textures/entity/vendor_ia.png", "textures/item/ram.png",
                 "textures/item/balsamo_antiamor.png"}) {
             Path file = Path.of("src/main/resources/assets/cortescombat", png);
@@ -112,11 +114,13 @@ class FurFunWiringTest {
         for (String locale : new String[]{"en_us", "es_es"}) {
             String lang = text("src/generated/resources/assets/cortescombat/lang/" + locale + ".json");
             for (String key : new String[]{"item.cortescombat.ram", "item.cortescombat.balsamo_antiamor",
-                    "entity.cortescombat.furro", "entity.cortescombat.bunlith",
+                    "entity.cortescombat.furro", "entity.cortescombat.bungith",
                     "entity.cortescombat.vendor_ia", "death.attack.cortescombat.love_explosion",
                     "hero.cortescombat.chud", "hero.cortescombat.bogus",
                     "hero.cortescombat.pingus", "hero.cortescombat.tripalopus",
-                    "screen.cortescombat.hero.title", "screen.cortescombat.vendor.title"}) {
+                    "screen.cortescombat.hero.title", "screen.cortescombat.vendor.title",
+                    "msg.cortescombat.furfun.warning.title", "msg.cortescombat.furfun.warning.replace",
+                    "msg.cortescombat.furfun.warning.safe"}) {
                 assertTrue(lang.contains("\"" + key + "\""), locale + " sin la clave " + key);
             }
         }

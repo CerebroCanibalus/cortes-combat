@@ -14,7 +14,7 @@ import net.minecraft.world.entity.Entity;
 /**
  * Un renderer de billboard: el sprite PNG mira a la camara siempre, con un vaiven suave. (o_o)
  *
- * <p>Es la pieza compartida por furros, Bunlith y el vendedor IA: los tres son "simplemente PNGs". (^o^)</p>
+ * <p>Es la pieza compartida por furros, Bungith y el vendedor IA: los tres son "simplemente PNGs". (^o^)</p>
  */
 public abstract class BillboardRenderer<T extends Entity> extends EntityRenderer<T> {
 

@@ -133,14 +133,14 @@ public final class ModEntities {
                     .clientTrackingRange(8)
                     .build("furro"));
 
-    /** Bunlith, el conejo malvado: el jefe final. (o_o) */
-    public static final DeferredHolder<EntityType<?>, EntityType<com.cortes.combat.furfun.Bunlith>> BUNLITH =
-            ENTITY_TYPES.register("bunlith", () -> EntityType.Builder
-                    .<com.cortes.combat.furfun.Bunlith>of(com.cortes.combat.furfun.Bunlith::new, MobCategory.MONSTER)
+    /** Bungith, el conejo malvado: el jefe final. (o_o) */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cortes.combat.furfun.Bungith>> BUNGITH =
+            ENTITY_TYPES.register("bungith", () -> EntityType.Builder
+                    .<com.cortes.combat.furfun.Bungith>of(com.cortes.combat.furfun.Bungith::new, MobCategory.MONSTER)
                     .sized(1.4F, 2.4F)
                     .clientTrackingRange(10)
                     .updateInterval(1)
-                    .build("bunlith"));
+                    .build("bungith"));
 
     /** El vendedor IA: aparece cada tanto y vende armas, armaduras y balsamo. (o_o) */
     public static final DeferredHolder<EntityType<?>, EntityType<com.cortes.combat.furfun.VendorNpc>> VENDOR_IA =

@@ -35,7 +35,7 @@ public final class FurFunEvents {
     /** Atributos de las tres criaturas; se llama desde el bus de mods. (o_o) */
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.FURRO.get(), Furro.createAttributes().build());
-        event.put(ModEntities.BUNLITH.get(), Bunlith.createAttributes().build());
+        event.put(ModEntities.BUNGITH.get(), Bungith.createAttributes().build());
         event.put(ModEntities.VENDOR_IA.get(), VendorNpc.createAttributes().build());
     }
 
@@ -60,7 +60,7 @@ public final class FurFunEvents {
     }
 
     private static boolean isOurs(Mob mob) {
-        return mob instanceof Furro || mob instanceof Bunlith || mob instanceof VendorNpc;
+        return mob instanceof Furro || mob instanceof Bungith || mob instanceof VendorNpc;
     }
 
     /**

@@ -380,7 +380,7 @@ public final class CombatState {
         entity.setData(ModAttachments.LOVE.get(), state);
     }
 
-    /** Clase elegida, furros matados y si Bunlith ya salio. (o_o) */
+    /** Clase elegida, furros matados y si Bungith ya salio. (o_o) */
     public static com.cortes.combat.furfun.HeroState hero(Entity entity) {
         return entity.getData(ModAttachments.HERO.get());
     }

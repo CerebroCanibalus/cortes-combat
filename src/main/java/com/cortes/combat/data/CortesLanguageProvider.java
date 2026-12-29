@@ -92,7 +92,7 @@ public class CortesLanguageProvider extends LanguageProvider {
         addItem(ModItems.BALSAMO_ANTIAMOR,
                 spanish ? "B\u00E1lsamo Antiamor" : "Anti-Love Balm");
         add("entity.cortescombat.furro", spanish ? "Furro Besuc\u00F3n" : "Kissy Furry");
-        add("entity.cortescombat.bunlith", "Bunlith");
+        add("entity.cortescombat.bungith", "Bungith");
         add("entity.cortescombat.vendor_ia", spanish ? "Vendedor IA" : "AI Vendor");
         add("death.attack.cortescombat.love_explosion",
                 spanish ? "%1$s explot\u00F3 de amor" : "%1$s exploded from too much love");
@@ -106,12 +106,21 @@ public class CortesLanguageProvider extends LanguageProvider {
                 spanish ? "No tienes RAM suficiente" : "Not enough RAM");
         add("msg.cortescombat.vendor.bought",
                 spanish ? "Compraste %s" : "Bought %s");
-        add("msg.cortescombat.bunlith.spawn",
-                spanish ? "\u00A1Bunlith ha aparecido! Vende estr\u00F3geno ilegal a ni\u00F1os."
-                        : "Bunlith has appeared! It sells illegal estrogen to children.");
-        add("msg.cortescombat.bunlith.defeated",
-                spanish ? "\u00A1Bunlith ha sido derrotado! El mundo vuelve a ser un lugar seguro."
-                        : "Bunlith has been defeated! The world is safe again.");
+        add("msg.cortescombat.bungith.spawn",
+                spanish ? "\u00A1Bungith ha aparecido! Vende estr\u00F3geno ilegal a ni\u00F1os."
+                        : "Bungith has appeared! It sells illegal estrogen to children.");
+        add("msg.cortescombat.bungith.defeated",
+                spanish ? "\u00A1Bungith ha sido derrotado! El mundo vuelve a ser un lugar seguro."
+                        : "Bungith has been defeated! The world is safe again.");
+        add("msg.cortescombat.furfun.warning.title",
+                spanish ? "\u00A1Esto es una versi\u00F3n de broma del D\u00EDa de los Inocentes!"
+                        : "This is an April Fools' joke build!");
+        add("msg.cortescombat.furfun.warning.replace",
+                spanish ? "Todos los mobs de tu mundo (incluso los que ya tienes) ser\u00E1n reemplazados por furros besucones."
+                        : "Every mob in your world (including the ones you already have) will be replaced by kissy furries.");
+        add("msg.cortescombat.furfun.warning.safe",
+                spanish ? "Ten cuidado: usa preferentemente una partida nueva para no arruinar tus mundos."
+                        : "Be careful: prefer a brand-new world so you don't wreck your existing ones.");
         add("screen.cortescombat.hero.title",
                 spanish ? "Elige tu clase" : "Choose your class");
         add("screen.cortescombat.hero.hint",
