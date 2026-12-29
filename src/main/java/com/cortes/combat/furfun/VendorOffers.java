@@ -33,7 +33,10 @@ public final class VendorOffers {
             new Offer("minecraft:diamond_boots", 1, 20),
             new Offer("minecraft:netherite_chestplate", 1, 96),
             // Para bajar el nivel de amor. (o_o)
-            new Offer("cortescombat:balsamo_antiamor", 1, 8));
+            new Offer("cortescombat:balsamo_antiamor", 1, 8),
+            // **El Invocador del Helluva Bunny**: una buena pila de RAM y el Fin llega cuando vos
+            // quieras. Al final de la tabla para no mover los indices de siempre. (o_o)
+            new Offer("cortescombat:helluva_invocador", 1, 300));
 
     private VendorOffers() {
     }

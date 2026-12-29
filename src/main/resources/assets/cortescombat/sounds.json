@@ -160,5 +160,23 @@
   },
   "antonieta_explosion": {
     "sounds": [ { "name": "cortescombat:inocentes/antonieta_explosion", "attenuation_distance": 32 } ]
+  },
+  "vendor_idle": {
+    "sounds": [ { "name": "cortescombat:inocentes/vendor_idle", "attenuation_distance": 16 } ]
+  },
+  "vendor_servo": {
+    "sounds": [ { "name": "cortescombat:inocentes/vendor_servo", "attenuation_distance": 24 } ]
+  },
+  "vendor_beep": {
+    "sounds": [ { "name": "cortescombat:inocentes/vendor_beep", "attenuation_distance": 24 } ]
+  },
+  "vendor_open": {
+    "sounds": [ { "name": "cortescombat:inocentes/vendor_open", "attenuation_distance": 24 } ]
+  },
+  "vendor_buy": {
+    "sounds": [ { "name": "cortescombat:inocentes/vendor_buy", "attenuation_distance": 24 } ]
+  },
+  "vendor_step": {
+    "sounds": [ { "name": "cortescombat:inocentes/vendor_step", "attenuation_distance": 16 } ]
   }
 }

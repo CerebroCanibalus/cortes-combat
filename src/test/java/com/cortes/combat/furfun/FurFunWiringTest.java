@@ -43,6 +43,10 @@ class FurFunWiringTest {
                 "los atributos de las criaturas no se registran en el bus de mods");
         assertTrue(code("registry/ModItems.java").contains("\"ram\""));
         assertTrue(code("registry/ModItems.java").contains("\"balsamo_antiamor\""));
+        assertTrue(code("registry/ModItems.java").contains("\"helluva_invocador\""),
+                "falta el Invocador de Helluva Bunny");
+        assertTrue(code("client/CortesCombatClient.java").contains("VendorModel.LAYER"),
+                "falta hornear el modelo 3D del robot vendedor");
         assertTrue(code("registry/ModAttachments.java").contains("furfun.LoveState"));
         assertTrue(code("registry/ModAttachments.java").contains("furfun.HeroState"));
 
@@ -196,10 +200,35 @@ class FurFunWiringTest {
                 "la capa tiene que copiar el encuadre del conejo adulto");
         String vendor = code("furfun/VendorNpc.java");
         assertTrue(vendor.contains("mobInteract") && vendor.contains("openVendor"));
+        assertTrue(vendor.contains("TALK_INTERVAL_TICKS") && vendor.contains("VendorLines")
+                        && vendor.contains("ModSounds.VENDOR_STEP"),
+                "el vendedor robot tiene que hablar y sonar a servo/beep/paso");
+        String vendorModel = code("client/VendorModel.java");
+        assertTrue(vendorModel.contains("legFL") && vendorModel.contains("legFR")
+                        && vendorModel.contains("legBL") && vendorModel.contains("legBR")
+                        && vendorModel.contains("glass") && vendorModel.contains("setupAnim"),
+                "el vendedor tiene que ser un robot de 4 patas con camara de vidrio animada");
+        assertTrue(code("client/VendorRenderer.java").contains("VendorModel")
+                        && code("client/VendorRenderer.java").contains("LOGO_TEXTURE")
+                        && code("client/VendorRenderer.java").contains("vendor_logo.png")
+                        && code("client/VendorRenderer.java").contains("entityTranslucentEmissive"),
+                "el logo de Qwen tiene que flotar dentro de la camara");
+        assertTrue(code("furfun/VendorOffers.java").contains("\"cortescombat:helluva_invocador\"")
+                        && code("furfun/VendorOffers.java").contains("1, 300"),
+                "el Invocador de Helluva Bunny se compra con una buena cantidad de RAM");
+        assertTrue(code("furfun/FurFunServer.java").contains("summonHelluvaBunny"));
+        assertTrue(code("furfun/HelluvaInvocadorItem.java").contains("summonHelluvaBunny")
+                        && code("furfun/HelluvaInvocadorItem.java").contains("appendHoverText"),
+                "el Invocador tiene que llamar al jefe al usarse");
+        assertTrue(code("furfun/VendorLines.java").contains("COUNT = 14")
+                        && code("furfun/VendorLines.java").contains("msg.cortescombat.vendor.line."));
         String screen = code("client/HeroClassScreen.java");
         assertTrue(screen.contains("ChooseClassPayload") && screen.contains("HeroClass.values()"));
         String shop = code("client/VendorScreen.java");
         assertTrue(shop.contains("VendorBuyPayload") && shop.contains("VendorOffers.ALL"));
+        assertTrue(shop.contains("renderEntityInInventory") && shop.contains("enableScissor")
+                        && shop.contains("VendorLines") && shop.contains("ramCount"),
+                "la tienda tiene que tener el close up de la cara, la frase y la RAM del jugador");
         String credits = code("client/CreditsScreen.java");
         assertTrue(code("client/FurFunScreens.java").contains("openCredits")
                         && credits.contains("credits.lines")
@@ -220,8 +249,10 @@ class FurFunWiringTest {
 
         for (String png : new String[]{"textures/entity/furro.png", "textures/entity/witch_hat.png",
                 "textures/entity/antonieta.png", "textures/entity/napoleoco.png",
-                "textures/entity/vendor_ia.png",
-                "textures/item/ram.png", "textures/item/balsamo_antiamor.png"}) {
+                "textures/entity/vendor_ia.png", "textures/entity/vendor_robot.png",
+                "textures/entity/vendor_logo.png",
+                "textures/item/ram.png", "textures/item/balsamo_antiamor.png",
+                "textures/item/helluva_invocador.png"}) {
             Path file = Path.of("src/main/resources/assets/cortescombat", png);
             assertTrue(Files.isRegularFile(file) && file.toFile().length() > 0, "falta " + file);
         }
@@ -249,7 +280,9 @@ class FurFunWiringTest {
         assertTrue(Files.isRegularFile(Path.of(
                         "src/main/resources/assets/cortescombat/sounds/inocentes/furry_sound.ogg")),
                 "falta el ogg del furro");
-        for (String sound : new String[]{"napoleoco", "antonieta_idle", "antonieta_explosion"}) {
+        for (String sound : new String[]{"napoleoco", "antonieta_idle", "antonieta_explosion",
+                "vendor_idle", "vendor_servo", "vendor_beep", "vendor_open", "vendor_buy",
+                "vendor_step"}) {
             assertTrue(sounds.contains("\"" + sound + "\"")
                             && sounds.contains("cortescombat:inocentes/" + sound),
                     "falta el sonido en sounds.json: " + sound);
@@ -260,6 +293,10 @@ class FurFunWiringTest {
         for (String locale : new String[]{"en_us", "es_es"}) {
             String lang = text("src/generated/resources/assets/cortescombat/lang/" + locale + ".json");
             for (String key : new String[]{"item.cortescombat.ram", "item.cortescombat.balsamo_antiamor",
+                    "item.cortescombat.helluva_invocador",
+                    "tooltip.cortescombat.helluva_invocador",
+                    "screen.cortescombat.vendor.ram", "screen.cortescombat.vendor.says",
+                    "msg.cortescombat.vendor.line.1", "msg.cortescombat.vendor.line.14",
                     "entity.cortescombat.furro", "entity.cortescombat.helluva_bunny",
                     "entity.cortescombat.antonieta", "entity.cortescombat.napoleoco",
                     "entity.cortescombat.vendor_ia", "death.attack.cortescombat.love_explosion",

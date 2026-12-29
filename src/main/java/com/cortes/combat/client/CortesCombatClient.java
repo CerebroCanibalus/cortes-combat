@@ -406,6 +406,7 @@ public class CortesCombatClient {
         event.registerLayerDefinition(SculkTendrilModel.LAYER, SculkTendrilModel::createBodyLayer);
         event.registerLayerDefinition(SculkGobModel.LAYER, SculkGobModel::createBodyLayer);
         event.registerLayerDefinition(WitchHatModel.LAYER, WitchHatModel::createBodyLayer);
+        event.registerLayerDefinition(VendorModel.LAYER, VendorModel::createBodyLayer);
     }
 
     /**

@@ -45,6 +45,13 @@ Versión secreta de broma, **solo 1.21.1**, en su propia rama local (no se pushe
   una broma del Dia de los Inocentes (en ingles "Day of the Innocents", no April Fools) y que
   todos los mobs del mundo se vuelven furros; confirmar entra y cancelar vuelve atras sin cargar
   nada (`screen.cortescombat.furfun.warning.{title,body,confirm,cancel}`).
+- **Ronda del vendedor robot y el Invocador**: el vendedor IA ahora es un robot mecánico de 4
+  patas modelado en 3D (cuerpo = cámara de vidrio con el logo de QwenAI flotando y girando
+  adentro), animado (patas, balanceo, antena, cabeza que sigue al jugador), con sonidos mecánicos
+  sintetizados con ffmpeg (idle, servo, beep, apertura, compra y paso) y 14 frases sobre QwenAI y
+  AliBaBa. Su tienda se rediseñó con un close up animado de la cara, la frase del momento, tu RAM
+  y ofertas en filas con icono y precio. Además vende el **Invocador de Helluva Bunny** por 300
+  RAM: click derecho llama al jefe al lado tuyo y congela el reloj del Fin.
 - **Ronda de Napoleoco, el vaciado del amor y el arreglo de créditos**: cuando algo que no es el
   jugador mata al Helluva Bunny igual salen la muerte épica y los créditos (y al salir los créditos
   desaparecen todos los mobs del mod y el jugador no puede morir). Matar un mob baja 1 corazón de

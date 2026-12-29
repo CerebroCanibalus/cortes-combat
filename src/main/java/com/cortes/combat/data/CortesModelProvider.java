@@ -252,6 +252,7 @@ private boolean handDrawn(ResourceLocation id) {
         // **Los dos items planos del Dia de los Inocentes**: la moneda RAM y el balsamo. (o_o)
         futures.add(write(cached, null, ModItems.RAM.get(), false));
         futures.add(write(cached, null, ModItems.BALSAMO_ANTIAMOR.get(), false));
+        futures.add(write(cached, null, ModItems.INVOCADOR_HELLUVA.get(), false));
         // **Y el Residuo Astral: modelo de cubo, veinte variantes de pulso y su item.** (o_o)
         futures.add(writeResidueModel(cached));
         futures.add(writeResidueBlockState(cached));
@@ -650,6 +651,8 @@ private boolean handDrawn(ResourceLocation id) {
         // Las dos piezas del Colimador que este provider dibuja planas. (o_o)
         names.add("larvikita");
         names.add("lente_amatista");
+        // **Y el Invocador de Helluva Bunny que vende el robot.** (o_o)
+        names.add("helluva_invocador");
         return names;
     }
 }

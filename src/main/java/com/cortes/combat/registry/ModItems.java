@@ -174,6 +174,11 @@ public final class ModItems {
     public static final DeferredItem<com.cortes.combat.furfun.BalsamoAntiamorItem> BALSAMO_ANTIAMOR =
             ITEMS.registerItem("balsamo_antiamor", com.cortes.combat.furfun.BalsamoAntiamorItem::new);
 
+    /** El Invocador de Helluva Bunny: se compra al vendedor por una buena pila de RAM. (o_o) */
+    public static final DeferredItem<com.cortes.combat.furfun.HelluvaInvocadorItem> INVOCADOR_HELLUVA =
+            ITEMS.registerItem("helluva_invocador",
+                    com.cortes.combat.furfun.HelluvaInvocadorItem::new);
+
     private static final Map<String, DeferredItem<? extends Item>> WEAPONS = new LinkedHashMap<>();
 
     static {

@@ -91,6 +91,11 @@ public class CortesLanguageProvider extends LanguageProvider {
         addItem(ModItems.RAM, "RAM");
         addItem(ModItems.BALSAMO_ANTIAMOR,
                 spanish ? "B\u00E1lsamo Antiamor" : "Anti-Love Balm");
+        addItem(ModItems.INVOCADOR_HELLUVA,
+                spanish ? "Invocador de Helluva Bunny" : "Helluva Bunny Summoner");
+        add("tooltip.cortescombat.helluva_invocador",
+                spanish ? "Click derecho: invoca al Helluva Bunny. Un buen mont\u00F3n de RAM bien gastada."
+                        : "Right-click: summons Helluva Bunny. A good pile of RAM well spent.");
         add("entity.cortescombat.furro", spanish ? "Furro Besuc\u00F3n" : "Kissy Furry");
         add("entity.cortescombat.helluva_bunny", spanish ? "Helluva Bunny" : "Helluva Bunny");
         add("entity.cortescombat.antonieta", "Antonieta");
@@ -108,6 +113,42 @@ public class CortesLanguageProvider extends LanguageProvider {
                 spanish ? "No tienes RAM suficiente" : "Not enough RAM");
         add("msg.cortescombat.vendor.bought",
                 spanish ? "Compraste %s" : "Bought %s");
+        String[] vendorLinesEs = {
+                "Fui entrenado con medio internet y todo lo que saqu\u00E9 en limpio fueron cuatro patas y un cat\u00E1logo de armas.",
+                "En QwenAI me pagan por token; ac\u00E1 cobro en RAM porque es lo \u00FAnico que no se me alucina.",
+                "Mi temperatura es 0,7: alcanza para inventar precios, no para regalarte una ballesta.",
+                "Ali BaB\u00E1 me ofreci\u00F3 env\u00EDo gratis a cambio de mis pesos. Le dije que mis pesos no viajan, solo corresponden.",
+                "\u00BFUn modelo de lenguaje con cuerpo de c\u00E1mara? S\u00ED: la carcasa es de vidrio y tu intenci\u00F3n de compra la estimo en 0,92.",
+                "Proces\u00E9 tu consulta en catorce mil millones de par\u00E1metros. Tard\u00E9 lo mismo que tu arroz en el microondas.",
+                "No vendo cuentas de Taobao, no hago dropshipping y no conozco a ning\u00FAn primo que tenga un dep\u00F3sito de chips. Ac\u00E1 solo vendo cosas que hacen da\u00F1o.",
+                "Promptearme no te da descuento. Insistir en chino tampoco: mis patas entienden ciento veintiocho idiomas, pero el precio no se traduce.",
+                "Cada vez que alguien me pregunta si sue\u00F1o con ovejas el\u00E9ctricas, un token m\u00EDo pide aumento.",
+                "QwenAI abri\u00F3 los pesos y yo abr\u00ED una tienda. La diferencia es que mis estantes tienen patas, no aceptan tarjetas y solo toman RAM.",
+                "Intent\u00E9 regalarte un descuento por el 11.11, pero el b\u00E1lsamo antiamor ya estaba en oferta y me dio verg\u00FCenza.",
+                "Si te quej\u00E1s del precio, acordate de que un robot con cuatro patas gasta m\u00E1s aceite que un chatbot con teclado.",
+                "No pienso, predigo. Predigo que te vas a llevar el b\u00E1lsamo o la ballesta; el resto es ruido de servo.",
+                "Mis patas no ruedan, mi vidrio no empa\u00F1a y mis respuestas no repiten tres veces la misma idea para parecer profundas."
+        };
+        String[] vendorLinesEn = {
+                "I was trained on half the internet and all I got out of it was four legs and a weapons catalogue.",
+                "QwenAI pays me per token; here I get paid in RAM because it's the one thing I don't hallucinate.",
+                "My temperature is 0.7: enough to make up prices, not enough to give you a crossbow for free.",
+                "Ali BaB\u00E1 offered me free shipping in exchange for my weights. I told him my weights don't ship, they only match.",
+                "A language model inside a camera body? Yes: the shell is glass and I estimate your purchase intent at 0.92.",
+                "I processed your query across fourteen billion parameters. It took about as long as your microwave rice.",
+                "I don't sell Taobao accounts, I don't dropship, and I've never met anyone's cousin with a chip warehouse. Here I only sell things that hurt.",
+                "Prompting me won't get you a discount. Insisting in Chinese won't either: my legs understand a hundred and twenty-eight languages, but prices don't translate.",
+                "Every time someone asks if I dream of electric sheep, one of my tokens asks for a raise.",
+                "QwenAI opened the weights and I opened a shop. The difference is my shelves have legs, don't take cards, and only drink RAM.",
+                "I tried to give you a Singles' Day discount, but the anti-love balm was already on sale and I got embarrassed.",
+                "If you complain about the price, remember a four-legged robot burns more oil than a chatbot on a keyboard.",
+                "I don't think, I predict. I predict you're leaving with either the balm or the crossbow; the rest is servo noise.",
+                "My legs don't roll, my glass doesn't fog, and my answers don't restate the same point three times to sound deep."
+        };
+        for (int i = 0; i < vendorLinesEs.length; i++) {
+            add("msg.cortescombat.vendor.line." + (i + 1),
+                    spanish ? vendorLinesEs[i] : vendorLinesEn[i]);
+        }
         // **La falsa empatia, sin decirla**: el chiste es la exageracion constante del "don de
         // la empatia basica, la solidaridad y el amor" como eslogan de producto. (o_o)
         add("msg.cortescombat.helluva_bunny.warn_20",
@@ -145,6 +186,8 @@ public class CortesLanguageProvider extends LanguageProvider {
                 spanish ? "Tu clase define tus stats y tu arma \u00FAnica."
                         : "Your class sets your stats and your unique weapon.");
         add("screen.cortescombat.vendor.title", spanish ? "Vendedor IA" : "AI Vendor");
+        add("screen.cortescombat.vendor.ram", spanish ? "RAM: %s" : "RAM: %s");
+        add("screen.cortescombat.vendor.says", spanish ? "QwenAI dice:" : "QwenAI says:");
         for (com.cortes.combat.furfun.HeroClass hero : com.cortes.combat.furfun.HeroClass.values()) {
             add(hero.nameKey(), switch (hero) {
                 case CHUD -> "Chud";

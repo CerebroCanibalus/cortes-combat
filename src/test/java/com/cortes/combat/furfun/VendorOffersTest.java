@@ -22,7 +22,8 @@ class VendorOffersTest {
 
     private static Set<String> modItems() {
         Set<String> names = new HashSet<>(WeaponFamily.allItemNames());
-        names.addAll(Set.of("arcabuz", "colimador", "firestone", "balsamo_antiamor", "ram"));
+        names.addAll(Set.of("arcabuz", "colimador", "firestone", "balsamo_antiamor", "ram",
+                "helluva_invocador"));
         return names;
     }
 

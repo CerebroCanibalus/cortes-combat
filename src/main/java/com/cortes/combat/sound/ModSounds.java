@@ -403,6 +403,14 @@ public final class ModSounds {
     /** La explosion propia de Antonieta. (o_o) */
     public static final String ANTONIETA_EXPLOSION = "cortescombat:antonieta_explosion";
 
+    /** Los sonidos mecanicos del vendedor robot, sintetizados con ffmpeg. (o_o) */
+    public static final String VENDOR_IDLE = "cortescombat:vendor_idle";
+    public static final String VENDOR_SERVO = "cortescombat:vendor_servo";
+    public static final String VENDOR_BEEP = "cortescombat:vendor_beep";
+    public static final String VENDOR_OPEN = "cortescombat:vendor_open";
+    public static final String VENDOR_BUY = "cortescombat:vendor_buy";
+    public static final String VENDOR_STEP = "cortescombat:vendor_step";
+
     private ModSounds() {
     }
 

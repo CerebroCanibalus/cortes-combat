@@ -236,6 +236,12 @@ public final class FurFunServer {
         }
     }
 
+    /** Una linea de charla del vendedor robot, al azar, en la barra de accion. (o_o) */
+    public static void sayVendorLine(ServerLevel level, ServerPlayer player) {
+        Component line = Component.translatable(VendorLines.key(VendorLines.pick(level.random)));
+        player.displayClientMessage(line, true);
+    }
+
     // ------------------------------------------------------------------ vendedor
 
     public static void openVendor(ServerPlayer player) {
@@ -250,8 +256,8 @@ public final class FurFunServer {
         if (countRam(player) < offer.price()) {
             player.displayClientMessage(
                     Component.translatable("msg.cortescombat.vendor.not_enough"), true);
-            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.VILLAGER_NO,
-                    SoundSource.PLAYERS, 0.8F, 1.0F);
+            player.serverLevel().playSound(null, player.blockPosition(), VendorNpc.BEEP,
+                    SoundSource.PLAYERS, 0.8F, 0.7F);
             return;
         }
         consumeRam(player, offer.price());
@@ -261,8 +267,8 @@ public final class FurFunServer {
                 : new ItemStack(BuiltInRegistries.ITEM.get(id), Math.max(1, offer.count())).getHoverName();
         player.displayClientMessage(
                 Component.translatable("msg.cortescombat.vendor.bought", name), true);
-        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.VILLAGER_YES,
-                SoundSource.PLAYERS, 0.8F, 1.0F);
+        player.serverLevel().playSound(null, player.blockPosition(), VendorNpc.BUY,
+                SoundSource.PLAYERS, 0.9F, 1.0F);
     }
 
     private static int countRam(ServerPlayer player) {
@@ -323,7 +329,10 @@ public final class FurFunServer {
         float yaw = (float) Math.toDegrees(Math.atan2(target.getZ() - spot.z, target.getX() - spot.x)) - 90.0F;
         vendor.moveTo(spot.x, spot.y, spot.z, yaw, 0.0F);
         level.addFreshEntity(vendor);
+        level.playSound(null, vendor.blockPosition(), VendorNpc.OPEN, SoundSource.NEUTRAL,
+                1.0F, 1.0F);
         target.displayClientMessage(Component.translatable("msg.cortescombat.vendor.arrived"), false);
+        sayVendorLine(level, target);
         NEXT_VENDOR.put(level.dimension(), now + FurFunRules.VENDOR_INTERVAL_TICKS);
     }
 
@@ -362,6 +371,15 @@ public final class FurFunServer {
                     Component.translatable("msg.cortescombat.helluva_bunny.warn_10"), false);
         }
         CombatState.setHero(player, state.withBossClock(clock));
+    }
+
+    /** El item del vendedor llama al jefe al lado del jugador y congela el reloj del Fin. (o_o) */
+    public static void summonHelluvaBunny(ServerLevel level, ServerPlayer player) {
+        HeroState state = CombatState.hero(player);
+        if (!state.helluvaSummoned()) {
+            CombatState.setHero(player, state.withHelluvaSummoned());
+        }
+        spawnHelluvaBunny(level, player);
     }
 
     /**
