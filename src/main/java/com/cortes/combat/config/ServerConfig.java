@@ -872,9 +872,11 @@ public final class ServerConfig {
 
         DEBUG = BUILDER
                 .comment("Gameplay trace lines: [guardia] per blocked hit, [curar] per heal,",
-                        "[pala] per orb, [carga] per cancelled charge, [frenzy] per stack milestone.",
-                        "Off by default; these were playtest instrumentation that logged on the",
-                        "combat path every time it ran. Turn on to diagnose, off to play.")
+                        "[pala] per orb, [carga] per cancelled charge, [frenzy] per stack milestone,",
+                        "and the [arcabuz]/[lunge]/[sonico] diagnostics. Off by default: these were",
+                        "playtest instrumentation that logged on the combat path every time it ran",
+                        "(a public server got [arcabuz] held= on every press). Turn on to diagnose,",
+                        "off to play.")
                 .define("debug", false);
 
         SPEC = BUILDER.build();

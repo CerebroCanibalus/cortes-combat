@@ -60,6 +60,18 @@ public final class WardenSonicHandler {
     private static final org.slf4j.Logger LOG =
             org.slf4j.LoggerFactory.getLogger("cortescombat");
 
+    /**
+     * Las lineas de diagnostico de esta clase, detras de {@code CombatTrace.on()} (/cc trace o
+     * debug = true). Nacieron incondicionales para el playtest y en un servidor publico el borde
+     * de cada press se vuelve consola que nadie pidio. (o_o)
+     */
+    private static void diag(String message, Object... args) {
+        if (com.cortes.combat.CombatTrace.on()) {
+            LOG.info(message, args);
+        }
+    }
+
+
     /** Radio del haz. Un cuerpo, no un cono: se apunta con la mirada. */
     private static final double BEAM_RADIUS = 1.15D;
 
@@ -142,7 +154,7 @@ public final class WardenSonicHandler {
             if (!state.charging()) {
                 return;
             }
-            LOG.info("[sonico] carga cortada");
+            diag("[sonico] carga cortada");
             CombatState.setWardenSonic(player, WardenSonic.IDLE);
             sync(player, WardenSonic.IDLE);
             return;
@@ -151,13 +163,13 @@ public final class WardenSonicHandler {
             // Se repite cada veinte ticks: el cliente manda la intencion cada cuatro mientras los
             // dos botones estan abajo, y cuatro lineas por segundo no las lee nadie. (o_o)
             if (player.tickCount % 20 == 0) {
-                LOG.info("[sonico] rechazo: fase={} listo={} par={} main={} off={}",
+                diag("[sonico] rechazo: fase={} listo={} par={} main={} off={}",
                         state.phase(), state.ready(), Gloves.isWardenPair(player),
                         idOf(player.getMainHandItem()), idOf(player.getOffhandItem()));
             }
             return;
         }
-        LOG.info("[sonico] carga abierta");
+        diag("[sonico] carga abierta");
         // **Una sola carga viva a la vez.** La misma exclusividad que la especial del boton
         // derecho: la carga del golpe y la de la especial se apagan cuando arranca esta, o el
         // jugador queda con tres relojes encendidos y una sola barra.
@@ -202,7 +214,7 @@ public final class WardenSonicHandler {
         boolean phaseChanged = next.phase() != state.phase();
         if (next.firing() && !state.firing()) {
             // El unico momento del haz que vale una linea: el arranque. (o_o)
-            LOG.info("[sonico] haz");
+            diag("[sonico] haz");
         }
         if (next.cooling() && state.firing()) {
             // El haz se apago: arranca el castigo, y la misma grabacion del aviso suena hundida. (o_o)

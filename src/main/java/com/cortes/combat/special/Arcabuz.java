@@ -172,7 +172,7 @@ public final class Arcabuz {
             // is the same class of lie as the model drawing a charged musket over an empty one, and
             // it is fixed the same way: refuse it on the press instead of discovering it fifty
             // ticks later, which costs the player half a second of their time to learn.
-            LOG.info("[arcabuz] press RECHAZADO: sin Firestone, la recarga no arranca");
+            diag("[arcabuz] press RECHAZADO: sin Firestone, la recarga no arranca");
         } else if (state.canReload()) {
             // **The firestone is NOT spent on this press, and that is a change.**
             //
@@ -235,7 +235,7 @@ public final class Arcabuz {
         // It is the only branch that runs on every press the player makes at a gun that cannot
         // do what they asked, and it says which of the three conditions stopped it.
         else {
-            LOG.info("[arcabuz] press RECHAZADO: cargado={} quemando={} recargando={}",
+            diag("[arcabuz] press RECHAZADO: cargado={} quemando={} recargando={}",
                     state.loaded(), state.isBurning(), state.isReloading());
         }
     }
@@ -257,19 +257,21 @@ public final class Arcabuz {
         CombatState.setArcabuzButton(player, held);
         // **The log line is not decoration: it is one of the five refusals.** A reload that does not
         // advance and a reload that was never started look identical from outside, and this is the
-        // cheapest half of telling them apart.
-        LOG.info("[arcabuz] held={} (antes {})", held, before);
+        // cheapest half of telling them apart -- pero detras de `CombatTrace.on()`: en un servidor
+        // publico este borde se imprime en cada press y cada release del boton derecho. (o_o)
+        diag("[arcabuz] held={} (antes {})", held, before);
     }
 
     /**
      * Where the player has a firestone, and spends one if they do.
      *
-     * <p><b>The ungated line in here is not debug output -- it is the reason this method can be
-     * diagnosed at all.</b> The reload path has five places that can refuse: the press never
-     * arrives, the state refuses it, the button flag never turns up, the timer never finishes, and
-     * the firestone is not there. Four of the five were silent, and a silent refusal reads as
-     * "the weapon is broken" rather than as "the player had nothing to load it with".
-     * {@code /cc input} exists for the same reason on the attack button.</p>
+     * <p><b>The diagnostic line in here is the reason this method can be diagnosed at all,
+     * pero va por {@link #diag} ({@code CombatTrace.on()}), no al INFO incondicional.</b> The
+     * reload path has five places that can refuse: the press never arrives, the state refuses it,
+     * the button flag never turns up, the timer never finishes, and the firestone is not there.
+     * Four of the five were silent, and a silent refusal reads as "the weapon is broken" rather
+     * than as "the player had nothing to load it with". {@code /cc input} exists for the same
+     * reason on the attack button. (o_o)</p>
      *
      * <p>Out of the whole inventory and not out of the hand. The hand has to hold the gun or the
      * gun would not be held, and the recipe for a firestone is two of them out of a gunpowder and
@@ -370,7 +372,7 @@ public final class Arcabuz {
                 total += stack.getCount();
             }
         }
-        LOG.info("[arcabuz] buscar municion {}: {} en {} slots, {} disponibles",
+        diag("[arcabuz] buscar municion {}: {} en {} slots, {} disponibles",
                 ammo.itemId(), found < 0 ? "NO" : "slot " + found, size, total);
         return found;
     }
@@ -500,7 +502,7 @@ public final class Arcabuz {
             // Su cuenta corre en su reloj, asi que el que suelta a mitad tiene al servidor
             // cancelando mientras al cliente le quedan veinte ticks por dibujar: el arma seguiria
             // bajando el cañon y volveria sola, por una recarga que ya no existe.
-            LOG.info("[arcabuz] recarga CANCELADA (boton soltado en {} de {})",
+            diag("[arcabuz] recarga CANCELADA (boton soltado en {} de {})",
                     state.reloadTotal() - state.reloadLeft(now), state.reloadTotal());
             WeaponData.setArcabuzState(gun, state.cancelReload());
             ModNetworking.sendArcabuzFuse(player, false, 0, false, 0);
@@ -511,7 +513,7 @@ public final class Arcabuz {
             return;
         }
 
-        LOG.info("[arcabuz] recarga TERMINADA, cobrando la Firestone");
+        diag("[arcabuz] recarga TERMINADA, cobrando la Firestone");
         // **The price, paid the tick the gun is actually loaded.**
         //
         // If the player cannot pay, the gun goes back to empty rather than becoming loaded: a gun
@@ -626,11 +628,11 @@ public final class Arcabuz {
             return;
         }
 
-        // **El disparo llego hasta aca.** Incondicional, al tope, y con LOG y no `trace`: un
-        // diagnostico que debe contestar la pregunta no puede estar tras el flag de /cc trace --
-        // la primera version estuvo ahi y el log salio mudo. Una linea por disparo, y esa es una
-        // frecuencia que un log aguanta.
-        LOG.info("[arcabuz] DISPARO rey_de_las_moscas={} item={} municion={}",
+        // **El disparo llego hasta aca.** Al tope pero <b>detras de `CombatTrace.on()`</b> (ver
+        // {@link #diag}): una linea por disparo es una frecuencia que un log aguanta de un solo
+        // jugador, no en un servidor con gente disparando. Con `/cc trace` o `debug = true` se
+        // escribe igual que siempre.
+        diag("[arcabuz] DISPARO rey_de_las_moscas={} item={} municion={}",
                 CombatEnchantments.level(level.registryAccess(), player.getMainHandItem(),
                         CombatEnchantments.REY_DE_LAS_MOSCAS),
                 player.getMainHandItem().getItem().getDescriptionId(),
@@ -685,7 +687,7 @@ public final class Arcabuz {
             level.playSound(null, player, CombatSounds.event(ModSounds.ARCABUZ_SHOT),
                     net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, ModSounds.MUNGUS_SHOT_PITCH);
             shotNoise(level, player);
-            LOG.info("[arcabuz] DISPARO mungus={} potencia={} municion={}",
+            diag("[arcabuz] DISPARO mungus={} potencia={} municion={}",
                     mungus, CombatEnchantRules.MUNGUS_POWER,
                     declaredAmmo(player, player.getMainHandItem()).itemId());
             return;
@@ -862,7 +864,7 @@ public final class Arcabuz {
                     anyKilled ? CombatFeedback.KILL : CombatFeedback.HIT);
         }
 
-        LOG.info("[arcabuz] {} encontrados={} golpeados={} dano={} quemados={}s",
+        diag("[arcabuz] {} encontrados={} golpeados={} dano={} quemados={}s",
                 player.getName().getString(), found.size(), landedCount, damage,
                 ArcabuzShot.FIRE_SECONDS);
     }
@@ -1056,12 +1058,22 @@ private static void blast(ServerPlayer player, ServerLevel level, Vec3 muzzle,
     }
 
     /**
-     * One line per blast, ungated.
+     * Una linea de diagnostico del arcabuz, <b>detras de {@code CombatTrace.on()}</b>.
      *
-     * <p>Unlike the trace: this one carries the only number the shot has (how many it found, how
-     * many it capped, what it did for each), it is one line per <em>shot</em> rather than per
-     * tick, and a shot costs a firestone and a second, so it cannot drown anything.</p>
+     * <p>Estas lineas nacieron incondicionales (el "log mudo" de la primera ronda) y un servidor
+     * publico lo pago: cada press y cada release del boton derecho imprimian {@code [arcabuz]
+     * held=...} en la consola, intercalado con lo que de verdad hay que leer. La puerta es la
+     * misma de {@code [guardia]} y de {@code [lunge]}: {@code /cc trace} o {@code debug = true}
+     * en {@code cortescombat-server.toml}. La linea sigue existiendo para el que investiga; el que
+     * solo juega no la ve. (o_o)</p>
      */
+    private static void diag(String message, Object... args) {
+        if (com.cortes.combat.CombatTrace.on()) {
+            LOG.info(message, args);
+        }
+    }
+
+    /** Log del mod; las lineas de INFO pasan por {@link #diag}. */
     private static final org.slf4j.Logger LOG =
             org.slf4j.LoggerFactory.getLogger("cortescombat");
 }

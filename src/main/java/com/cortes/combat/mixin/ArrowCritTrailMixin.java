@@ -21,11 +21,24 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * <p><b>La burbuja del agua no se toca:</b> el {@code ordinal = 0} alcanza la primera llamada de
  * {@code tick}, que es la de las estrellas; la de {@code BUBBLE} es la segunda. El rastro nuevo lo
  * dibuja {@code client.ProjectileTrail}, que es el unico que queda. (^_^)</p>
+ *
+ * <h2>Por que {@code require = 0}</h2>
+ *
+ * <p><b>Medido con Opposing Force 2.0.3 en el pack de prueba (2026-12-28).</b> Su
+ * {@code AbstractArrowMixin} es un {@code @Redirect} sobre esta misma llamada con la misma
+ * prioridad (1000), asi que Mixin lo aplica primero y saltea el nuestro con un
+ * {@code @Redirect conflict} de WARN. Con {@code require = 1} eso no queda en el aviso: el
+ * transformador de {@code AbstractArrow} tira {@code InjectionError: Critical injection failure ...
+ * (0/1) succeeded} y {@code MixinTransformerError} mata el cliente <b>sin dejar FATAL en
+ * {@code latest.log}</b> (la traza sale por stderr, donde no la busca nadie leyendo el log).
+ * Ceder el target es lo correcto: el otro mod ya apaga las estrellitas a su manera y nuestro rastro
+ * ({@code ProjectileTrail}) va por otro camino y no depende de este redirect. Renunciar a la
+ * inyeccion deja el juego de pie; exigirla lo tumba. (o_o)</p>
  */
 @Mixin(AbstractArrow.class)
 public abstract class ArrowCritTrailMixin {
 
-    @Redirect(require = 1, method = "tick",
+    @Redirect(require = 0, method = "tick",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/level/Level;addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V",
                     ordinal = 0))

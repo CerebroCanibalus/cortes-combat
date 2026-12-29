@@ -416,6 +416,17 @@ private static final Path MAIN_ROOT = Path.of("src", "main", "java", "com", "cor
             assertFalse(body.contains("[flash]") || body.contains("[flash/bar]"),
                     file + " volvio a loguear el flash por frame: se borro a proposito");
         }
+        // **Los diagnosticos de arcabuz, lunge y sonico pasan por `diag(...)`.** Un servidor
+        // publico reporto la consola llena de `[arcabuz] held=...` en cada press y release: un solo
+        // `LOG.info` por archivo (el del helper) y el helper detras de `CombatTrace.on()`. (o_o)
+        for (String rel : List.of("special/Arcabuz.java", "special/Lunge.java",
+                "special/WardenSonicHandler.java", "client/WardenSonicClient.java")) {
+            String body = code_perfWiring(MAIN_ROOT.resolve(rel));
+            int infoCalls = body.split("LOG\\.info\\(", -1).length - 1;
+            assertTrue(infoCalls == 1 && body.contains("CombatTrace.on()"),
+                    rel + ": los diagnosticos tienen que pasar por diag() (CombatTrace.on()) y no"
+                            + " loguear INFO directo (" + infoCalls + " LOG.info)");
+        }
     }
 
 /** El archivo sin comentarios: estas lineas de traza se nombran en sus propios comentarios. */
@@ -584,6 +595,10 @@ private static String read(Path path) {
                 "sin ordinal cancela la burbuja del agua en vez de las estrellas");
         assertTrue(mixin.contains("voidcortescombat$noVanillaCritTrail"),
                 "el handler tiene que devolver void: `addParticle` no devuelve nada");
+        assertTrue(mixin.contains("require=0"),
+                "require = 0 y no 1: Opposing Force (AbstractArrowMixin) redirige la misma llamada y"
+                        + " gana el target; con require = 1 el cliente muere con InjectionError y el"
+                        + " log se corta en el WARN del conflicto (medido 2026-12-28)");
     }
 
 @Test

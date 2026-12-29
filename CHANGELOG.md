@@ -9,6 +9,31 @@ leído entero), **el lunge de la ropera** (cinco bugs del mismo tipo) y **la tan
 armas** (doce bugs, cinco rondas de playtest). Las tres tienen la misma forma: **un número que
 parece controlar algo y no lo controla.**
 
+## Ronda del crash de Opposing Force y el spam de consola (2026-12-28)
+
+- **Crash del pack de prueba (1.20.1) localizado**: `ArrowCritTrailMixin` era `@Redirect(require = 1)`
+  sobre `AbstractArrow#tick -> Level#addParticle`. Opposing Force 2.0.3
+  (`opposing_force.mixins.json:AbstractArrowMixin`) tiene un redirect identico con la misma
+  prioridad (1000): Mixin loguea `@Redirect conflict. Skipping cortescombat...` y el nuestro queda
+  sin targets -> `InjectionError: Critical injection failure: Redirector
+  cortescombat$noVanillaCritTrail ... (0/1) succeeded` -> `MixinTransformerError` y el cliente
+  muere. **La traza sale por stderr, no por `latest.log`**: el log se corta en el WARN del conflicto
+  y no hay FATAL, que es el "log sin senal" del reporte. Reproducido con los 25 jars del
+  `manifest.json` del pack (Forge 47.4.28, Java 17): crash a los ~13 s con el jar 1.7.1b; con
+  `require = 0` llega al titulo (`Sound engine started`, `[onda] horneado=true`), stderr vacio.
+  Ahora cede el target: Opposing Force apaga las estrellitas a su manera y nuestro rastro
+  (`ProjectileTrail`) no depende de ese redirect.
+- **Spam de consola del arcabuz**: `[arcabuz] held=...` (y los otros 8 `LOG.info` de Arcabuz, 4 de
+  Lunge, 4 de WardenSonicHandler y 1 de WardenSonicClient) salian en INFO incondicional; en un
+  servidor publico cada press/release del boton derecho llenaba la consola. Pasan por `diag(...)`,
+  detras de `CombatTrace.on()` (`/cc trace` o `debug = true`), igual que `[guardia]`. Guard en
+  `ClientWiringTest.theLeftoverTracesAreGated` (un solo `LOG.info` por archivo y el helper gated).
+- **Ojo con el otro spam de la captura**: `co.co.co.bl.ReactorNetworkKt` (`[red] rebuild en
+  minecraft:the_nether: 0 cables ...`) NO es de Cortes Combat; es un mod Kotlin aparte del servidor.
+- **Clave con Clockwork (Umbra)**: el conflicto de `CrossbowHoldMixin` con `clockwork` que si
+  aparece en el `latest.log` de Umbra es `require = 0` y no tumba nada; la partida de Umbra muere
+  sin linea FATAL (misma firma: mirar stderr/consola de CurseForge, no `latest.log`).
+
 ## Ronda de rebalanceo 1.7.1b (2026-12-22)
 
 Rebalanceo numerico pedido antes de lanzar 1.7.1b y durabilidad propia por familia para las armas

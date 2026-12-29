@@ -52,6 +52,18 @@ public final class WardenSonicClient {
     private static final org.slf4j.Logger LOG =
             org.slf4j.LoggerFactory.getLogger("cortescombat");
 
+    /**
+     * Las lineas de diagnostico de esta clase, detras de {@code CombatTrace.on()} (/cc trace o
+     * debug = true). Nacieron incondicionales para el playtest y en un servidor publico el borde
+     * de cada press se vuelve consola que nadie pidio. (o_o)
+     */
+    private static void diag(String message, Object... args) {
+        if (com.cortes.combat.CombatTrace.on()) {
+            LOG.info(message, args);
+        }
+    }
+
+
     /** El ultimo valor crudo del par de botones, para escribir solo en el borde. */
     private static boolean lastRaw;
 
@@ -153,7 +165,7 @@ public final class WardenSonicClient {
         boolean raw = bothDown(mc);
         if (raw != lastRaw) {
             lastRaw = raw;
-            LOG.info("[sonico] botones={} ambos={} pantalla={} usando={} par={} main={} off={}",
+            diag("[sonico] botones={} ambos={} pantalla={} usando={} par={} main={} off={}",
                     raw, both, mc.screen != null, player.isUsingItem(),
                     Gloves.isWardenPair(player),
                     idOf(player.getMainHandItem()), idOf(player.getOffhandItem()));

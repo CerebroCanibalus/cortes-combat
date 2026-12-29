@@ -106,6 +106,17 @@ public final class Lunge {
     private static final org.slf4j.Logger LOG =
             org.slf4j.LoggerFactory.getLogger("cortescombat");
 
+    /**
+     * Resumen del lunge detras de {@code CombatTrace.on()}: una linea por lunge es poca, pero el
+     * resumen se imprime al terminar <b>cada</b> tajo de ropera y en un servidor publico eso es
+     * consola que nadie pidio. La puerta es la misma de {@code [guardia]} y {@code [arcabuz]}. (o_o)
+     */
+    private static void diag(String message, Object... args) {
+        if (com.cortes.combat.CombatTrace.on()) {
+            LOG.info(message, args);
+        }
+    }
+
     private Lunge() {
     }
 
@@ -208,13 +219,13 @@ public final class Lunge {
         double step = LungeDamage.travelled(state.lastX(), state.lastZ(), x, z);
 
         if (player.horizontalCollision) {
-            LOG.info("[lunge] rank={} movido={} ticks={} fin=pared",
+            diag("[lunge] rank={} movido={} ticks={} fin=pared",
                     state.materialRank(), fmt(state.travelled(x, z)), state.tick());
             clear(player);
             return;
         }
         if (!state.legal(state.travelled(x, z))) {
-            LOG.info("[lunge] rank={} movido={} techo={} ticks={} fin=ilegal",
+            diag("[lunge] rank={} movido={} techo={} ticks={} fin=ilegal",
                     state.materialRank(), fmt(state.travelled(x, z)),
                     fmt(LungeDamage.ceilingFor(state.materialRank())), state.tick());
             clear(player);
@@ -227,7 +238,7 @@ public final class Lunge {
             // standing perfectly still while the sweep went on describing a standstill and the
             // invulnerability kept holding. Now the immunity is exactly as long as the dash, which
             // is the only length the player can perceive as "I was untouchable while I moved".
-            LOG.info("[lunge] rank={} movido={} ticks={} fin=detenido",
+            diag("[lunge] rank={} movido={} ticks={} fin=detenido",
                     state.materialRank(), fmt(state.travelled(x, z)), state.tick());
             clear(player);
             return;
@@ -314,7 +325,7 @@ public final class Lunge {
         if (next.running()) {
             CombatState.setLunge(player, next);
         } else {
-            LOG.info("[lunge] rank={} movido={} techo={} ticks={} golpes={}",
+            diag("[lunge] rank={} movido={} techo={} ticks={} golpes={}",
                     state.materialRank(), fmt(state.travelled(x, z)),
                     fmt(LungeDamage.ceilingFor(state.materialRank())),
                     LungeDamage.WINDOW_TICKS, targets.size());
